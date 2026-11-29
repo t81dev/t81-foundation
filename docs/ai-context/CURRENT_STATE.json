@@ -1,8 +1,8 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-11-27",
+  "generated_at": "2026-11-29",
   "purpose": "Non-normative operational index; never grants authorization",
-  "selected_view": "2026-11-27-post-wave5-backlog-cleared",
+  "selected_view": "2026-11-29-post-v230-h07-closed",
   "operational_views": {
     "2026-11-02": {
       "view_date": "2026-11-02",
@@ -1477,6 +1477,267 @@
           "next": "Maintain F01 M1-M6 STOP, SCG-08 Gate 2 NO-GO (#859), H01/10A BLOCKED, AXION-AI-001 HD01-HD06 (#789-#791), and T81-AIOPT-001 M2 EXECUTION_BLOCKED holds."
         }
       ]
+    },
+    "2026-11-29-post-v230-h07-closed": {
+      "view_date": "2026-11-29",
+      "freshness": "dated_operational_view",
+      "coverage": {
+        "inventory_scope": "post_v230_stranger_proof_h07_closure_and_rfc00d4_handoff",
+        "coverage_state": "complete_held_prs_only_remaining",
+        "open_pr_count": 3
+      },
+      "repository_observation": {
+        "envelope": {
+          "subject": "t81dev/t81-foundation main branch head (v2.3.0, stranger_proof #905, H07 closed #906, VM trace perf #907, RFC-00D4 two-agent handoff #908/#909/#910)",
+          "observed_at": "2026-11-29T12:21:00Z",
+          "source_revision": {
+            "commit_sha": "67a23c1663063cedc3cc7a0b58f1d4c2777dbd1c"
+          },
+          "collector": "AI_assisted_git_and_GitHub_CLI_observation",
+          "retained_receipt": "origin/main commit 67a23c1663063cedc3cc7a0b58f1d4c2777dbd1c"
+        },
+        "name": "t81dev/t81-foundation",
+        "base_branch": "main",
+        "observed_head": "67a23c1663063cedc3cc7a0b58f1d4c2777dbd1c"
+      },
+      "scientific_observations": [
+        {
+          "envelope": {
+            "subject": "H07 governed execution comparison (T81 v2.3.0 vs Wasmtime 51.0.0 + OPA 1.23.0 + OpenSSL 3.6.2 on Apple M2 arm64)",
+            "observed_at": "2026-11-29T12:09:00Z",
+            "source_revision": {
+              "commit_sha": "f1bd541e21ed10ca2aaf9dedaca1ce6122236f2c"
+            },
+            "collector": "AI_assisted_git_and_GitHub_CLI_observation",
+            "retained_receipt": "docs/research/H07_WASMTIME_OPA_COMPARISON.md"
+          },
+          "id": "H07",
+          "status": "closed_partially_supported_regime_bounded",
+          "verification": "source_reported",
+          "claims_boundary": "Both stacks achieved 100% (3/3) fail-closed fault rejection. T81 won on footprint (5.48 MB vs 83.36 MB), daemon RSS (3.38 MiB vs 40.14 MiB), and p99 policy tail latency (298 us vs 446 us); Wasmtime+OPA won on pure compute (8.52 ms vs 157.11 ms, 18.4x) and cold-start (54.23 ms vs 168.22 ms, 3.1x). Observed T81 wins come from single-binary C++23 integration, not ternary arithmetic superiority."
+        },
+        {
+          "envelope": {
+            "subject": "Active research holds (F01 M1-M6 STOP, SCG-08 Gate 2 NO-GO, H01/10A BLOCKED, AXION-AI-001 HD01-HD06, T81-AIOPT-001 M2 EXECUTION_BLOCKED)",
+            "observed_at": "2026-11-29T12:09:00Z",
+            "source_revision": {
+              "inherit_from": "repository_observation"
+            },
+            "collector": "AI_assisted_git_and_GitHub_CLI_observation",
+            "retained_receipt": "docs/research/proposals/RFC-00D7-F01-BOLQ-MIGRATION/REVIEW_PLAN.md"
+          },
+          "id": "ACTIVE-HOLDS-2026-11-29",
+          "status": "holds_intact",
+          "verification": "source_reported",
+          "claims_boundary": "F01-HOST-BOLQ-v1 NOT ADOPTED (M1-M6 STOP, archived under tags); SCG-08 Gate 2 NO-GO (#859 Gate 1 warning fix merged at e14244b72 without altering Gate 2 hold); H01/Investigation 10A physical evaluation BLOCKED; AXION-AI-001 HD01-HD06 open (#789-#791 held); T81-AIOPT-001 M2 EXECUTION_BLOCKED. Frozen TISC v1.9.0 and PUBLIC_API_LOCK.json v2.3.0 remain intact."
+        },
+        {
+          "envelope": {
+            "subject": "T81-AIOPT-001 M1 fixed-catalog pattern filtering (preserved negative finding)",
+            "observed_at": "2026-11-02T00:00:00Z",
+            "source_revision": {
+              "commit_sha": "b2b9d3c73df96d6b4227ee0061c56bc2ee04a8fe"
+            },
+            "collector": "Jules_AI_assisted_source_assessment_not_independent_experimental_replication",
+            "retained_receipt": "docs/research/aiopt/T81-AIOPT-001-SCIENTIFIC-REVIEW.md"
+          },
+          "id": "AIOPT-001-M1",
+          "status": "redesign_required",
+          "verification": "falsified",
+          "claims_boundary": "Preserved negative mathematical critique of C40 equality filtering: scalar lookup/index controls invalidate an optimization claim. No ternary speedup is accepted."
+        }
+      ],
+      "pr_observations": [
+        {
+          "envelope": {
+            "subject": "PR #859 SCG-08 Gate 1 -Wclass-memaccess warning fix merged (Gate 2 NO-GO preserved)",
+            "observed_at": "2026-11-29T12:09:00Z",
+            "source_revision": {
+              "commit_sha": "e14244b720ce027068b6173dd2dd2244a9cdfe39"
+            },
+            "collector": "AI_assisted_git_and_GitHub_CLI_observation",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/859"
+          },
+          "pr_number": 859,
+          "title": "fix(scg08): silence -Wclass-memaccess warning in Gate 1 negative test",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/859",
+          "state": "merged",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "1e753f685c2d7d21a0a9fe0d369f39cac2e46f07",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "3b7f781c6a2706dfa0eefdf2ad62feea424bfb2f",
+          "merge_sha": {
+            "commit_sha": "e14244b720ce027068b6173dd2dd2244a9cdfe39"
+          },
+          "scientific_acceptance": "Bounded warning cleanup in Gate 1 negative test; SCG-08 Gate 2 empirical benchmarking NO-GO hold remains strictly intact.",
+          "integration_readiness": "Merged into main with green CI.",
+          "authorization_status": "maintainer_merged_gate2_remains_withheld"
+        },
+        {
+          "envelope": {
+            "subject": "PR #904 v2.3.0 release",
+            "observed_at": "2026-11-29T12:09:00Z",
+            "source_revision": {
+              "commit_sha": "be816e2123dc2a22ee31339eb6b5f27a1bc60c8b"
+            },
+            "collector": "AI_assisted_git_and_GitHub_CLI_observation",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/904"
+          },
+          "pr_number": 904,
+          "title": "release: v2.3.0",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/904",
+          "state": "merged",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "e14244b720ce027068b6173dd2dd2244a9cdfe39",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "aa152978bf21263c80a12b9d8544a2e95a8aceac",
+          "merge_sha": {
+            "commit_sha": "be816e2123dc2a22ee31339eb6b5f27a1bc60c8b"
+          },
+          "scientific_acceptance": "Release packaging and PUBLIC_API_LOCK.json v2.3.0 baseline; no new scientific claims beyond bounded documentation.",
+          "integration_readiness": "Merged and tagged v2.3.0 with green CI.",
+          "authorization_status": "maintainer_merged"
+        },
+        {
+          "envelope": {
+            "subject": "PR #905 outsider-reproducible BitNet-2B + signed MCP offline proof",
+            "observed_at": "2026-11-29T12:09:00Z",
+            "source_revision": {
+              "commit_sha": "1a4c0a9488dab17d99ea1081ce397fcb58a2d55c"
+            },
+            "collector": "AI_assisted_git_and_GitHub_CLI_observation",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/905"
+          },
+          "pr_number": 905,
+          "title": "feat: add outsider-reproducible BitNet-2B + signed MCP offline proof",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/905",
+          "state": "merged",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "be816e2123dc2a22ee31339eb6b5f27a1bc60c8b",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "270295f4b2925be41d0673b0a2068fc123642e90",
+          "merge_sha": {
+            "commit_sha": "1a4c0a9488dab17d99ea1081ce397fcb58a2d55c"
+          },
+          "scientific_acceptance": "Self-contained verification workflow for wheel-installed SDK and offline Ed25519 receipt checking.",
+          "integration_readiness": "Merged into main with green CI.",
+          "authorization_status": "maintainer_merged"
+        },
+        {
+          "envelope": {
+            "subject": "PR #906 reproducible T81 vs Wasmtime+OPA benchmark and H07 closure",
+            "observed_at": "2026-11-29T12:09:00Z",
+            "source_revision": {
+              "commit_sha": "f1bd541e21ed10ca2aaf9dedaca1ce6122236f2c"
+            },
+            "collector": "AI_assisted_git_and_GitHub_CLI_observation",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/906"
+          },
+          "pr_number": 906,
+          "title": "research(h07): publish reproducible T81 vs Wasmtime+OPA benchmark and close H07",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/906",
+          "state": "merged",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "1a4c0a9488dab17d99ea1081ce397fcb58a2d55c",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "f3ec03726bfdd1eddd0991e2e041cc27ae2bd6c9",
+          "merge_sha": {
+            "commit_sha": "f1bd541e21ed10ca2aaf9dedaca1ce6122236f2c"
+          },
+          "scientific_acceptance": "Closes H07 as PARTIALLY SUPPORTED (REGIME-BOUNDED) with preserved Wasmtime+OPA compute/cold-start wins and T81 footprint/RSS/p99 tail wins.",
+          "integration_readiness": "Merged into main with green CI.",
+          "authorization_status": "maintainer_merged"
+        },
+        {
+          "envelope": {
+            "subject": "PR #908 RFC-00D4 offline two-agent receipt handoff profile and tests",
+            "observed_at": "2026-11-29T12:09:00Z",
+            "source_revision": {
+              "commit_sha": "3442044f752119d98782d11c2019f19ac42a0a09"
+            },
+            "collector": "AI_assisted_git_and_GitHub_CLI_observation",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/908"
+          },
+          "pr_number": 908,
+          "title": "feat(rfc,examples): add RFC-00D4 offline two-agent receipt handoff profile and tests",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/908",
+          "state": "merged",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "f1bd541e21ed10ca2aaf9dedaca1ce6122236f2c",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "993e9ac2d69a46a7b8bdd20c3e548b375cde8136",
+          "merge_sha": {
+            "commit_sha": "3442044f752119d98782d11c2019f19ac42a0a09"
+          },
+          "scientific_acceptance": "Draft companion profile and offline verification harness built on accepted RFC-00D4 primitives.",
+          "integration_readiness": "Merged into main with green CI (followed by #907 at b5cbbc99b and #909 README synthesis at 924ccd5fd).",
+          "authorization_status": "maintainer_merged"
+        },
+        {
+          "envelope": {
+            "subject": "PR #910 end-to-end two-agent MCP-to-MCP receipt handoff test",
+            "observed_at": "2026-11-29T12:21:00Z",
+            "source_revision": {
+              "commit_sha": "67a23c1663063cedc3cc7a0b58f1d4c2777dbd1c"
+            },
+            "collector": "AI_assisted_git_and_GitHub_CLI_observation_and_diff_inspection",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/910"
+          },
+          "pr_number": 910,
+          "title": "test(examples): add end-to-end two-agent MCP-to-MCP receipt handoff test",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/910",
+          "state": "merged",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "924ccd5fdb0e177c30498ae6517945918fc3a9fa",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "502443bc1e5d805f61d62e8997c0c3e69b5ba224",
+          "merge_sha": {
+            "commit_sha": "67a23c1663063cedc3cc7a0b58f1d4c2777dbd1c"
+          },
+          "scientific_acceptance": "Additive end-to-end MCP-to-MCP handoff and fail-closed tamper test; zero C++ header or ISA diff.",
+          "integration_readiness": "Merged into main with 38/38 CI checks passing.",
+          "authorization_status": "maintainer_merged"
+        }
+      ],
+      "ci_observations": [
+        {
+          "envelope": {
+            "subject": "Scheduled CI #46258100225 (34/34 jobs) on 924ccd5fd and PR #910 checks (38/38) merged at 67a23c166",
+            "observed_at": "2026-11-29T12:21:00Z",
+            "source_revision": {
+              "inherit_from": "repository_observation"
+            },
+            "collector": "AI_assisted_git_and_GitHub_CLI_observation",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/actions/runs/46258100225"
+          },
+          "suite_name": "main_post_merge_ci",
+          "status": "passing",
+          "known_baseline_failures": []
+        }
+      ],
+      "workstreams": [
+        {
+          "id": "canonfs_rfc00d1_interchange_hardening",
+          "priority": "P0",
+          "state": "active_maintenance_lane",
+          "source": "docs/BUILDABLE_NEXT_STEPS.md",
+          "next": "Tighten CanonFS import/export policy denial reasons and negative tests on the existing v1 JSON seed without widening interchange formats."
+        },
+        {
+          "id": "horizon_d_stratified_blueprint",
+          "priority": "P1",
+          "state": "planned_design_target_dec_004",
+          "source": "docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md",
+          "next": "Horizon D Plane 2 advisory helpers (<100 MB RSS cap) remain Planned / Design Target only; require maintainer sign-off and matched static-control CI benchmarks before any prototype."
+        },
+        {
+          "id": "F01-HOST-BOLQ-v1",
+          "priority": "P0",
+          "state": "NOT ADOPTED; residual risks NOT ACCEPTED; M1-M6 STOP; linux_relock_required=true",
+          "source": "docs/research/proposals/RFC-00D7-F01-BOLQ-MIGRATION/REVIEW_PLAN.md",
+          "next": "Maintain F01 M1-M6 STOP, SCG-08 Gate 2 NO-GO, H01/10A BLOCKED, AXION-AI-001 HD01-HD06 (#789-#791), and T81-AIOPT-001 M2 EXECUTION_BLOCKED holds."
+        }
+      ]
     }
   },
   "historical_snapshots": {
@@ -1565,5 +1826,5 @@
     "performance_measurement": false,
     "production_activation": false
   },
-  "next_gate": "2026-11-27 post-Wave-5 & backlog-cleared overlay: main is at 5be621553 with 0 open Dependabot PRs and only the 15 governance-held PRs remaining open (#859 SCG-08 Gate 2 NO-GO, #804-#814 F01, #789-#791 AXION-AI-001). Milestones A, B, and C (#887-#902, #851, #853, #854) are merged; 16 unique historical research reports are archived under docs/research/archive/. All frozen contracts (TISC v1.9.0, PUBLIC_API_LOCK.json v2.2.0) and active research holds remain intact. This index grants no execution, merge, or protocol-amendment authority."
+  "next_gate": "2026-11-29 post-v2.3.0 & H07-closed overlay: main is at 67a23c166 (v2.3.0 tagged at be816e212; #859, #904-#910 merged) with 0 open Dependabot PRs and only the 3 governance-held AXION-AI-001 draft PRs (#789-#791) open. H07 is closed as PARTIALLY SUPPORTED (REGIME-BOUNDED); F01-HOST-BOLQ-v1 is archived under permanent Git tags (M1-M6 STOP); SCG-08 Gate 2 NO-GO, H01/10A BLOCKED, and T81-AIOPT-001 M2 EXECUTION_BLOCKED remain intact alongside frozen TISC v1.9.0 and PUBLIC_API_LOCK.json v2.3.0. This index grants no execution, merge, or protocol-amendment authority."
 }
