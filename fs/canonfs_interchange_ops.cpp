@@ -196,7 +196,8 @@ bool allow_by_policy(t81::canonfs::InterchangePolicyProfile profile,
     return true;
   }
   const auto verdict = evaluator(canonical_ref, operation, path);
-  reason = verdict.reason.empty() ? "allow" : verdict.reason;
+  reason = verdict.reason.empty() ? (verdict.allowed ? "allow" : "denied by policy evaluator")
+                                  : verdict.reason;
   if (!verdict.allowed) {
     saw_policy_denial = true;
   }
@@ -359,9 +360,13 @@ std::optional<InterchangePolicyProfile> parse_interchange_policy_profile(
 ImportOutcome import_path(const fs::path& input, const ImportOptions& options) {
   ImportOutcome outcome;
   outcome.policy_profile = std::string(interchange_policy_profile_name(options.policy_profile));
-  outcome.source_kind = fs::is_directory(input) ? "host-directory" : "host-file";
+  std::error_code status_ec;
+  const bool input_is_symlink = is_symlink_path(input);
+  outcome.source_kind =
+      (!input_is_symlink && fs::is_directory(input, status_ec)) ? "host-directory" : "host-file";
   outcome.source_ref = input.string();
-  if (!fs::exists(input)) {
+  std::error_code exists_ec;
+  if (!input_is_symlink && (!fs::exists(input, exists_ec) || exists_ec)) {
     outcome.status = "error";
     outcome.errors.push_back(
         make_issue("missing_source", "input path does not exist: " + input.string()));

@@ -136,36 +136,89 @@ TEST_F(CanonFSCLIContractTests, ImportSuccessJSONStructure) {
   EXPECT_TRUE(json_output.find("\"ok\"") != std::string::npos);
 }
 
-// Test error object classification consistency
+// Test error object classification consistency across distinct real import failure paths
 TEST_F(CanonFSCLIContractTests, ErrorObjectClassificationConsistency) {
-  // Test that error objects have consistent classification
-  std::vector<std::string> test_reasons = {"policy_denied", "missing_source",
-                                           "symlink_not_supported", "storage_write_failed"};
+  auto existing_file = test_dir_ / "policy_denied_target.txt";
+  create_test_file(existing_file, "denied payload");
 
-  for (const auto& reason : test_reasons) {
+  // 1. policy_denied -> kind: policy-failure, code: canonfs-policy-denied
+  {
     ImportOptions options;
     options.canonfs_root = canonfs_root_.string();
     options.policy_profile = InterchangePolicyProfile::Permissive;
-    options.policy_evaluator = [reason](std::string_view, std::string_view,
-                                        std::string_view) -> InterchangePolicyDecision {
-      return InterchangePolicyDecision{false, "test denial"};
+    options.policy_evaluator = [](std::string_view, std::string_view,
+                                  std::string_view) -> InterchangePolicyDecision {
+      return InterchangePolicyDecision{false, ""};
     };
 
-    // Create a scenario that would trigger this error
-    auto outcome = import_path(test_dir_ / "trigger_error", options);
+    auto outcome = import_path(existing_file, options);
+    ASSERT_FALSE(outcome.ok());
+    ASSERT_EQ(outcome.errors.size(), 1u);
+    EXPECT_EQ(outcome.errors.front().reason, "policy_denied");
+    EXPECT_EQ(outcome.policy_result, "denied");
+    EXPECT_NE(outcome.errors.front().message.find("denied by policy evaluator"), std::string::npos);
+    EXPECT_EQ(outcome.errors.front().message.find(": allow"), std::string::npos);
 
-    if (!outcome.ok() && !outcome.errors.empty()) {
-      // Render JSON
+    std::string json_output = render_import_result(
+        outcome.status, outcome.source_kind, outcome.source_ref, outcome.imported_objects,
+        outcome.provenance_ref, outcome.manifest_ref, outcome.imported_paths, outcome.warnings,
+        outcome.errors, outcome.policy_result, outcome.policy_profile);
+    validate_import_result_schema(json_output);
+    validate_error_object_structure(json_output);
+    EXPECT_NE(json_output.find("\"policy-failure\""), std::string::npos);
+    EXPECT_NE(json_output.find("\"canonfs-policy-denied\""), std::string::npos);
+  }
+
+  // 2. missing_source -> kind: source-failure, code: canonfs-import-missing-source
+  {
+    ImportOptions options;
+    options.canonfs_root = canonfs_root_.string();
+    options.policy_profile = InterchangePolicyProfile::Permissive;
+
+    auto outcome = import_path(test_dir_ / "does_not_exist.txt", options);
+    ASSERT_FALSE(outcome.ok());
+    ASSERT_EQ(outcome.errors.size(), 1u);
+    EXPECT_EQ(outcome.errors.front().reason, "missing_source");
+    EXPECT_EQ(outcome.policy_result, "allowed");
+
+    std::string json_output = render_import_result(
+        outcome.status, outcome.source_kind, outcome.source_ref, outcome.imported_objects,
+        outcome.provenance_ref, outcome.manifest_ref, outcome.imported_paths, outcome.warnings,
+        outcome.errors, outcome.policy_result, outcome.policy_profile);
+    validate_import_result_schema(json_output);
+    validate_error_object_structure(json_output);
+    EXPECT_NE(json_output.find("\"source-failure\""), std::string::npos);
+    EXPECT_NE(json_output.find("\"canonfs-import-missing-source\""), std::string::npos);
+  }
+
+  // 3. symlink_not_supported (including dangling symlink) -> kind: normalization-failure
+  {
+    std::error_code symlink_ec;
+    auto dangling_link = test_dir_ / "dangling_link.txt";
+    std::filesystem::create_symlink(test_dir_ / "missing_symlink_target.txt", dangling_link,
+                                    symlink_ec);
+#if !defined(_WIN32)
+    ASSERT_FALSE(symlink_ec);
+#endif
+    if (!symlink_ec) {
+      ImportOptions options;
+      options.canonfs_root = canonfs_root_.string();
+      options.policy_profile = InterchangePolicyProfile::Permissive;
+
+      auto outcome = import_path(dangling_link, options);
+      ASSERT_FALSE(outcome.ok());
+      ASSERT_EQ(outcome.errors.size(), 1u);
+      EXPECT_EQ(outcome.errors.front().reason, "symlink_not_supported");
+      EXPECT_EQ(outcome.policy_result, "allowed");
+
       std::string json_output = render_import_result(
           outcome.status, outcome.source_kind, outcome.source_ref, outcome.imported_objects,
           outcome.provenance_ref, outcome.manifest_ref, outcome.imported_paths, outcome.warnings,
           outcome.errors, outcome.policy_result, outcome.policy_profile);
-
-      // Basic validation that JSON contains error structure
-      EXPECT_TRUE(json_output.find("\"errors\"") != std::string::npos);
-      EXPECT_TRUE(json_output.find("\"kind\"") != std::string::npos);
-      EXPECT_TRUE(json_output.find("\"code\"") != std::string::npos);
-      EXPECT_TRUE(json_output.find("\"reason\"") != std::string::npos);
+      validate_import_result_schema(json_output);
+      validate_error_object_structure(json_output);
+      EXPECT_NE(json_output.find("\"normalization-failure\""), std::string::npos);
+      EXPECT_NE(json_output.find("\"canonfs-import-symlink-not-supported\""), std::string::npos);
     }
   }
 }

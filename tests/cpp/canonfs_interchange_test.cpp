@@ -579,6 +579,134 @@ int main() {
       return 1;
     }
 
+    const fs::path eval_denied_source = root / "eval-denied.txt";
+    const std::string eval_denied_payload = "canonfs-evaluator-denied-only-payload";
+    {
+      std::ofstream out(eval_denied_source, std::ios::binary | std::ios::trunc);
+      out << eval_denied_payload;
+    }
+    t81::canonfs::ImportOptions eval_denied_import_options;
+    eval_denied_import_options.canonfs_root = import_options.canonfs_root;
+    eval_denied_import_options.policy_profile = t81::canonfs::InterchangePolicyProfile::Permissive;
+    eval_denied_import_options.policy_evaluator = [](std::string_view, std::string_view,
+                                                     std::string_view) {
+      return t81::canonfs::InterchangePolicyDecision{.allowed = false, .reason = ""};
+    };
+    const auto eval_denied_import =
+        t81::canonfs::import_path(eval_denied_source, eval_denied_import_options);
+    if (!expect(!eval_denied_import.ok() && eval_denied_import.status == "error",
+                "evaluator-denied import should fail")) {
+      return 1;
+    }
+    if (!expect(eval_denied_import.policy_result == "denied",
+                "evaluator-denied import should report denied policy_result")) {
+      return 1;
+    }
+    if (!expect(
+            eval_denied_import.imported_objects.empty() && eval_denied_import.manifest_ref.empty(),
+            "evaluator-denied import must not emit imported objects or manifest")) {
+      return 1;
+    }
+    if (!expect(!eval_denied_import.errors.empty() &&
+                    eval_denied_import.errors.front().reason == "policy_denied",
+                "evaluator-denied import should report policy_denied")) {
+      return 1;
+    }
+    if (!expect(eval_denied_import.errors.front().message.find("denied by policy evaluator") !=
+                        std::string::npos &&
+                    eval_denied_import.errors.front().message.find(": allow") == std::string::npos,
+                "empty evaluator denial reason must not report 'allow'")) {
+      return 1;
+    }
+    const auto denied_bytes_span = std::span<const std::byte>(
+        reinterpret_cast<const std::byte*>(eval_denied_payload.data()), eval_denied_payload.size());
+    const fs::path denied_object_path = import_options.canonfs_root / "objects" /
+                                        (t81::canonfs::storage_key_v1(t81::canonfs::CanonHash{
+                                             t81::hash::hash_bytes(denied_bytes_span)}) +
+                                         ".blk");
+    if (!expect(!fs::exists(denied_object_path),
+                "denied import payload must not be written to CanonFS storage")) {
+      return 1;
+    }
+
+    const fs::path partial_import_dir = root / "partial-import-tree";
+    fs::create_directories(partial_import_dir / "nested", ec);
+    if (!expect(!ec, "partial import fixture directory create failed")) return 1;
+    {
+      std::ofstream allow_out(partial_import_dir / "admitted.txt",
+                              std::ios::binary | std::ios::trunc);
+      allow_out << "admitted-import-payload";
+      std::ofstream deny_out(partial_import_dir / "nested" / "blocked.txt",
+                             std::ios::binary | std::ios::trunc);
+      deny_out << "blocked-import-payload-never-stored";
+    }
+    t81::canonfs::ImportOptions partial_import_options = import_options;
+    partial_import_options.policy_evaluator = [](std::string_view, std::string_view,
+                                                 std::string_view rel_path) {
+      if (rel_path == "nested/blocked.txt") {
+        return t81::canonfs::InterchangePolicyDecision{.allowed = false,
+                                                       .reason = "nested path blocked"};
+      }
+      return t81::canonfs::InterchangePolicyDecision{.allowed = true, .reason = "allow"};
+    };
+    const auto partial_dir_import =
+        t81::canonfs::import_path(partial_import_dir, partial_import_options);
+    if (!expect(
+            partial_dir_import.status == "partial" && partial_dir_import.policy_result == "partial",
+            "mixed policy directory import should report partial status and policy_result")) {
+      return 1;
+    }
+    if (!expect(partial_dir_import.imported_paths == std::vector<std::string>{"admitted.txt"},
+                "partial directory import should record only admitted relative paths")) {
+      return 1;
+    }
+    if (!expect(partial_dir_import.errors.size() == 1 &&
+                    partial_dir_import.errors.front().reason == "policy_denied" &&
+                    partial_dir_import.errors.front().message.find(
+                        "policy denied import of nested/blocked.txt: nested path blocked") !=
+                        std::string::npos,
+                "partial directory import should identify denied path and policy reason")) {
+      return 1;
+    }
+
+    std::error_code symlink_ec;
+    const fs::path live_symlink = root / "live-link.txt";
+    fs::create_symlink(source, live_symlink, symlink_ec);
+#if !defined(_WIN32)
+    if (!expect(!symlink_ec, "POSIX symlink fixture creation should succeed")) return 1;
+#endif
+    if (!symlink_ec) {
+      const auto live_symlink_import = t81::canonfs::import_path(live_symlink, import_options);
+      if (!expect(!live_symlink_import.ok() && live_symlink_import.status == "error" &&
+                      live_symlink_import.policy_result == "allowed",
+                  "top-level symlink import should fail as normalization error")) {
+        return 1;
+      }
+      if (!expect(!live_symlink_import.errors.empty() &&
+                      live_symlink_import.errors.front().reason == "symlink_not_supported",
+                  "top-level symlink import should report symlink_not_supported")) {
+        return 1;
+      }
+
+      const fs::path dangling_symlink = root / "dangling-link.txt";
+      fs::create_symlink(root / "nonexistent-symlink-target.txt", dangling_symlink, symlink_ec);
+      if (!symlink_ec) {
+        const auto dangling_symlink_import =
+            t81::canonfs::import_path(dangling_symlink, import_options);
+        if (!expect(!dangling_symlink_import.ok() && dangling_symlink_import.status == "error" &&
+                        dangling_symlink_import.policy_result == "allowed",
+                    "dangling symlink import should fail as normalization error")) {
+          return 1;
+        }
+        if (!expect(!dangling_symlink_import.errors.empty() &&
+                        dangling_symlink_import.errors.front().reason == "symlink_not_supported",
+                    "dangling symlink import should report symlink_not_supported instead of "
+                    "missing_source")) {
+          return 1;
+        }
+      }
+    }
+
     t81::canonfs::ExportOptions import_only_export_options;
     import_only_export_options.canonfs_root = import_options.canonfs_root;
     import_only_export_options.policy_profile = t81::canonfs::InterchangePolicyProfile::ImportOnly;
