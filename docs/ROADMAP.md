@@ -2,7 +2,7 @@
 
 **Engineering Maintenance, Experimental Validation, and Research Priorities**
 
-**Updated:** 2026-11-26. Live `main` observed at `8aa0869063185a8a250200742b229911793d3419` (post-`v2.2.0`, Waves 0–4 and `H06-MEM-04` Phase 3 merged). This date refreshes the AI-Native Deterministic Control Plane trajectory and near-term queue below. It does not authorize `SCG-08` Gate 2, close `H01`/10A, adopt `F01`, or change `H01–H08`.
+**Updated:** 2026-11-29. Live `main` observed at `67a23c1663063cedc3cc7a0b58f1d4c2777dbd1c` (`v2.3.0` + `#905`–`#910`: Waves 0–5, outsider proof, `H07` closure, VM trace optimization, and `RFC-00D4` offline + MCP-to-MCP two-agent handoff merged). This refresh updates the AI-Native Deterministic Control Plane baseline and near-term queue below. It does not authorize `SCG-08` Gate 2, close `H01`/10A, adopt `F01`, or redefine `H01–H08`.
 
 This roadmap connects the engineering maintenance program to T81's active scientific research.
 
@@ -312,15 +312,14 @@ If these cannot be stated clearly, narrow the task before implementation.
 
 Alongside the scientific phases below, engineering execution is structured around T81's demonstrated strength as a **local, deterministic, fail-closed AI-agent control plane and ternary-semantic runtime on binary hosts**:
 
-### Completed / Pinned Baseline (`v2.2.0` → `main@8aa086906`)
-- **Frozen Core (`DCP Verified`):** `TISC v1.9.0-Stable`, `PUBLIC_API_LOCK.json` `v2.2.0`, `T81VM` interpreter + NEON/AVX2 Dual-Rail `(P, N)` `TMatMul` + `SBDR1T2D` CanonFS caching (`t81_dualrail_sbdr_vm_test`), and `T3_K` / `T81Lang` reproducibility gates.
-- **Bounded Control Plane:** Fail-closed `Axion` policy engine (`axion_root.apl`), `CanonFS` (`RFC-00D1` v1 seed), 3-member Bounded AI OS-Object family (`assess-fixed`/`route-fixed`/`classify-fixed`), and 15-tool native C++ MCP Airlock (`t81 mcp serve`, `--root` jail, `tx_begin`/`tx_commit`/`tx_abort`, `23/23` `ai_usability_eval.py` trials, TLA+ `TernaryOSTransactions` TLC `14,227,489` states / `0` errors).
-- **Provider & Regime Foundations:** `M1 ProviderGovernor` (`t81.provider.evidence.v1`, `AT-01..AT-10`, PR `#865`), `H06-MEM-04` Phase 3 sparse-aware Apple Metal/CPU dispatch (`PR #882`), native `x86_64` AVX2 off-L3 DRAM sweep (`PR #864`), and `t81==2.2.0` Python wheels (`31` PyPI files, `cp39–cp314`).
+### Completed / Pinned Baseline (`v2.3.0` → `main@67a23c166`)
+- **Frozen Core (`DCP Verified`):** `TISC v1.9.0-Stable` (`RFC-00D6` accepted), `PUBLIC_API_LOCK.json` `v2.3.0`, `T81VM` interpreter + NEON/AVX2 Dual-Rail `(P, N)` `TMatMul` + `SBDR1T2D` CanonFS caching (`t81_dualrail_sbdr_vm_test`), and `T3_K` / `T81Lang` reproducibility gates.
+- **Bounded Control Plane & Receipts:** Fail-closed `Axion` policy engine (`axion_root.apl`), `CanonFS` (`RFC-00D1` v1 seed), 3-member Bounded AI OS-Object family (`assess-fixed`/`route-fixed`/`classify-fixed`), native C++23 RFC 8032/Wycheproof Ed25519 receipt sealing (`RFC-00D4` accepted, `t81 receipt export`, plus `#908`/`#910` offline + MCP-to-MCP two-agent handoff verification), and 15-tool native C++ MCP + `DPE` transactional control plane (`t81 mcp serve`, `--root` jail, KEV/advisory fail-closed gating, Three-Plane `ERR_PLANE_BYPASS_DENIED`, `23/23` `ai_usability_eval.py` trials, TLA+ `TernaryOSTransactions` / `DpeBatchCommit` / `PlaneTransitionInvariant`).
+- **Provider, Regime & SDK Foundations:** `M1`–`M3` `ProviderGovernor` (`t81.provider.evidence.v1`, `PyProviderGovernor`, `t81==2.3.0` wheels + `t81.examples.stranger_proof`), 2B BitNet chunked streaming + `H06-MEM-04` Apple M2 Metal/CPU regime dispatch, experimental `t81 enclave run`, and `H07` closed (`#906`, `PARTIALLY SUPPORTED (REGIME-BOUNDED)` vs `Wasmtime 51.0.0 + OPA 1.23.0`).
 
-### Engineering Milestones (Gated by Verification & Maintainer Authorization)
-- **Milestone A (Immediate):** Native C++ Ed25519 bundle signing & DAG verification (`src/crypto/`), `M2` Persistent MCP Receipt Ledger (`ProviderGovernor` + `CanonFS` receipts in `tx_commit`/`run_subgraph`), and formal maintainer ratification of `RFC-00D4` and `RFC-00D6`.
-- **Milestone B (Near-Term):** `M3` Python SDK governed provider execution + zero-copy buffer protocol & `@` Dual-Rail matmul (`v2.3.0`), 2B+ scale BitNet Safetensors streaming `SBDR1T2D` validation, and `H06-MEM-04` `RegimeSelector` promotion with discrete GPU backend abstraction (`Governed non-DCP` per `RFC-0051`).
-- **Milestone C (Medium-Term):** `DPE` (`include/t81/dpe/`) level-parallel DAG unification with MCP transactional isolation (verified in TLA+), and `TernaryOS` AArch64 (`RFC-00C6..00CE`) packaged as a bounded ephemeral headless security enclave runner (`Governed non-DCP`, never a general-purpose OS).
+### Next Bounded Engineering Lanes (Gated by Verification & Maintainer Authorization)
+- **CanonFS Interchange Hardening (`RFC-00D1`):** Policy-profile denial-before-materialization depth and contract promotion review on the existing v1 JSON seed without widening formats.
+- **Cross-Platform Regime & Comparator Follow-Through (`Governed non-DCP`):** Secondary Linux `x86_64` verification of bounded benchmarks and `AcceleratorBackend` maintenance without overclaiming DCP determinism.
 
 ### Horizon D: Stratified Neural-Symbolic AI OS (`Deterministic` / `Stochastic` / `Hybrid`) — *Planned / Design Target*
 Architecture blueprint: [`docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md`](architecture/AI_OS_STRATIFIED_BLUEPRINT.md) (governed by `DEC-004` in [`docs/ai-context/DECISIONS_AND_GOVERNANCE.md`](ai-context/DECISIONS_AND_GOVERNANCE.md); none of the neural OS helpers below are currently implemented or authorized for production):
@@ -338,11 +337,11 @@ Architecture blueprint: [`docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md`](arch
 | **`T81-AIOPT-001` M1 / M2** | **M1 FALSIFIED · M2 FROZEN** | M1 4-trit catalog filtering reduces to $O(1)$ scalar lookup; M2 execution remains frozen (`7` P1 blockers in PR `#673`). |
 | **`H01` / Investigation 10A (Physical Silicon)** | **PHYSICAL EVALUATION BLOCKED** | No matched 3-state semiconductor cell characterization data available; no physical ternary silicon exists in-repo. |
 | **`F01-HOST-BOLQ-v1`** | **NOT ADOPTED (`M1–M6 STOP`)** | Residual physical-overrun risks not accepted; `linux_relock_required=true`; PR `#812` `UNSUPPORTED` retained. |
-| **`SCG-08` Gate 2 & `AXION-AI-001`** | **HELD (`NO-GO` / `HD01–HD06` open)** | Gate 2 empirical benchmarking strictly withheld; PR `#859` explicitly held by maintainer. |
+| **`SCG-08` Gate 2 & `AXION-AI-001`** | **HELD (`NO-GO` / `HD01–HD06` open)** | Gate 2 empirical benchmarking strictly withheld (`#859` Gate 1 warning fix merged at `e14244b72` without altering Gate 2 `NO-GO`); `#789`–`#791` remain held. |
 
 ## Near-term execution sequence
 
-Observed 2026-11-26 against `main` at `8aa086906`. Rows are ordered for the next maintenance slice. Scientific holds stay in force: `SCG-08` Gate 2 remains withheld, `H01`/10A remains blocked, `AXION-AI-001` `HD01–HD06` remain open, and `F01` M1–M6 remain stopped.
+Observed 2026-11-29 against `main` at `67a23c166`. Rows are ordered for the next maintenance slice. Scientific holds stay in force: `SCG-08` Gate 2 remains withheld, `H01`/10A remains blocked, `AXION-AI-001` `HD01–HD06` remain open, and `F01` M1–M6 remain stopped.
 
 | Order | Work | Completion condition |
 |---|---|---|
@@ -351,7 +350,7 @@ Observed 2026-11-26 against `main` at `8aa086906`. Rows are ordered for the next
 | 3 | Record Gate 2 authorization criteria for SCG-08 | A formal maintainer decision exists before any large-scale run. |
 | 4 | Investigate one subsystem-specific ternary effect | One falsifiable bounded result, with the matched control named in advance. |
 | 5 | Revisit physical feasibility where matched evidence becomes available | Supported physical disposition or a documented block. |
-| Ongoing | Runtime, CanonFS, CI, and contributor maintenance | Existing contracts remain reliable. Platform CI on `120b8dc90` was still running sanitizer and macOS x86_64 GCC builds when this queue was refreshed; do not treat an in-progress run as a green `main`. |
+| Ongoing | Runtime, CanonFS, CI, and contributor maintenance | Existing contracts remain reliable. Push, nightly, and 2026-11-29 scheduled CI (`#46258100225`, `34/34` jobs) on `924ccd5fd` passed green prior to `#910` squash merge (`67a23c166`, `38/38` PR checks green). |
 
 Retired from this queue on 2026-11-22: reconcile PRs #747, #748, and #750. All three were closed unmerged (#747 on 2026-11-13, #748 and #750 on 2026-11-15). Do not reopen them as the next action.
 
