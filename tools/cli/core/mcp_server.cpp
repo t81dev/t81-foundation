@@ -670,6 +670,53 @@ int evaluate_advisory_trit(const std::string& policy_text, const std::string& ad
   return 1;
 }
 
+// Extracts all structured `(require-axion-event (reason "require-prog-sha3-512:<digest>"))`
+// clauses from policy text without altering frozen public C++ headers.
+std::vector<std::string> extract_required_prog_hashes(std::string_view text) {
+  static constexpr std::string_view kHead = "(require-axion-event";
+  static constexpr std::string_view kPrefix = "require-prog-sha3-512:";
+  std::vector<std::string> out;
+  size_t search = 0;
+  while (search < text.size()) {
+    const size_t found = text.find(kHead, search);
+    if (found == std::string_view::npos) break;
+    size_t index = found + kHead.size();
+    skip_policy_ws(text, index);
+    if (!consume_literal(text, index, "(reason")) {
+      search = found + 1;
+      continue;
+    }
+    skip_policy_ws(text, index);
+    if (!consume_literal(text, index, "\"") || !consume_literal(text, index, kPrefix)) {
+      search = found + 1;
+      continue;
+    }
+    const size_t val_start = index;
+    while (index < text.size() && text[index] != '"' &&
+           !std::isspace(static_cast<unsigned char>(text[index]))) {
+      ++index;
+    }
+    const std::string_view digest = text.substr(val_start, index - val_start);
+    if (digest.empty() || !consume_literal(text, index, "\"")) {
+      search = found + 1;
+      continue;
+    }
+    skip_policy_ws(text, index);
+    if (!consume_literal(text, index, ")")) {
+      search = found + 1;
+      continue;
+    }
+    skip_policy_ws(text, index);
+    if (!consume_literal(text, index, ")")) {
+      search = found + 1;
+      continue;
+    }
+    out.emplace_back(digest);
+    search = index;
+  }
+  return out;
+}
+
 std::string trim_ws(std::string s) {
   while (!s.empty() && (s.back() == '\n' || s.back() == '\r' || s.back() == ' ')) s.pop_back();
   return s;
@@ -1425,6 +1472,7 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
             std::string policy_err;
             std::string sbdr_sha;
             std::string vm_exec_receipt;
+            std::string vm_program_sha;
             uint64_t vm_skipped_blocks = 0;
             bool vm_repeat_verified = false;
             auto valid_plane = [](const std::string& p) {
@@ -1605,6 +1653,12 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                       }
                     }
                   }
+                  const auto required_progs = extract_required_prog_hashes(ptext);
+                  if (policy_ok && !required_progs.empty() && bc_hex_arg.empty()) {
+                    policy_ok = false;
+                    deny_code = "ERR_VM_PROGRAM_NOT_PINNED";
+                    policy_err = "policy requires pinned bytecode_hex (require-prog-sha3-512)";
+                  }
                   if (policy_ok && !bc_hex_arg.empty()) {
                     std::vector<uint8_t> raw_bc;
                     if (!decode_hex_bytes(bc_hex_arg, raw_bc) || raw_bc.empty()) {
@@ -1612,59 +1666,77 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                       deny_code = "ERR_VM_INVALID_BYTECODE";
                       policy_err = "invalid bytecode_hex in tx_commit";
                     } else {
-                      std::vector<std::byte> bvec(raw_bc.size());
-                      std::memcpy(bvec.data(), raw_bc.data(), raw_bc.size());
-                      auto dec = t81::tisc::decode(bvec);
-                      if (!dec.has_value()) {
+                      const std::string prog_sha = sha3_512_hex(raw_bc);
+                      if (!required_progs.empty() &&
+                          std::find(required_progs.begin(), required_progs.end(), prog_sha) ==
+                              required_progs.end()) {
                         policy_ok = false;
-                        deny_code = "ERR_VM_DECODE_FAILED";
-                        policy_err = "TISC v1.9.0 bytecode decode failed";
+                        deny_code = "ERR_VM_PROGRAM_NOT_PINNED";
+                        policy_err = "bytecode_hex SHA3-512 is not pinned by policy "
+                                     "(require-prog-sha3-512)";
                       } else {
-                        const auto vr = verify_tisc_subgraph(dec.value());
-                        if (!vr.ok) {
+                        std::vector<std::byte> bvec(raw_bc.size());
+                        std::memcpy(bvec.data(), raw_bc.data(), raw_bc.size());
+                        auto dec = t81::tisc::decode(bvec);
+                        if (!dec.has_value()) {
                           policy_ok = false;
-                          deny_code = "ERR_VM_VERIFY_FAILED";
-                          policy_err = "TISC subgraph verification failed: " + vr.verdict;
+                          deny_code = "ERR_VM_DECODE_FAILED";
+                          policy_err = "TISC v1.9.0 bytecode decode failed";
                         } else {
-                          const std::string prog_sha = sha3_512_hex(raw_bc);
-                          std::string receipts[2];
-                          for (int run_i = 0; run_i < 2 && policy_ok; ++run_i) {
-                            t81::vm::internal::reset_dualrail_telemetry();
-                            auto vm = t81::vm::make_interpreter_vm(
-                                std::make_unique<t81::axion::AIHookEngine>(
-                                    std::make_unique<t81::axion::PolicyEngine>(pres.value())));
-                            vm->load_program(dec.value());
-                            const auto run_res = vm->run_to_halt();
-                            const auto dr_tel = t81::vm::internal::dualrail_telemetry();
-                            if (!run_res.has_value()) {
-                              policy_ok = false;
-                              deny_code = "ERR_VM_TRAP";
-                              policy_err = std::string("T81VM trapped during tx_commit: ") +
-                                           trap_name_str(run_res.error());
-                            } else if (dr_tel.fallback_count != 0) {
-                              policy_ok = false;
-                              deny_code = "ERR_VM_DUALRAIL_FALLBACK";
-                              policy_err = "T81VM dualrail_fallback_count != 0 during tx_commit";
-                            } else {
-                              if (run_i == 0) {
-                                vm_skipped_blocks += dr_tel.sparse128_blocks_skipped;
-                              }
-                              const std::string rec_in =
-                                  prog_sha + "|HALT|0|" +
-                                  std::to_string(vm->state().axion_log.size()) + "|" +
-                                  std::to_string(dr_tel.fastpath_hits) + "|" +
-                                  std::to_string(dr_tel.fallback_count);
-                              receipts[run_i] =
-                                  sha3_512_hex(std::vector<uint8_t>(rec_in.begin(), rec_in.end()));
-                            }
-                          }
-                          if (policy_ok && receipts[0] != receipts[1]) {
+                          const auto vr = verify_tisc_subgraph(dec.value());
+                          if (!vr.ok) {
                             policy_ok = false;
-                            deny_code = "ERR_VM_REPEAT_MISMATCH";
-                            policy_err = "T81VM repeat_sha3_identical failed during tx_commit";
-                          } else if (policy_ok) {
-                            vm_exec_receipt = receipts[0];
-                            vm_repeat_verified = true;
+                            deny_code = "ERR_VM_VERIFY_FAILED";
+                            policy_err = "TISC subgraph verification failed: " + vr.verdict;
+                          } else {
+                            auto prog = dec.value();
+                            if (!sbdr_sha.empty() && prog.symbol_pool.empty()) {
+                              prog.symbol_pool.push_back(sbdr_sha);
+                            }
+                            auto vm_policy = pres.value();
+                            std::erase_if(vm_policy.axion_event_requirements, [](const auto& req) {
+                              return req.reason.starts_with("require-prog-sha3-512:");
+                            });
+                            std::string receipts[2];
+                            for (int run_i = 0; run_i < 2 && policy_ok; ++run_i) {
+                              t81::vm::internal::reset_dualrail_telemetry();
+                              auto vm = t81::vm::make_interpreter_vm(
+                                  std::make_unique<t81::axion::AIHookEngine>(
+                                      std::make_unique<t81::axion::PolicyEngine>(vm_policy)));
+                              vm->load_program(prog);
+                              const auto run_res = vm->run_to_halt();
+                              const auto dr_tel = t81::vm::internal::dualrail_telemetry();
+                              if (!run_res.has_value()) {
+                                policy_ok = false;
+                                deny_code = "ERR_VM_TRAP";
+                                policy_err = std::string("T81VM trapped during tx_commit: ") +
+                                             trap_name_str(run_res.error());
+                              } else if (dr_tel.fallback_count != 0) {
+                                policy_ok = false;
+                                deny_code = "ERR_VM_DUALRAIL_FALLBACK";
+                                policy_err = "T81VM dualrail_fallback_count != 0 during tx_commit";
+                              } else {
+                                if (run_i == 0) {
+                                  vm_skipped_blocks += dr_tel.sparse128_blocks_skipped;
+                                }
+                                const std::string rec_in =
+                                    prog_sha + "|HALT|0|" +
+                                    std::to_string(vm->state().axion_log.size()) + "|" +
+                                    std::to_string(dr_tel.fastpath_hits) + "|" +
+                                    std::to_string(dr_tel.fallback_count);
+                                receipts[run_i] = sha3_512_hex(
+                                    std::vector<uint8_t>(rec_in.begin(), rec_in.end()));
+                              }
+                            }
+                            if (policy_ok && receipts[0] != receipts[1]) {
+                              policy_ok = false;
+                              deny_code = "ERR_VM_REPEAT_MISMATCH";
+                              policy_err = "T81VM repeat_sha3_identical failed during tx_commit";
+                            } else if (policy_ok) {
+                              vm_exec_receipt = receipts[0];
+                              vm_program_sha = prog_sha;
+                              vm_repeat_verified = true;
+                            }
                           }
                         }
                       }
@@ -1797,6 +1869,9 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                              ",\"changed\":" + (changed ? "true" : "false");
                 if (!vm_exec_receipt.empty()) {
                   structured += ",\"vm_execution_receipt\":\"" + vm_exec_receipt + "\"";
+                }
+                if (!vm_program_sha.empty()) {
+                  structured += ",\"program_sha3_512\":\"" + vm_program_sha + "\"";
                 }
                 structured += "}";
               }
