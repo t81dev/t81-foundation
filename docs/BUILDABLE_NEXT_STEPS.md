@@ -22,6 +22,10 @@ If those answers are unclear, narrow the work before starting it.
 
 ### Now
 
+- RFC-00D1 symlink errors:
+  a directory import names a rejected symlink by its lexical path, such as
+  `nested/link.txt`. Symlink support stays deferred. Do not add a symlink
+  interchange format.
 - RFC-00D1 policy-profile depth:
   keep built-in profile denial before host materialization. A fully denied
   directory export must not create its destination, a denied file export must
@@ -110,10 +114,11 @@ repo.
     `docs/contracts/MODEL_IMPORT_V1_CONTRACT.md`
     The first practical step should be a `safetensors`-first import/report path,
     not a broad runtime or OS claim.
-    Current next question:
-    decide whether to keep `model diff` representation-sensitive or add a
-    normalization-aware comparison mode for cross-format pairs like
-    `.gguf` versus `safetensors`.
+    Current comparison rule:
+    the default `model diff` stays representation-sensitive. A `.gguf` file
+    and a `.safetensors` file of the same logical tensor stay unequal unless
+    the caller passes the existing `--mode normalized` schema. Do not add
+    another format.
     Current design sketch:
     `docs/explanation/MODEL_DIFF_NORMALIZATION_SKETCH.md`
     Current reviewer walkthrough:

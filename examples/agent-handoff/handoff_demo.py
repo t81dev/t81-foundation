@@ -25,6 +25,7 @@ import os
 from pathlib import Path
 import shutil
 import stat
+import struct
 import subprocess
 import tempfile
 from typing import Any
@@ -34,6 +35,29 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def _sha3_512(data: bytes) -> str:
     return "sha3-512:" + hashlib.sha3_512(data).hexdigest()
+
+
+def write_tiny_f32_safetensors(path: Path) -> None:
+    """One F32 scalar. Small enough to import without the gitignored model fixtures."""
+    header = json.dumps(
+        {"w": {"dtype": "F32", "shape": [1], "data_offsets": [0, 4]}},
+        separators=(",", ":"),
+    ).encode("utf-8")
+    path.write_bytes(struct.pack("<Q", len(header)) + header + b"\x00\x00\x00\x00")
+
+
+def import_model_source_sha3_512(cli: Path, model_path: Path) -> str:
+    proc = subprocess.run(
+        [str(cli), "model", "import", str(model_path), "--json"],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    doc = json.loads(proc.stdout)
+    digest = str(doc.get("provenance", {}).get("source_sha3_512", ""))
+    if doc.get("ok") is not True or not digest.startswith("sha3-512:") or len(digest) != 137:
+        raise RuntimeError(f"model import did not return a stable source_sha3_512: {doc}")
+    return digest
 
 
 def find_t81_bin() -> Path:
@@ -127,8 +151,23 @@ def agent_a_produce_handoff(handoff_dir: Path, t81_bin: Path | None = None) -> d
         bak = ws / "bak"
         bak.mkdir()
 
+        model_path = ws / "tiny.safetensors"
+        write_tiny_f32_safetensors(model_path)
+        model_source_sha3_512 = import_model_source_sha3_512(cli, model_path)
         state_a = b'{"step":"init","owner":"agent-a","status":"pending"}\n'
-        state_c = b'{"step":"verified","owner":"agent-a","status":"ready-for-agent-b"}\n'
+        state_c = (
+            json.dumps(
+                {
+                    "model_source_sha3_512": model_source_sha3_512,
+                    "owner": "agent-a",
+                    "status": "ready-for-agent-b",
+                    "step": "verified",
+                },
+                sort_keys=True,
+                separators=(",", ":"),
+            )
+            + "\n"
+        ).encode("utf-8")
         target = ws / "artifact.json"
         target.write_bytes(state_a)
 
@@ -235,6 +274,7 @@ def agent_a_produce_handoff(handoff_dir: Path, t81_bin: Path | None = None) -> d
                 "expected_policy_sha3_512": policy_sha,
                 "state_a_ref": state_a_ref,
                 "state_c_ref": state_c_ref,
+                "model_source_sha3_512": model_source_sha3_512,
                 "receipt_canonfs_ref": receipt_ref,
                 "bundle_dir": "forensic_bundle",
                 "artifact_file": "artifact.json",
@@ -307,7 +347,8 @@ def agent_b_verify_handoff(
         }
 
     # 5. Fail closed on artifact digest mismatch.
-    actual_artifact_sha = _sha3_512(artifact_path.read_bytes())
+    artifact_bytes = artifact_path.read_bytes()
+    actual_artifact_sha = _sha3_512(artifact_bytes)
     if actual_artifact_sha != envelope["state_c_ref"]:
         return {
             "ok": False,
@@ -315,6 +356,22 @@ def agent_b_verify_handoff(
             "expected": envelope["state_c_ref"],
             "actual": actual_artifact_sha,
         }
+
+    # 6. When the envelope pins a model import digest, the sealed artifact must carry it.
+    # state_c_ref is the receipt's seal over those bytes, so the digest is bound offline.
+    pinned_model = envelope.get("model_source_sha3_512")
+    if pinned_model:
+        try:
+            artifact_obj = json.loads(artifact_bytes.decode("utf-8"))
+        except json.JSONDecodeError:
+            return {"ok": False, "code": "ERR_MODEL_IDENTITY_MISMATCH"}
+        if artifact_obj.get("model_source_sha3_512") != pinned_model:
+            return {
+                "ok": False,
+                "code": "ERR_MODEL_IDENTITY_MISMATCH",
+                "expected": pinned_model,
+                "actual": artifact_obj.get("model_source_sha3_512"),
+            }
 
     return {
         "ok": True,
@@ -324,7 +381,106 @@ def agent_b_verify_handoff(
         "receipt_canonfs_ref": envelope["receipt_canonfs_ref"],
         "policy_sha3_512": recorded_policy,
         "state_c_ref": actual_artifact_sha,
+        "model_source_sha3_512": pinned_model,
     }
+
+
+def policy_denial_leaves_prior_bytes(t81_bin: Path | None = None) -> dict[str, Any]:
+    """A denied isolated commit keeps State A, nulls state_c_ref, and removes staging."""
+    cli = t81_bin if t81_bin is not None else find_t81_bin()
+    with tempfile.TemporaryDirectory(prefix="t81-agent-deny-") as td:
+        ws = Path(td)
+        bak = ws / "bak"
+        bak.mkdir()
+        state_a = b'{"step":"init","owner":"agent-a","status":"pending"}\n'
+        denied = b'{"step":"denied","owner":"agent-a","status":"rejected"}\n'
+        target = ws / "artifact.json"
+        target.write_bytes(state_a)
+        state_a_ref = _sha3_512(state_a)
+        pol = ws / "axion_root.apl"
+        pol.write_text(
+            "(policy\n"
+            "  (tier 1)\n"
+            f'  (allowed-tensor-hashes ["{state_a_ref}"]))\n',
+            encoding="utf-8",
+        )
+        os.chmod(pol, stat.S_IRUSR | stat.S_IRGRP | stat.S_IROTH)
+        proc = subprocess.Popen(
+            [str(cli), "mcp", "serve", "--root", str(ws)],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            bufsize=1,
+        )
+        try:
+            assert proc.stdin is not None and proc.stdout is not None
+            req = {
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "tools/call",
+                "params": {
+                    "name": "t81.tx_begin",
+                    "arguments": {
+                        "target_path": str(target),
+                        "backup_dir": str(bak),
+                        "agent_id": "agent-a",
+                        "isolated": True,
+                    },
+                },
+            }
+            proc.stdin.write(json.dumps(req) + "\n")
+            proc.stdin.flush()
+            begun = json.loads(proc.stdout.readline())["result"]["structured"]
+            staging = Path(begun["staging_path"])
+            staging.write_bytes(denied)
+            commit_req = {
+                "jsonrpc": "2.0",
+                "id": 2,
+                "method": "tools/call",
+                "params": {
+                    "name": "t81.tx_commit",
+                    "arguments": {
+                        "tx_id": begun["tx_id"],
+                        "policy_path": str(pol),
+                        "agent_id": "agent-a",
+                        "source_plane": "hybrid",
+                        "target_plane": "deterministic",
+                        "transition_kind": "transition_path",
+                        "reproducibility_class": "seeded_probabilistic",
+                        "hybrid_reconciled": True,
+                        "state_a_ref": state_a_ref,
+                        "expected_manifest_sha3_512": _sha3_512(denied),
+                    },
+                },
+            }
+            proc.stdin.write(json.dumps(commit_req) + "\n")
+            proc.stdin.flush()
+            committed = json.loads(proc.stdout.readline())["result"]["structured"]
+        finally:
+            if proc.stdin:
+                proc.stdin.close()
+            if proc.stdout:
+                proc.stdout.close()
+            if proc.stderr:
+                proc.stderr.close()
+            proc.wait(timeout=5)
+            if pol.exists():
+                os.chmod(pol, stat.S_IRUSR | stat.S_IWUSR)
+
+        orphans = [p for p in ws.rglob("*") if p.suffix in {".stage", ".bak"}]
+        return {
+            "ok": committed.get("ok") is False
+            and committed.get("trit") == -1
+            and committed.get("state_c_ref") is None
+            and target.read_bytes() == state_a
+            and not staging.exists()
+            and orphans == [],
+            "trit": committed.get("trit"),
+            "state_c_ref": committed.get("state_c_ref"),
+            "orphan_count": len(orphans),
+            "code": committed.get("code"),
+        }
 
 
 def main() -> int:
