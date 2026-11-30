@@ -1,7 +1,7 @@
 # AI CLI Milestone Evidence
 
 Status: Active
-Last Updated: 2026-11-05
+Last Updated: 2026-11-19
 Authority: `tools/cli/ai/ai_cli_shared.cpp`, `tests/cpp/cli_contract_test.cpp`, `examples/model-load-canonfs/`
 
 ## Purpose
@@ -81,7 +81,7 @@ What is still missing:
 
 ## Related Status Docs
 
-- [AI_CLI_IMPLEMENTATION_MATRIX.md](AI_CLI_IMPLEMENTATION_MATRIX.md)
+- [archive/AI_CLI_IMPLEMENTATION_MATRIX.md](archive/AI_CLI_IMPLEMENTATION_MATRIX.md)
 - [AI_RFC_BACKLOG.md](AI_RFC_BACKLOG.md)
 - [../BUILDABLE_NEXT_STEPS.md](../BUILDABLE_NEXT_STEPS.md)
 

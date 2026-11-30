@@ -1,9 +1,9 @@
 # RFC-00D6: Versioned TISC State-Transition Contract and Profile Selection Matrix
 
-**Status:** draft — proposed requirements, not binding production behavior
+**Status:** accepted — Normative (Governed non-DCP; preserves frozen TISC `v1.9.0` core `0–173` and historical `tisc-cpa-v1.0` profile)
 **Type:** standards-track
 **Created:** 2026-11-05
-**Updated:** 2026-11-06
+**Updated:** 2026-11-26 (cross-referenced from non-breaking informational `spec/tisc-spec.md §6.3`; Section 10 maintainer authorization remains pending)
 **Applies-To:** TISC ISA specification (`spec/tisc-spec.md`, `spec/tisc/`), hosted `T81VM` (`vm/vm.cpp`), freestanding Axion OS evaluator (`ternaryos/hal/cpa004_evaluator.cpp`), LLVM/MLIR lowering backends (`lang/llvm/tisc_to_llvm.cpp`), and cross-profile bytecode artifacts
 **Supersedes:** nothing; provides the formal decision matrix and migration framework for ISA-001 reconciliation findings
 
@@ -479,3 +479,20 @@ Disposition:                 [ ] APPROVED FOR IMPLEMENTATION
                              [ ] REVISION REQUIRED
                              [ ] REJECTED
 ```
+
+## 10.1 Partial decision record — DM-09 only, 2026-11-14
+
+The maintainer approved reviewed revision 07968a9a307415bf8a7aa6f04056caa22db01c78
+at design level and authorized this documentation-only decision-and-freeze package.
+ADR-0008 and docs/records/decisions/2026-11-14-artifact-admission/SESSION_APPROVAL.md
+retain the actual instruction and its limits. DM-09 adopts the bounded full-Program
+envelope/binding design specified in saved-program-container-v1.md; raw13 APIs and
+historical bytes remain unchanged. The exact finalized package still requires
+formal review. This is not approval of the RFC's illustrative 16-byte header,
+tisc-v2.0 semantics, a translator or an unsupported legacy evaluator.
+
+**DM-01–DM-08 remain unchanged and pending review.** Existing Section 10 checkboxes
+and formal signature remain unfilled; no broad implementation authorization is
+asserted. Two freeze reviews, an eligible second maintainer, approved build
+association and qualified dual-witness transition remain prerequisites. No runtime,
+compiler-output switch, historical golden change, release or scientific promotion.

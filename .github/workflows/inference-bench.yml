@@ -3,9 +3,9 @@
 # Reproducible Inference Benchmark — T81 ternary vs FP32/FP16/Int8/NEON
 #
 # Runs BM_InferenceComparison on a scheduled/manual cadence and on release
-# tags. Parses JSON output and commits inference_comparison.md so the published
-# comparison stays fresh without acting as a second push-sensitive benchmark
-# lane.
+# tags. Parses JSON output and opens/updates a PR with inference_comparison.md
+# so the published comparison stays fresh without pushing directly to main or
+# acting as a second push-sensitive benchmark lane.
 #
 # Trigger:
 #   - weekly schedule
@@ -37,7 +37,7 @@ jobs:
     timeout-minutes: 45
 
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
         with:
           fetch-depth: 0
 
@@ -272,22 +272,24 @@ jobs:
 
       - name: Upload raw JSON artifacts
         if: always()
-        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: inference-bench-json
           path: bench-*.json
           retention-days: 30
 
-      - name: Commit results
-        id: commit
-        run: |
-          git config user.name  "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add benchmarks/results/inference_comparison.md
-          if git diff --cached --quiet; then
-            echo "no_changes=true" >> "$GITHUB_OUTPUT"
-          else
-            git commit -m "chore(bench): refresh inference comparison results [ci skip]"
-            git push
-            echo "no_changes=false" >> "$GITHUB_OUTPUT"
-          fi
+      - name: Create pull request with benchmark results
+        id: cpr
+        uses: peter-evans/create-pull-request@c0f553fe549906ede9cf27b5156039d195d2ece0 # v8
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          base: main
+          branch: chore/inference-benchmark-results
+          delete-branch: true
+          add-paths: benchmarks/results/inference_comparison.md
+          commit-message: "chore(bench): refresh inference comparison results [ci skip]"
+          title: "chore(bench): refresh inference comparison results"
+          body: |
+            Automated update of `benchmarks/results/inference_comparison.md` from the
+            `Inference Benchmark` workflow (`${{ github.event_name }}` on `${{ github.ref_name }}`).
+          labels: benchmarks,automated
