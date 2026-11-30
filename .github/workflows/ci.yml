@@ -610,6 +610,8 @@ jobs:
             /docs/status/BOUNDED_AI_OS_OBJECT_FAMILY_STATUS.md
             /docs/research/proposals/provider-capabilities-v1.schema.json
             /docs/research/proposals/provider-evidence-v1.schema.json
+            /docs/records/status-history/PACKED_TERNARY_APPLE_M2_DEVICE_PROBE_RECEIPT_TEMPLATE.md
+            /experiments/packed_ternary_matvec/matvec_experiment.hpp
             /README.md
             /LICENSE
           sparse-checkout-cone-mode: false
