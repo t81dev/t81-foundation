@@ -167,6 +167,18 @@ def _orphans(directory: Path) -> list[str]:
 # --------------------------------------------------------------------------- #
 
 
+def _loads_strict_json(text: str) -> Any:
+    def _reject_duplicates(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        obj: dict[str, Any] = {}
+        for k, v in pairs:
+            if k in obj:
+                raise ValueError(f"Duplicate JSON key rejected: {k}")
+            obj[k] = v
+        return obj
+
+    return json.loads(text, object_pairs_hook=_reject_duplicates)
+
+
 def _extract_canonical_payload(raw_text: str) -> str:
     pat = '"payload":'
     start = raw_text.find(pat)
@@ -251,9 +263,11 @@ def verify_bundle_offline(
         raw_bytes = (bundle_dir / "receipt_raw.json").read_bytes()
         manifest_text = (bundle_dir / "manifest.sha3-512").read_text(encoding="utf-8")
         raw_text = raw_bytes.decode("utf-8")
-        bundle_obj = json.loads(bundle_bytes.decode("utf-8"))
-        raw_obj = json.loads(raw_text)
-    except (OSError, ValueError, UnicodeDecodeError):
+        bundle_obj = _loads_strict_json(bundle_bytes.decode("utf-8"))
+        raw_obj = _loads_strict_json(raw_text)
+    except (OSError, ValueError, UnicodeDecodeError) as exc:
+        result["all_failures"] = ["ERR_BUNDLE_UNREADABLE"]
+        result["error"] = str(exc)
         return result
 
     manifest = {
@@ -297,7 +311,7 @@ def verify_bundle_offline(
             failures.append("ERR_ARTIFACT_DIGEST_MISMATCH")
     if gate_evidence is not None:
         try:
-            ge = json.loads(gate_evidence.read_text(encoding="utf-8"))
+            ge = _loads_strict_json(gate_evidence.read_text(encoding="utf-8"))
             recomputed = sha3_512(
                 f'{evidence.get("before_sha3_512")}|{evidence.get("after_sha3_512")}|'
                 f'{payload.get("meaning", {}).get("agent_id")}|{ge["vm_execution_receipt"]}'.encode()

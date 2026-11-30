@@ -1,28 +1,30 @@
-# commit: 8c49c6b867db74aaec6d438cf8817b3070c6a8e0
+# commit: ed39d7308a6ff5353a57c3cf23cc6139864b2ebb (+ uncommitted duplicate-key hardening)
 # host: Darwin 25.5.0 arm64, macOS 26.5.2
 # python: Python 3.14.3
-# t81: T81 Foundation 2.3.0 (build/t81 rebuilt 2026-11-30T20:58:09Z via: cmake --build build --target t81 -j4)
+# t81: T81 Foundation 2.3.0
 # openssl: OpenSSL 3.6.2 7 Apr 2026 (Library: OpenSSL 3.6.2 7 Apr 2026)
 
 $ python3 -m unittest examples/pre-commit-gate-demo/test_demo.py -v
-test_act1a_unapproved_digest_denied_before_live_write ... ok
-test_act1b_tisc_gate_denies_allowlisted_bytes ... ok
-test_act2_commit_seals_receipt_and_publishes ... ok
-test_act3_genuine_bundle_passes_all_checks ... ok
-test_act3_one_byte_flip_rejected ... ok
-test_artifact_flip_rejected ... ok
-test_cli_verify_bundle_exit_codes ... ok
-test_forged_vm_receipt_breaks_gate_binding ... ok
-test_missing_signature_fails_closed ... ok
-test_signature_check_fails_independently_of_manifest ... ok
-test_tisc_fixture_verdicts ... ok
-test_vm_receipt_is_deterministic_across_independent_sessions ... ok
-test_wrong_policy_pin_rejected ... ok
+test_act1a_unapproved_digest_denied_before_live_write (examples.pre-commit-gate-demo.test_demo.PreCommitGateDemoTest.test_act1a_unapproved_digest_denied_before_live_write) ... ok
+test_act1b_tisc_gate_denies_allowlisted_bytes (examples.pre-commit-gate-demo.test_demo.PreCommitGateDemoTest.test_act1b_tisc_gate_denies_allowlisted_bytes) ... ok
+test_act2_commit_seals_receipt_and_publishes (examples.pre-commit-gate-demo.test_demo.PreCommitGateDemoTest.test_act2_commit_seals_receipt_and_publishes) ... ok
+test_act3_genuine_bundle_passes_all_checks (examples.pre-commit-gate-demo.test_demo.PreCommitGateDemoTest.test_act3_genuine_bundle_passes_all_checks) ... ok
+test_act3_one_byte_flip_rejected (examples.pre-commit-gate-demo.test_demo.PreCommitGateDemoTest.test_act3_one_byte_flip_rejected) ... ok
+test_artifact_flip_rejected (examples.pre-commit-gate-demo.test_demo.PreCommitGateDemoTest.test_artifact_flip_rejected) ... ok
+test_cli_verify_bundle_exit_codes (examples.pre-commit-gate-demo.test_demo.PreCommitGateDemoTest.test_cli_verify_bundle_exit_codes) ... ok
+test_duplicate_payload_key_rejected (examples.pre-commit-gate-demo.test_demo.PreCommitGateDemoTest.test_duplicate_payload_key_rejected) ... ok
+test_forged_vm_receipt_breaks_gate_binding (examples.pre-commit-gate-demo.test_demo.PreCommitGateDemoTest.test_forged_vm_receipt_breaks_gate_binding) ... ok
+test_missing_signature_fails_closed (examples.pre-commit-gate-demo.test_demo.PreCommitGateDemoTest.test_missing_signature_fails_closed) ... ok
+test_signature_check_fails_independently_of_manifest (examples.pre-commit-gate-demo.test_demo.PreCommitGateDemoTest.test_signature_check_fails_independently_of_manifest) ... ok
+test_tisc_fixture_verdicts (examples.pre-commit-gate-demo.test_demo.PreCommitGateDemoTest.test_tisc_fixture_verdicts) ... ok
+test_vm_receipt_is_deterministic_across_independent_sessions (examples.pre-commit-gate-demo.test_demo.PreCommitGateDemoTest.test_vm_receipt_is_deterministic_across_independent_sessions) ... ok
+test_wrong_policy_pin_rejected (examples.pre-commit-gate-demo.test_demo.PreCommitGateDemoTest.test_wrong_policy_pin_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 13 tests in 0.204s
+Ran 14 tests in 0.214s
 
 OK
+unittest_exit=0
 
 $ python3 examples/pre-commit-gate-demo/drive_demo.py --out build/gate-demo-out
 == Setup ==

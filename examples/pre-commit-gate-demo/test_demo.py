@@ -197,6 +197,42 @@ class PreCommitGateDemoTest(unittest.TestCase):
         r = self._verify(expected_policy_sha3_512=dd.sha3_512(b"other policy"))
         self.assertEqual(r["all_failures"], ["ERR_POLICY_DIGEST_MISMATCH"])
 
+    def test_duplicate_payload_key_rejected(self) -> None:
+        import contextlib
+        import io
+
+        with tempfile.TemporaryDirectory() as td:
+            tdir = Path(td) / "b"
+            shutil.copytree(self.bundle, tdir)
+            raw_path = tdir / "receipt_raw.json"
+            raw_text = raw_path.read_text(encoding="utf-8").rstrip()
+            assert raw_text.endswith("}")
+            injected = (
+                raw_text[:-1]
+                + ',"payload":{"authority":{"policy_sha3_512":"forged","verdict":"Allow"},'
+                '"evidence":{"after_sha3_512":"forged","before_sha3_512":"forged",'
+                '"commit_receipt":"forged","state_c_ref":"forged"},'
+                '"meaning":{"agent_id":"spoofed"}}}\n'
+            )
+            raw_path.write_text(injected, encoding="utf-8")
+            _resign_manifest(tdir)
+
+            r = self._verify(tdir)
+            self.assertFalse(r["ok"])
+            self.assertEqual(r["code"], "ERR_BUNDLE_UNREADABLE")
+            self.assertIn("Duplicate JSON key rejected: payload", r.get("error", ""))
+
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc = dd.main(
+                    [
+                        "--verify-bundle", str(tdir),
+                        "--artifact", str(self.artifact),
+                        "--gate-evidence", str(self.gate),
+                        "--expected-policy-sha3-512", self.policy_pin,
+                    ]
+                )
+            self.assertEqual(rc, 1)
+
     def test_cli_verify_bundle_exit_codes(self) -> None:
         argv = [
             "--verify-bundle", str(self.bundle),
