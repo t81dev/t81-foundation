@@ -2,7 +2,7 @@
 
 **Engineering Maintenance, Experimental Validation, and Research Priorities**
 
-**Updated:** November 2026
+**Updated:** 2026-11-29. Live `main` observed at `bea04fd6` (`#914`, after `#912`: the `v2.3.0` tag, the outsider proof in source, `H07` closure, the `#910` handoff, the CanonFS import denial/symlink classification, and the `#914` imported-model identity in the receipt handoff). The `v2.3.1` package that puts the proof in the wheel is on PR `#913` (`cursor/hold-reevaluation-records`) and is not on `main` until that PR merges. This refresh does not authorize `SCG-08` Gate 2, close `H01`/10A, adopt `F01`, or redefine `H01–H08`.
 
 This roadmap connects the engineering maintenance program to T81's active scientific research.
 
@@ -43,6 +43,7 @@ Current evidence includes:
 - **Cross-Profile Execution (CPA-004/005):** Demonstrated bit-exact execution across hosted T81VM and bare-metal AArch64 QEMU profiles on a frozen 351-byte canonical program, establishing execution correctness without asserting performance advantage.
 - **SCG-08 Carry Propagation & Arithmetic Work:** Phase 1 Gate 1 harness is implemented and verified against an arbitrary-precision exact oracle, but Gate 2 empirical benchmarking remains **strictly withheld**.
 - **Physical Evaluation (Investigation 10A):** Physical evaluation is blocked because matched device-characterization data are unavailable. This does not establish a universal physical disadvantage or close H01.
+- **Governed Execution Comparison (`H07` — Closed 2026-11-27):** Classified **`PARTIALLY SUPPORTED (REGIME-BOUNDED)`** via reproducible head-to-head benchmark (`T81 v2.3.0` vs `Wasmtime 51.0.0 + OPA 1.23.0 + OpenSSL 3.6.2`, [H07_WASMTIME_OPA_COMPARISON.md](research/H07_WASMTIME_OPA_COMPARISON.md)). Both stacks achieved `100%` (`3/3`) fail-closed fault rejection; T81 won on footprint (`5.48 MB` vs `83.36 MB`), daemon RSS (`3.38 MiB` vs `40.14 MiB`), `p99` policy tail latency (`298 µs` vs `446 µs`), and integrated in-binary receipts, while `Wasmtime + OPA` won decisively on raw compute (`8.52 ms` vs `157.11 ms`, `18.4×`), cold-start (`54.23 ms` vs `168.22 ms`, `3.1×`), and `p50` policy-only latency (`152.1 µs` vs `166.1 µs`).
 
 These results are bounded to their tested workloads, implementations, and assumptions.
 
@@ -307,16 +308,51 @@ Each proposed task should identify:
 
 If these cannot be stated clearly, narrow the task before implementation.
 
+## AI-Native Deterministic Control Plane Trajectory
+
+Alongside the scientific phases below, engineering execution is structured around T81's demonstrated strength as a **local, deterministic, fail-closed AI-agent control plane and ternary-semantic runtime on binary hosts**:
+
+### Completed / Pinned Baseline (`main@bea04fd6`; `v2.3.1` lock on PR `#913`)
+- **Frozen Core (`DCP Verified`):** `TISC v1.9.0-Stable` (`RFC-00D6` accepted), `PUBLIC_API_LOCK.json` `v2.3.1`, `T81VM` interpreter + NEON/AVX2 Dual-Rail `(P, N)` `TMatMul` + `SBDR1T2D` CanonFS caching (`t81_dualrail_sbdr_vm_test`), and `T3_K` / `T81Lang` reproducibility gates.
+- **Bounded Control Plane & Receipts:** Fail-closed `Axion` policy engine (`axion_root.apl`), `CanonFS` (`RFC-00D1` v1 seed), 3-member Bounded AI OS-Object family (`assess-fixed`/`route-fixed`/`classify-fixed`), native C++23 RFC 8032/Wycheproof Ed25519 receipt sealing (`RFC-00D4` accepted, `t81 receipt export`, plus `#908`/`#910` offline + MCP-to-MCP two-agent handoff verification), and 15-tool native C++ MCP + `DPE` transactional control plane (`t81 mcp serve`, `--root` jail, KEV/advisory fail-closed gating, Three-Plane `ERR_PLANE_BYPASS_DENIED`, `23/23` `ai_usability_eval.py` trials, TLA+ `TernaryOSTransactions` / `DpeBatchCommit` / `PlaneTransitionInvariant`).
+- **Provider, Regime & SDK Foundations:** `M1`–`M3` `ProviderGovernor` (`t81.provider.evidence.v1`, `PyProviderGovernor`, the `#905` outsider proof in source; published `t81==2.3.0` wheels omit it, and the `v2.3.1` packaging is unmerged), 2B BitNet chunked streaming + `H06-MEM-04` Apple M2 Metal/CPU regime dispatch, experimental `t81 enclave run`, and `H07` closed (`#906`, `PARTIALLY SUPPORTED (REGIME-BOUNDED)` vs `Wasmtime 51.0.0 + OPA 1.23.0`).
+
+### Next Bounded Engineering Lanes (Gated by Verification & Maintainer Authorization)
+- **CanonFS Interchange Hardening (`RFC-00D1`):** Policy-profile denial-before-materialization depth and contract promotion review on the existing v1 JSON seed without widening formats.
+- **Cross-Platform Regime & Comparator Follow-Through (`Governed non-DCP`):** Secondary Linux `x86_64` verification of bounded benchmarks and `AcceleratorBackend` maintenance without overclaiming DCP determinism.
+
+### Horizon D: Stratified Neural-Symbolic AI OS (`Deterministic` / `Stochastic` / `Hybrid`) — *Planned / Design Target*
+Architecture blueprint: [`docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md`](architecture/AI_OS_STRATIFIED_BLUEPRINT.md) (governed by `DEC-004` in [`docs/ai-context/DECISIONS_AND_GOVERNANCE.md`](ai-context/DECISIONS_AND_GOVERNANCE.md); none of the neural OS helpers below are currently implemented or authorized for production):
+
+- **D1 — Advisory Learned Prototypes (Plane 2, Planned):** Evaluate compact (`< 100 MB` resident footprint) learned predictors (regime/batch predictor or trajectory anomaly classifier) strictly behind `RegimeSelector` (`R0`–`R4`) and fail-closed `Axion` (`{-1, 0, +1}`) gates, with compiled zero-dependency deterministic fallbacks in Planes 3/0.
+- **D2 — Bounded Learned Controllers (Plane 3, Planned):** Promote only components that prove a measurable, statistically verified CI win over static heuristics while preserving `100%` bit-exact `State A → State C` fallback parity, Ed25519 `RFC-00D4` receipt sealing, and zero direct `Plane 2 → Plane 0` write authority.
+
+### Closed / Falsified Hypotheses & Active Research Holds (Do Not Re-Open Without New Controls)
+
+| Hypothesis / Hold | Disposition | Measured / Documentary Basis |
+| :--- | :--- | :--- |
+| **Software CPU Ternary Addition (`H01`/`H02`)** | **FALSIFIED & FROZEN (STOP)** | `t81_radix_comparison`: 4-trit tryte add `11.7 ns` vs 64-bit binary ALU `1.1 ns` (`10.6×` slower). |
+| **In-Cache Packed Ternary MatVec (`H03`/`H06`)** | **FALSIFIED for CPU speed** | `t81_packed_ternary_matvec`: `12.91` vs `17.15 GFLOP/s` INT8 AVX2 (`75.3%` due to `VPSHUFB` decode tax); retained for `75%` storage compression only. |
+| **TISC Bytecode Compactness (`Inv 09-E1`, `H03`)** | **NOT SUPPORTED** | Complete TISC binary (`1,240 B`) is `7.898×` larger than conforming WebAssembly MVP (`157 B`). |
+| **`T81-AIOPT-001` M1 / M2** | **M1 FALSIFIED · M2 FROZEN** | M1 4-trit catalog filtering reduces to $O(1)$ scalar lookup; M2 execution remains frozen (`7` P1 blockers in PR `#673`). |
+| **`H01` / Investigation 10A (Physical Silicon)** | **PHYSICAL EVALUATION BLOCKED** | No matched 3-state semiconductor cell characterization data available; no physical ternary silicon exists in-repo. |
+| **`F01-HOST-BOLQ-v1`** | **NOT ADOPTED (`M1–M6 STOP`)** | Residual physical-overrun risks not accepted; `linux_relock_required=true`; PR `#812` `UNSUPPORTED` retained. |
+| **`SCG-08` Gate 2 & `AXION-AI-001`** | **HELD (`NO-GO` / `HD01–HD06` open)** | Gate 2 empirical benchmarking strictly withheld (`#859` Gate 1 warning fix merged at `e14244b72` without altering Gate 2 `NO-GO`); `#789`–`#791` remain held. |
+
 ## Near-term execution sequence
+
+Observed 2026-11-29 against `origin/main` at `bea04fd6` (`#914`, after `#912`). The `v2.3.1` wheel packaging is on PR `#913` and is not on `main` until that PR merges. PyPI still serves `t81==2.3.0`. Rows are ordered for the next maintenance slice. Scientific holds stay in force: `SCG-08` Gate 2 remains withheld, `H01`/10A remains blocked, `AXION-AI-001` `HD01–HD06` remain open, and `F01` M1–M6 remain stopped. The same-day packet [2026-11-29-hold-reevaluation](records/audits/2026-11-29-hold-reevaluation/README.md) re-reads those holds and leaves every execution block in place.
 
 | Order | Work | Completion condition |
 |---|---|---|
-| 1 | Independent review of SCG-08 Phase 1 Gate 1 harness | All schema validations and smoke tests pass |
-| 2 | Reconcile open portability and policy boundary PRs (#747, #748, #750) | Clear separation of policy checks from command execution |
-| 3 | Evaluate Gate 2 authorization criteria for SCG-08 | Formal decision recorded before large-scale runs |
-| 4 | Investigate subsystem-specific ternary effects | At least one falsifiable bounded result |
-| 5 | Revisit physical feasibility where matched evidence becomes available | Supported physical disposition or documented block |
-| Ongoing | Runtime, CanonFS, CI and contributor maintenance | Existing contracts remain reliable |
+| 1 | RFC-00D1 policy-profile depth on the current seed | Denial stays before host materialization. A fully denied directory export does not create its destination, a denied file export preserves existing bytes, and a partial export writes only admitted entries. No new profile names or interchange formats. |
+| 2 | Independent review of SCG-08 Phase 1 Gate 1 harness | Still open. The 2026-11-29 AI-assisted read reran the standalone smoke (`179/1000`, Gate 2 printed withheld) and the schema validator. That read is not the independent review, and it does not authorize Gate 2. |
+| 3 | Record Gate 2 authorization criteria for SCG-08 | Unsigned criteria are in the 2026-11-29 packet. A formal maintainer decision is still required before any large-scale run. |
+| 4 | Investigate one subsystem-specific ternary effect | One falsifiable bounded result, with the matched control named in advance. |
+| 5 | Revisit physical feasibility where matched evidence becomes available | Supported physical disposition or a documented block. |
+| Ongoing | Runtime, CanonFS, CI, and contributor maintenance | Existing contracts remain reliable. Push CI on `8c49c6b8` (`T81 Foundation CI` `#46299376715`, cross-platform determinism, CodeQL, runtime-contract, and format check) completed success, with 40 of 43 check runs succeeded and 3 experimental jobs skipped. |
+
+Retired from this queue on 2026-11-22: reconcile PRs #747, #748, and #750. All three were closed unmerged (#747 on 2026-11-13, #748 and #750 on 2026-11-15). Do not reopen them as the next action.
 
 ## Long-term research direction
 

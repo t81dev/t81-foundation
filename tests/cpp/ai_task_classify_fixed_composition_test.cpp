@@ -196,6 +196,12 @@ int main(int argc, char* argv[]) {
   T81_TEST_CHECK(*result_ref == *cross_root_result_ref);
   T81_TEST_CHECK(*provenance_ref == *cross_root_provenance_ref);
 
+  const auto provenance_artifact = run_cli(
+      t81_bin, {"canonfs", "get", *provenance_ref, "--canonfs-root", canonfs_root.string()});
+  T81_TEST_CHECK(provenance_artifact.exit_code == 0);
+  T81_TEST_CHECK(contains(provenance_artifact.stdout_text,
+                          "\"source_sha3_512\": \"sha3-512:" + raw_model_hash + "\""));
+
   const auto result_artifact =
       run_cli(t81_bin, {"canonfs", "get", *result_ref, "--canonfs-root", canonfs_root.string()});
   const auto repeat_result_artifact = run_cli(
@@ -276,8 +282,8 @@ int main(int argc, char* argv[]) {
   T81_TEST_CHECK(contains(record_artifact.stdout_text,
                           "\"schema\": \"t81.ai.task.classify-fixed.rule-selection-record.v1\""));
   T81_TEST_CHECK(contains(record_artifact.stdout_text, "\"label\": \"POSITIVE\""));
-  T81_TEST_CHECK(contains(record_artifact.stdout_text,
-                          "\"selected_rule_set\": \"positive-default\""));
+  T81_TEST_CHECK(
+      contains(record_artifact.stdout_text, "\"selected_rule_set\": \"positive-default\""));
 
   const auto typed_record_field =
       run_cli(t81_bin, {"artifact", "read-field", *record_ref, "--schema",
@@ -286,7 +292,8 @@ int main(int argc, char* argv[]) {
   T81_TEST_CHECK(typed_record_field.exit_code == 0);
   T81_TEST_CHECK(typed_record_field.stdout_text == "positive-default\n");
 
-  const fs::path rule_set_path_alt = canonfs_root_alt / ".." / "rulesets-alt" / "positive-default.ruleset";
+  const fs::path rule_set_path_alt =
+      canonfs_root_alt / ".." / "rulesets-alt" / "positive-default.ruleset";
   fs::create_directories(rule_set_path_alt.parent_path());
   {
     std::ofstream out(rule_set_path_alt);

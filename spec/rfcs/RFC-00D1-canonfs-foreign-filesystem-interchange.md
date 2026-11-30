@@ -125,7 +125,10 @@ The current v1 candidate contract includes:
   built-in policy profiles act as narrow operation-level admission controls,
   while an explicit policy document may further narrow the admitted operation
   and produce `ok`, `partial`, or `error` without introducing new profile
-  names
+  names. A denied export performs no host materialization: an existing
+  destination file is left unchanged, a fully denied directory export does not
+  create a destination that was absent, and a partial directory export writes
+  only admitted entries while leaving denied existing files unchanged
 
 The current promotion blockers are:
 
@@ -455,7 +458,7 @@ Current seed reasons used by the CLI/core implementation include:
 
 - `missing_source`
 - `unsupported_source_kind`
-- `symlink_not_supported`
+- `symlink_not_supported`. A directory import names the symlink by its lexical path relative to the import root, such as `nested/link.txt`. Symlink support stays deferred.
 - `storage_write_failed`
 - `manifest_write_failed`
 - `provenance_write_failed`
