@@ -705,6 +705,42 @@ int main() {
           return 1;
         }
       }
+
+      const fs::path nested_symlink_dir = root / "nested-symlink-tree";
+      fs::create_directories(nested_symlink_dir / "nested", symlink_ec);
+      if (!expect(!symlink_ec, "nested symlink fixture directory create failed")) return 1;
+      {
+        std::ofstream kept(nested_symlink_dir / "kept.txt", std::ios::binary | std::ios::trunc);
+        kept << "kept-regular-import-payload";
+      }
+      const fs::path nested_link = nested_symlink_dir / "nested" / "link.txt";
+      fs::create_symlink(source, nested_link, symlink_ec);
+      if (!symlink_ec) {
+        const auto nested_symlink_import =
+            t81::canonfs::import_path(nested_symlink_dir, import_options);
+        if (!expect(nested_symlink_import.status == "partial" &&
+                        nested_symlink_import.policy_result == "allowed",
+                    "directory import with a nested symlink should stay partial and "
+                    "policy-allowed")) {
+          return 1;
+        }
+        if (!expect(nested_symlink_import.imported_paths == std::vector<std::string>{"kept.txt"},
+                    "nested symlink must not be recorded as an imported path")) {
+          return 1;
+        }
+        bool saw_nested_symlink = false;
+        for (const auto& issue : nested_symlink_import.errors) {
+          if (issue.reason == "symlink_not_supported" &&
+              issue.message.find("nested/link.txt") != std::string::npos) {
+            saw_nested_symlink = true;
+          }
+        }
+        if (!expect(saw_nested_symlink,
+                    "nested symlink import should report symlink_not_supported for the "
+                    "relative path")) {
+          return 1;
+        }
+      }
     }
 
     t81::canonfs::ExportOptions import_only_export_options;

@@ -1,7 +1,7 @@
 # Architecture documentation index
 
 Status: Active
-Last Updated: 2026-11-26
+Last Updated: 2026-11-29
 
 ## Purpose
 
@@ -36,7 +36,7 @@ specification authority, freeze boundaries, or determinism claim scope.
 - [diagrams/README.md](./diagrams/README.md)
 - [diagnostics/ARCH_ENG_002_DIAGNOSTIC_REPORT.md](./diagnostics/ARCH_ENG_002_DIAGNOSTIC_REPORT.md)
 - [visualization/ARCHITECTURE_VISUALIZATION_REPORT.md](./visualization/ARCHITECTURE_VISUALIZATION_REPORT.md)
-- [adr/](./adr/)
+- [adr/README.md](./adr/README.md) — numbered ADR index (ADR-0001–ADR-0007; ADR-0008 unused on `main`)
 
 ## Active Proposals & Coexistence Architecture (Experimental / Draft)
 

@@ -2,7 +2,7 @@
   "schema_version": "2.0.0",
   "generated_at": "2026-11-29",
   "purpose": "Non-normative operational index; never grants authorization",
-  "selected_view": "2026-11-29-post-v230-h07-closed",
+  "selected_view": "2026-11-29-post-912-intake-handoff",
   "operational_views": {
     "2026-11-02": {
       "view_date": "2026-11-02",
@@ -1738,6 +1738,86 @@
           "next": "Maintain F01 M1-M6 STOP, SCG-08 Gate 2 NO-GO, H01/10A BLOCKED, AXION-AI-001 HD01-HD06 (#789-#791), and T81-AIOPT-001 M2 EXECUTION_BLOCKED holds."
         }
       ]
+    },
+    "2026-11-29-post-912-intake-handoff": {
+      "view_date": "2026-11-29",
+      "freshness": "dated_operational_view",
+      "coverage": {
+        "inventory_scope": "post_912_canonfs_import_denial_and_model_intake_identity",
+        "coverage_state": "local_observation_of_origin_main",
+        "open_pr_count": 3
+      },
+      "repository_observation": {
+        "envelope": {
+          "subject": "t81dev/t81-foundation main branch head after #911 and #912",
+          "observed_at": "2026-11-29T23:39:00Z",
+          "source_revision": {
+            "commit_sha": "8c49c6b867db74aaec6d438cf8817b3070c6a8e0"
+          },
+          "collector": "local_git_inspection",
+          "retained_receipt": "origin/main commit 8c49c6b867db74aaec6d438cf8817b3070c6a8e0"
+        },
+        "name": "t81dev/t81-foundation",
+        "base_branch": "main",
+        "observed_head": "8c49c6b867db74aaec6d438cf8817b3070c6a8e0"
+      },
+      "scientific_observations": [
+        {
+          "envelope": {
+            "subject": "Active research holds remain in force at 8c49c6b8",
+            "observed_at": "2026-11-29T23:39:00Z",
+            "source_revision": {
+              "inherit_from": "repository_observation"
+            },
+            "collector": "local_git_inspection",
+            "retained_receipt": "docs/ROADMAP.md"
+          },
+          "id": "ACTIVE-HOLDS-2026-11-29-post-912",
+          "status": "unchanged",
+          "verification": "source_reported",
+          "claims_boundary": "SCG-08 Gate 2 NO-GO, H01/10A BLOCKED, F01 M1-M6 STOP, AXION-AI-001 HD01-HD06, and T81-AIOPT-001 M2 EXECUTION_BLOCKED remain intact. This index grants no execution authority."
+        }
+      ],
+      "pr_observations": [],
+      "ci_observations": [
+        {
+          "envelope": {
+            "subject": "Push CI on 8c49c6b8",
+            "observed_at": "2026-11-29T19:10:24Z",
+            "source_revision": {
+              "commit_sha": "8c49c6b867db74aaec6d438cf8817b3070c6a8e0"
+            },
+            "collector": "GitHub_Actions_check_runs",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/actions/runs/46299376715"
+          },
+          "suite_name": "T81 Foundation CI",
+          "status": "passing",
+          "known_baseline_failures": []
+        }
+      ],
+      "workstreams": [
+        {
+          "id": "canonfs_rfc00d1_interchange_hardening",
+          "priority": "P0",
+          "state": "active_maintenance_lane",
+          "source": "docs/BUILDABLE_NEXT_STEPS.md",
+          "next": "Keep RFC-00D1 v1 denial-before-materialization. Nested symlink imports report symlink_not_supported without a new profile or format."
+        },
+        {
+          "id": "model_import_repeat_identity",
+          "priority": "P0",
+          "state": "content_identity_is_source_sha3_512",
+          "source": "docs/contracts/MODEL_IMPORT_V1_CONTRACT.md",
+          "next": "Repeat safetensors imports of the same bytes keep provenance.source_sha3_512. model import still does not write CanonFS objects."
+        },
+        {
+          "id": "F01-HOST-BOLQ-v1",
+          "priority": "P0",
+          "state": "NOT ADOPTED; residual risks NOT ACCEPTED; M1-M6 STOP; linux_relock_required=true",
+          "source": "docs/research/proposals/RFC-00D7-F01-BOLQ-MIGRATION/REVIEW_PLAN.md",
+          "next": "Maintain F01 M1-M6 STOP, SCG-08 Gate 2 NO-GO, H01/10A BLOCKED, AXION-AI-001 HD01-HD06 (#789-#791), and T81-AIOPT-001 M2 EXECUTION_BLOCKED holds."
+        }
+      ]
     }
   },
   "historical_snapshots": {
@@ -1826,5 +1906,5 @@
     "performance_measurement": false,
     "production_activation": false
   },
-  "next_gate": "2026-11-29 post-v2.3.0 & H07-closed overlay: main is at 67a23c166 (v2.3.0 tagged at be816e212; #859, #904-#910 merged) with 0 open Dependabot PRs and only the 3 governance-held AXION-AI-001 draft PRs (#789-#791) open. H07 is closed as PARTIALLY SUPPORTED (REGIME-BOUNDED); F01-HOST-BOLQ-v1 is archived under permanent Git tags (M1-M6 STOP); SCG-08 Gate 2 NO-GO, H01/10A BLOCKED, and T81-AIOPT-001 M2 EXECUTION_BLOCKED remain intact alongside frozen TISC v1.9.0 and PUBLIC_API_LOCK.json v2.3.0. This index grants no execution, merge, or protocol-amendment authority."
+  "next_gate": "2026-11-29 post-#912 overlay: main is at 8c49c6b8 (v2.3.0 tagged at be816e212; #911 and #912 merged on top of 67a23c166) with push CI #46299376715 success. Open work remains the 3 governance-held AXION-AI-001 drafts (#789-#791). H07 stays PARTIALLY SUPPORTED (REGIME-BOUNDED). F01 M1-M6 STOP, SCG-08 Gate 2 NO-GO, H01/10A BLOCKED, and T81-AIOPT-001 M2 EXECUTION_BLOCKED remain intact alongside frozen TISC v1.9.0 and PUBLIC_API_LOCK.json v2.3.0. This index grants no execution, merge, or protocol-amendment authority."
 }

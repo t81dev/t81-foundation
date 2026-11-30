@@ -5,8 +5,10 @@ This walkthrough proves T81 Foundation's core deterministic execution, policy-ga
 ## 1. Install `t81`
 
 ```bash
-pip install t81
+pip install 't81>=2.3.1'
 ```
+
+`t81==2.3.0` was published before this module and the bundled CLI existed. That wheel cannot run the command below.
 
 The `t81` wheel (`CPython 3.9–3.14` on Linux `x86_64`/`aarch64`, macOS `arm64`/`x86_64`, and Windows `AMD64`) bundles both the compiled C++23 `_t81` extension and the native `t81` CLI binary (`t81 mcp serve`, `t81 receipt export`).
 

@@ -21,7 +21,27 @@ jobs:
   spec-and-docs:
     name: " lint / spec & docs "
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    env:
+      # Shared by the lychee-action eval and the retry crawl. Keep globs
+      # unquoted here so both passes expand them the same way.
+      LYCHEE_ARGS: >-
+        --verbose --no-progress
+        --max-retries 3 --retry-wait-time 5
+        --max-concurrency 16
+        --root-dir ${{ github.workspace }}
+        --exclude "http://localhost*"
+        --exclude "https://github.com/t81dev/t81-foundation/edit*"
+        --exclude "https://github.com/t81dev/t81-foundation/stargazers"
+        --exclude "https://www.mdpi.com/*"
+        --exclude "https://fossies.org/*"
+        --exclude "https://github.com/ggerganov/*"
+        --exclude "https://www.researchgate.net/*"
+        --exclude "https://medium.com/*"
+        --exclude "https://t81dev.medium.com/*"
+        --exclude "https://www.reddit.com/*"
+        --exclude '^https://deepwiki[.]com/(badge[.]svg|t81dev/t81-foundation)$'
+        .github/**/*.md spec/**/*.md docs/**/*.md README.md CONTRIBUTING.md
 
     steps:
       - name: Checkout repository
@@ -69,6 +89,12 @@ jobs:
             python3 -O tests/python/test_simd_regression.py
           } 2>&1 | tee .github/logs/simd-checker-tests.log
 
+      - name: Test lychee transient-failure classifier
+        shell: bash
+        run: |
+          python3 tests/python/test_lychee_link_check.py
+          python3 tests/python/test_apt_retry.py
+
       - name: Retain SCG-08 validator execution log
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -79,30 +105,38 @@ jobs:
             .github/logs/simd-checker-tests.log
           if-no-files-found: error
 
+      # GitHub blob HTML returns transient HTTP 503s under lychee's default
+      # concurrency of 128. In-request retries stay inside that crawl and still
+      # exhaust. Cap concurrency, then start a new crawl only when every
+      # remaining error is transient. Missing files and other permanent
+      # statuses fail on the first pass.
       - name: Check Markdown links (lychee)
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2
         with:
           lycheeVersion: v0.18.1
-          fail: true
-          args: >-
-            --verbose --no-progress
-            --max-retries 3 --retry-wait-time 5
-            --root-dir ${{ github.workspace }}
-            --exclude "http://localhost*"
-            --exclude "https://github.com/t81dev/t81-foundation/edit*"
-            --exclude "https://github.com/t81dev/t81-foundation/stargazers"
-            --exclude "https://www.mdpi.com/*"
-            --exclude "https://fossies.org/*"
-            --exclude "https://github.com/ggerganov/*"
-            --exclude "https://www.researchgate.net/*"
-            --exclude "https://medium.com/*"
-            --exclude "https://t81dev.medium.com/*"
-            --exclude "https://www.reddit.com/*"
-            --exclude '^https://deepwiki[.]com/(badge[.]svg|t81dev/t81-foundation)$'
-            .github/**/*.md spec/**/*.md docs/**/*.md README.md CONTRIBUTING.md
+          fail: false
+          format: json
+          jobSummary: false
+          checkbox: false
+          args: ${{ env.LYCHEE_ARGS }}
+          output: .github/logs/lychee.json
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         id: lychee
+
+      - name: Fail broken links and retry transient lychee errors
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LYCHEE_EXIT_CODE: ${{ steps.lychee.outputs.exit_code }}
+        run: |
+          set -euo pipefail
+          python3 scripts/ci/lychee_link_check.py \
+            --report .github/logs/lychee.json \
+            --initial-exit-code "$LYCHEE_EXIT_CODE" \
+            --attempts 3 \
+            --sleep-seconds 20 \
+            --lychee-args "$LYCHEE_ARGS"
 
       # These exact URLs return persistent Vercel bot-challenge HTTP 429s.
       # Check them separately: retry first, warn on 429 (availability unverified),
@@ -415,8 +449,7 @@ jobs:
       - name: Install Dependencies
         run: |
           set -eo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends build-essential cmake ninja-build \
+          bash scripts/ci/apt_retry.sh -y --no-install-recommends build-essential cmake ninja-build \
             libgtest-dev libgmock-dev
 
       - name: Configure CMake (bench-enabled)
@@ -458,8 +491,7 @@ jobs:
 
       - name: Install clang-18 and dependencies
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y clang-18 libgtest-dev libgmock-dev
+          bash scripts/ci/apt_retry.sh -y clang-18 libgtest-dev libgmock-dev
 
       - name: Configure (warn-strict preset)
         run: |
@@ -585,8 +617,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           set -eo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends \
+          bash scripts/ci/apt_retry.sh -y --no-install-recommends \
             build-essential cmake ninja-build ccache gcc-14 g++-14 clang-18 libasio-dev \
             libgtest-dev libgmock-dev
 
@@ -1013,8 +1044,7 @@ jobs:
       - name: Install Dependencies
         run: |
           set -eo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends build-essential cmake ninja-build binutils \
+          bash scripts/ci/apt_retry.sh -y --no-install-recommends build-essential cmake ninja-build binutils \
             libgtest-dev libgmock-dev
 
       - name: Build t81 WITHOUT TUI (baseline)
@@ -1228,8 +1258,7 @@ jobs:
       - name: Install Dependencies (Ubuntu)
         run: |
           set -eo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends \
+          bash scripts/ci/apt_retry.sh -y --no-install-recommends \
             cmake ninja-build clang-18 \
             libgtest-dev libgmock-dev
 
@@ -1367,8 +1396,7 @@ jobs:
 
       - name: Install Dependencies
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends build-essential cmake ninja-build jq \
+          bash scripts/ci/apt_retry.sh -y --no-install-recommends build-essential cmake ninja-build jq \
             libgtest-dev libgmock-dev
 
       - name: Configure benchmark build
@@ -1429,8 +1457,7 @@ jobs:
 
       - name: Install Dependencies
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y clang-tidy-18 build-essential cmake ninja-build libasio-dev pybind11-dev \
+          bash scripts/ci/apt_retry.sh -y clang-tidy-18 build-essential cmake ninja-build libasio-dev pybind11-dev \
             libgtest-dev libgmock-dev
 
       - name: Configure CMake
@@ -1486,8 +1513,7 @@ jobs:
 
       - name: Install Dependencies
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y build-essential cmake ninja-build clang-18 \
+          bash scripts/ci/apt_retry.sh -y build-essential cmake ninja-build clang-18 \
             libgtest-dev libgmock-dev
 
       - name: Configure and Build (ASan/UBSan)
@@ -1523,8 +1549,7 @@ jobs:
 
       - name: Install Dependencies
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y build-essential cmake ninja-build clang-18 \
+          bash scripts/ci/apt_retry.sh -y build-essential cmake ninja-build clang-18 \
             libgtest-dev libgmock-dev
 
       - name: Configure and Build
@@ -1553,8 +1578,7 @@ jobs:
 
       - name: Install Dependencies
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y build-essential cmake ninja-build gcc-14 g++-14 \
+          bash scripts/ci/apt_retry.sh -y build-essential cmake ninja-build gcc-14 g++-14 \
             libgtest-dev libgmock-dev
 
       - name: Configure and Build
@@ -1602,8 +1626,7 @@ jobs:
 
       - name: Install Dependencies
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y build-essential cmake ninja-build python3 \
+          bash scripts/ci/apt_retry.sh -y build-essential cmake ninja-build python3 \
             libgtest-dev libgmock-dev
 
       - name: Configure CMake

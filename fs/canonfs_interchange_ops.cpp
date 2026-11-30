@@ -254,9 +254,10 @@ bool collect_import_entries(
     const fs::path path = it->path();
     const fs::path rel = fs::relative(path, input);
     if (is_symlink_path(path)) {
-      errors.push_back(
-          make_issue("symlink_not_supported",
-                     "symlinks are not supported by canonfs import v1: " + rel.generic_string()));
+      const fs::path link_rel = path.lexically_relative(input);
+      errors.push_back(make_issue(
+          "symlink_not_supported",
+          "symlinks are not supported by canonfs import v1: " + link_rel.generic_string()));
       if (it->is_directory()) {
         it.disable_recursion_pending();
       }
