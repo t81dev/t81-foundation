@@ -138,6 +138,7 @@ Task schema/result family:
 - task: `classify_fixed.v1`
 - result artifact schema: `t81.ai.task.classify-fixed.v1`
 - provenance artifact schema: `t81.ai.task.provenance.v1`
+- classify-fixed provenance also records `source_sha3_512`, the same file digest as `model_hash` and as `provenance.source_sha3_512` from `model import`. The task does not write a CanonFS object for the model file.
 
 Downstream record schema:
 

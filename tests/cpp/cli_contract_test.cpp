@@ -862,6 +862,14 @@ int main(int argc, char* argv[]) {
     T81_TEST_CHECK(contains(result.stdout_text,
                             "\"lm_head.weight\": \"known_2d_transpose_for_gguf_safetensors\""));
 
+    const auto raw_diff =
+        run_cli(t81_bin, {"model", "diff", temp_gguf.string(), safetensors_fixture.string(),
+                          "--json"});
+    T81_TEST_CHECK(raw_diff.exit_code == 0);
+    T81_TEST_CHECK(contains(raw_diff.stdout_text, "\"schema\": \"t81.model-diff.v1\""));
+    T81_TEST_CHECK(contains(raw_diff.stdout_text, "\"identical\": false"));
+    T81_TEST_CHECK(!contains(raw_diff.stdout_text, "t81.model-diff-normalized.v1"));
+
     std::error_code ignore_ec;
     fs::remove(temp_gguf, ignore_ec);
   }
@@ -1547,6 +1555,23 @@ int main(int argc, char* argv[]) {
     T81_TEST_CHECK(contains(export_tree_result.stdout_text, "\"target_kind\": \"host-directory\""));
     T81_TEST_CHECK(read_file(export_tree / "alpha.txt") == "alpha");
     T81_TEST_CHECK(read_file(export_tree / "nested" / "beta.txt") == "beta");
+
+    const fs::path symlink_tree = make_temp_path("t81-cli-contract-nested-symlink", "");
+    fs::create_directories(symlink_tree / "nested", ignore_ec);
+    T81_TEST_CHECK(!ignore_ec);
+    {
+      std::ofstream out(symlink_tree / "kept.txt");
+      out << "kept";
+    }
+    std::error_code symlink_ec;
+    fs::create_symlink(import_tree / "alpha.txt", symlink_tree / "nested" / "link.txt", symlink_ec);
+    if (!symlink_ec) {
+      const auto nested_link_result =
+          run_cli(t81_bin, {"canonfs", "import", symlink_tree.string(), "--canonfs-root",
+                            canonfs_root.string(), "--json"});
+      T81_TEST_CHECK(contains(nested_link_result.stdout_text, "nested/link.txt"));
+      T81_TEST_CHECK(contains(nested_link_result.stdout_text, "\"reason\": \"symlink_not_supported\""));
+    }
 
     const fs::path malformed_manifest = make_temp_path("t81-cli-contract-bad-manifest", ".json");
     {
