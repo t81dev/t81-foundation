@@ -1,0 +1,33 @@
+# Commands run for the 2026-11-29 hold packet.
+# Working tree: 8c49c6b867db74aaec6d438cf8817b3070c6a8e0
+# Host: Darwin arm64, macOS 26.5.2 (25F84)
+# Compiler: Homebrew clang version 22.1.1, target arm64-apple-darwin25.5.0
+# Python: 3.14.3
+
+clang++ -std=c++23 -O2 -DNDEBUG -I include -I experiments/scg08_arithmetic_work \
+  experiments/scg08_arithmetic_work/test_exp_scg08_01.cpp \
+  -o /tmp/t81-scg08-gate1-read-2026-11-29
+
+/tmp/t81-scg08-gate1-read-2026-11-29
+# exit 0. stdout retained as transcripts/smoke.stdout
+# sha256 ea8ad046947018720fdca18c70d8a2179bd97d8eb9c6c83a9544d1e28b5dae42
+
+python3 scripts/ci/validate_scg08_gate1_evidence.py \
+  experiments/scg08_arithmetic_work/gate1_evidence_record.json \
+  experiments/scg08_arithmetic_work/evidence_schema.json
+# exit 0. stdout retained as transcripts/schema.stdout
+# sha256 67cbdaecf414683699db9abc1de1ce4383b6655ecee1b6838945a344d6b34c4d
+
+python3 -m venv /tmp/t81-scg08-jsonschema-venv
+/tmp/t81-scg08-jsonschema-venv/bin/pip install -r scripts/ci/scg08-validator-requirements.txt
+# installed jsonschema==4.26.0 into that virtualenv only
+
+/tmp/t81-scg08-jsonschema-venv/bin/python scripts/ci/validate_scg08_gate1_evidence.py --test-negative
+# exit 0. stdout retained as transcripts/schema-negative.stdout
+# sha256 453ea7d1f777b956fe804e9cc28691c240413d0f70d7ae9c538d45699d10ea8a
+# 94 negative cases passed; publication omission and a valid SHA accepted.
+# Draft 7 parity: 61 rejection cases and 2 positive records passed.
+# The validator also printed that Draft 7 accepts integral floats while the stdlib validator rejects every Python float.
+
+# Not run: cmake configure, CTest, the registered rejection subprocesses,
+# a Gate 2 campaign, and any host provisioning or model-binding execution.

@@ -10,13 +10,13 @@
 
 ---
 
-## 60-Second Proof (`v2.3.0`)
+## 60-Second Proof (`v2.3.1`)
 
-Install the Python SDK wheels (`CPython 3.9–3.14` on Linux, macOS, Windows) and run the self-contained **BitNet-2B streaming ingest + governed MCP session + offline Ed25519 receipt verification** proof from any empty directory (no repo clone or compiler required):
+Install the Python SDK wheels (`CPython 3.9–3.14` on Linux, macOS, Windows) and run the self-contained **BitNet-2B streaming ingest + governed MCP session + offline Ed25519 receipt verification** proof from any empty directory (no repo clone or compiler required). The `t81==2.3.0` wheels were published before this proof and do not contain it.
 
 ```bash
 # Quickstart via PyPI (no C++ compiler or repo clone required)
-pip install t81
+pip install 't81>=2.3.1'
 python -m t81.examples.stranger_proof --keep-dir ./t81_proof_out
 
 # Re-verify the exported forensic bundle 100% offline (zero server running)
@@ -221,7 +221,7 @@ The project distinguishes among different maturity classifications across its su
 | **Axion Kernel** | Stable | Fail-closed pre-side-effect policy authorization (`axion_root.apl`) and freestanding AArch64 enclave (`t81 enclave run`, experimental) |
 | **Native C++ MCP & DPE** | Stable (bounded) | 15-tool `RFC-00D8` server (`t81 mcp serve`), `DPE`+`MCP` transactional isolation, KEV/advisory fail-closed gating, `t81==2.3.0` Python M3 SDK |
 | **T81Lang** | Stable | Language frontend and compilation infrastructure targeting TISC |
-| **T81 Core** | Stable | Numerical types, containers, and representation primitives (`PUBLIC_API_LOCK.json` `v2.3.0`) |
+| **T81 Core** | Stable | Numerical types, containers, and representation primitives (`PUBLIC_API_LOCK.json` `v2.3.1`) |
 | **CanonFS & Ed25519 Receipts** | Stable (bounded) | Content-addressed artifacts (`SHA3-512`), `RFC-00D1` interchange, native C++23 Ed25519 `RFC-00D4`/`00D6` receipt DAGs, and offline `t81 receipt export` bundles |
 | **Stratified AI OS (Horizon D)** | Planned / Design Target | Four-plane neural-symbolic architecture ([`AI_OS_STRATIFIED_BLUEPRINT.md`](docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md), `DEC-004`); advisory-only Plane 2 helpers are not currently implemented |
 | **DAIOS** | Concept | Target architecture proposal for deterministic AI operating systems (RFC-00D2) |
