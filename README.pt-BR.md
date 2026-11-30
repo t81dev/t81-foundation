@@ -10,6 +10,8 @@
 
 ---
 
+O resumo vigente e a prova de 60 segundos estão no [README em inglês](README.md) (`v2.3.1`). Esta tradução é anterior a essa seção.
+
 ## O que é o T81?
 
 **A Fundação T81 é uma arquitetura de computação experimental implementada e um programa de pesquisa científica de código aberto que investiga se representações computacionais alternativas — particularmente o ternário balanceado — podem fornecer vantagens mensuráveis sobre sistemas binários convencionais.**
