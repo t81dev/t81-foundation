@@ -864,7 +864,9 @@ int main(int argc, char* argv[]) {
 
     const auto raw_diff = run_cli(
         t81_bin, {"model", "diff", temp_gguf.string(), safetensors_fixture.string(), "--json"});
-    T81_TEST_CHECK(raw_diff.exit_code == 0);
+    // Default diff is representation-sensitive: a GGUF vs safetensors pair is not identical,
+    // and the CLI exits 1 for any non-identical diff.
+    T81_TEST_CHECK(raw_diff.exit_code == 1);
     T81_TEST_CHECK(contains(raw_diff.stdout_text, "\"schema\": \"t81.model-diff.v1\""));
     T81_TEST_CHECK(contains(raw_diff.stdout_text, "\"identical\": false"));
     T81_TEST_CHECK(!contains(raw_diff.stdout_text, "t81.model-diff-normalized.v1"));
