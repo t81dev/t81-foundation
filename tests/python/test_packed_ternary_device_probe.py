@@ -160,7 +160,7 @@ class CpuOracleTests(unittest.TestCase):
         self.assertTrue(any("planner" in item.lower() for item in cpu_oracle.result_failures(report)))
 
     def test_execution_model_constants_match_the_neural_engine_expectation(self) -> None:
-        runner = (PROBE_DIR / "npu_runner.m").read_text()
+        runner = (PROBE_DIR / "npu_runner.m").read_text(encoding="utf-8")
         expectation = cpu_oracle.PLANNER_EXPECTATIONS[2]
         self.assertEqual(npu_coreml.NPU_DIM, expectation["rows"])
         self.assertEqual(expectation["rows"], expectation["cols"])
@@ -228,7 +228,7 @@ class ReportTests(unittest.TestCase):
             self.assertNotIn("Traceback", str(caught_short.exception.code))
 
     def test_stack_report_source_does_not_hardcode_the_m2_host(self) -> None:
-        text = Path(stack_report.__file__).read_text()
+        text = Path(stack_report.__file__).read_text(encoding="utf-8")
         self.assertNotIn("on this M2", text)
 
     def test_stack_report_states_planner_expectations_and_host(self) -> None:
@@ -356,7 +356,7 @@ class ReportTests(unittest.TestCase):
 
 class ReceiptTemplateTests(unittest.TestCase):
     def test_template_keeps_the_probe_boundary(self) -> None:
-        text = RECEIPT.read_text()
+        text = RECEIPT.read_text(encoding="utf-8")
         self.assertIn("Apple M2", text)
         self.assertIn("device probe", text.lower())
         self.assertIn("T81-AIOPT-001 M2", text)
@@ -373,7 +373,7 @@ class ReceiptTemplateTests(unittest.TestCase):
         self.assertNotIn("/workspace", text)
         for path in PROBE_DIR.iterdir():
             if path.suffix in {".py", ".m", ".mm", ".md"}:
-                self.assertNotIn("/workspace", path.read_text(), path.name)
+                self.assertNotIn("/workspace", path.read_text(encoding="utf-8"), path.name)
 
 
 if __name__ == "__main__":
