@@ -3,7 +3,7 @@
 Status: Active (Historical / Non-Normative Archive)  
 Last Updated (UTC): 2026-11-27
 
-Preserves unique research, review, audit, and negative-result Markdown reports extracted from closed historical PRs (`#573`–`#803`) without pulling in stale C++/header/CMake diffs. These records are non-normative and do not alter frozen contracts (`PUBLIC_API_LOCK.json` `v2.2.0`, `TISC v1.9.0` opcodes `0–173`) or active research holds.
+Preserves unique research, review, audit, and negative-result Markdown reports extracted from closed historical PRs (`#573`–`#803`) without pulling in stale C++/header/CMake diffs. These records are non-normative and leave frozen contracts unchanged (`PUBLIC_API_LOCK.json` `v2.3.0`, `TISC v1.9.0` opcodes `0–173`) along with active research holds.
 
 | Source PR | Commit SHA | Original Path | Archived File |
 | :--- | :--- | :--- | :--- |
