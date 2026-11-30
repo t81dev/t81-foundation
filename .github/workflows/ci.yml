@@ -91,7 +91,9 @@ jobs:
 
       - name: Test lychee transient-failure classifier
         shell: bash
-        run: python3 tests/python/test_lychee_link_check.py
+        run: |
+          python3 tests/python/test_lychee_link_check.py
+          python3 tests/python/test_apt_retry.py
 
       - name: Retain SCG-08 validator execution log
         if: always()
@@ -447,8 +449,7 @@ jobs:
       - name: Install Dependencies
         run: |
           set -eo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends build-essential cmake ninja-build \
+          bash scripts/ci/apt_retry.sh -y --no-install-recommends build-essential cmake ninja-build \
             libgtest-dev libgmock-dev
 
       - name: Configure CMake (bench-enabled)
@@ -490,8 +491,7 @@ jobs:
 
       - name: Install clang-18 and dependencies
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y clang-18 libgtest-dev libgmock-dev
+          bash scripts/ci/apt_retry.sh -y clang-18 libgtest-dev libgmock-dev
 
       - name: Configure (warn-strict preset)
         run: |
@@ -617,8 +617,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           set -eo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends \
+          bash scripts/ci/apt_retry.sh -y --no-install-recommends \
             build-essential cmake ninja-build ccache gcc-14 g++-14 clang-18 libasio-dev \
             libgtest-dev libgmock-dev
 
@@ -1045,8 +1044,7 @@ jobs:
       - name: Install Dependencies
         run: |
           set -eo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends build-essential cmake ninja-build binutils \
+          bash scripts/ci/apt_retry.sh -y --no-install-recommends build-essential cmake ninja-build binutils \
             libgtest-dev libgmock-dev
 
       - name: Build t81 WITHOUT TUI (baseline)
@@ -1260,8 +1258,7 @@ jobs:
       - name: Install Dependencies (Ubuntu)
         run: |
           set -eo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends \
+          bash scripts/ci/apt_retry.sh -y --no-install-recommends \
             cmake ninja-build clang-18 \
             libgtest-dev libgmock-dev
 
@@ -1399,8 +1396,7 @@ jobs:
 
       - name: Install Dependencies
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends build-essential cmake ninja-build jq \
+          bash scripts/ci/apt_retry.sh -y --no-install-recommends build-essential cmake ninja-build jq \
             libgtest-dev libgmock-dev
 
       - name: Configure benchmark build
@@ -1461,8 +1457,7 @@ jobs:
 
       - name: Install Dependencies
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y clang-tidy-18 build-essential cmake ninja-build libasio-dev pybind11-dev \
+          bash scripts/ci/apt_retry.sh -y clang-tidy-18 build-essential cmake ninja-build libasio-dev pybind11-dev \
             libgtest-dev libgmock-dev
 
       - name: Configure CMake
@@ -1518,8 +1513,7 @@ jobs:
 
       - name: Install Dependencies
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y build-essential cmake ninja-build clang-18 \
+          bash scripts/ci/apt_retry.sh -y build-essential cmake ninja-build clang-18 \
             libgtest-dev libgmock-dev
 
       - name: Configure and Build (ASan/UBSan)
@@ -1555,8 +1549,7 @@ jobs:
 
       - name: Install Dependencies
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y build-essential cmake ninja-build clang-18 \
+          bash scripts/ci/apt_retry.sh -y build-essential cmake ninja-build clang-18 \
             libgtest-dev libgmock-dev
 
       - name: Configure and Build
@@ -1585,8 +1578,7 @@ jobs:
 
       - name: Install Dependencies
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y build-essential cmake ninja-build gcc-14 g++-14 \
+          bash scripts/ci/apt_retry.sh -y build-essential cmake ninja-build gcc-14 g++-14 \
             libgtest-dev libgmock-dev
 
       - name: Configure and Build
@@ -1634,8 +1626,7 @@ jobs:
 
       - name: Install Dependencies
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y build-essential cmake ninja-build python3 \
+          bash scripts/ci/apt_retry.sh -y build-essential cmake ninja-build python3 \
             libgtest-dev libgmock-dev
 
       - name: Configure CMake
