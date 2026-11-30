@@ -1,6 +1,6 @@
 # T81 Project Boundaries
 
-> **Research Posture Alignment:** Per [`AGENTS.md`](../AGENTS.md) and [`docs/releases/v2.1.0.md`](releases/v2.1.0.md), T81 Foundation is an experimental computing architecture and systems research platform. "Stable Core" denotes strictly verified, fail-closed, deterministic software surfaces—not commercial production readiness, general ternary superiority, or physical ternary hardware advantage.
+> **Research Posture Alignment:** Per [`AGENTS.md`](../AGENTS.md) and [`docs/releases/v2.3.1.md`](releases/v2.3.1.md), T81 Foundation is an experimental computing architecture and systems research platform. "Stable Core" denotes strictly verified, fail-closed, deterministic software surfaces. It is a research-runtime label, separate from commercial production readiness, general ternary superiority, and physical ternary hardware advantage.
 
 ## **Stable Core (Verified / Bounded Surfaces)**
 
@@ -8,20 +8,20 @@
 - **Deterministic VM**: Bit-exact reproducible interpreter execution + Dual-Rail `(P, N)` / `SBDR1T2D` fast paths (DCP Verified for interpreter path)
 - **Axion Policy Engine**: Fail-closed pre-side-effect governance (Stable Bounded, governed non-DCP)
 - **CanonFS**: Immutable content-addressed storage with `RFC-00D1` v1 interchange seed and provenance (Stable Bounded, governed non-DCP)
-- **Native C++ MCP Control Plane**: 15-tool `RFC-00D8` JSON-RPC server with `--root` jail and `tx_begin`/`tx_commit`/`tx_abort` isolation (Stable Bounded)
+- **Native C++ MCP Control Plane**: 15-tool JSON-RPC server with `--root` jail and `tx_begin`/`tx_commit`/`tx_abort` isolation (Stable Bounded). Compact-framing notes live in the draft proposal `docs/research/proposals/RFC-00D8-mcp-compact-envelope.md`; `spec/rfcs/` has no accepted `RFC-00D8` record.
 - **Bounded AI OS-Object Family**: `assess-fixed`, `route-fixed`, `classify-fixed` (Frozen 3-member baseline)
-- **Decision Bundles & Provider Evidence**: Draft `RFC-00D4` bundles and `M1` `ProviderGovernor` (`t81.provider.evidence.v1`, staged under `src/provider/`)
+- **Decision Bundles & Provider Evidence**: Accepted `RFC-00D4` bundles in `spec/rfcs/` (the companion profile [`docs/rfcs/RFC-00D4-agent-receipt-handoff.md`](rfcs/RFC-00D4-agent-receipt-handoff.md) stays a draft profile of that parent) and `M1` `ProviderGovernor` (`t81.provider.evidence.v1`, staged under `src/provider/`)
 
 ### Location:
 - `src/core/`, `src/vm/`, `src/axion/`, `src/isa/`, `vm/`, `kernel/axion/`, `fs/`
 - `tools/cli/core/` (essential CLI and native C++ MCP server)
-- `include/t81/` (locked public APIs: `PUBLIC_API_LOCK.json` `v2.2.0`)
+- `include/t81/` (locked public APIs: `PUBLIC_API_LOCK.json` `v2.3.1`)
 - `tests/cpp/` (core test suite)
 
 ### Status:
-- **432+ configured CTest targets** (100% green post-merge CI on `main@8aa086906`)
+- **432+ configured CTest targets**. A 2026-11-26 note recorded green post-merge CI on `main@8aa086906`. A later note recorded GitHub check-runs on `8c49c6b8`: 40 success, 3 skipped experimental jobs, 0 failure. Observed at `a4df968a` on 2026-11-30, after `#913`. This edit did not re-run those checks.
 - **RFC-00D1 CanonFS interchange**: Stable v1 seed contract (RFC remains draft overall)
-- **TISC ISA v1.9.0**: Frozen specification (`PUBLIC_API_LOCK.json` `v2.2.0`)
+- **TISC ISA v1.9.0**: Frozen specification (`PUBLIC_API_LOCK.json` `v2.3.1`; the `v2.3.1` tag is unpushed, so PyPI still serves `t81==2.3.0`)
 
 ---
 
