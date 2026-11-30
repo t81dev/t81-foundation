@@ -2,7 +2,7 @@
 
 **Engineering Maintenance, Experimental Validation, and Research Priorities**
 
-**Updated:** 2026-11-29. Live `main` observed at `bea04fd6` (`#914`, after `#912`: the `v2.3.0` tag, the outsider proof in source, `H07` closure, the `#910` handoff, the CanonFS import denial/symlink classification, and the `#914` imported-model identity in the receipt handoff). The `v2.3.1` package that puts the proof in the wheel is on PR `#913` (`cursor/hold-reevaluation-records`) and is not on `main` until that PR merges. This refresh does not authorize `SCG-08` Gate 2, close `H01`/10A, adopt `F01`, or redefine `H01–H08`.
+**Updated:** 2026-11-30. Upstream `main` baseline remains `bea04fd6` (`#914`). This consolidated review PR carries the `v2.3.1` package, hold reevaluation, docs/governance hygiene, and packed-ternary device probe. It does not tag or publish a release or authorize any held research lane.
 
 This roadmap connects the engineering maintenance program to T81's active scientific research.
 
@@ -312,7 +312,7 @@ If these cannot be stated clearly, narrow the task before implementation.
 
 Alongside the scientific phases below, engineering execution is structured around T81's demonstrated strength as a **local, deterministic, fail-closed AI-agent control plane and ternary-semantic runtime on binary hosts**:
 
-### Completed / Pinned Baseline (`main@bea04fd6`; `v2.3.1` lock on PR `#913`)
+### Completed / Pinned Baseline (`main@bea04fd6`; `v2.3.1` under consolidated review PR)
 - **Frozen Core (`DCP Verified`):** `TISC v1.9.0-Stable` (`RFC-00D6` accepted), `PUBLIC_API_LOCK.json` `v2.3.1`, `T81VM` interpreter + NEON/AVX2 Dual-Rail `(P, N)` `TMatMul` + `SBDR1T2D` CanonFS caching (`t81_dualrail_sbdr_vm_test`), and `T3_K` / `T81Lang` reproducibility gates.
 - **Bounded Control Plane & Receipts:** Fail-closed `Axion` policy engine (`axion_root.apl`), `CanonFS` (`RFC-00D1` v1 seed), 3-member Bounded AI OS-Object family (`assess-fixed`/`route-fixed`/`classify-fixed`), native C++23 RFC 8032/Wycheproof Ed25519 receipt sealing (`RFC-00D4` accepted, `t81 receipt export`, plus `#908`/`#910` offline + MCP-to-MCP two-agent handoff verification), and 15-tool native C++ MCP + `DPE` transactional control plane (`t81 mcp serve`, `--root` jail, KEV/advisory fail-closed gating, Three-Plane `ERR_PLANE_BYPASS_DENIED`, `23/23` `ai_usability_eval.py` trials, TLA+ `TernaryOSTransactions` / `DpeBatchCommit` / `PlaneTransitionInvariant`).
 - **Provider, Regime & SDK Foundations:** `M1`–`M3` `ProviderGovernor` (`t81.provider.evidence.v1`, `PyProviderGovernor`, the `#905` outsider proof in source; published `t81==2.3.0` wheels omit it, and the `v2.3.1` packaging is unmerged), 2B BitNet chunked streaming + `H06-MEM-04` Apple M2 Metal/CPU regime dispatch, experimental `t81 enclave run`, and `H07` closed (`#906`, `PARTIALLY SUPPORTED (REGIME-BOUNDED)` vs `Wasmtime 51.0.0 + OPA 1.23.0`).
@@ -341,7 +341,7 @@ Architecture blueprint: [`docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md`](arch
 
 ## Near-term execution sequence
 
-Observed 2026-11-29 against `origin/main` at `bea04fd6` (`#914`, after `#912`). The `v2.3.1` wheel packaging is on PR `#913` and is not on `main` until that PR merges. PyPI still serves `t81==2.3.0`. Rows are ordered for the next maintenance slice. Scientific holds stay in force: `SCG-08` Gate 2 remains withheld, `H01`/10A remains blocked, `AXION-AI-001` `HD01–HD06` remain open, and `F01` M1–M6 remain stopped. The same-day packet [2026-11-29-hold-reevaluation](records/audits/2026-11-29-hold-reevaluation/README.md) re-reads those holds and leaves every execution block in place.
+Observed 2026-11-30 against upstream `main` at `bea04fd6`. This consolidated review PR carries `v2.3.1` wheel packaging; PyPI still serves `t81==2.3.0` until a maintainer tags and publishes a release. Holds stay in force.
 
 | Order | Work | Completion condition |
 |---|---|---|

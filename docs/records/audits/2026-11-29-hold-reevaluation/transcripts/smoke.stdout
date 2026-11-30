@@ -1,7 +1,7 @@
 =====================================================================
- SCG-08 Phase 1 Gate 1: Carry Propagation & Arithmetic Work Harness 
- Specification: T81-SCG-08-PHASE1-PROP-001-R3-ADDENDUM-06           
- Parent Charter: SCG08_PHASE0_RESEARCH_CHARTER.md                  
+ SCG-08 Phase 1 Gate 1: Carry Propagation & Arithmetic Work Harness
+ Specification: T81-SCG-08-PHASE1-PROP-001-R3-ADDENDUM-06
+ Parent Charter: SCG08_PHASE0_RESEARCH_CHARTER.md
 =====================================================================
 [SCG-08 GATE 1] Verifying exact accumulator-width tables per Addendum 06...
   Band B=64 bits: OpTrits=41, AddTrits=42 (2 limbs), MulTrits=81 (3 limbs)
@@ -27,7 +27,7 @@
 [SCG-08 GATE 1] Verifying cumulative trial budget accounting...
   Cumulative trials recorded so far: 179 / 1000
 =====================================================================
- [GATE 1 RESULT] ALL SMOKE-TESTS AND VERIFICATIONS PASSED           
+ [GATE 1 RESULT] ALL SMOKE-TESTS AND VERIFICATIONS PASSED
  Cumulative Trials: 179 / 1000 (Budget Respected)
- Gate 2 Status: STRICTLY WITHHELD                                    
+ Gate 2 Status: STRICTLY WITHHELD
 =====================================================================

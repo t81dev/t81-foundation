@@ -1,4 +1,4 @@
-> **Post-`#914` pin & `v2.3.1` packaging (2026-11-29):** `origin/main` is `bea04fd6` (`#914`, after `#912`). The `v2.3.1` package bump that puts the outsider proof in the wheel is on PR `#913` (`cursor/hold-reevaluation-records`) and is not merged. PyPI still serves `t81==2.3.0`. Holds are unchanged.
+> **Consolidated review overlay (2026-11-30):** Upstream `main` is `bea04fd6` (`#914`). This PR carries `v2.3.1` package metadata, the 2026-11-29 hold reevaluation, docs/governance hygiene, and the packed-ternary device probe for review. It does not tag or publish a release. Holds are unchanged.
 
 > **Post-`#912` CanonFS import denial pin (2026-11-29):** `main` was then at `8c49c6b8` (`#911` status reconcile, `#912` import denial reasons and symlink classification). Push CI for that commit completed success (`T81 Foundation CI` `#46299376715`; 40 of 43 checks succeeded, 3 experimental jobs skipped). This note does not authorize `SCG-08` Gate 2, close `H01`/10A, adopt `F01`, or change `TISC v1.9.0` / `PUBLIC_API_LOCK.json` `v2.3.0`. The prior banner's pin `67a23c166` is the parent of `#911`.
 

@@ -15,13 +15,13 @@
 ### Location:
 - `src/core/`, `src/vm/`, `src/axion/`, `src/isa/`, `vm/`, `kernel/axion/`, `fs/`
 - `tools/cli/core/` (essential CLI and native C++ MCP server)
-- `include/t81/` (locked public APIs: `PUBLIC_API_LOCK.json` `v2.3.0`)
+- `include/t81/` (locked public APIs: `PUBLIC_API_LOCK.json` `v2.3.1`)
 - `tests/cpp/` (core test suite)
 
 ### Status:
 - **432+ configured CTest targets**. A 2026-11-26 note recorded green post-merge CI on `main@8aa086906`. Local `main` at the 2026-11-29 hygiene pass is `8c49c6b8`. GitHub check-runs on that commit: 40 success, 3 skipped experimental jobs, 0 failure.
 - **RFC-00D1 CanonFS interchange**: Stable v1 seed contract (RFC remains draft overall)
-- **TISC ISA v1.9.0**: Frozen specification (`PUBLIC_API_LOCK.json` `v2.3.0`)
+- **TISC ISA v1.9.0**: Frozen specification (`PUBLIC_API_LOCK.json` `v2.3.1`)
 
 ---
 
