@@ -158,6 +158,11 @@ The current `model import` surface is intentionally narrow:
 - it reuses the existing model loaders
 - it does not yet write CanonFS manifests or canonical import records
 
+Repeat imports of the same source bytes return the same `provenance.source_sha3_512`.
+That digest is the content identity of the file. A different path with the same
+bytes keeps the digest and changes only path-bearing fields such as `input`
+and `source_path`. Callers that need a CanonFS object ref use `canonfs import`.
+
 If this contract expands, prefer adding fields rather than renaming or
 redefining the stable ones listed here.
 

@@ -1,12 +1,32 @@
-> **Latest operational status (2026-11-13):** Read [T81_RESEARCH_STATUS_2026-11-13.md](T81_RESEARCH_STATUS_2026-11-13.md) first. Supplied Codex reviews accept bounded #779/#780 changes; both remain draft/unmerged. #782 Windows builds and required quality gate now pass at the recorded head; CodeQL and final review remain pending. Five superseded PRs closed without merge; reconcile #778/#779 and preserve dependent work. Older overlays are historical. No scientific gate, release, or merge authority is granted.
+> **Post-`#914` pin & `v2.3.1` packaging (2026-11-29):** `origin/main` is `bea04fd6` (`#914`, after `#912`). The `v2.3.1` package bump that puts the outsider proof in the wheel is on PR `#913` (`cursor/hold-reevaluation-records`) and is not merged. PyPI still serves `t81==2.3.0`. Holds are unchanged.
 
-> **2026-11-12 holding-pattern overlay:** [T81_RESEARCH_STATUS_2026-11-12.md](T81_RESEARCH_STATUS_2026-11-12.md) supersedes older operational next-action guidance. Await independent review of draft PR #780 (BASE-PERF-00 candidate) and draft PR #779 (SCG-08 corrections). No merges, RFC ratification, or Gate 2 authorization implied.
+> **Post-`#912` CanonFS import denial pin (2026-11-29):** `main` was then at `8c49c6b8` (`#911` status reconcile, `#912` import denial reasons and symlink classification). Push CI for that commit completed success (`T81 Foundation CI` `#46299376715`; 40 of 43 checks succeeded, 3 experimental jobs skipped). This note does not authorize `SCG-08` Gate 2, close `H01`/10A, adopt `F01`, or change `TISC v1.9.0` / `PUBLIC_API_LOCK.json` `v2.3.0`. The prior banner's pin `67a23c166` is the parent of `#911`.
 
-> **2026-11-10 operational overlay:** [T81_RESEARCH_STATUS_2026-11-10.md](T81_RESEARCH_STATUS_2026-11-10.md) supersedes prior operational next-action guidance. SCG-08 Phase 0 is merged (#753); #745 was closed unmerged. Phase 1 remains a separately gated contract, and current stacked PRs #747/#748/#750/#751/#752 need baseline and evidence review. Preserve all historical research negatives and bounded qualification claims.
+> **Post-`v2.3.0`, `H07` Closure & `RFC-00D4` Two-Agent Handoff Refresh (2026-11-29):** `main` was then observed at `67a23c166` (`v2.3.0` tagged at `be816e212`) with 100% green push and scheduled CI (`T81 Foundation CI` `#46258100225` `34/34`, `Cross-Platform Determinism Verification`, `CodeQL`, `runtime-contract`, `Format Check`), `0` open Dependabot PRs, and only the 3 governance-held `AXION-AI-001` drafts (`#789`–`#791`) open. Merged since `8aa086906`: Waves 3–5 & Milestones A–C (`#887` M3 Python SDK + `AcceleratorBackend` + 2B BitNet streaming, `#888` `DpeMcpCoordinator` + TLA+ `DpeBatchCommit` + `t81 enclave run`, `#896` Stratified AI OS Blueprint `DEC-004`, `#897` KEV/advisory fail-closed MCP gate + `t81 receipt export`, `#898` Wave 5 BitNet-2B streaming & Apple M2 dispatch receipt, `#899`/`#900`/`#903` architecture/root/state docs reconciliation, `#901` Wycheproof Ed25519 hardening + Three-Plane `ERR_PLANE_BYPASS_DENIED` + TLA+ `PlaneTransitionInvariant`, `#902` 16 archived historical research reports, `#851`/`#853`/`#854`/`#859` RFC index collision check, CI `pipefail`, SCG-08 Gate 1 reproduction record & `-Wclass-memaccess` warning fix), plus post-`v2.3.0` (`#905` `pip install t81` `stranger_proof`, `#906` reproducible `T81 v2.3.0` vs `Wasmtime 51.0.0 + OPA 1.23.0 + OpenSSL 3.6.2` benchmark closing **`H07`** as **`PARTIALLY SUPPORTED (REGIME-BOUNDED)`**, `#907` VM/JIT trace allocation optimization, and `#908`/`#909`/`#910` `RFC-00D4` offline + end-to-end jailed MCP-to-MCP two-agent receipt handoff). [CURRENT_STATE.json](CURRENT_STATE.json) updated to `2026-11-29-post-v230-h07-closed`. All frozen contracts (`TISC v1.9.0`, `PUBLIC_API_LOCK.json` `v2.3.0`) and active research holds (`F01 M1–M6 STOP`, `SCG-08 Gate 2 NO-GO`, `H01`/10A `BLOCKED`, `AXION-AI-001 HD01–HD06`, `T81-AIOPT-001 M2 EXECUTION_BLOCKED`) remain intact.
 
-> **2026-11-09 operational overlay:** [T81_RESEARCH_STATUS_2026-11-09.md](T81_RESEARCH_STATUS_2026-11-09.md) supersedes the 2026-11-08 SCG-06/07 *next-action* wording below. SCG-07 Phase 6 PR #741 is merged; arithmetic F1–F7 are qualified within explicitly bounded contracts and test coverage. Next proposed work is SCG-08 Phase 0 research design only, pending Jules and independent review. Preserve older CPA/ISA/BASE findings and negative experiments.
+> **Post-Waves 0–4 & Phase 3 Sparse-Aware Dispatch Refresh (2026-11-26):** `main` is at `8aa086906` with 100% green post-merge CI (`T81 Foundation CI`, `Cross-Platform Determinism Verification`, `CodeQL`, `runtime-contract`, `Format Check`) and `0` open Dependabot PRs. Merged since 2026-11-24: Waves 0–4 (`#873` H06-MEM-04 regime dispatch + Metal GPU, `#874` M1 `CURRENT_STATE.json`, `#875` docs archive/freshness, `#876` Wave 1 orphan/root hygiene, `#877` Wave 2 `docs/ai-context/history/` + `.cursorrules` dedup, `#878`/`#879` Wave 3 `CMakeLists.txt` modularization `2,322 → 326` lines + CTest `WORKING_DIRECTORY` + `x86_64` `ai_usability_eval.py` fix, `#880` Wave 4 Apple M2 `R3` `metal_min_work_ops=32M` & `R4` 8-worker cap), Workstream A (`#881` `Inference Benchmark` PR-based push flow fixing `GH006`), Workstream B (`#882` Phase 3 `R3`/`R4` `32 MiB` boundary + `metal_min_nonzero_density=0.30` sparse-aware dispatch + `8/8` `test_regime_dispatch` suites; Apple M2 `1024×4096 OUT_OF_CORE B=16` dense ternary `43.8–47.1 GOPS/s` on `R3` Metal vs 75%-sparse `INT8_Sparse128` `83.8 GOPS/s` on `R4` 8-core CPU), and Workstream C Dependabot batch (`#866`, `#868`, `#870`, `#883` atomic `codeql-action/*` `4.39.4` + `.github/dependabot.yml` group, closing `#867`/`#869`/`#871`). [CURRENT_STATE.json](CURRENT_STATE.json) updated to `2026-11-26-waves-0-4-phase3-merged`. Next queued lanes (not started): M2 (persistent MCP receipt ledger) and M3 (Python SDK governed execution). All frozen contracts (`TISC v1.9.0`, `PUBLIC_API_LOCK.json` `v2.2.0`), held PR `#859` (`0b6aca82a`), and active research holds (`F01 M1–M6 STOP`, `SCG-08 Gate 2 NO-GO`, `H01`/10A `BLOCKED`, `AXION-AI-001 HD01–HD06`) remain intact.
 
-> **2026-11-08 operational overlay:** [T81_COMPLETE_STATUS_2026-11-08.md](T81_COMPLETE_STATUS_2026-11-08.md) is the newest verified cross-program handoff. Its SCG-03–06 and PR #732/#733 status supersedes dated 'next action' wording below; preserve CPA/ISA/BASE historical findings. Immediate action is bounded SCG-06 evidence correction and review, not unauthorized arithmetic implementation or benchmarking.
+> **Post-`v2.2.0` M1 Provider Contract Merged & H06-MEM-04 Refresh (2026-11-24):** `main` is at `dd39decbb` (merged `#861` TernaryOS v0.2 MCP tx isolation + `ai_usability_eval.py`, `#862` TLA+ `TernaryOSTransactions` TLC CI `14,227,489` states / `0` errors, `#863` Xeon `L=64` AVX2 metrics, `#864` off-L3 `>480 MiB` DRAM sweep Run `#45328018712`, `#872` `ai_usability_eval.py` `23/23` adversarial trials + L3-vs-DRAM crossover note, and `#865` M1 provider-neutral execution contract [PROVIDER_EXECUTION_CONTRACT_v0.1.md](../research/proposals/PROVIDER_EXECUTION_CONTRACT_v0.1.md), `ProviderGovernor`, `T81VmProvider` + `ControlledProvider`, CanonFS evidence persistence, `AT-01..AT-10`, and schema conformance; `#873` H06-MEM-04 regime dispatch + Apple Metal GPU path is open & re-running CI at `f1f28d219`; `#859` remains open/held at `0b6aca82a`; `#860` closed as superseded). [CURRENT_STATE.json](CURRENT_STATE.json) updated to `2026-11-24-m1-provider-merged`. Next queued lanes (not started): M2 (persistent MCP receipt ledger) and M3 (Python SDK governed execution). All frozen contracts (`TISC v1.9.0`, `PUBLIC_API_LOCK.json` `v2.2.0`) and research holds (`F01 M1–M6 STOP`, `SCG-08 Gate 2 NO-GO`, `H01`/10A `BLOCKED`, `AXION-AI-001 HD01–HD06`) remain intact.
+
+> **Latest `v2.2.0` & Coexistence / TernaryOS v0.2 refresh (2026-11-23):** Read [T81_RESEARCH_STATUS_2026-11-23_V220_POSTMERGE.md](history/T81_RESEARCH_STATUS_2026-11-23_V220_POSTMERGE.md) and [T81_RESEARCH_STATUS_2026-11-23_BY_AI_FOR_AI_COEXISTENCE.md](history/T81_RESEARCH_STATUS_2026-11-23_BY_AI_FOR_AI_COEXISTENCE.md) first. `v2.2.0` (`7aa734ea4`) is live on PyPI (`31` files, CPython `3.9–3.14`) and GitHub Releases (`11` assets); `origin/main` (`b2248e457`) adds `#847`, `#858`, `#857`, `#856`, and `#855` (`#859` queued next). Reconciled with `TERNARYOS_ARCHITECTURE_v0.2.md`, `TERNARYOS_BOOT_TO_RECEIPT_CONTRACT_v0.1.md`, and `TERNARYOS_MULTI_AGENT_CAPABILITY_BUDGET_v0.2.md`: `10` accepted (`+1`) / `16` negative (`-1`) ledger constraints, `R1`/`R2` routing (`k_star_prepacked == 0`), explicit `{-1, 0, +1}` semantics (`0` strictly inert/zero-skip/unmeasured incl. `x86_64` AVX2 until `ubuntu-24.04` JSON is recorded), immutable `axion_root.apl`, `10/10` v0.2 semantics tests, `4/4` real QEMU boot-to-receipt tests, and `19/19` black-box AI-usability trials. All `F01`, `SCG-08` Gate 2, `H01`/10A, and `AXION-AI-001` holds remain intact.
+
+> **Live queue refresh (2026-11-22):** `main` fast-forwarded to `120b8dc90` (`v2.2.0-12-g120b8dc90`, merge of PR #845). [ROADMAP.md](../ROADMAP.md) near-term row 2 (PRs #747, #748, #750) is retired: those PRs were closed unmerged. Next maintenance slice is RFC-00D1 denial-before-materialization for directory export. SCG-08 Gate 2, H01/10A, F01 M1–M6, and `AXION-AI-001` HD01–HD06 remain held. CI on `120b8dc90` had sanitizer and macOS x86_64 GCC builds still running at refresh; the prior `main` red at `c9bc4d75f` was lychee GitHub `503` responses, and lint on `120b8dc90` had already passed.
+
+> **Latest post-`v2.1.0` operational status (2026-11-20):** Read [T81_RESEARCH_STATUS_2026-11-20_MONOLITH_SPLIT.md](history/T81_RESEARCH_STATUS_2026-11-20_MONOLITH_SPLIT.md) first. `main` at `217cc0698` cuts `tools/cli/core/main.cpp` (`11,135 → 4,107` lines into `cmd_*.{hpp,cpp}` + `help_text.{hpp,cpp}`) and `vm/vm.cpp` (`7,762 → 3,133` lines into `vm_support.{hpp,cpp}` + 6 `vm/internal/vm_*_opcodes.inc` groups), exposes `v2.1.0` Python SDK bindings + RFC-00D1 export negative tests (`7/7`), and fixes Windows CI + Intel oneAPI GPG key URL. All `F01`, `SCG-08 Gate 2`, `H01/10A`, and `AXION-AI-001` holds remain intact.
+
+> **Latest `v2.1.0` operational status (2026-11-19):** Read [T81_RESEARCH_STATUS_2026-11-19_V210_CONSOLIDATION.md](history/T81_RESEARCH_STATUS_2026-11-19_V210_CONSOLIDATION.md) first. `v2.1.0` is tagged at `9ddeeccda` (`main` at `f25387cb7`, `PUBLIC_API_LOCK.json` synced to `2.1.0`, 18/18 governance checks passing under `pipefail`, `AI Experiments CI` green). Hardened 15-tool native MCP server, NEON+AVX2 `T81VM` Dual-Rail/`SBDR1T2D` (`t81_dualrail_sbdr_vm_test` in CTest), real-fixture `BF16`/`SBDR1T2D` Safetensors ingest, and preserved negative findings (`INT4×Ternary` 4-plane compute crossover, KV-cache tie collisions, dense VSA, M2/M5 Harley-Seal CSA-3). All `F01`, `SCG-08 Gate 2`, `H01/10A`, and `AXION-AI-001` holds remain intact.
+
+> **Latest operational status (2026-11-19):** Read [T81_RESEARCH_STATUS_2026-11-19_V201_DUALRAIL_FULLSTACK.md](history/T81_RESEARCH_STATUS_2026-11-19_V201_DUALRAIL_FULLSTACK.md) first. `v2.0.1` is tagged at `f3b41b583` (`Python Wheels` 6/6 green); `main` (`16d083136`) adds Dual-Rail SIMD/Metal benchmarks (`89.1 GB/s`, `3.32 TOPS`), `+47%` lexer speedup, `t81.verify_subgraph` in `t81 mcp serve`, and full-stack `CanonFS → Axion → TISC → T81VM → DualRail` integration (`24k×–35k×` VM `TMatMul` speedup), while preserving all negative results and active holds (`F01`, `SCG-08 Gate 2`, `H01/10A`, `AXION-AI-001`).
+
+> **Latest operational status (2026-11-13):** Read [T81_RESEARCH_STATUS_2026-11-13.md](history/T81_RESEARCH_STATUS_2026-11-13.md) first. Supplied Codex reviews accept bounded #779/#780 changes; both remain draft/unmerged. #782 Windows builds and required quality gate now pass at the recorded head; CodeQL and final review remain pending. Five superseded PRs closed without merge; reconcile #778/#779 and preserve dependent work. Older overlays are historical. No scientific gate, release, or merge authority is granted.
+
+> **2026-11-12 holding-pattern overlay:** [T81_RESEARCH_STATUS_2026-11-12.md](history/T81_RESEARCH_STATUS_2026-11-12.md) supersedes older operational next-action guidance. Await independent review of draft PR #780 (BASE-PERF-00 candidate) and draft PR #779 (SCG-08 corrections). No merges, RFC ratification, or Gate 2 authorization implied.
+
+> **2026-11-10 operational overlay:** [T81_RESEARCH_STATUS_2026-11-10.md](history/T81_RESEARCH_STATUS_2026-11-10.md) supersedes prior operational next-action guidance. SCG-08 Phase 0 is merged (#753); #745 was closed unmerged. Phase 1 remains a separately gated contract, and current stacked PRs #747/#748/#750/#751/#752 need baseline and evidence review. Preserve all historical research negatives and bounded qualification claims.
+
+> **2026-11-09 operational overlay:** [T81_RESEARCH_STATUS_2026-11-09.md](history/T81_RESEARCH_STATUS_2026-11-09.md) supersedes the 2026-11-08 SCG-06/07 *next-action* wording below. SCG-07 Phase 6 PR #741 is merged; arithmetic F1–F7 are qualified within explicitly bounded contracts and test coverage. Next proposed work is SCG-08 Phase 0 research design only, pending Jules and independent review. Preserve older CPA/ISA/BASE findings and negative experiments.
+
+> **2026-11-08 operational overlay:** [T81_COMPLETE_STATUS_2026-11-08.md](history/T81_COMPLETE_STATUS_2026-11-08.md) is the newest verified cross-program handoff. Its SCG-03–06 and PR #732/#733 status supersedes dated 'next action' wording below; preserve CPA/ISA/BASE historical findings. Immediate action is bounded SCG-06 evidence correction and review, not unauthorized arithmetic implementation or benchmarking.
 
 # T81 Research Continuity — ACTIVE_RESEARCH_HANDOFF
 
@@ -317,3 +337,73 @@ Draft a **versioned authoritative TISC state-transition RFC** with exact operand
 
 ### Handoff rules
 Do not restart feasibility experiments, silently resolve the spec, claim merged-to-main status from PR #710, overwrite negative research, or confuse verified content hashes with independently replicated execution. Refresh GitHub PR tips and main before any subsequent action.
+
+
+## 2026-11-17 selected-PR reconciliation — PR #824 integrated, operations STOP
+
+Read the [dated reconciliation](history/T81_RESEARCH_STATUS_2026-11-17_PR824.md),
+[new observation receipt](receipts/2026-11-17-pr824-reconciliation.json) and
+[validation record](receipts/2026-11-17-pr824-validation.md). Fresh main is
+`ab15820a2dd8ebcadde0efecf1fbb0d43b57d3f9`; the #824 reviewed plan at
+`f803e15ebcf4896fc70608cb11d69505134e5578` is integrated without byte changes.
+PR #823 at `52604ee1d4b7d90f69b19651a942f68dd5653183` remains a separate
+draft/unmerged morning report, with independent review unverified here.
+User-reported Gemini review and human documentation-only merge authorization
+are attributed as such, not authenticated by hashes or the Codex bot review.
+
+**F01-HOST-BOLQ-v1 NOT ADOPTED; residual risks NOT ACCEPTED; M1–M6 STOP;
+`linux_relock_required=true`.** Operative protocol SHA-256
+`d48aeedc924cf505cab8a7fed316fc84d8f2c259dd502fd1d0a7fe8432f05de3`, legacy
+qualification semantics and original PR #812 UNSUPPORTED finding remain intact.
+M2–M4 require renewed joint review/co-pinning after any component change; M5
+implementation and H0–H5 each need their own applicable authorization; H6
+remains outside M5. Preserve 49,408 suite states, F254/256 and separate
+1 GiB / 921 MiB proposed provisioning storage with no A–F storage transfer.
+All prior observations, research/release holds and no-reset/no-retry rules
+remain historical evidence or applicable constraints. No new scientific result,
+repository-wide inventory or operational GO is recorded. Next: independent
+Gemini review of this documentation-only reconciliation.
+
+---
+
+## 2026-11-18 v2.0.0 Engineering Audit & Horizon Suggestions
+
+Added [V2_0_0_AUDIT_AND_HORIZON_2026-11-18.md](history/V2_0_0_AUDIT_AND_HORIZON_2026-11-18.md)
+(non-normative; pinned to `main` at `b7b1345ed162129133a7948ead7ed52e8fa5fc60`
+on ARM64 macOS). Records:
+- **Release-readiness blockers/gaps:** `t81_cli_stress_test_runner` version-string
+  assertion (`cli_stress_test.cpp:225`), `check_architecture_targets.py` +
+  `ARCHITECTURE.md` `_t81` target drift, `check_architecture_coherence.py` stale
+  `core/vm/` paths, `tools/cli/core/main.cpp:242` license string mismatch
+  (`MIT and GPL-3.0` vs `Apache-2.0`), `experiments/` `-Wc++17-extensions` warnings,
+  `spec/axion-kernel.md` §1.1 AX-M5 note, and `release.yml` `SHA256SUMS`/repro-hash
+  follow-ups.
+- **Horizon proposals (Tier E):** `canonfs fsck --verify-hashes` (closing the
+  observed readability-only `fsck` blind spot), portable SHA3-256 in
+  `Axion::DeterminismDetector`, `T81VM::get_execution_mode()` (`FW-02`),
+  `t81 ai inference run --checkpoint-canonfs`, and the zero-drift exact-rational
+  lab example.
+
+All existing holds (`RFC-00D7-F01` `M1–M6 STOP`, `SCG-08` Gate 2 `NO-GO`,
+`H01`/10A `BLOCKED`, `AXION-AI-001` `HD01–HD06` open, canonical `H01–H08`)
+remain unchanged.
+
+---
+
+## 2026-11-22 live queue refresh and RFC-00D1 materialization denial
+
+```text
+================================================================================
+DATE / SESSION: 2026-11-22 / Refresh main and continue RFC-00D1 policy depth
+REPOSITORIES AND PINNED COMMITS: t81-foundation main fast-forwarded c9bc4d75f..120b8dc90478fb25b82b11138fcc8101b3cffb37 (v2.2.0-12-g120b8dc90)
+QUESTION OR HYPOTHESIS TESTED: Contributor roadmap queue versus live main, then whether directory export honors denial-before-host-materialization.
+EVIDENCE EXAMINED: origin/main after fetch; gh pr list (35 open, 31 draft); CI runs 45084245015 and 45069281955; docs/ROADMAP.md; fs/canonfs_interchange_ops.cpp export_ref manifest branch.
+WHAT WAS REPRODUCED: Local fast-forward. Then `cmake -S . -B build -G Ninja` and `cmake --build build --target canonfs_interchange_test -j8` on macOS ARM64; `./build/canonfs_interchange_test` exited 0. Full platform CI on 120b8dc90 was still in progress at inspection (sanitizers and macos-x86_64 gcc). Prior main CI failure was lychee GitHub 503, with the required quality gate failing as a consequence. Lint on 120b8dc90 had already passed.
+WHAT WAS ONLY REPORTED OR MODELED: Open-PR check rollups and the in-progress CI job board. No Gate 2, H01, or F01 measurement.
+RESULT / NEGATIVE RESULT: Roadmap row naming PRs #747, #748, and #750 was stale; all three are closed unmerged. Directory export created the destination before policy admission. The manifest path now creates that directory only when an admitted entry is about to be written. Holds unchanged.
+KNOWN DEFECTS / CONFOUNDERS: Provenance records may still be written into CanonFS on a denied export. That is an evidence write, not host materialization of the export payload.
+OPEN PRS AND CI STATUS: 35 open. Non-draft: #732 green docs, #666 informational armv9 failure, #664 benchmark plus quality-gate failure, #719 stale red CI. Draft #847 was failing determinism while other jobs ran. PRs #747/#748/#750 closed unmerged.
+NEXT SINGLE ACTION: Keep RFC-00D1 target-side failure coverage narrow. Do not start SCG-08 Gate 2.
+STOPPING CRITERION: Stop if a change adds a profile name, source/target kind, or interchange format, or if it treats a passing CI run as scientific acceptance.
+================================================================================
+```

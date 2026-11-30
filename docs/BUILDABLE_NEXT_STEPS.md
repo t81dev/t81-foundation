@@ -22,10 +22,15 @@ If those answers are unclear, narrow the work before starting it.
 
 ### Now
 
+- RFC-00D1 symlink errors:
+  a directory import names a rejected symlink by its lexical path, such as
+  `nested/link.txt`. Symlink support stays deferred. Do not add a symlink
+  interchange format.
 - RFC-00D1 policy-profile depth:
-  build on the now-documented built-in profile surface by improving policy
-  documents, examples, and any remaining profile-shaped denial clarity without
-  broadening interchange format scope
+  keep built-in profile denial before host materialization. A fully denied
+  directory export must not create its destination, a denied file export must
+  leave existing bytes unchanged, and a partial export writes only admitted
+  entries. Do not add profile names or interchange formats.
 - CI and portability boringness:
   remove concrete toolchain/setup footguns, especially in build, demo, and
   smoke-test paths contributors are likely to try early
@@ -66,6 +71,18 @@ If those answers are unclear, narrow the work before starting it.
   move behavior that currently lives only in CLI glue into reusable core
   modules when it reduces maintainer memory load
 
+### Held
+
+These are not buildable tasks. The
+[2026-11-29 reevaluation](records/audits/2026-11-29-hold-reevaluation/README.md)
+kept each execution block in place:
+
+- `F01` M1–M6 remain STOP. `linux_relock_required=true`.
+- `SCG-08` Gate 2 remains NO-GO. The written criteria are unsigned.
+- `H01` / Investigation 10A remains blocked on matched device data.
+- `AXION-AI-001` HD01–HD06 remain open. Do not treat a draft merge as adoption.
+- `T81-AIOPT-001` M2 execution remains blocked. Candidate C is not authorized.
+
 ### Later
 
 - RFC-00D0 resolver prototype:
@@ -80,12 +97,12 @@ Work these in order unless an active regression or CI failure is blocking the
 repo.
 
 1. Tighten CanonFS import denial reasons and add matching negative tests.
-2. Tighten CanonFS export denial reasons and add matching negative tests.
-3. Add RFC-00D1 CLI contract coverage for failure cases and JSON error shapes.
+2. (DONE — v2.1.0+) Tighten CanonFS export denial reasons and add matching negative tests (`tests/cpp/canonfs_cli_contract_tests.cpp` now covers `ExportSuccessJSONStructure`, `ExportPolicyFailureJSONStructure`, and `ExportInvalidRefJSONStructure` — 7/7 passing).
+3. (DONE — PR `#857`, `156084623`) Expand RFC-00D1 contract coverage for failure cases beyond the original import/export JSON shapes. Directory export defers destination creation until an admitted entry is written, export writes flush explicitly before status emission, and `canonfs_interchange_test` checks `unsafe_target_path` (host-absolute, leading `..`, later `..`), `target_directory_create_failed`, and `target_write_failed` without widening the v1 seed contract.
 4. Keep interchange JSON payloads, schema IDs, and docs aligned.
 5. Add or refresh one golden CanonFS interchange example under `examples/`.
    Current seed example: `examples/storage-and-canonfs/canonfs-interchange/`.
-6. Move reusable interchange behavior out of CLI-only code where practical.
+6. (IN PROGRESS — major split landed) Move reusable behavior out of CLI/VM monoliths (`tools/cli/core/main.cpp` split `-63.1%` into `cmd_*.{hpp,cpp}` + `help_text.{hpp,cpp}`; `vm/vm.cpp` split `-59.6%` into `vm_support.{hpp,cpp}` + 6 `vm/internal/vm_*_opcodes.inc` groups).
 7. Add fail-fast checks for remaining QEMU/EFI toolchain and smoke-path footguns.
 8. Trim the highest-friction contributor-path docs so they stay short and current.
 9. Review workflow overlap and consolidate only where it lowers maintenance cost.
@@ -97,10 +114,11 @@ repo.
     `docs/contracts/MODEL_IMPORT_V1_CONTRACT.md`
     The first practical step should be a `safetensors`-first import/report path,
     not a broad runtime or OS claim.
-    Current next question:
-    decide whether to keep `model diff` representation-sensitive or add a
-    normalization-aware comparison mode for cross-format pairs like
-    `.gguf` versus `safetensors`.
+    Current comparison rule:
+    the default `model diff` stays representation-sensitive. A `.gguf` file
+    and a `.safetensors` file of the same logical tensor stay unequal unless
+    the caller passes the existing `--mode normalized` schema. Do not add
+    another format.
     Current design sketch:
     `docs/explanation/MODEL_DIFF_NORMALIZATION_SKETCH.md`
     Current reviewer walkthrough:

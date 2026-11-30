@@ -22,5 +22,5 @@ fa4692fb17d51d605336669ddac75bb89689360668e3b4baf5d29b3af44edc56  docs/records/d
 cab0e39e6ba8655ac2cd9329169c649c9cffdbeee1ec6a350f51f06392dc3427  docs/records/decisions/2026-11-14-artifact-admission/identities.json
 8a91ff066e21fe9298ef1241611cb1e42759c79b7f21c7fb6b9f7da5ecb57294  docs/records/decisions/2026-11-14-artifact-admission/reviewers.json
 5b74d421a042bd2813b817868f2e6626164351f96089a8018ab024cac393b8be  docs/status/IMPLEMENTATION_MATRIX.md
-01fa86d0eab67a686758670e6198a564c32e1185c51bdb179787d4109b576191  spec/rfcs/RFC-00D6-versioned-tisc-state-transition-contract.md
+6d8533f966be14618315b378a14c8b2a53bd176d6dccb1af3d9b50cac61ef473  spec/rfcs/RFC-00D6-versioned-tisc-state-transition-contract.md
 77ebaed1c9b20db57c36ed8e5da76d7a003fd47523ff3bb8d016b9bc48409af2  spec/tisc/saved-program-container-v1.md

@@ -145,6 +145,12 @@ The current profile surface is about pre-side-effect admission control, not rich
 content policy. In other words:
 
 - profile denial happens before CanonFS import writes or export materialization
+- a denied file export leaves any existing destination bytes unchanged and does
+  not create a missing destination file
+- a directory export that admits nothing does not create the destination
+  directory
+- a partial directory export writes only admitted entries and leaves an existing
+  denied file unchanged
 - JSON result documents still record `policy_result`, `policy_profile`, and a
   structured error with `kind`, `code`, `reason`, and `message`
 - in the current v1 candidate surface, each error object is emitted in stable
@@ -317,6 +323,14 @@ Expected shape:
 - error message explains that the output file could not be opened
 - error code: `canonfs-export-target-open-failed`
 - error reason: `target_open_failed`
+
+A manifest entry is rejected before it is written when its path is absolute or
+any path component is `..`. The export records `unsafe_target_path` and does not
+create the escaped host path. An unsafe-only manifest does not create the
+destination directory. A filename that only contains those characters, such as
+`nested/notes..txt`, stays admitted. Admitted entries in the same manifest still
+materialize inside the destination. The rejection is a target failure, so
+`policy_result` stays `allowed` when policy itself allowed the entry.
 
 ## Notes
 
