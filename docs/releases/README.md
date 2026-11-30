@@ -1,6 +1,6 @@
 # T81 docs/releases
 
-- [Release v2.3.1](./v2.3.1.md)
+- [Release v2.3.1 (unreleased draft; tag not pushed, PyPI still serves 2.3.0)](./v2.3.1.md)
 - [Release v2.3.0](./v2.3.0.md)
 - [Release v2.2.0 (draft)](./v2.2.0.md)
 - [Release v2.1.0](./v2.1.0.md)
