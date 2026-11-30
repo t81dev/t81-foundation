@@ -2,7 +2,7 @@
 
 **Engineering Maintenance, Experimental Validation, and Research Priorities**
 
-**Updated:** 2026-11-29. Live `main` observed at `8c49c6b867db74aaec6d438cf8817b3070c6a8e0` (`v2.3.0` + `#905`–`#912`: Waves 0–5, outsider proof, `H07` closure, VM trace optimization, `RFC-00D4` offline + MCP-to-MCP two-agent handoff, status reconcile, and CanonFS import denial/symlink classification). This refresh updates the AI-Native Deterministic Control Plane baseline and near-term queue below. It does not authorize `SCG-08` Gate 2, close `H01`/10A, adopt `F01`, or redefine `H01–H08`.
+**Updated:** 2026-11-30. Documentation-only audit fixes apply to `main` at `bea04fd61af7d0e651ffb3def207a616c4cbabb1` (`#914`). GitHub check-runs observed on that commit: 39 total; 2 failure (`quality gate / required`, `lint / spec & docs`), 23 skipped, 5 success. Open PRs observed before this replacement: `#913`, `#915`, `#917`, `#918` and drafts `#789`–`#791`; refresh `gh pr list` before relying on counts. `PUBLIC_API_LOCK.json` remains `2.3.0`. Dated snapshots below remain historical. This refresh does not authorize `SCG-08` Gate 2, close `H01`/10A, adopt `F01`, or redefine `H01`–`H08`.
 
 This roadmap connects the engineering maintenance program to T81's active scientific research.
 
@@ -312,7 +312,7 @@ If these cannot be stated clearly, narrow the task before implementation.
 
 Alongside the scientific phases below, engineering execution is structured around T81's demonstrated strength as a **local, deterministic, fail-closed AI-agent control plane and ternary-semantic runtime on binary hosts**:
 
-### Completed / Pinned Baseline (`v2.3.0` → `main@8c49c6b8`)
+### Completed / Pinned Baseline (`v2.3.0` → `main@bea04fd6`)
 - **Frozen Core (`DCP Verified`):** `TISC v1.9.0-Stable` (`RFC-00D6` accepted), `PUBLIC_API_LOCK.json` `v2.3.0`, `T81VM` interpreter + NEON/AVX2 Dual-Rail `(P, N)` `TMatMul` + `SBDR1T2D` CanonFS caching (`t81_dualrail_sbdr_vm_test`), and `T3_K` / `T81Lang` reproducibility gates.
 - **Bounded Control Plane & Receipts:** Fail-closed `Axion` policy engine (`axion_root.apl`), `CanonFS` (`RFC-00D1` v1 seed), 3-member Bounded AI OS-Object family (`assess-fixed`/`route-fixed`/`classify-fixed`), native C++23 RFC 8032/Wycheproof Ed25519 receipt sealing (`RFC-00D4` accepted, `t81 receipt export`, plus `#908`/`#910` offline + MCP-to-MCP two-agent handoff verification), and 15-tool native C++ MCP + `DPE` transactional control plane (`t81 mcp serve`, `--root` jail, KEV/advisory fail-closed gating, Three-Plane `ERR_PLANE_BYPASS_DENIED`, `23/23` `ai_usability_eval.py` trials, TLA+ `TernaryOSTransactions` / `DpeBatchCommit` / `PlaneTransitionInvariant`).
 - **Provider, Regime & SDK Foundations:** `M1`–`M3` `ProviderGovernor` (`t81.provider.evidence.v1`, `PyProviderGovernor`, `t81==2.3.0` wheels + `t81.examples.stranger_proof`), 2B BitNet chunked streaming + `H06-MEM-04` Apple M2 Metal/CPU regime dispatch, experimental `t81 enclave run`, and `H07` closed (`#906`, `PARTIALLY SUPPORTED (REGIME-BOUNDED)` vs `Wasmtime 51.0.0 + OPA 1.23.0`).
@@ -341,16 +341,16 @@ Architecture blueprint: [`docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md`](arch
 
 ## Near-term execution sequence
 
-Observed 2026-11-29 against `main` at `8c49c6b8`. Rows are ordered for the next maintenance slice. Scientific holds stay in force: `SCG-08` Gate 2 remains withheld, `H01`/10A remains blocked, `AXION-AI-001` `HD01–HD06` remain open, and `F01` M1–M6 remain stopped.
+Observed 2026-11-30 against `main` at `bea04fd6`. Rows are ordered for the next maintenance slice. Scientific holds stay in force: `SCG-08` Gate 2 remains withheld, `H01`/10A remains blocked, `AXION-AI-001` `HD01`–`HD06` remain open, and `F01` M1–M6 remain stopped.
 
 | Order | Work | Completion condition |
 |---|---|---|
-| 1 | RFC-00D1 policy-profile depth on the current seed | Denial stays before host materialization. A fully denied directory export does not create its destination, a denied file export preserves existing bytes, and a partial export writes only admitted entries. No new profile names or interchange formats. |
+| 1 | RFC-00D1 policy-profile depth on the current seed | **DONE** in the current baseline: denial stays before host materialization; a fully denied directory export does not create its destination, a denied file export preserves existing bytes, and a partial export writes only admitted entries. No new profile names or interchange formats were added. |
 | 2 | Independent review of SCG-08 Phase 1 Gate 1 harness | Schema validations and smoke tests pass. This review does not authorize Gate 2. |
 | 3 | Record Gate 2 authorization criteria for SCG-08 | A formal maintainer decision exists before any large-scale run. |
 | 4 | Investigate one subsystem-specific ternary effect | One falsifiable bounded result, with the matched control named in advance. |
 | 5 | Revisit physical feasibility where matched evidence becomes available | Supported physical disposition or a documented block. |
-| Ongoing | Runtime, CanonFS, CI, and contributor maintenance | Existing contracts remain reliable. Push CI on `8c49c6b8` (`T81 Foundation CI` `#46299376715`, cross-platform determinism, CodeQL, runtime-contract, and format check) completed success, with 40 of 43 check runs succeeded and 3 experimental jobs skipped. |
+| Ongoing | Runtime, CanonFS, CI, and contributor maintenance | Existing contracts remain reliable. Check-runs on `main@bea04fd6` were not green: 39 total, 2 failure (`quality gate / required`, `lint / spec & docs`), 23 skipped, 5 success. Treat CI as needing maintenance, not as a release gate pass. |
 
 Retired from this queue on 2026-11-22: reconcile PRs #747, #748, and #750. All three were closed unmerged (#747 on 2026-11-13, #748 and #750 on 2026-11-15). Do not reopen them as the next action.
 

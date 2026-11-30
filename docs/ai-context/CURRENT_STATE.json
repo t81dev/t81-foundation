@@ -1,8 +1,8 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-11-29",
+  "generated_at": "2026-11-30",
   "purpose": "Non-normative operational index; never grants authorization",
-  "selected_view": "2026-11-29-post-912-intake-handoff",
+  "selected_view": "2026-11-30-focused-audit-overlay",
   "operational_views": {
     "2026-11-02": {
       "view_date": "2026-11-02",
@@ -1818,6 +1818,74 @@
           "next": "Maintain F01 M1-M6 STOP, SCG-08 Gate 2 NO-GO, H01/10A BLOCKED, AXION-AI-001 HD01-HD06 (#789-#791), and T81-AIOPT-001 M2 EXECUTION_BLOCKED holds."
         }
       ]
+    },
+    "2026-11-30-focused-audit-overlay": {
+      "view_date": "2026-11-30",
+      "freshness": "dated_operational_view",
+      "coverage": {
+        "inventory_scope": "focused_status_and_governance_doc_audit",
+        "coverage_state": "local_observation_of_origin_main",
+        "open_pr_count": 7,
+        "open_pr_scope": "observed before the replacement focused PR; refresh before relying on counts"
+      },
+      "repository_observation": {
+        "envelope": {
+          "subject": "t81dev/t81-foundation main branch base for focused audit fixes",
+          "observed_at": "2026-11-30T00:00:00Z",
+          "source_revision": {
+            "commit_sha": "bea04fd61af7d0e651ffb3def207a616c4cbabb1"
+          },
+          "collector": "local_git_and_github_check_runs",
+          "retained_receipt": "origin/main commit bea04fd61af7d0e651ffb3def207a616c4cbabb1"
+        },
+        "name": "t81dev/t81-foundation",
+        "base_branch": "main",
+        "observed_head": "bea04fd61af7d0e651ffb3def207a616c4cbabb1"
+      },
+      "ci_observations": [
+        {
+          "envelope": {
+            "subject": "GitHub check-run rollup on bea04fd6",
+            "observed_at": "2026-11-30T00:00:00Z",
+            "source_revision": {
+              "commit_sha": "bea04fd61af7d0e651ffb3def207a616c4cbabb1"
+            },
+            "collector": "GitHub_Actions_check_runs",
+            "retained_receipt": "https://api.github.com/repos/t81dev/t81-foundation/commits/bea04fd61af7d0e651ffb3def207a616c4cbabb1/check-runs"
+          },
+          "total_count": 39,
+          "failure_count": 2,
+          "skipped_count": 23,
+          "success_count": 5,
+          "failed_jobs": ["quality gate / required", "lint / spec & docs"],
+          "status": "not_green"
+        }
+      ],
+      "pr_observations": [
+        { "number": 913, "state": "open", "scope": "release/hold records intentionally excluded from focused PR" },
+        { "number": 915, "state": "open", "scope": "research probe intentionally excluded from focused PR" },
+        { "number": 917, "state": "open", "scope": "docs hygiene source cherry-picked without release/research bundling" },
+        { "number": 918, "state": "open", "scope": "superseded broad consolidation" },
+        { "number": 789, "state": "draft", "scope": "AXION-AI-001 governance-held draft" },
+        { "number": 790, "state": "draft", "scope": "AXION-AI-001 governance-held draft" },
+        { "number": 791, "state": "draft", "scope": "AXION-AI-001 governance-held draft" }
+      ],
+      "workstreams": [
+        {
+          "id": "canonfs_rfc00d1_interchange_hardening",
+          "priority": "P0",
+          "state": "v1 maintenance baseline; symlink and policy-profile denial items done",
+          "source": "docs/BUILDABLE_NEXT_STEPS.md",
+          "next": "Keep denial before host materialization and do not widen profiles or formats."
+        },
+        {
+          "id": "F01-HOST-BOLQ-v1",
+          "priority": "P0",
+          "state": "NOT ADOPTED; residual risks NOT ACCEPTED; M1-M6 STOP; linux_relock_required=true",
+          "source": "docs/research/proposals/RFC-00D7-F01-BOLQ-MIGRATION/REVIEW_PLAN.md",
+          "next": "Maintain F01 M1-M6 STOP, SCG-08 Gate 2 NO-GO, H01/10A BLOCKED, AXION-AI-001 HD01-HD06, and T81-AIOPT-001 M2 EXECUTION_BLOCKED holds."
+        }
+      ]
     }
   },
   "historical_snapshots": {
@@ -1906,5 +1974,5 @@
     "performance_measurement": false,
     "production_activation": false
   },
-  "next_gate": "2026-11-29 post-#912 overlay: main is at 8c49c6b8 (v2.3.0 tagged at be816e212; #911 and #912 merged on top of 67a23c166) with push CI #46299376715 success. Open work remains the 3 governance-held AXION-AI-001 drafts (#789-#791). H07 stays PARTIALLY SUPPORTED (REGIME-BOUNDED). F01 M1-M6 STOP, SCG-08 Gate 2 NO-GO, H01/10A BLOCKED, and T81-AIOPT-001 M2 EXECUTION_BLOCKED remain intact alongside frozen TISC v1.9.0 and PUBLIC_API_LOCK.json v2.3.0. This index grants no execution, merge, or protocol-amendment authority."
+  "next_gate": "2026-11-30 focused audit overlay: base main is bea04fd6 (#914). Check-run rollup is 39 total with 2 failures, 23 skipped, and 5 success, so do not claim green CI. PUBLIC_API_LOCK.json stays 2.3.0; release packaging, research probes, merges, tags, publications, and research-hold changes remain out of scope."
 }

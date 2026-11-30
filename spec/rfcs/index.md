@@ -17,6 +17,12 @@ Auxiliary note:
   from a parent contract are treated as auxiliary documents unless explicitly
   promoted into the primary catalog. The catalog below tracks the primary RFC
   record for each RFC id.
+- `docs/rfcs/RFC-00D4-agent-receipt-handoff.md` is a draft companion profile of
+  accepted `spec/rfcs/RFC-00D4-accountable-decision-bundle.md`. It reuses the
+  parent id. The catalog row for `RFC-00D4` is the accepted spec file.
+- `docs/research/proposals/RFC-00D8-mcp-compact-envelope.md` is a draft proposal
+  outside this catalog. Number `00D8` has no `spec/rfcs` record and no catalog
+  row. References to `RFC-00D8` in architecture notes name that proposal.
 
 ## RFC Catalog
 
