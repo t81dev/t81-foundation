@@ -26,4 +26,4 @@ is not a general Program serializer or admission guarantee.
 
 No concrete executable CLI migration flags are documented as existing. No version
 metadata or previous-major lifecycle is changed. Runtime v2.0.0 recommendation / HOLD
-and DM-01–DM-08 remain as previously recorded. See ADR-0007 and its decision package.
+and DM-01–DM-08 remain as previously recorded. See ADR-0008 and its decision package.

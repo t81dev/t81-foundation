@@ -1,4 +1,4 @@
-# ADR-0007: Saved-program admission boundary
+# ADR-0008: Saved-program admission boundary
 
 Status: **Proposed freeze package; maintainer design approval recorded; formal reviews pending**
 Date: 2026-11-14
@@ -6,7 +6,7 @@ Version: 1.0.0 design record (not a runtime version)
 
 ## Purpose and context
 
-Assign the next available sequential ADR number (0001–0006 present on refreshed
+Assign the next available sequential ADR number (0001–0007 present on refreshed
 main) and retain the decision for reviewed proposal
 07968a9a307415bf8a7aa6f04056caa22db01c78. Its predecessor
 ADR-PROPOSED-artifact-admission-boundary.md remains unchanged as history.

@@ -1,4 +1,4 @@
-# Scoped breaking-change request — ADR-0007, DM-09 only
+# Scoped breaking-change request — ADR-0008, DM-09 only
 
 Status: design direction accepted in session; exact package and freeze reviews pending.
 This is the breaking-RFC intake artifact; no unassigned RFC number is fabricated.
@@ -18,7 +18,7 @@ stop and prepare an independent decision.
 
 Affected surfaces: public include/t81 file helpers, all inventoried CLI consumers,
 compiler whole-file emission and canonical serialization/fixture proof lanes.
-Prepared artifacts: ADR-0007; exact container spec; migration guide; registry and
+Prepared artifacts: ADR-0008; exact container spec; migration guide; registry and
 implementation-matrix planned entries; caps/descriptor/build contract; dual-witness
 plan; draft breaking notes and reviewer record. No entry is marked Verified.
 

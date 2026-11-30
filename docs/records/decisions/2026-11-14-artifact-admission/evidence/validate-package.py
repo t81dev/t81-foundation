@@ -52,7 +52,7 @@ for i in range(1,9):
 assert old.split('MAINTAINER AUTHORIZATION RECORD')[1].split('```')[0] == new.split('MAINTAINER AUTHORIZATION RECORD')[1].split('```')[0]
 assert subprocess.run(['git','diff','--quiet',prior,'--','include','isa','vm','tools','tests','cmake','CMakeLists.txt','.github'],check=False).returncode==0
 for f in p.rglob('*.json'):json.loads(f.read_bytes())
-for f in [p/'README.md',Path('docs/architecture/adr/ADR-0007-saved-program-admission-boundary.md')]:
+for f in [p/'README.md',Path('docs/architecture/adr/ADR-0008-saved-program-admission-boundary.md')]:
     for target in re.findall(r'\]\(([^)]+)\)',f.read_text()):
         if '://' not in target and not target.startswith('#'):
             assert (f.parent/target.split('#')[0]).exists(),(str(f),target)

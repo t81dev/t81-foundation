@@ -7,6 +7,6 @@
   "review_response": "pr789-reviews.json",
   "review_response_url": "https://api.github.com/repos/t81dev/t81-foundation/pulls/789/reviews",
   "adr_inventory_url": "https://api.github.com/repos/t81dev/t81-foundation/contents/docs/architecture/adr?ref=main",
-  "adr_numbering_observed": "0001 through 0006; 0007 selected",
+  "adr_numbering_observed": "0001 through 0007; 0008 selected",
   "scope": "read-only metadata observations; no approval inferred"
 }

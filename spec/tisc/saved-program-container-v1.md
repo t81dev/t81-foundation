@@ -2,7 +2,7 @@
 
 Status: **design package for review; no runtime activation; freeze approvals pending**
 Version: 1.0.0 documentation contract
-Decision: ADR-0007; reviewed input 07968a9a307415bf8a7aa6f04056caa22db01c78.
+Decision: ADR-0008; reviewed input 07968a9a307415bf8a7aa6f04056caa22db01c78.
 
 This specifies full saved programs, not the frozen raw13 encoding. It neither
 accepts a new ISA nor changes the meaning of any instruction. The maintainer's
@@ -53,7 +53,7 @@ expectations do not override the envelope's required supported binding.
 
 ## 3. Exact descriptor identity and local authority
 
-Descriptor bytes are the immutable `execution-descriptor.json` in the ADR-0007
+Descriptor bytes are the immutable `execution-descriptor.json` in the ADR-0008
 package: ASCII JSON, recursive ASCII key sort, compact commas/colons, no whitespace
 or terminal LF. Arrays retain their listed order; values are only objects, strings
 and nonnegative decimal integers (no floats). SHA-256 is:

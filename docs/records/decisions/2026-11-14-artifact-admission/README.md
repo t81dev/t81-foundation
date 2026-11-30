@@ -1,14 +1,14 @@
-# ADR-0007 decision-and-freeze package
+# ADR-0008 decision-and-freeze package
 
 Status: **documentation-only draft; design approval recorded; implementation blocked**.
 Input: reviewed revision 07968a9a307415bf8a7aa6f04056caa22db01c78 (#789).
 Assessed main: 9256b6ec57a09e07799ae69a6f7b5467fd6ca4d2. This package is stacked on
-#789's branch, preserving its head and complete prior evidence. ADR-0007 was the
-next available sequential number at the metadata refresh.
+#789's branch, preserving its head and complete prior evidence. ADR-0008 is the
+next available sequential number. ADR-0007 on main is the axion-ai-001 governance broker.
 
 ## Retained decision and exact contract
 
-- [ADR-0007](../../../architecture/adr/ADR-0007-saved-program-admission-boundary.md)
+- [ADR-0008](../../../architecture/adr/ADR-0008-saved-program-admission-boundary.md)
   records scope, alternatives, consequences and prerequisites.
 - [SESSION_APPROVAL.md](SESSION_APPROVAL.md) transcribes actual design authorization
   and the sole-CODEOWNER clarification, without fabricating a signed GitHub approval.

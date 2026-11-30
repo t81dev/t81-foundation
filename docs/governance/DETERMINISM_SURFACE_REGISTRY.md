@@ -198,11 +198,11 @@ Determinism governance DOES mean:
 
 This prevents overclaim drift.
 
-## Planned saved-program admission surface (ADR-0007)
+## Planned saved-program admission surface (ADR-0008)
 
 Design approval recorded for revision 07968a9a; **not implemented or Verified**.
 The exact saved-program-container-v1 draft, descriptor/build binding and resource
-caps are in ADR-0007's decision-and-freeze package. Classification while planned:
+caps are in ADR-0008's decision-and-freeze package. Classification while planned:
 **Experimental**; no DCP promotion, guarantee expansion or downgrade of the existing
 raw/numeric/VM entries. Public loader/default/serialization changes require the
 scoped freeze controls before implementation. New proof lanes are not installed.
