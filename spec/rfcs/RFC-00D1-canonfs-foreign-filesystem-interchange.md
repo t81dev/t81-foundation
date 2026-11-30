@@ -458,7 +458,7 @@ Current seed reasons used by the CLI/core implementation include:
 
 - `missing_source`
 - `unsupported_source_kind`
-- `symlink_not_supported`
+- `symlink_not_supported`. A directory import names the symlink by its lexical path relative to the import root, such as `nested/link.txt`. Symlink support stays deferred.
 - `storage_write_failed`
 - `manifest_write_failed`
 - `provenance_write_failed`
