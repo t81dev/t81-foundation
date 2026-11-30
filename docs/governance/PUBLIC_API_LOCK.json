@@ -1,5 +1,5 @@
 {
-  "version": "2.3.0",
-  "surface_digest_sha256": "9b3eb99da05784c892d311651e356e4c3313a48cc7ea2a30df909fb7819e3514",
+  "version": "2.3.1",
+  "surface_digest_sha256": "3258c72a23445b7d80729d8e2e3cf9b50e3ab6812fb050a12f936284fd9aa888",
   "scope": "include/t81/**/*.hpp"
 }

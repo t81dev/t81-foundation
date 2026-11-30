@@ -22,6 +22,10 @@ If those answers are unclear, narrow the work before starting it.
 
 ### Now
 
+- RFC-00D1 symlink errors:
+  a directory import names a rejected symlink by its lexical path, such as
+  `nested/link.txt`. Symlink support stays deferred. Do not add a symlink
+  interchange format.
 - RFC-00D1 policy-profile depth:
   keep built-in profile denial before host materialization. A fully denied
   directory export must not create its destination, a denied file export must
@@ -67,6 +71,18 @@ If those answers are unclear, narrow the work before starting it.
   move behavior that currently lives only in CLI glue into reusable core
   modules when it reduces maintainer memory load
 
+### Held
+
+These are not buildable tasks. The
+[2026-11-29 reevaluation](records/audits/2026-11-29-hold-reevaluation/README.md)
+kept each execution block in place:
+
+- `F01` M1–M6 remain STOP. `linux_relock_required=true`.
+- `SCG-08` Gate 2 remains NO-GO. The written criteria are unsigned.
+- `H01` / Investigation 10A remains blocked on matched device data.
+- `AXION-AI-001` HD01–HD06 remain open. Do not treat a draft merge as adoption.
+- `T81-AIOPT-001` M2 execution remains blocked. Candidate C is not authorized.
+
 ### Later
 
 - RFC-00D0 resolver prototype:
@@ -98,10 +114,11 @@ repo.
     `docs/contracts/MODEL_IMPORT_V1_CONTRACT.md`
     The first practical step should be a `safetensors`-first import/report path,
     not a broad runtime or OS claim.
-    Current next question:
-    decide whether to keep `model diff` representation-sensitive or add a
-    normalization-aware comparison mode for cross-format pairs like
-    `.gguf` versus `safetensors`.
+    Current comparison rule:
+    the default `model diff` stays representation-sensitive. A `.gguf` file
+    and a `.safetensors` file of the same logical tensor stay unequal unless
+    the caller passes the existing `--mode normalized` schema. Do not add
+    another format.
     Current design sketch:
     `docs/explanation/MODEL_DIFF_NORMALIZATION_SKETCH.md`
     Current reviewer walkthrough:

@@ -30,6 +30,7 @@ Agent B **MUST** reject the handoff (exit non-zero, refuse downstream execution)
 | Invalid or tampered Ed25519 signature / payload | `ERR_RECEIPT_VERIFY_FAILED` |
 | Receipt `policy_sha3_512 != expected_policy_sha3_512` | `ERR_POLICY_DIGEST_MISMATCH` |
 | Artifact file bytes `SHA3-512 != state_c_ref` | `ERR_ARTIFACT_DIGEST_MISMATCH` |
+| Envelope `model_source_sha3_512` is present and the sealed artifact JSON does not carry the same digest | `ERR_MODEL_IDENTITY_MISMATCH` |
 
 ## 3. Handoff Envelope Schema (`t81.agent-handoff-envelope.v1`)
 
@@ -41,11 +42,14 @@ Agent B **MUST** reject the handoff (exit non-zero, refuse downstream execution)
   "expected_policy_sha3_512": "sha3-512:<128-hex>",
   "state_a_ref": "sha3-512:<128-hex>",
   "state_c_ref": "sha3-512:<128-hex>",
+  "model_source_sha3_512": "sha3-512:<128-hex>",
   "receipt_canonfs_ref": "<64-hex>",
   "bundle_dir": "forensic_bundle",
   "artifact_file": "artifact.json"
 }
 ```
+
+`model_source_sha3_512` is optional. When Agent A includes it, the value is the `provenance.source_sha3_512` from `t81 model import --json`, and the committed artifact bytes that hash to `state_c_ref` must contain the same digest. Agent B checks that equality after the receipt seal verifies. Absence of the field keeps older envelopes valid. The field does not change the accepted RFC-00D4 bundle schema.
 
 ## 4. Reference Implementation & Verification
 

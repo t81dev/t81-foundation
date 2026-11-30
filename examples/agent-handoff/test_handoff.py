@@ -77,6 +77,28 @@ class AgentReceiptHandoffTest(unittest.TestCase):
             self.assertFalse(r_pol["ok"], r_pol)
             self.assertEqual(r_pol["code"], "ERR_POLICY_DIGEST_MISMATCH")
 
+            # 5. Sealed artifact must carry the imported model digest.
+            self.assertTrue(ok["model_source_sha3_512"].startswith("sha3-512:"))
+            artifact = json.loads((good_dir / "artifact.json").read_text(encoding="utf-8"))
+            self.assertEqual(artifact["model_source_sha3_512"], ok["model_source_sha3_512"])
+
+            mismatch_dir = root / "model_mismatch"
+            shutil.copytree(good_dir, mismatch_dir)
+            envelope_path = mismatch_dir / "handoff_envelope.json"
+            envelope = json.loads(envelope_path.read_text(encoding="utf-8"))
+            envelope["model_source_sha3_512"] = "sha3-512:" + ("0" * 128)
+            envelope_path.write_text(json.dumps(envelope, indent=2) + "\n", encoding="utf-8")
+            r_model = handoff_demo.agent_b_verify_handoff(
+                mismatch_dir, expected_policy_sha3_512=env["expected_policy_sha3_512"]
+            )
+            self.assertFalse(r_model["ok"], r_model)
+            self.assertEqual(r_model["code"], "ERR_MODEL_IDENTITY_MISMATCH")
+
+            denied = handoff_demo.policy_denial_leaves_prior_bytes()
+            self.assertTrue(denied["ok"], denied)
+            self.assertIsNone(denied["state_c_ref"])
+            self.assertEqual(denied["orphan_count"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

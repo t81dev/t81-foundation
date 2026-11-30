@@ -2,7 +2,7 @@
 
 **Engineering Maintenance, Experimental Validation, and Research Priorities**
 
-**Updated:** 2026-11-29. Live `main` observed at `8c49c6b867db74aaec6d438cf8817b3070c6a8e0` (`#911` status reconcile and `#912` CanonFS import denial reasons, on top of `67a23c166`, which pinned `v2.3.0` plus `#905`–`#910`). GitHub check-runs on `8c49c6b8`: 40 success, 3 skipped experimental jobs, 0 failure. Open pull requests at this observation: drafts `#789`–`#791` and `#913`–`#916`. This refresh updates the live pointer and the AI-Native Deterministic Control Plane baseline below. It does not authorize `SCG-08` Gate 2, close `H01`/10A, adopt `F01`, or redefine `H01–H08`.
+**Updated:** 2026-11-29. Live `main` observed at `a4df968a` (`#913` hold packet and `2.3.1` packaging, after `#914` `bea04fd6` and `#912` `8c49c6b8`). The `v2.3.0` tag, the outsider proof in source, `H07` closure, the `#910` handoff, CanonFS import denial/symlink classification, and the `#914` imported-model identity in the receipt handoff are all on `main`. The `v2.3.1` tag has not been pushed, so PyPI still serves `t81==2.3.0`. This refresh does not authorize `SCG-08` Gate 2, close `H01`/10A, adopt `F01`, or redefine `H01–H08`.
 
 This roadmap connects the engineering maintenance program to T81's active scientific research.
 
@@ -312,10 +312,10 @@ If these cannot be stated clearly, narrow the task before implementation.
 
 Alongside the scientific phases below, engineering execution is structured around T81's demonstrated strength as a **local, deterministic, fail-closed AI-agent control plane and ternary-semantic runtime on binary hosts**:
 
-### Completed / Pinned Baseline (`v2.3.0` → `main@67a23c166`, with `#911` and `#912` after that pin)
-- **Frozen Core (`DCP Verified`):** `TISC v1.9.0-Stable` (`RFC-00D6` accepted), `PUBLIC_API_LOCK.json` `v2.3.0`, `T81VM` interpreter + NEON/AVX2 Dual-Rail `(P, N)` `TMatMul` + `SBDR1T2D` CanonFS caching (`t81_dualrail_sbdr_vm_test`), and `T3_K` / `T81Lang` reproducibility gates.
+### Completed / Pinned Baseline (`main@a4df968a`)
+- **Frozen Core (`DCP Verified`):** `TISC v1.9.0-Stable` (`RFC-00D6` accepted), `PUBLIC_API_LOCK.json` `v2.3.1`, `T81VM` interpreter + NEON/AVX2 Dual-Rail `(P, N)` `TMatMul` + `SBDR1T2D` CanonFS caching (`t81_dualrail_sbdr_vm_test`), and `T3_K` / `T81Lang` reproducibility gates.
 - **Bounded Control Plane & Receipts:** Fail-closed `Axion` policy engine (`axion_root.apl`), `CanonFS` (`RFC-00D1` v1 seed), 3-member Bounded AI OS-Object family (`assess-fixed`/`route-fixed`/`classify-fixed`), native C++23 RFC 8032/Wycheproof Ed25519 receipt sealing (`RFC-00D4` accepted, `t81 receipt export`, plus `#908`/`#910` offline + MCP-to-MCP two-agent handoff verification), and 15-tool native C++ MCP + `DPE` transactional control plane (`t81 mcp serve`, `--root` jail, KEV/advisory fail-closed gating, Three-Plane `ERR_PLANE_BYPASS_DENIED`, `23/23` `ai_usability_eval.py` trials, TLA+ `TernaryOSTransactions` / `DpeBatchCommit` / `PlaneTransitionInvariant`).
-- **Provider, Regime & SDK Foundations:** `M1`–`M3` `ProviderGovernor` (`t81.provider.evidence.v1`, `PyProviderGovernor`, `t81==2.3.0` wheels + `t81.examples.stranger_proof`), 2B BitNet chunked streaming + `H06-MEM-04` Apple M2 Metal/CPU regime dispatch, experimental `t81 enclave run`, and `H07` closed (`#906`, `PARTIALLY SUPPORTED (REGIME-BOUNDED)` vs `Wasmtime 51.0.0 + OPA 1.23.0`).
+- **Provider, Regime & SDK Foundations:** `M1`–`M3` `ProviderGovernor` (`t81.provider.evidence.v1`, `PyProviderGovernor`, the `#905` outsider proof in source; published `t81==2.3.0` wheels omit it, and the `v2.3.1` packaging is unmerged), 2B BitNet chunked streaming + `H06-MEM-04` Apple M2 Metal/CPU regime dispatch, experimental `t81 enclave run`, and `H07` closed (`#906`, `PARTIALLY SUPPORTED (REGIME-BOUNDED)` vs `Wasmtime 51.0.0 + OPA 1.23.0`).
 
 ### Next Bounded Engineering Lanes (Gated by Verification & Maintainer Authorization)
 - **CanonFS Interchange Hardening (`RFC-00D1`):** Policy-profile denial-before-materialization depth and contract promotion review on the existing v1 JSON seed without widening formats.
@@ -341,16 +341,16 @@ Architecture blueprint: [`docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md`](arch
 
 ## Near-term execution sequence
 
-Observed 2026-11-29 against `main` at `67a23c166`. Rows are ordered for the next maintenance slice. Scientific holds stay in force: `SCG-08` Gate 2 remains withheld, `H01`/10A remains blocked, `AXION-AI-001` `HD01–HD06` remain open, and `F01` M1–M6 remain stopped.
+Observed 2026-11-29 against `origin/main` at `bea04fd6` (`#914`, after `#912`). The `v2.3.1` wheel packaging is on PR `#913` and is not on `main` until that PR merges. PyPI still serves `t81==2.3.0`. Rows are ordered for the next maintenance slice. Scientific holds stay in force: `SCG-08` Gate 2 remains withheld, `H01`/10A remains blocked, `AXION-AI-001` `HD01–HD06` remain open, and `F01` M1–M6 remain stopped. The same-day packet [2026-11-29-hold-reevaluation](records/audits/2026-11-29-hold-reevaluation/README.md) re-reads those holds and leaves every execution block in place.
 
 | Order | Work | Completion condition |
 |---|---|---|
 | 1 | RFC-00D1 policy-profile depth on the current seed | Denial stays before host materialization. A fully denied directory export does not create its destination, a denied file export preserves existing bytes, and a partial export writes only admitted entries. No new profile names or interchange formats. |
-| 2 | Independent review of SCG-08 Phase 1 Gate 1 harness | Schema validations and smoke tests pass. This review does not authorize Gate 2. |
-| 3 | Record Gate 2 authorization criteria for SCG-08 | A formal maintainer decision exists before any large-scale run. |
+| 2 | Independent review of SCG-08 Phase 1 Gate 1 harness | Still open. The 2026-11-29 AI-assisted read reran the standalone smoke (`179/1000`, Gate 2 printed withheld) and the schema validator. That read is not the independent review, and it does not authorize Gate 2. |
+| 3 | Record Gate 2 authorization criteria for SCG-08 | Unsigned criteria are in the 2026-11-29 packet. A formal maintainer decision is still required before any large-scale run. |
 | 4 | Investigate one subsystem-specific ternary effect | One falsifiable bounded result, with the matched control named in advance. |
 | 5 | Revisit physical feasibility where matched evidence becomes available | Supported physical disposition or a documented block. |
-| Ongoing | Runtime, CanonFS, CI, and contributor maintenance | Existing contracts remain reliable. Push, nightly, and 2026-11-29 scheduled CI (`#46258100225`, `34/34` jobs) on `924ccd5fd` passed green prior to `#910` squash merge (`67a23c166`, `38/38` PR checks green). |
+| Ongoing | Runtime, CanonFS, CI, and contributor maintenance | Existing contracts remain reliable. Push CI on `8c49c6b8` (`T81 Foundation CI` `#46299376715`, cross-platform determinism, CodeQL, runtime-contract, and format check) completed success, with 40 of 43 check runs succeeded and 3 experimental jobs skipped. |
 
 Retired from this queue on 2026-11-22: reconcile PRs #747, #748, and #750. All three were closed unmerged (#747 on 2026-11-13, #748 and #750 on 2026-11-15). Do not reopen them as the next action.
 
