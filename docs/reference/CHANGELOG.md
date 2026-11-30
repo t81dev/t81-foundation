@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [2.3.1] - 2026-11-29
+
+See full release notes in [`docs/releases/v2.3.1.md`](../releases/v2.3.1.md).
+
+### Fixed
+
+- **Python wheel contents for the 60-second proof (`#905`).** `t81==2.3.0` on PyPI was built before `t81.examples.stranger_proof` and the bundled `t81` CLI. `2.3.1` packages both, so `python -m t81.examples.stranger_proof` runs from the installed wheel. The public C++ headers change only in the version macros.
+
 ## [2.3.0] - 2026-11-27
 
 See full release notes in [`docs/releases/v2.3.0.md`](../releases/v2.3.0.md).
