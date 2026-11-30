@@ -34,6 +34,12 @@ jobs:
       - name: Build
         run: cmake --build build --parallel
 
+      # models/ is gitignored. cli contract tests require the same pinned
+      # Hugging Face source fixture and t81-generated export that ci.yml
+      # provisions before ctest.
+      - name: Provision model fixtures
+        run: bash scripts/ci/provision_model_fixtures.sh --t81-bin build/t81
+
       - name: Test
         run: ctest --test-dir build --output-on-failure --output-junit ctest-results.xml
 

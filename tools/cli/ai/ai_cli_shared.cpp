@@ -1228,15 +1228,19 @@ std::string render_task_provenance_artifact(
     std::string_view task_name, std::string_view result_ref, std::string_view input_hash,
     std::string_view model_hash, std::string_view policy_result, std::string_view policy_hash,
     std::string_view termination_reason, const DecoderStepResult& step,
-    std::string_view selected_piece, std::string_view normalized_input) {
+    std::string_view selected_piece, std::string_view normalized_input,
+    std::string_view source_sha3_512 = {}) {
   std::ostringstream out;
   out << "{\n"
       << "  \"schema\": \"" << kAnswerFixedProvenanceSchema << "\",\n"
       << "  \"task\": \"" << json_escape(task_name) << "\",\n"
       << "  \"result_ref\": \"" << json_escape(result_ref) << "\",\n"
       << "  \"input_hash\": \"" << json_escape(input_hash) << "\",\n"
-      << "  \"model_hash\": \"" << json_escape(model_hash) << "\",\n"
-      << "  \"policy_result\": \"" << json_escape(policy_result) << "\",\n"
+      << "  \"model_hash\": \"" << json_escape(model_hash) << "\",\n";
+  if (!source_sha3_512.empty()) {
+    out << "  \"source_sha3_512\": \"" << json_escape(source_sha3_512) << "\",\n";
+  }
+  out << "  \"policy_result\": \"" << json_escape(policy_result) << "\",\n"
       << "  \"policy_hash\": \"" << json_escape(policy_hash) << "\",\n"
       << "  \"determinism_class\": \"strict_deterministic\",\n"
       << "  \"backend\": \"t81_reference_vm\",\n"
@@ -1455,9 +1459,11 @@ int run_fixed_label_task(const FixedLabelTaskDescriptor& descriptor, const Optio
     return 1;
   }
 
+  const std::string source_sha3_512 =
+      descriptor.cli_name == "classify-fixed" ? model_hash : std::string{};
   const std::string provenance_artifact = render_task_provenance_artifact(
       descriptor.task_name, result_ref, input_hash, model_hash, "allowed", policy_hash,
-      termination_reason, step, selected_piece, normalized_input);
+      termination_reason, step, selected_piece, normalized_input, source_sha3_512);
   std::string provenance_ref;
   if (!write_canonfs_raw_block(canon_root, provenance_artifact, provenance_ref, canon_error)) {
     std::cerr << "error: " << canon_error << "\n";

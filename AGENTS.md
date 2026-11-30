@@ -59,11 +59,11 @@ Do not expand subsystem count casually. Favor finishing existing lanes over star
 
 These areas have enough implementation and test weight to extend carefully:
 
-- CLI/runtime path (including the standalone 15-tool native C++ MCP server `t81 mcp serve` with RFC-00D8 compact framing, `DPE`+`MCP` transactional isolation `tx_begin`/`tx_commit`/`tx_abort` verified by TLA+ `DpeBatchCommit`, immutable `axion_root.apl` protection, KEV/advisory fail-closed gating, `t81 receipt export` offline Ed25519 bundles, `t81 enclave run` experimental headless runner, and `{-1, 0, +1}` black-box evaluation in `examples/research/agent-receipt-sidecar/ai_usability_eval.py`)
+- CLI/runtime path (including the standalone 15-tool native C++ MCP server `t81 mcp serve` with compact framing described in draft proposal RFC-00D8 (`docs/research/proposals/RFC-00D8-mcp-compact-envelope.md`; no accepted `spec/rfcs` record), `DPE`+`MCP` transactional isolation `tx_begin`/`tx_commit`/`tx_abort` verified by TLA+ `DpeBatchCommit`, immutable `axion_root.apl` protection, KEV/advisory fail-closed gating, `t81 receipt export` offline Ed25519 bundles, `t81 enclave run` experimental headless runner, and `{-1, 0, +1}` black-box evaluation in `examples/research/agent-receipt-sidecar/ai_usability_eval.py`)
 - core deterministic VM/data surfaces (including Dual-Rail `(P, N)` `TMatMul`, `SBDR1T2D` CanonFS weight caching, chunked 2B BitNet streaming, and native C++23 Ed25519 `RFC-00D4`/`00D6` receipt sealing under `src/crypto/ed25519_bundle.cpp`)
 - Axion policy concepts
 - CanonFS interchange contracts and schemas
-- Python SDK under `ffi/python/t81/` (`t81==2.2.0` + M3 SDK bindings, packaged via `pyproject.toml`, `CPython 3.9–3.14`)
+- Python SDK under `ffi/python/t81/` (`t81==2.3.1` in `pyproject.toml` + M3 SDK bindings, `CPython 3.9–3.14`; the `v2.3.1` tag is unpushed, so PyPI still serves `t81==2.3.0`)
 - accepted RFC surfaces already referenced by tests, docs, and CI
 
 ## Draft Or Design-Led Areas
