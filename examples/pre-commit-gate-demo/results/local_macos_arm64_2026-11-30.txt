@@ -1,0 +1,53 @@
+# commit: 8c49c6b867db74aaec6d438cf8817b3070c6a8e0
+# host: Darwin 25.5.0 arm64, macOS 26.5.2
+# python: Python 3.14.3
+# t81: T81 Foundation 2.3.0 (build/t81 rebuilt 2026-11-30T20:58:09Z via: cmake --build build --target t81 -j4)
+# openssl: OpenSSL 3.6.2 7 Apr 2026 (Library: OpenSSL 3.6.2 7 Apr 2026)
+
+$ python3 -m unittest examples/pre-commit-gate-demo/test_demo.py -v
+test_act1a_unapproved_digest_denied_before_live_write ... ok
+test_act1b_tisc_gate_denies_allowlisted_bytes ... ok
+test_act2_commit_seals_receipt_and_publishes ... ok
+test_act3_genuine_bundle_passes_all_checks ... ok
+test_act3_one_byte_flip_rejected ... ok
+test_artifact_flip_rejected ... ok
+test_cli_verify_bundle_exit_codes ... ok
+test_forged_vm_receipt_breaks_gate_binding ... ok
+test_missing_signature_fails_closed ... ok
+test_signature_check_fails_independently_of_manifest ... ok
+test_tisc_fixture_verdicts ... ok
+test_vm_receipt_is_deterministic_across_independent_sessions ... ok
+test_wrong_policy_pin_rejected ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.204s
+
+OK
+
+$ python3 examples/pre-commit-gate-demo/drive_demo.py --out build/gate-demo-out
+== Setup ==
+  live target        release_manifest.json  sha3-512 d5a21aaae5e4c571...
+  axion_root.apl     mode 0o444 (immutable policy root)
+  allowlisted digest 9caceb9ab5b16e8c...  (approved candidate)
+  TISC gate program  valid   VERIFIED_OK  prog ffe28c7a11fb3ba0...
+  TISC gate program  invalid REJECT_UNVERIFIED_POLICY  prog 6d8e8c3dd4f194c3...
+  note: bytecode is client-supplied and not pinned by policy (see README)
+== Act 1a: unapproved artifact digest ==
+  tx_commit -> trit=-1 code=ERR_POLICY_HASH_DENIED auto_aborted=True
+  reason: mutated target_path SHA3-512 denied by policy; call t81.tx_abort to restore
+  unsigned deny JSON: True
+  live target sha3-512 d5a21aaae5e4c571...  unchanged=True  orphans=[]
+== Act 1b: allowlisted bytes, TISC subgraph fails ==
+  tx_commit -> trit=-1 code=ERR_VM_VERIFY_FAILED auto_aborted=True
+  reason: TISC subgraph verification failed: REJECT_UNVERIFIED_POLICY
+  unsigned deny JSON: True
+  live target sha3-512 d5a21aaae5e4c571...  unchanged=True  orphans=[]
+== Act 2: both gates pass, atomic publish, sealed receipt ==
+  tx_commit -> trit=1 committed=True repeat_sha3_identical=True
+  live target sha3-512 d5a21aaae5e4c571... -> 9caceb9ab5b16e8c...
+  vm_execution_receipt 2d613ed3ae6eeb32...  commit_receipt 8d4f8a82c3e0df6e...
+  t81 receipt export -> build/gate-demo-out/forensic_bundle
+== Act 3: offline verification (no server, no network) ==
+  verify bundle            -> PASS (VERIFIED; ed25519 via openssl-ed25519)
+  flip 1 byte (receipt_raw.json @ 281) -> FAIL (ERR_MANIFEST_DIGEST_MISMATCH; all=['ERR_MANIFEST_DIGEST_MISMATCH', 'ERR_BUNDLE_RECEIPT_LINK_MISMATCH', 'ERR_RECEIPT_VERIFY_FAILED', 'ERR_GATE_BINDING_MISMATCH'])
+driver_exit=0

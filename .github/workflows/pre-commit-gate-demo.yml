@@ -1,0 +1,117 @@
+name: Pre-Commit Gate Demo (offline verify across architectures)
+
+# Manual-only evidence run for examples/pre-commit-gate-demo/.
+#
+#   produce-arm64   macOS ARM64 runner builds `t81`, runs the demo unit tests and the
+#                   scripted MCP driver, and uploads the offline handoff set
+#                   (forensic_bundle/, artifact/, gate_evidence.json, evidence.json).
+#   verify-x86_64   Linux x86_64 runner downloads ONLY that set and verifies it offline
+#                   (no t81 CLI, no MCP server) using the released `t81` wheel's
+#                   `verify_dag`, then confirms a 1-byte flip is rejected.
+#
+# What this shows: the signed bundle verifies on a different CPU architecture.
+# What it does NOT show: execution equivalence across architectures (the bytecode is
+# not re-run on x86_64) or any property beyond the receipt's signed fields.
+# This workflow is intentionally not triggered by push or pull_request to keep `main`
+# boring; run it with `gh workflow run pre-commit-gate-demo.yml`.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  produce-arm64:
+    name: "produce / macos-arm64"
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+
+      - name: Install dependencies
+        run: brew install cmake ninja
+
+      - name: Configure and build t81 only
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --target t81 --parallel
+
+      - name: Demo unit tests
+        run: python3 -m unittest examples/pre-commit-gate-demo/test_demo.py -v
+
+      - name: Run scripted driver and keep the offline handoff set
+        run: |
+          python3 examples/pre-commit-gate-demo/drive_demo.py --out build/gate-demo-out
+          uname -srm | tee build/gate-demo-out/producer_host.txt
+
+      - name: Upload offline handoff set
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gate-demo-handoff
+          path: |
+            build/gate-demo-out/forensic_bundle
+            build/gate-demo-out/artifact
+            build/gate-demo-out/gate_evidence.json
+            build/gate-demo-out/evidence.json
+            build/gate-demo-out/producer_host.txt
+          retention-days: 30
+
+  verify-x86_64:
+    name: "verify / linux-x86_64 (offline)"
+    needs: produce-arm64
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository (verifier scripts only; no build)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+
+      - name: Download offline handoff set
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: gate-demo-handoff
+          path: handoff
+
+      - name: Record verifier host
+        run: |
+          uname -srm
+          python3 --version
+
+      - name: Install released t81 wheel (provides native Ed25519 verify_dag)
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --quiet t81==2.3.0
+          .venv/bin/python -c "import platform, t81; print(platform.machine(), hasattr(t81, 'verify_dag'))"
+
+      - name: Verify genuine bundle (stranger_proof verifier)
+        run: |
+          .venv/bin/python ffi/python/t81/examples/stranger_proof.py \
+            --verify-bundle handoff/forensic_bundle
+
+      - name: Verify genuine bundle with artifact and gate bindings (demo verifier)
+        run: |
+          .venv/bin/python examples/pre-commit-gate-demo/drive_demo.py \
+            --verify-bundle handoff/forensic_bundle \
+            --artifact handoff/artifact/release_manifest.json \
+            --gate-evidence handoff/gate_evidence.json
+
+      - name: Flip one byte and require rejection
+        run: |
+          cp -r handoff/forensic_bundle handoff/forensic_bundle_tampered
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("handoff/forensic_bundle_tampered/receipt_raw.json")
+          b = bytearray(p.read_bytes())
+          b[len(b) // 2] ^= 0x01
+          p.write_bytes(bytes(b))
+          PY
+          if .venv/bin/python ffi/python/t81/examples/stranger_proof.py \
+               --verify-bundle handoff/forensic_bundle_tampered; then
+            echo "tampered bundle unexpectedly verified"; exit 1
+          fi
+          if .venv/bin/python examples/pre-commit-gate-demo/drive_demo.py \
+               --verify-bundle handoff/forensic_bundle_tampered; then
+            echo "tampered bundle unexpectedly verified (demo verifier)"; exit 1
+          fi
+          echo "tampered bundle rejected by both verifiers"
