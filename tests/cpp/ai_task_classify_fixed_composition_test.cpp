@@ -196,6 +196,12 @@ int main(int argc, char* argv[]) {
   T81_TEST_CHECK(*result_ref == *cross_root_result_ref);
   T81_TEST_CHECK(*provenance_ref == *cross_root_provenance_ref);
 
+  const auto provenance_artifact = run_cli(
+      t81_bin, {"canonfs", "get", *provenance_ref, "--canonfs-root", canonfs_root.string()});
+  T81_TEST_CHECK(provenance_artifact.exit_code == 0);
+  T81_TEST_CHECK(contains(provenance_artifact.stdout_text,
+                          "\"source_sha3_512\": \"sha3-512:" + raw_model_hash + "\""));
+
   const auto result_artifact =
       run_cli(t81_bin, {"canonfs", "get", *result_ref, "--canonfs-root", canonfs_root.string()});
   const auto repeat_result_artifact = run_cli(

@@ -178,6 +178,9 @@ class TwoAgentMcpHandoffE2ETest(unittest.TestCase):
                 t81_bin=t81_bin,
             )
             self.assertTrue(ok["ok"], ok)
+            self.assertTrue(env["model_source_sha3_512"].startswith("sha3-512:"))
+            sealed = json.loads((good_handoff / "artifact.json").read_text(encoding="utf-8"))
+            self.assertEqual(sealed["model_source_sha3_512"], env["model_source_sha3_512"])
             self.assertTrue(ok["downstream_committed"])
             self.assertEqual(ok["code"], "HANDOFF_AND_DOWNSTREAM_COMMITTED")
             self.assertEqual(len(ok["downstream_receipt_ref"]), 64)
