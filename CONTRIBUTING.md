@@ -74,7 +74,7 @@ ______________________________________________________________________
 
 ## 5. Code and Docs Expectations
 
-- Public API (frozen under `docs/governance/PUBLIC_API_LOCK.json` `v2.3.0`): `include/t81/`
+- Public API (frozen under `docs/governance/PUBLIC_API_LOCK.json` `v2.3.1`): `include/t81/`
 - Implementation: `vm/`, `fs/`, `kernel/axion/`, `lang/`, `tools/`, `src/crypto/`, `src/provider/`, and other subsystem directories (see [project structure](PROJECT_STRUCTURE.md)).
 - Tests: `tests/cpp/`
 - Docs: `docs/`

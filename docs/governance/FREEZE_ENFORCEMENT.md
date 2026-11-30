@@ -17,7 +17,7 @@ This document defines the strict enforcement rules for "Frozen" subsystems withi
 The rules below apply to the subsystems in §1. The identifiers recorded for those frozen contracts on this tree are:
 
 *   **TISC ISA:** `v1.9.0` (`spec/tisc-spec.md`, with the versioned state-transition record in accepted `RFC-00D6`).
-*   **Public C++ API lock:** `docs/governance/PUBLIC_API_LOCK.json`, field `version` `2.3.0`, scope `include/t81/**/*.hpp`.
+*   **Public C++ API lock:** `docs/governance/PUBLIC_API_LOCK.json`, field `version` `2.3.1`, scope `include/t81/**/*.hpp`. The `v2.3.1` tag is unpushed; PyPI still serves `t81==2.3.0`.
 
 The phrase "v1.0 release" in §1 is the original discipline statement for the frozen surface. The public API lock version is the SemVer field in `PUBLIC_API_LOCK.json`. Editing this paragraph leaves both the lock file and the ISA contract unchanged. A break still follows §3.
 
