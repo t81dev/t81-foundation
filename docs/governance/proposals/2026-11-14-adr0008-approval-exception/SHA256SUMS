@@ -1,0 +1,14 @@
+5b2aedd715379bec3611fbc536ec185c3a6c46d49d652bdfb49631caea015344  docs/architecture/adr/ADR-PROPOSED-adr0008-review-count-exception.md
+f2906ad02dc0eb3a9c9e5482ecd13d103fb5e859a74bd140836a6bc2594ceaf6  docs/governance/proposals/2026-11-14-adr0008-approval-exception/AUTHORITY_REVIEW.md
+34c49af3b1db5ebc6718890ecc61a53756425ee2c6eddcb18af3378886911a5b  docs/governance/proposals/2026-11-14-adr0008-approval-exception/MAINTAINER_DECISION.md
+3a01e96e3129b668a8bf8c8db660f72c9074d2866a64bc6d34ac5215e9be4c5c  docs/governance/proposals/2026-11-14-adr0008-approval-exception/PROPOSED_AMENDMENT.md
+61bed4f32500fb4c1841185f07ec122e49b5727374ceef29e703a164170a52b8  docs/governance/proposals/2026-11-14-adr0008-approval-exception/README.md
+4dd9d4676c45a8d6abcad2f2f708b6b78ddbfb26f0808bf89b5220fc061910a1  docs/governance/proposals/2026-11-14-adr0008-approval-exception/decision-template.json
+ad609b5d3c5bed30ee85c3e9d24b43d4cbdd88ac2f9da00ad4e9b95bc902ec12  docs/governance/proposals/2026-11-14-adr0008-approval-exception/evidence/connector-access.json
+59333d9a5a23a6674d9f594718c8b1a7bc1f7d2032d7190aff603bbf167d036d  docs/governance/proposals/2026-11-14-adr0008-approval-exception/evidence/github-read-commands.json
+4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945  docs/governance/proposals/2026-11-14-adr0008-approval-exception/evidence/main-effective-rules.json
+5446533d4c44a2badceb905ad0de1398eb734ba727aa1f7ec2792a73832efefa  docs/governance/proposals/2026-11-14-adr0008-approval-exception/evidence/main-protection.json
+4f0fbd7b19d468ed8d633b97f5df61164544f8fe0e46dd6890e588f406b8cf65  docs/governance/proposals/2026-11-14-adr0008-approval-exception/evidence/policy-excerpts.json
+c742522bcf843c2e267f024195d782c0d4920edf67210b45c2c27ab4c0aa68e5  docs/governance/proposals/2026-11-14-adr0008-approval-exception/evidence/policy-sources.json
+37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570  docs/governance/proposals/2026-11-14-adr0008-approval-exception/evidence/pr790-reviews.json
+40ecfa5204b7cd37fc98e99923904dbf18e484bef9c214d55adc1aec570deb05  docs/governance/proposals/2026-11-14-adr0008-approval-exception/evidence/verification.json

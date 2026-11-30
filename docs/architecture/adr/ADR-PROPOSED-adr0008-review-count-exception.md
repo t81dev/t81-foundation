@@ -1,7 +1,7 @@
-# Proposed ADR: narrow review-count amendment for ADR-0007
+# Proposed ADR: narrow review-count amendment for ADR-0008
 
 Status: **Proposed / inactive / no policy change**
-Date: 2026-11-14. Canonical number not assigned; ADR-0007 belongs to the separate
+Date: 2026-11-14. Canonical number not assigned; ADR-0008 belongs to the separate
 artifact-admission package at 781ec9ac8785a8449762f88d83e575fe73171dbd.
 
 ## Context and decision sought
@@ -11,7 +11,7 @@ exceptions. Only @t81dev is identified as CODEOWNER; no second eligible reviewer
 has been established. That does not make a one-maintainer/AI route valid under
 current rules, nor does it prove every eligible reviewer must be a CODEOWNER.
 
-The [proposal package](../../governance/proposals/2026-11-14-adr0007-approval-exception/README.md)
+The [proposal package](../../governance/proposals/2026-11-14-adr0008-approval-exception/README.md)
 separates repository rules, GitHub enforcement and #790's draft association contract.
 It proposes a narrowly scoped amendment with exact-SHA owner acceptance, retained
 technical reviews, adversarial implementation review, Release-active negatives,
@@ -33,7 +33,7 @@ implementation permission, merge/release approval or scientific-gate advancement
 
 ## Authorship and validation
 
-Codex authored ADR-0007's preceding packages and contributed to earlier Windows/
+Codex authored ADR-0008's preceding packages and contributed to earlier Windows/
 capture/#787 work. This is a disclosed self-authored governance proposal, not an
 independent acceptance. Gemini's subsequent review remains pending, not fabricated.
 Source inspection and read-only settings evidence are distinct from unexecuted

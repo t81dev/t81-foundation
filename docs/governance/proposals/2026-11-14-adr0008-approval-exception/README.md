@@ -1,4 +1,4 @@
-# Proposed ADR-0007 approval-count exception — documentation only
+# Proposed ADR-0008 approval-count exception — documentation only
 
 **DRAFT / INACTIVE. Existing two-reviewer requirement remains unsatisfied.**
 This package does not grant a waiver, amend active policy, implement runtime code,
@@ -49,13 +49,13 @@ fallback responses are both retained. No setting was changed or bypass proposed.
 
 ## Evidence and authorship
 
-[Proposed governance ADR](../../../architecture/adr/ADR-PROPOSED-adr0007-review-count-exception.md)
+[Proposed governance ADR](../../../architecture/adr/ADR-PROPOSED-adr0008-review-count-exception.md)
 is descriptive and nonactivating. evidence/ contains immutable source hashes,
 line-accurate excerpts, settings responses/commands, and documentation verification.
 decision-template.json contains only pending/null decision/review/evidence slots.
 It is not an approval record. New implementation tests/platform runs have not occurred.
 
-Codex authored this proposal and the earlier ADR-0007/release packages and has
+Codex authored this proposal and the earlier ADR-0008/release packages and has
 Windows/capture/#787 contributions. It cannot provide independent acceptance of
 its own work. Retain Gemini's actual later review at its reviewed SHA, including
 shared context and author contributions; a separate role/model is not proof of

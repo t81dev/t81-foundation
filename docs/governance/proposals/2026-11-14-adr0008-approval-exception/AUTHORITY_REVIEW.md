@@ -52,7 +52,7 @@ without a validly adopted amendment. Undocumented external authority is not gues
 
 Historical spec annotations authorized by @t81dev are bounded additive corrections,
 not a prospective waiver of review thresholds. DEC-015/C2 concerned a pinned PR775
-CI override; it explicitly was exceptional and is not transferable to ADR-0007.
+CI override; it explicitly was exceptional and is not transferable to ADR-0008.
 No precedent is treated as general authority to weaken current rules.
 
 ## GitHub enforcement observation (read-only, main only)

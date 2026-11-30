@@ -17,7 +17,7 @@ Choose one, in an actual retained maintainer record:
 
 For the third route, actual decision text must explicitly say:
 
-> I approve the proposed ADR-0007-only review-count amendment text at exact
+> I approve the proposed ADR-0008-only review-count amendment text at exact
 > proposal SHA [fill actual SHA], targeting package
 > 781ec9ac8785a8449762f88d83e575fe73171dbd. The amendment authority and valid adoption
 > process are [identify, cite and retain actual ratification]. I acknowledge that

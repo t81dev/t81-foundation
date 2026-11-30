@@ -1,6 +1,6 @@
 {
   "status": "PROPOSAL ONLY / NOT AUTHORIZED / NOT ACTIVE",
-  "target_adr": "ADR-0007",
+  "target_adr": "ADR-0008",
   "target_package_sha": "781ec9ac8785a8449762f88d83e575fe73171dbd",
   "reviewed_design_sha": "07968a9a307415bf8a7aa6f04056caa22db01c78",
   "policy_baseline_sha": "9256b6ec57a09e07799ae69a6f7b5467fd6ca4d2",

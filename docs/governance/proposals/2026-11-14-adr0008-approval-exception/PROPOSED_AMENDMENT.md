@@ -7,7 +7,7 @@ current requirement is marked satisfied. Rejecting this text leaves policy intac
 
 ## Proposed narrow substitution
 
-For ADR-0007's saved-program admission boundary only, an explicitly activated,
+For ADR-0008's saved-program admission boundary only, an explicitly activated,
 exact-target record may substitute the following review path for the requirement
 for two reviewer approvals. This is an admitted exception to the count, **not a
 finding that two eligible approvals occurred**:
