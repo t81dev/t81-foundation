@@ -48,6 +48,8 @@ EXPECTED_TOP_LEVEL = {
     "ffi",
     "fs",
     "include",
+    # GitHub Pages publishes this repository from branch main, path /.
+    "index.html",
     "inference",
     "install.ps1",
     "install.sh",
