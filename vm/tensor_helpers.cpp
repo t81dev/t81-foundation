@@ -1393,6 +1393,16 @@ t81::T729DynamicTensor tensor_unary_sqrt(const t81::T729DynamicTensor& tensor) {
 }
 
 t81::T729DynamicTensor tensor_unary_silu(const t81::T729DynamicTensor& tensor) {
+  if (!tensor.canonical_fixed_authoritative()) {
+    const auto& src = tensor.data();
+    std::vector<float> out(src.size());
+    for (std::size_t i = 0; i < src.size(); ++i) {
+      const float v = src[i];
+      out[i] = v / (1.0f + std::exp(-v));
+    }
+    return t81::T729DynamicTensor::from_host_float_data(tensor.shape(), std::move(out),
+                                                        t81::TensorNumericClass::HostFloat);
+  }
   return t81::ops::silu(tensor);
 }
 
@@ -1981,6 +1991,19 @@ bool tensor_matmul_compatible(const t81::T729DynamicTensor& lhs,
 
 t81::T729DynamicTensor tensor_binary_elementwise(const t81::T729DynamicTensor& lhs,
                                                  const t81::T729DynamicTensor& rhs, bool multiply) {
+  if (!lhs.canonical_fixed_authoritative() && !rhs.canonical_fixed_authoritative() &&
+      lhs.shape() == rhs.shape()) {
+    const auto& a = lhs.data();
+    const auto& b = rhs.data();
+    std::vector<float> out(a.size());
+    if (multiply) {
+      for (std::size_t i = 0; i < a.size(); ++i) out[i] = a[i] * b[i];
+    } else {
+      for (std::size_t i = 0; i < a.size(); ++i) out[i] = a[i] + b[i];
+    }
+    return t81::T729DynamicTensor::from_host_float_data(lhs.shape(), std::move(out),
+                                                        t81::TensorNumericClass::HostFloat);
+  }
   return multiply ? t81::ops::mul(lhs, rhs) : t81::ops::add(lhs, rhs);
 }
 
@@ -2003,6 +2026,29 @@ std::optional<t81::T729DynamicTensor> tensor_contract_dot(const t81::T729Dynamic
 
 t81::T729DynamicTensor tensor_rmsnorm(const t81::T729DynamicTensor& tensor,
                                       const t81::T729DynamicTensor& weights) {
+  if ((!tensor.canonical_fixed_authoritative() || !weights.canonical_fixed_authoritative()) &&
+      tensor_rmsnorm_compatible(tensor, weights)) {
+    const int dim = tensor.shape().back();
+    const auto& x_vals = tensor.data();
+    const auto& w_vals = weights.data();
+    std::vector<float> out = x_vals;
+    constexpr float kEps = 1e-6f;
+    for (std::size_t base = 0; base < out.size(); base += static_cast<std::size_t>(dim)) {
+      float ss = 0.0f;
+      for (int j = 0; j < dim; ++j) {
+        const float v = out[base + static_cast<std::size_t>(j)];
+        ss += v * v;
+      }
+      const float mean_ss = ss / static_cast<float>(dim) + kEps;
+      const float inv = 1.0f / std::sqrt(mean_ss);
+      for (int j = 0; j < dim; ++j) {
+        out[base + static_cast<std::size_t>(j)] =
+            (out[base + static_cast<std::size_t>(j)] * inv) * w_vals[static_cast<std::size_t>(j)];
+      }
+    }
+    return t81::T729DynamicTensor::from_host_float_data(tensor.shape(), std::move(out),
+                                                        t81::TensorNumericClass::HostFloat);
+  }
   return t81::ops::rmsnorm(tensor, weights);
 }
 
@@ -2012,6 +2058,33 @@ bool tensor_rmsnorm_compatible(const t81::T729DynamicTensor& tensor,
 }
 
 t81::T729DynamicTensor tensor_rope(const t81::T729DynamicTensor& tensor, int pos) {
+  if (!tensor.canonical_fixed_authoritative() && tensor_rope_compatible(tensor)) {
+    const int head_dim = tensor.shape().back();
+    if ((head_dim % 2) == 0) {
+      std::vector<float> out = tensor.data();
+      std::vector<float> cos_terms(static_cast<std::size_t>(head_dim / 2));
+      std::vector<float> sin_terms(static_cast<std::size_t>(head_dim / 2));
+      for (int j = 0; j < head_dim; j += 2) {
+        const double exponent = static_cast<double>(j) / static_cast<double>(head_dim);
+        const double freq = 1.0 / std::pow(10000.0, exponent);
+        const double angle = static_cast<double>(pos) * freq;
+        cos_terms[static_cast<std::size_t>(j / 2)] = static_cast<float>(std::cos(angle));
+        sin_terms[static_cast<std::size_t>(j / 2)] = static_cast<float>(std::sin(angle));
+      }
+      for (std::size_t base = 0; base < out.size(); base += static_cast<std::size_t>(head_dim)) {
+        for (int j = 0; j < head_dim; j += 2) {
+          const float fc = cos_terms[static_cast<std::size_t>(j / 2)];
+          const float fs = sin_terms[static_cast<std::size_t>(j / 2)];
+          const float v0 = out[base + static_cast<std::size_t>(j)];
+          const float v1 = out[base + static_cast<std::size_t>(j + 1)];
+          out[base + static_cast<std::size_t>(j)] = v0 * fc - v1 * fs;
+          out[base + static_cast<std::size_t>(j + 1)] = v0 * fs + v1 * fc;
+        }
+      }
+      return t81::T729DynamicTensor::from_host_float_data(tensor.shape(), std::move(out),
+                                                          t81::TensorNumericClass::HostFloat);
+    }
+  }
   return t81::ops::rope(tensor, pos);
 }
 
@@ -2214,6 +2287,15 @@ std::expected<t81::T729DynamicTensor, t81::vm::Trap> tensor_embed_checked(
     return std::expected<t81::T729DynamicTensor, t81::vm::Trap>(t81::unexpect,
                                                                 t81::vm::Trap::BoundsFault);
   }
+  if (!table.canonical_fixed_authoritative()) {
+    const int dim = table.shape()[1];
+    const std::size_t base = static_cast<std::size_t>(index) * static_cast<std::size_t>(dim);
+    const auto& raw = table.data();
+    std::vector<float> out(raw.begin() + base, raw.begin() + base + static_cast<std::size_t>(dim));
+    const auto res_class =
+        table.strict_core_eligible() ? table.numeric_class() : t81::TensorNumericClass::HostFloat;
+    return t81::T729DynamicTensor::from_host_float_data({dim}, std::move(out), res_class);
+  }
   try {
     return t81::ops::embed(table, index);
   } catch (const std::out_of_range&) {
@@ -2245,6 +2327,27 @@ std::expected<t81::T729DynamicTensor, t81::vm::Trap> tensor_gather_checked(
     return std::expected<t81::T729DynamicTensor, t81::vm::Trap>(t81::unexpect,
                                                                 t81::vm::Trap::BoundsFault);
   }
+  if (!src.canonical_fixed_authoritative()) {
+    const int rows = src.shape()[0];
+    const int cols = src.shape()[1];
+    const auto& raw = src.data();
+    const auto res_class =
+        src.strict_core_eligible() ? src.numeric_class() : t81::TensorNumericClass::HostFloat;
+    if (axis == 0) {
+      const std::size_t base = static_cast<std::size_t>(index) * static_cast<std::size_t>(cols);
+      std::vector<float> out(raw.begin() + base,
+                             raw.begin() + base + static_cast<std::size_t>(cols));
+      return t81::T729DynamicTensor::from_host_float_data({cols}, std::move(out), res_class);
+    } else {
+      std::vector<float> out(static_cast<std::size_t>(rows));
+      for (int r = 0; r < rows; ++r) {
+        out[static_cast<std::size_t>(r)] =
+            raw[static_cast<std::size_t>(r) * static_cast<std::size_t>(cols) +
+                static_cast<std::size_t>(index)];
+      }
+      return t81::T729DynamicTensor::from_host_float_data({rows}, std::move(out), res_class);
+    }
+  }
   try {
     return t81::ops::gather(src, index, axis);
   } catch (const std::out_of_range&) {
@@ -2262,6 +2365,25 @@ std::expected<t81::T729DynamicTensor, t81::vm::Trap> tensor_scatter_checked(
   if (!t81::tensor_contracts::scatter_compatible(dst, index, axis, src)) {
     return std::expected<t81::T729DynamicTensor, t81::vm::Trap>(t81::unexpect,
                                                                 t81::vm::Trap::BoundsFault);
+  }
+  if (!dst.canonical_fixed_authoritative() && !src.canonical_fixed_authoritative()) {
+    const int rows = dst.shape()[0];
+    const int cols = dst.shape()[1];
+    std::vector<float> out = dst.data();
+    const auto& svals = src.data();
+    if (axis == 0) {
+      const std::size_t base = static_cast<std::size_t>(index) * static_cast<std::size_t>(cols);
+      for (int i = 0; i < cols; ++i) {
+        out[base + static_cast<std::size_t>(i)] += svals[static_cast<std::size_t>(i)];
+      }
+    } else {
+      for (int r = 0; r < rows; ++r) {
+        out[static_cast<std::size_t>(r) * static_cast<std::size_t>(cols) +
+            static_cast<std::size_t>(index)] += svals[static_cast<std::size_t>(r)];
+      }
+    }
+    return t81::T729DynamicTensor::from_host_float_data({rows, cols}, std::move(out),
+                                                        dst.numeric_class());
   }
   try {
     return t81::ops::scatter_add(dst, index, src, axis);

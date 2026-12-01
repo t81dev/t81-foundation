@@ -798,7 +798,26 @@
             break;
           }
           try {
-            auto result = t81::ops::tquant(*src_t, threshold);
+            t81::T729DynamicTensor result;
+            if (!src_t->canonical_fixed_authoritative()) {
+              if (threshold < 0.0f) {
+                throw std::invalid_argument("tquant: threshold must be >= 0");
+              }
+              std::vector<float> vals = src_t->data();
+              for (auto& v : vals) {
+                if (v > threshold) {
+                  v = 1.0f;
+                } else if (v < -threshold) {
+                  v = -1.0f;
+                } else {
+                  v = 0.0f;
+                }
+              }
+              result = t81::T729DynamicTensor::from_host_float_data(
+                  src_t->shape(), std::move(vals), t81::TensorNumericClass::ExactTrit);
+            } else {
+              result = t81::ops::tquant(*src_t, threshold);
+            }
             t81::axion::Verdict verdict{t81::axion::VerdictKind::Allow,
                                         "TQUANT ternary quantization (RFC-0034)"};
             record_axion_event(insn.opcode, static_cast<int32_t>(insn.b), ctx.registers[insn.b],
@@ -883,7 +902,66 @@
             break;
           }
           try {
-            auto result = t81::ops::tattn(*q_t, *k_t, *v_t);
+            t81::T729DynamicTensor result;
+            if (!q_t->canonical_fixed_authoritative() || !k_t->canonical_fixed_authoritative() ||
+                !v_t->canonical_fixed_authoritative()) {
+              const auto& qsh = q_t->shape();
+              const auto& ksh = k_t->shape();
+              const auto& vsh = v_t->shape();
+              if (qsh.size() != 2 || ksh.size() != 2 || vsh.size() != 2 ||
+                  qsh[1] != ksh[1] || ksh[0] != vsh[0]) {
+                throw std::invalid_argument("tattn: invalid shapes");
+              }
+              const int seq_q = qsh[0];
+              const int head_q = qsh[1];
+              const int seq_k = ksh[0];
+              const int head_v = vsh[1];
+              const auto& q_vals = q_t->data();
+              const auto& k_vals = k_t->data();
+              const auto& v_vals = v_t->data();
+              auto snap = [](float x) -> int { return x > 0.5f ? 1 : (x < -0.5f ? -1 : 0); };
+              std::vector<float> sc_vals(static_cast<std::size_t>(seq_q) * seq_k, 0.0f);
+              const float scale = 1.0f / std::sqrt(static_cast<float>(head_q));
+              for (int i = 0; i < seq_q; ++i) {
+                float row_max = -1e38f;
+                for (int j = 0; j < seq_k; ++j) {
+                  int dot = 0;
+                  for (int h = 0; h < head_q; ++h) {
+                    const int qt = snap(q_vals[static_cast<std::size_t>(i) * head_q + h]);
+                    const int kt = snap(k_vals[static_cast<std::size_t>(j) * head_q + h]);
+                    if (qt != 0 && kt != 0) dot += qt * kt;
+                  }
+                  const float sv = static_cast<float>(dot) * scale;
+                  sc_vals[static_cast<std::size_t>(i) * seq_k + j] = sv;
+                  if (sv > row_max) row_max = sv;
+                }
+                float row_sum = 0.0f;
+                for (int j = 0; j < seq_k; ++j) {
+                  const float ev =
+                      std::exp(sc_vals[static_cast<std::size_t>(i) * seq_k + j] - row_max);
+                  sc_vals[static_cast<std::size_t>(i) * seq_k + j] = ev;
+                  row_sum += ev;
+                }
+                for (int j = 0; j < seq_k; ++j) {
+                  sc_vals[static_cast<std::size_t>(i) * seq_k + j] /= row_sum;
+                }
+              }
+              std::vector<float> out(static_cast<std::size_t>(seq_q) * head_v, 0.0f);
+              for (int i = 0; i < seq_q; ++i) {
+                for (int p = 0; p < seq_k; ++p) {
+                  const float alpha = sc_vals[static_cast<std::size_t>(i) * seq_k + p];
+                  if (alpha == 0.0f) continue;
+                  for (int j = 0; j < head_v; ++j) {
+                    out[static_cast<std::size_t>(i) * head_v + j] +=
+                        alpha * v_vals[static_cast<std::size_t>(p) * head_v + j];
+                  }
+                }
+              }
+              result = t81::T729DynamicTensor::from_host_float_data(
+                  {seq_q, head_v}, std::move(out), t81::TensorNumericClass::HostFloat);
+            } else {
+              result = t81::ops::tattn(*q_t, *k_t, *v_t);
+            }
             t81::axion::Verdict verdict{t81::axion::VerdictKind::Allow,
                                         "TATTN ternary QK attention (RFC-0034)"};
             record_axion_event(insn.opcode, static_cast<int32_t>(q_reg), ctx.registers[q_reg],

@@ -2475,7 +2475,7 @@ public:
       }
 
       auto promote_to_fit_tier_limit = [&](bool exceeded, std::string_view cause) -> bool {
-        while (exceeded && ctx.tier_status.current != t81::cog::TierId::Tier5) {
+        while (exceeded && ctx.tier_status.current != t81::cog::TierId::Tier6) {
           if (!ensure_min_tier(tier_from_rank(tier_rank(ctx.tier_status.current) + 1), cause)) {
             trap = Trap::TierFault;
             return false;

@@ -16,7 +16,9 @@
 #include <string_view>
 #include <vector>
 
+#include "t81/canonfs/canon_driver.hpp"
 #include "t81/cli/driver.hpp"
+#include "t81/crypto/sha3.hpp"
 #include "t81/frontend/ir_generator.hpp"
 #include "t81/frontend/lexer.hpp"
 #include "t81/frontend/parser.hpp"
@@ -33,6 +35,7 @@
 #include "tools/cli/core/execution_policy.hpp"
 #include "tools/cli/core/help_text.hpp"
 #include "tools/cli/logging.hpp"
+#include "vm/internal/tensor_helpers.hpp"
 
 namespace fs = std::filesystem;
 
@@ -167,9 +170,11 @@ int run_vm_command(const Args& args) {
   }
 
   std::optional<fs::path> policy_path = args.policy;
+  std::optional<fs::path> canonfs_root_arg;
   std::optional<fs::path> trace_path = args.output;
   std::optional<std::string> display_program;
   bool as_json = false;
+  bool verify_determinism = false;
   std::size_t step_count = 1;
   std::size_t stack_limit = 10;
   std::optional<std::size_t> memory_addr;
@@ -184,6 +189,14 @@ int run_vm_command(const Args& args) {
         return 1;
       }
       policy_path = fs::path(args.command_args[i]);
+    } else if (token == "--canonfs-root") {
+      if (++i >= args.command_args.size()) {
+        error("vm: missing value for --canonfs-root.");
+        return 1;
+      }
+      canonfs_root_arg = fs::path(args.command_args[i]);
+    } else if (token == "--verify-determinism") {
+      verify_determinism = true;
     } else if (token == "--display-program") {
       if (++i >= args.command_args.size()) {
         error("vm: missing value for --display-program.");
@@ -239,6 +252,189 @@ int run_vm_command(const Args& args) {
   const std::string rendered_program = display_program.value_or(input.string());
 
   if (action == "run") {
+    if (as_json || canonfs_root_arg.has_value() || verify_determinism) {
+      std::ifstream raw_in(input, std::ios::binary);
+      if (!raw_in) {
+        error("vm run: could not open input file: " + input.string());
+        return 1;
+      }
+      const std::string raw_bytes((std::istreambuf_iterator<char>(raw_in)),
+                                  std::istreambuf_iterator<char>());
+      const std::string prog_sha = sha3_512_text(raw_bytes);
+
+      t81::tisc::Program program = t81::tisc::load_program(input.string());
+      if (policy_path) {
+        std::string diagnostic;
+        if (!t81::cli::detail::read_execution_policy(*policy_path, program.axion_policy_text,
+                                                     diagnostic)) {
+          error(diagnostic);
+          return 1;
+        }
+      }
+
+      std::optional<fs::path> effective_canon_root;
+      if (canonfs_root_arg.has_value()) {
+        effective_canon_root = *canonfs_root_arg;
+      } else {
+        const char* env_root = std::getenv("T81_CANONFS_ROOT");
+        std::error_code ec;
+        const fs::path discovered = discover_canonfs_root();
+        if (env_root != nullptr && *env_root != '\0') {
+          effective_canon_root = fs::path(env_root);
+        } else if (fs::is_directory(discovered, ec)) {
+          effective_canon_root = discovered;
+        }
+      }
+
+      struct RunSnapshot {
+        bool ok = false;
+        t81::vm::Trap trap = t81::vm::Trap::None;
+        std::size_t steps = 0;
+        std::int64_t register_2 = 0;
+        std::vector<std::string> printed_output;
+        std::uint64_t fastpath_hits = 0;
+        std::uint64_t dense_hits = 0;
+        std::uint64_t sparse128_hits = 0;
+        std::uint64_t sparse128_blocks_skipped = 0;
+        std::uint64_t fallback_count = 0;
+        std::string exec_sha;
+        std::vector<t81::vm::TraceEntry> trace;
+      };
+
+      auto run_once = [&]() -> std::optional<RunSnapshot> {
+        t81::vm::internal::reset_dualrail_telemetry();
+        auto vm = t81::vm::make_interpreter_vm();
+        if (effective_canon_root.has_value()) {
+          vm->set_canonfs_root(*effective_canon_root);
+        }
+        vm->load_program(program);
+        if (policy_path && !vm->state().policy.has_value()) {
+          return std::nullopt;
+        }
+        auto res = vm->run_to_halt();
+        const auto dr = t81::vm::internal::dualrail_telemetry();
+
+        RunSnapshot snap;
+        snap.ok = res.has_value();
+        snap.trap = snap.ok ? t81::vm::Trap::None : res.error();
+        snap.steps = vm->state().trace.size();
+        snap.register_2 =
+            vm->state().contexts.empty() ? 0 : vm->state().contexts[0].registers[2];
+        snap.printed_output = vm->state().printed_output;
+        snap.fastpath_hits = dr.fastpath_hits;
+        snap.dense_hits = dr.dense_hits;
+        snap.sparse128_hits = dr.sparse128_hits;
+        snap.sparse128_blocks_skipped = dr.sparse128_blocks_skipped;
+        snap.fallback_count = dr.fallback_count;
+        if (trace_path.has_value()) {
+          snap.trace = vm->state().trace;
+        }
+
+        std::ostringstream digest_in;
+        digest_in << prog_sha << "|" << (snap.ok ? "HALT" : t81::vm::to_string(snap.trap))
+                  << "|" << static_cast<int>(snap.trap) << "|" << snap.register_2 << "|"
+                  << vm->state().axion_log.size() << "|" << snap.fastpath_hits << "|"
+                  << snap.dense_hits << "|" << snap.sparse128_hits << "|"
+                  << snap.sparse128_blocks_skipped << "|" << snap.fallback_count;
+        for (const auto& line : snap.printed_output) {
+          digest_in << "|" << line;
+        }
+        snap.exec_sha = sha3_512_text(digest_in.str());
+        return snap;
+      };
+
+      const auto r1 = run_once();
+      if (!r1.has_value()) {
+        error("Could not apply requested policy: " + policy_path->string());
+        return 1;
+      }
+      bool repeat_identical = true;
+      std::string r2_sha = r1->exec_sha;
+      if (verify_determinism) {
+        const auto r2 = run_once();
+        if (!r2.has_value()) {
+          error("Determinism re-run failed to initialize policy.");
+          return 1;
+        }
+        r2_sha = r2->exec_sha;
+        repeat_identical = (r1->ok == r2->ok && r1->trap == r2->trap &&
+                            r1->register_2 == r2->register_2 &&
+                            r1->printed_output == r2->printed_output &&
+                            r1->exec_sha == r2->exec_sha);
+      }
+
+      if (trace_path.has_value() && r1->ok) {
+        std::ofstream trace_file(*trace_path, std::ios::binary | std::ios::trunc);
+        if (!trace_file) {
+          error("Could not open trace output path: " + trace_path->string());
+          return 1;
+        }
+        for (const auto& entry : r1->trace) {
+          trace_file << entry.pc << " " << t81::tisc::opcode_name(entry.opcode) << "\n";
+        }
+      }
+
+      if (as_json) {
+        std::cout << "{\n"
+                  << "  \"schema\": \"t81.vm-run.v1\",\n"
+                  << "  \"program\": \"" << json_escape(rendered_program) << "\",\n"
+                  << "  \"program_sha3_512\": \"" << prog_sha << "\",\n"
+                  << "  \"ok\": " << (r1->ok ? "true" : "false") << ",\n"
+                  << "  \"halted\": " << (r1->ok ? "true" : "false") << ",\n"
+                  << "  \"trap\": \"" << json_escape(t81::vm::to_string(r1->trap)) << "\",\n"
+                  << "  \"steps\": " << r1->steps << ",\n"
+                  << "  \"register_2\": " << r1->register_2 << ",\n"
+                  << "  \"printed_output\": [";
+        for (std::size_t idx = 0; idx < r1->printed_output.size(); ++idx) {
+          if (idx > 0) std::cout << ", ";
+          std::cout << "\"" << json_escape(r1->printed_output[idx]) << "\"";
+        }
+        std::cout << "],\n"
+                  << "  \"dualrail_fastpath_hits\": " << r1->fastpath_hits << ",\n"
+                  << "  \"dualrail_dense_hits\": " << r1->dense_hits << ",\n"
+                  << "  \"dualrail_sparse128_hits\": " << r1->sparse128_hits << ",\n"
+                  << "  \"dualrail_sparse128_blocks_skipped\": "
+                  << r1->sparse128_blocks_skipped << ",\n"
+                  << "  \"dualrail_fallback_count\": " << r1->fallback_count << ",\n"
+                  << "  \"execution_sha3_512\": \"" << r1->exec_sha << "\"";
+        if (verify_determinism) {
+          std::cout << ",\n  \"repeat_execution_sha3_512\": \"" << r2_sha << "\""
+                    << ",\n  \"repeat_sha3_identical\": "
+                    << (repeat_identical ? "true" : "false");
+        }
+        std::cout << "\n}\n";
+      } else {
+        for (const auto& line : r1->printed_output) {
+          std::cout << line << "\n";
+        }
+        if (!r1->ok) {
+          error("Execution trapped: " + t81::vm::to_string(r1->trap));
+        } else if (verify_determinism && !repeat_identical) {
+          error("Determinism verification failed: repeat execution SHA3-512 mismatch");
+          return 1;
+        }
+      }
+
+      if (!r1->ok) {
+        using T = t81::vm::Trap;
+        switch (r1->trap) {
+          case T::DecodeFault: return 14;
+          case T::TypeFault: return 16;
+          case T::BoundsFault: return 12;
+          case T::StackFault: return 17;
+          case T::DivisionFault: return 10;
+          case T::SecurityFault: return 13;
+          case T::TierFault: return 19;
+          case T::ShapeFault: return 18;
+          case T::TrapInstruction: return 15;
+          default: return 1;
+        }
+      }
+      if (verify_determinism && !repeat_identical) {
+        return 1;
+      }
+      return 0;
+    }
     if (trace_path) {
       return t81::cli::run_tisc(input, policy_path, true, trace_path);
     }
