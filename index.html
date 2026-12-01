@@ -1,0 +1,2033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>T81 Foundation | Balanced-Ternary Architecture &amp; Governed Execution Research</title>
+  <meta name="description" content="T81 Foundation: experimental balanced-ternary ({-1, 0, +1}) computing architecture, TISC v1.9.0 ISA, T81VM, fail-closed Axion policy engine, CanonFS, Ed25519 receipts, and native C++ MCP control plane.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- KaTeX for Math Formulations -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '\\(', right: '\\)', display: false}], throwOnError: false});"></script>
+
+  <style>
+    :root {
+      --bg-dark: #040711;
+      --bg-elevated: rgba(9, 14, 29, 0.92);
+      --bg-card: rgba(11, 17, 35, 0.86);
+      --bg-card-hover: rgba(17, 26, 52, 0.96);
+      --accent-cyan: #00f0ff;
+      --accent-emerald: #10b981;
+      --accent-gold: #f59e0b;
+      --accent-purple: #a855f7;
+      --accent-crimson: #ff2e63;
+      --text-main: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-subtle: rgba(0, 240, 255, 0.18);
+      --border-bright: rgba(0, 240, 255, 0.55);
+      --glow-cyan: 0 0 24px rgba(0, 240, 255, 0.28);
+      --glow-gold: 0 0 24px rgba(245, 158, 11, 0.28);
+      --glow-crimson: 0 0 24px rgba(255, 46, 99, 0.28);
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    a { color: var(--accent-cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Fixed Background Canvas */
+    #bg-canvas-container {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 80% 50% at 20% 10%, rgba(0, 240, 255, 0.08), transparent 60%),
+        radial-gradient(ellipse 70% 50% at 85% 20%, rgba(168, 85, 247, 0.08), transparent 60%),
+        radial-gradient(ellipse 60% 45% at 50% 95%, rgba(16, 185, 129, 0.06), transparent 65%),
+        #040711;
+    }
+
+    #ternary-bg-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .app-wrapper {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Sticky Header */
+    header.portal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 28px;
+      background: rgba(4, 7, 17, 0.9);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border-subtle);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      flex-wrap: wrap;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none !important;
+      cursor: pointer;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(168, 85, 247, 0.25));
+      border: 1px solid var(--border-bright);
+      display: grid;
+      place-items: center;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 0.95rem;
+      color: var(--accent-cyan);
+      box-shadow: var(--glow-cyan);
+      letter-spacing: 0.5px;
+    }
+
+    .brand-title {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .brand-title strong {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.05rem;
+      letter-spacing: 1.2px;
+      color: var(--text-main);
+    }
+
+    .brand-title span {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+    }
+
+    .header-badges {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .trit-pill-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+    }
+
+    .trit-neg { color: var(--accent-crimson); font-weight: 700; }
+    .trit-zero { color: var(--accent-gold); font-weight: 700; }
+    .trit-pos { color: var(--accent-cyan); font-weight: 700; }
+
+    .header-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.75);
+      color: var(--text-main);
+      font-size: 0.8rem;
+      font-weight: 500;
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+    }
+
+    .header-link-btn:hover {
+      border-color: var(--border-bright);
+      box-shadow: var(--glow-cyan);
+      text-decoration: none;
+      transform: translateY(-1px);
+    }
+
+    /* Tab Navigation Bar */
+    nav.tabs-nav-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 28px;
+      background: rgba(6, 10, 22, 0.82);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      overflow-x: auto;
+      scrollbar-width: thin;
+      position: sticky;
+      top: 69px;
+      z-index: 90;
+      backdrop-filter: blur(12px);
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.86rem;
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(0, 240, 255, 0.22);
+    }
+
+    .tab-btn.active {
+      color: var(--accent-cyan);
+      background: rgba(0, 240, 255, 0.1);
+      border-color: var(--border-bright);
+      box-shadow: inset 0 0 12px rgba(0, 240, 255, 0.12);
+    }
+
+    /* Main Content Container */
+    main.portal-main {
+      flex: 1;
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 32px 24px 64px;
+    }
+
+    .tab-content { display: none; animation: fadeIn 0.25s ease; }
+    .tab-content.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero Section */
+    .hero-card {
+      background: linear-gradient(145deg, rgba(11, 18, 38, 0.92), rgba(7, 11, 24, 0.92));
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 36px 34px;
+      margin-bottom: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent-crimson), var(--accent-gold), var(--accent-cyan), var(--accent-emerald));
+    }
+
+    .hero-eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 1.6px;
+      color: var(--accent-cyan);
+      margin-bottom: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-card h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.7rem, 3.2vw, 2.55rem);
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: 0.4px;
+      margin-bottom: 16px;
+      background: linear-gradient(90deg, #ffffff 0%, #bae6fd 55%, #00f0ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-lead {
+      font-size: 1.02rem;
+      color: var(--text-secondary);
+      max-width: 820px;
+      margin-bottom: 22px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .btn-primary, .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.18s ease;
+      text-decoration: none !important;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(16, 185, 129, 0.22));
+      border-color: var(--border-bright);
+      color: var(--text-main);
+      box-shadow: var(--glow-cyan);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.32), rgba(16, 185, 129, 0.34));
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: rgba(15, 23, 42, 0.8);
+      border-color: rgba(148, 163, 184, 0.28);
+      color: var(--text-secondary);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border-bright);
+      color: var(--text-main);
+      transform: translateY(-1px);
+    }
+
+    .scope-notice {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.32);
+      font-size: 0.84rem;
+      color: #fde68a;
+    }
+
+    .scope-notice strong { color: #fef3c7; }
+
+    /* Section Headings */
+    .section-header {
+      margin: 34px 0 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .section-header h2 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.28rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: var(--text-main);
+    }
+
+    .section-header p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Status Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .badge-frozen { background: rgba(0, 240, 255, 0.14); color: #67e8f9; border: 1px solid rgba(0, 240, 255, 0.42); }
+    .badge-stable { background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.42); }
+    .badge-experimental { background: rgba(168, 85, 247, 0.16); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.45); }
+    .badge-planned { background: rgba(245, 158, 11, 0.14); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .badge-hold { background: rgba(255, 46, 99, 0.14); color: #fda4af; border: 1px solid rgba(255, 46, 99, 0.45); }
+
+    /* Interactive System Map */
+    .sysmap-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .sysmap-grid { grid-template-columns: 1fr; }
+    }
+
+    .layer-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .layer-node {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      width: 100%;
+      color: var(--text-main);
+    }
+
+    .layer-node:hover, .layer-node.active {
+      background: var(--bg-card-hover);
+      border-color: var(--border-bright);
+      box-shadow: var(--glow-cyan);
+      transform: translateX(3px);
+    }
+
+    .layer-node.experimental-node { border-style: dashed; border-color: rgba(168, 85, 247, 0.45); }
+    .layer-node.planned-node { border-style: dotted; border-color: rgba(245, 158, 11, 0.45); }
+
+    .layer-node-title {
+      font-weight: 600;
+      font-size: 0.94rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .layer-node-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .layer-inspector {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--glow-cyan);
+    }
+
+    .layer-inspector h3 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.05rem;
+      margin: 10px 0 8px;
+    }
+
+    .layer-inspector p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .kv-list {
+      display: grid;
+      gap: 8px;
+      font-size: 0.82rem;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      padding-top: 12px;
+    }
+
+    .kv-row {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 8px;
+    }
+
+    .kv-key {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+    }
+
+    .kv-val {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-main);
+      font-size: 0.77rem;
+      word-break: break-word;
+    }
+
+    /* Metric Strip */
+    .facts-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+
+    .fact-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+    }
+
+    .fact-value {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--accent-cyan);
+    }
+
+    .fact-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    .fact-note {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Quick-Launch Portals */
+    .portal-links-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .portal-tile {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 16px 18px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      color: var(--text-main);
+      transition: all 0.18s ease;
+    }
+
+    .portal-tile:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-bright);
+      box-shadow: var(--glow-cyan);
+      text-decoration: none;
+      transform: translateY(-2px);
+    }
+
+    .portal-tile strong { font-size: 0.92rem; color: var(--accent-cyan); }
+    .portal-tile span { font-size: 0.8rem; color: var(--text-muted); }
+
+    /* Subsystem Explorer Controls & Grid */
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 10px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(9, 14, 29, 0.9);
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--border-bright);
+      box-shadow: var(--glow-cyan);
+    }
+
+    .filter-pill {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(15, 23, 42, 0.75);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-pill.active, .filter-pill:hover {
+      border-color: var(--border-bright);
+      color: var(--accent-cyan);
+      background: rgba(0, 240, 255, 0.1);
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px;
+    }
+
+    .subsystem-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .subsystem-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-bright);
+      box-shadow: var(--glow-cyan);
+      transform: translateY(-2px);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .subsystem-card h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .subsystem-card p {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      flex: 1;
+    }
+
+    .tag-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mini-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: rgba(148, 163, 184, 0.1);
+      color: var(--text-muted);
+    }
+
+    /* Interactive Lab */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 960px) {
+      .lab-grid { grid-template-columns: 1fr; }
+    }
+
+    .lab-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .lab-panel h3 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.02rem;
+      color: var(--accent-cyan);
+    }
+
+    .lab-input-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .trit-display {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(4, 7, 17, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      min-height: 52px;
+      align-items: center;
+    }
+
+    .trit-cell {
+      width: 32px;
+      height: 32px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.86rem;
+    }
+
+    .trit-cell.pos { background: rgba(0, 240, 255, 0.16); border: 1px solid rgba(0, 240, 255, 0.5); color: #67e8f9; }
+    .trit-cell.zero { background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.45); color: #fcd34d; }
+    .trit-cell.neg { background: rgba(255, 46, 99, 0.16); border: 1px solid rgba(255, 46, 99, 0.5); color: #fda4af; }
+
+    .mono-box {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.77rem;
+      line-height: 1.55;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(4, 7, 17, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      color: #e2e8f0;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .scenario-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .verdict-banner {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .verdict-pos { background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.5); color: #6ee7b7; }
+    .verdict-zero { background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.5); color: #fcd34d; }
+    .verdict-neg { background: rgba(255, 46, 99, 0.15); border: 1px solid rgba(255, 46, 99, 0.5); color: #fda4af; }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    table.data-table th, table.data-table td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      vertical-align: top;
+    }
+
+    table.data-table th {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--accent-cyan);
+      background: rgba(6, 10, 22, 0.85);
+    }
+
+    table.data-table tr:last-child td { border-bottom: none; }
+
+    /* Negative Results / Holds Panel */
+    .holds-panel {
+      background: rgba(255, 46, 99, 0.06);
+      border: 1px solid rgba(255, 46, 99, 0.35);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      margin-top: 24px;
+    }
+
+    .holds-panel h3 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.02rem;
+      color: #fda4af;
+      margin-bottom: 10px;
+    }
+
+    .holds-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .hold-item {
+      background: rgba(4, 7, 17, 0.7);
+      border: 1px solid rgba(255, 46, 99, 0.25);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .hold-item strong {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: #fda4af;
+      margin-bottom: 4px;
+    }
+
+    /* Code / Copy Block */
+    .code-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+
+    .code-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 10px;
+    }
+
+    .code-card-head strong { font-size: 0.9rem; }
+
+    .copy-btn {
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--accent-cyan);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover { border-color: var(--border-bright); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 5, 14, 0.82);
+      backdrop-filter: blur(8px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-dialog {
+      background: #0a1024;
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius-lg);
+      max-width: 640px;
+      width: 100%;
+      max-height: 86vh;
+      overflow-y: auto;
+      padding: 24px 26px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65), var(--glow-cyan);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: var(--text-muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+
+    .modal-close:hover { color: var(--text-main); border-color: var(--border-bright); }
+
+    /* Footer */
+    footer.portal-footer {
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      background: rgba(4, 7, 17, 0.9);
+      padding: 24px 28px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    footer.portal-footer p + p { margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div id="bg-canvas-container" aria-hidden="true">
+    <canvas id="ternary-bg-canvas"></canvas>
+  </div>
+
+  <div class="app-wrapper">
+    <!-- Top Header -->
+    <header class="portal-header">
+      <a class="brand-logo" href="#overview" onclick="switchTab('overview'); return false;">
+        <div class="brand-mark">T81</div>
+        <div class="brand-title">
+          <strong>T81 FOUNDATION</strong>
+          <span>BALANCED TERNARY · DETERMINISTIC RUNTIME · RESEARCH INSTRUMENT</span>
+        </div>
+      </a>
+
+      <div class="header-badges">
+        <span class="trit-pill-group" title="Balanced-ternary epistemic lattice">
+          <span class="trit-neg">-1 DENY</span>
+          <span>·</span>
+          <span class="trit-zero">0 DEFER</span>
+          <span>·</span>
+          <span class="trit-pos">+1 ALLOW</span>
+        </span>
+        <a class="header-link-btn" href="https://github.com/t81dev/t81-foundation" target="_blank" rel="noopener">GitHub Repo ↗</a>
+        <a class="header-link-btn" href="https://pypi.org/project/t81/" target="_blank" rel="noopener">PyPI (t81) ↗</a>
+      </div>
+    </header>
+
+    <!-- Tab Navigation -->
+    <nav class="tabs-nav-bar" role="tablist" aria-label="Portal sections">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="overview">Overview &amp; Layer Map</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="subsystems">Subsystem Explorer</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="lab">Interactive Lab</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="research">Research Commons &amp; Evidence</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="specs">Specs &amp; Math</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="quickstart">Quickstart &amp; CLI</button>
+    </nav>
+
+    <main class="portal-main">
+      <!-- ==================== TAB 1: OVERVIEW ==================== -->
+      <section id="tab-overview" class="tab-content active" role="tabpanel">
+        <div class="hero-card">
+          <div class="hero-eyebrow">TISC v1.9.0 FROZEN ISA · AXION FAIL-CLOSED POLICY · CANONFS SHA3-512 · RFC-00D4 ED25519</div>
+          <h1>Balanced-Ternary Computing &amp; Governed Execution Research</h1>
+          <p class="hero-lead">
+            T81 Foundation is an open-source systems research platform investigating balanced ternary representations
+            (\(\{-1, 0, +1\}\)), deterministic execution, fail-closed policy enforcement before side effects,
+            content-addressed artifacts, and verifiable AI-agent control planes coexisting with conventional binary hosts
+            (Linux, macOS, Windows).
+          </p>
+          <div class="hero-actions">
+            <button class="btn-primary" onclick="switchTab('lab')">Open Interactive Airlock &amp; Trit Lab</button>
+            <button class="btn-secondary" onclick="switchTab('subsystems')">Inspect Subsystems</button>
+            <button class="btn-secondary" onclick="switchTab('research')">View H01–H08 &amp; Negative Results</button>
+            <a class="btn-secondary" href="https://github.com/t81dev/t81-foundation/blob/main/docs/architecture/OVERVIEW.md" target="_blank" rel="noopener">Architecture Doc ↗</a>
+          </div>
+          <div class="scope-notice">
+            <span><strong>Evidence-bounded scope:</strong> T81 is an implemented research instrument, not a claim of production readiness, general ternary superiority, or physical ternary silicon advantage. Negative and inconclusive findings are preserved alongside passing artifacts.</span>
+          </div>
+        </div>
+
+        <div class="facts-strip">
+          <div class="fact-card">
+            <div class="fact-value">TISC v1.9.0</div>
+            <div class="fact-label">Frozen Instruction Set</div>
+            <div class="fact-note">174 frozen core opcodes (0–173) · 209 registry entries</div>
+          </div>
+          <div class="fact-card">
+            <div class="fact-value">15 Tools</div>
+            <div class="fact-label">Native C++ MCP Airlock</div>
+            <div class="fact-note">tx_begin / tx_commit / tx_abort · RFC-00D8 draft</div>
+          </div>
+          <div class="fact-card">
+            <div class="fact-value">SHA3-512</div>
+            <div class="fact-label">CanonFS + Ed25519 Receipts</div>
+            <div class="fact-note">RFC-00D4 / RFC-00D6 offline verifiable bundles</div>
+          </div>
+          <div class="fact-card">
+            <div class="fact-value">H01–H08</div>
+            <div class="fact-label">Canonical Hypothesis Register</div>
+            <div class="fact-note">H07 closed partially supported (regime-bounded)</div>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <div>
+            <h2>Architecture Layer Map</h2>
+            <p>Click any layer to inspect its primary code paths, specification, maturity boundary, and Four-Plane alignment (<code>DEC-004</code>).</p>
+          </div>
+        </div>
+
+        <div class="sysmap-grid">
+          <div class="layer-stack" id="layer-stack"></div>
+          <aside class="layer-inspector" id="layer-inspector" aria-live="polite"></aside>
+        </div>
+
+        <div class="section-header">
+          <div>
+            <h2>Quick-Launch Portals</h2>
+            <p>Authoritative documentation and repository entry points on GitHub.</p>
+          </div>
+        </div>
+
+        <div class="portal-links-grid">
+          <a class="portal-tile" href="https://github.com/t81dev/t81-foundation/blob/main/docs/architecture/OVERVIEW.md" target="_blank" rel="noopener">
+            <strong>Architecture Overview ↗</strong>
+            <span>Canonical layer boundaries, invariants, and failure modes.</span>
+          </a>
+          <a class="portal-tile" href="https://github.com/t81dev/t81-foundation/blob/main/docs/research/RESEARCH_CHARTER.md" target="_blank" rel="noopener">
+            <strong>Research Charter ↗</strong>
+            <span>Scientific methodology, falsifiers, and evidence tiers A–E.</span>
+          </a>
+          <a class="portal-tile" href="https://github.com/t81dev/t81-foundation/blob/main/docs/governance/DETERMINISM_SURFACE_REGISTRY.md" target="_blank" rel="noopener">
+            <strong>Determinism Surface Registry ↗</strong>
+            <span>Exact boundaries of verified DCP vs. governed non-DCP claims.</span>
+          </a>
+          <a class="portal-tile" href="https://github.com/t81dev/t81-foundation/blob/main/docs/user-guide/reference/cli-user-manual.md" target="_blank" rel="noopener">
+            <strong>CLI User Manual ↗</strong>
+            <span>Command reference for <code>t81</code>, MCP airlock, CanonFS, and receipts.</span>
+          </a>
+          <a class="portal-tile" href="https://github.com/t81dev/t81-foundation/blob/main/docs/status/IMPLEMENTATION_MATRIX.md" target="_blank" rel="noopener">
+            <strong>Implementation Matrix ↗</strong>
+            <span>Row-by-row alignment between specs, code, and governance state.</span>
+          </a>
+          <a class="portal-tile" href="https://github.com/t81dev/t81-foundation/blob/main/docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md" target="_blank" rel="noopener">
+            <strong>Stratified AI OS Blueprint ↗</strong>
+            <span>Four-Plane architecture (Plane 2 marked Planned / Design Target).</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: SUBSYSTEM EXPLORER ==================== -->
+      <section id="tab-subsystems" class="tab-content" role="tabpanel">
+        <div class="section-header">
+          <div>
+            <h2>Subsystem Explorer</h2>
+            <p>Filter by maturity or search by module, RFC, or path. Click any card to inspect its contract and known boundaries.</p>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <input id="subsystem-search" class="search-input" type="search" placeholder="Search subsystem, RFC, path (e.g., CanonFS, Axion, TISC, MCP, TernaryOS)..." aria-label="Search subsystems">
+          <button class="filter-pill active" data-filter="all">All</button>
+          <button class="filter-pill" data-filter="frozen">Frozen</button>
+          <button class="filter-pill" data-filter="stable">Stable (Bounded)</button>
+          <button class="filter-pill" data-filter="experimental">Experimental</button>
+          <button class="filter-pill" data-filter="planned">Planned / Hold</button>
+        </div>
+
+        <div class="cards-grid" id="subsystems-grid"></div>
+      </section>
+
+      <!-- ==================== TAB 3: INTERACTIVE LAB ==================== -->
+      <section id="tab-lab" class="tab-content" role="tabpanel">
+        <div class="section-header">
+          <div>
+            <h2>Interactive Balanced-Ternary &amp; Airlock Lab</h2>
+            <p>Explore balanced-ternary encoding, base-81 grouping, Dual-Rail \((P, N)\) bitplanes, and Axion policy verdicts directly in your browser.</p>
+          </div>
+        </div>
+
+        <div class="scope-notice" style="margin-bottom: 20px;">
+          <span><strong>Client-side educational simulation:</strong> The tools below run in browser JavaScript to illustrate T81 representations and policy-verdict semantics. They are <em>not</em> live T81VM execution, CanonFS persistence, or real Ed25519 signing.</span>
+        </div>
+
+        <div class="lab-grid">
+          <!-- Widget A: Balanced Ternary & Base-81 Encoder -->
+          <div class="lab-panel">
+            <h3>1. Balanced-Ternary &amp; Base-81 Encoder</h3>
+            <p style="font-size: 0.84rem; color: var(--text-muted);">
+              Enter any signed integer to inspect its balanced-ternary trits (\(\{-1, 0, +1\}\)), base-81 (\(3^4\)) limb grouping, and Dual-Rail \((P, N)\) masks.
+            </p>
+            <div class="lab-input-row">
+              <input id="trit-int-input" class="search-input" type="number" value="42" min="-999999999" max="999999999" aria-label="Integer to encode in balanced ternary" style="max-width: 220px;">
+              <button class="filter-pill" onclick="setTritSample(42)">42</button>
+              <button class="filter-pill" onclick="setTritSample(-40)">-40</button>
+              <button class="filter-pill" onclick="setTritSample(81)">81</button>
+              <button class="filter-pill" onclick="setTritSample(2026)">2026</button>
+              <button class="filter-pill" onclick="setTritSample(-729)">-729</button>
+            </div>
+
+            <div>
+              <div class="kv-key" style="margin-bottom: 6px;">BALANCED TERNARY TRITS (MSB → LSB)</div>
+              <div class="trit-display" id="trit-cells"></div>
+            </div>
+
+            <div class="mono-box" id="trit-details"></div>
+          </div>
+
+          <!-- Widget B: MCP Airlock & Axion Policy Simulator -->
+          <div class="lab-panel">
+            <h3>2. MCP Airlock &amp; Axion Policy Simulator</h3>
+            <p style="font-size: 0.84rem; color: var(--text-muted);">
+              Simulates path-rule precedence: <code>immutable axion_root.apl &gt; deny-path &gt; defer-path &gt; allow-path &gt; fail-closed deny</code>.
+            </p>
+            <div class="scenario-btns">
+              <button class="filter-pill" onclick="runAirlockScenario('src/app.py')">src/app.py (+1)</button>
+              <button class="filter-pill" onclick="runAirlockScenario('config/prod.yaml')">config/prod.yaml (0)</button>
+              <button class="filter-pill" onclick="runAirlockScenario('axion_root.apl')">axion_root.apl (-1)</button>
+              <button class="filter-pill" onclick="runAirlockScenario('../etc/passwd')">../etc/passwd (-1)</button>
+            </div>
+            <div class="lab-input-row">
+              <input id="airlock-path-input" class="search-input" type="text" value="config/prod.yaml" placeholder="Target path inside --root workspace..." aria-label="Target path for airlock simulation">
+              <button class="btn-primary" style="padding: 9px 14px;" onclick="evaluateAirlockPath()">Evaluate</button>
+            </div>
+
+            <div id="airlock-verdict" class="verdict-banner verdict-zero"></div>
+            <div class="mono-box" id="airlock-receipt"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: RESEARCH COMMONS & EVIDENCE ==================== -->
+      <section id="tab-research" class="tab-content" role="tabpanel">
+        <div class="section-header">
+          <div>
+            <h2>Canonical Hypothesis Register (H01–H08)</h2>
+            <p>Pinned to <code>docs/research/continuity/HYPOTHESIS_REGISTER_v1.json</code>. Evidence tiers: <strong>A</strong> reproduced on pinned source, <strong>B</strong> source inspected, <strong>C</strong> historical/unverified, <strong>D</strong> math/model derivation, <strong>E</strong> proposal.</p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Formal Claim</th>
+                <th>Tiers</th>
+                <th>Recorded Result &amp; Scope</th>
+              </tr>
+            </thead>
+            <tbody id="hypotheses-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="section-header">
+          <div>
+            <h2>Measured Software Performance (Regime-Bounded)</h2>
+            <p>Software results on binary hardware do not establish physical ternary silicon advantages.</p>
+          </div>
+        </div>
+
+        <div class="cards-grid">
+          <div class="fact-card">
+            <div class="card-top">
+              <span class="badge badge-stable">Measured · R1 AVX2</span>
+              <span class="card-code">PR #863 / #864</span>
+            </div>
+            <h3 style="margin: 8px 0 6px; font-size: 0.96rem;">Off-L3 SBDR128_SIMD vs. INT8_Sparse128</h3>
+            <p style="font-size: 0.83rem; color: var(--text-secondary);">
+              Single-thread <code>x86_64</code> AVX2 on Intel Xeon 6975P-C (<code>ubuntu-24.04</code>, 480 MiB L3, <code>-O3 -march=native</code>):
+              <strong>2.58×–2.88×</strong> faster per layer at 50% / 75% / 90% sparsity (74.85 / 36.86 / 17.01 µs/L vs. 192.97 / 105.36 / 48.91 µs/L).
+              Multi-threaded x86 sparse scaling remains unmeasured (<code>0</code>).
+            </p>
+          </div>
+          <div class="fact-card">
+            <div class="card-top">
+              <span class="badge badge-stable">Measured · R1/R2 M2</span>
+              <span class="card-code">Apple M2 arm64</span>
+            </div>
+            <h3 style="margin: 8px 0 6px; font-size: 0.96rem;">Regime Routing Ledger (10 +1 / 16 -1)</h3>
+            <p style="font-size: 0.83rem; color: var(--text-secondary);">
+              <code>R1</code> (ternary × ternary): <code>CPU_1T_SBDR128_SIMD</code> at M=1, s≥90%; Metal <code>GPU_R1_BitmaskSkip_Pop</code> at s≥75%.
+              <code>R2</code> (int8 × ternary): <code>CPU_4T_INT4W</code> / <code>CPU_4T_INT8W</code>; Dual-Rail CPU unpack is a confirmed negative.
+            </p>
+          </div>
+        </div>
+
+        <div class="holds-panel">
+          <h3>Preserved Negative Results &amp; Active Research Holds</h3>
+          <p style="font-size: 0.85rem; color: var(--text-secondary);">
+            T81's continuity charter forbids hiding negative or blocked findings. The following results and holds remain active:
+          </p>
+          <div class="holds-list">
+            <div class="hold-item">
+              <strong>Software Tryte Addition · 10.6× Slower</strong>
+              Confirmed software overhead on binary hardware; recorded as a negative result.
+            </div>
+            <div class="hold-item">
+              <strong>R2 Dual-Rail CPU Unpack &amp; 75.3% INT8 MatVec</strong>
+              Confirmed negatives alongside CSR Metal sparse, 2-block unrolling, and per-layer CPU thread barriers.
+            </div>
+            <div class="hold-item">
+              <strong>F01-HOST-BOLQ-v1 · M1–M6 STOP</strong>
+              Archived under permanent Git tags; execution halted by research hold.
+            </div>
+            <div class="hold-item">
+              <strong>SCG-08 Gate 2 · NO-GO (PR #859)</strong>
+              Did not pass Gate 2 promotion criteria; preserved as negative record.
+            </div>
+            <div class="hold-item">
+              <strong>H01 / Inv 10A · BLOCKED</strong>
+              Physical three-state storage advantage remains open pending independent device data.
+            </div>
+            <div class="hold-item">
+              <strong>AXION-AI-001 (HD01–HD06) &amp; T81-AIOPT-001 M2</strong>
+              Governance-held drafts / <code>EXECUTION_BLOCKED</code> pending explicit human authorization.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: SPECS & MATH ==================== -->
+      <section id="tab-specs" class="tab-content" role="tabpanel">
+        <div class="section-header">
+          <div>
+            <h2>Mathematical Foundations &amp; Authoritative Specifications</h2>
+            <p>Authority hierarchy: <code>/spec</code> &gt; <code>docs/architecture/OVERVIEW.md</code> &gt; <code>/docs</code> &gt; <code>/book</code>.</p>
+          </div>
+        </div>
+
+        <div class="cards-grid" style="margin-bottom: 24px;">
+          <div class="fact-card">
+            <div class="card-code">REPRESENTATION</div>
+            <h3 style="margin: 6px 0 8px; font-size: 0.98rem;">Balanced Ternary</h3>
+            <p style="font-size: 0.84rem; color: var(--text-secondary);">
+              Every integer \(x \in \mathbb{Z}\) has a unique finite representation over the symmetric digit set:
+            </p>
+            <div style="margin: 10px 0; font-size: 0.95rem;">
+              $$T = \{-1, 0, +1\}, \qquad x = \sum_{i=0}^{n-1} t_i \cdot 3^i$$
+            </div>
+            <p style="font-size: 0.78rem; color: var(--text-muted);">
+              Negation flips every trit (\(t_i \mapsto -t_i\)) without two's-complement asymmetry.
+            </p>
+          </div>
+
+          <div class="fact-card">
+            <div class="card-code">GROUPING &amp; DUAL-RAIL</div>
+            <h3 style="margin: 6px 0 8px; font-size: 0.98rem;">Base-81 Limbs &amp; (P, N) Bitplanes</h3>
+            <p style="font-size: 0.84rem; color: var(--text-secondary);">
+              Four trits group into one base-81 digit (\(3^4 = 81\), range \([-40, +40]\)). Dual-Rail encodes a trit vector as two binary bitplanes:
+            </p>
+            <div style="margin: 10px 0; font-size: 0.95rem;">
+              $$t_i = P_i - N_i, \qquad P_i \land N_i = 0$$
+            </div>
+            <p style="font-size: 0.78rem; color: var(--text-muted);">
+              Enables bit-exact (<code>max_abs_err == 0</code>) popcount dot products on binary SIMD/GPU hardware.
+            </p>
+          </div>
+
+          <div class="fact-card">
+            <div class="card-code">GOVERNANCE LATTICE</div>
+            <h3 style="margin: 6px 0 8px; font-size: 0.98rem;">Fail-Closed Epistemic Verdicts</h3>
+            <p style="font-size: 0.84rem; color: var(--text-secondary);">
+              Axion policy checks and MCP commit gates map every protected transition onto three explicit states:
+            </p>
+            <div style="margin: 10px 0; font-size: 0.95rem;">
+              $$v \in \{-1\text{ (Deny)},\; 0\text{ (Defer / Quarantine)},\; +1\text{ (Allow / Commit)}\}$$
+            </div>
+            <p style="font-size: 0.78rem; color: var(--text-muted);">
+              Default posture is fail-closed (\(-1\)); integrity hashes establish content identity, not provenance truth.
+            </p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Specification / RFC</th>
+                <th>Status</th>
+                <th>Scope</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>T81 Data Types</strong></td>
+                <td><span class="badge badge-frozen">Frozen</span></td>
+                <td>Canonical balanced-ternary types, soft-float rounding (RFC-0030), <code>PUBLIC_API_LOCK.json</code> v2.3.1.</td>
+                <td><a href="https://github.com/t81dev/t81-foundation/blob/main/spec/t81-data-types.md" target="_blank" rel="noopener">spec/t81-data-types.md ↗</a></td>
+              </tr>
+              <tr>
+                <td><strong>TISC v1.9.0 ISA</strong></td>
+                <td><span class="badge badge-frozen">Frozen</span></td>
+                <td>174 frozen core opcodes (0–173), 209 registry entries; freeze enforced by CI.</td>
+                <td><a href="https://github.com/t81dev/t81-foundation/blob/main/spec/tisc-spec.md" target="_blank" rel="noopener">spec/tisc-spec.md ↗</a></td>
+              </tr>
+              <tr>
+                <td><strong>T81VM Specification</strong></td>
+                <td><span class="badge badge-stable">Stable</span></td>
+                <td>Deterministic interpreter DCP surface, trap semantics, Dual-Rail <code>SBDR1T2D</code> telemetry.</td>
+                <td><a href="https://github.com/t81dev/t81-foundation/blob/main/spec/t81vm-spec.md" target="_blank" rel="noopener">spec/t81vm-spec.md ↗</a></td>
+              </tr>
+              <tr>
+                <td><strong>Axion Policy Kernel</strong></td>
+                <td><span class="badge badge-stable">Stable (Bounded)</span></td>
+                <td>Fail-closed <code>.apl</code> policy evaluation before protected VM and MCP side effects.</td>
+                <td><a href="https://github.com/t81dev/t81-foundation/blob/main/spec/axion-kernel.md" target="_blank" rel="noopener">spec/axion-kernel.md ↗</a></td>
+              </tr>
+              <tr>
+                <td><strong>RFC-0051 Heterogeneous Acceleration</strong></td>
+                <td><span class="badge badge-stable">Accepted</span></td>
+                <td>Equivalence, reduction, and fallback rules for non-CPU / GPU backends.</td>
+                <td><a href="https://github.com/t81dev/t81-foundation/blob/main/spec/rfcs/RFC-0051-deterministic-heterogeneous-acceleration.md" target="_blank" rel="noopener">RFC-0051 ↗</a></td>
+              </tr>
+              <tr>
+                <td><strong>RFC-00D4 &amp; RFC-00D6 Receipts / Serialization</strong></td>
+                <td><span class="badge badge-stable">Accepted</span></td>
+                <td>Native C++23 RFC 8032 Ed25519 accountable decision bundles and frozen TISC serialization.</td>
+                <td><a href="https://github.com/t81dev/t81-foundation/blob/main/spec/rfcs/RFC-00D4-accountable-decision-bundle.md" target="_blank" rel="noopener">RFC-00D4 ↗</a></td>
+              </tr>
+              <tr>
+                <td><strong>RFC-00D1 CanonFS Interchange</strong></td>
+                <td><span class="badge badge-planned">Draft (Partial)</span></td>
+                <td><code>canonfs import/export</code> JSON schemas, provenance records, and denial-before-materialization.</td>
+                <td><a href="https://github.com/t81dev/t81-foundation/blob/main/spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md" target="_blank" rel="noopener">RFC-00D1 ↗</a></td>
+              </tr>
+              <tr>
+                <td><strong>RFC-00D8 MCP Compact Envelope</strong></td>
+                <td><span class="badge badge-planned">Draft Proposal</span></td>
+                <td>Compact JSON-RPC framing for the 15-tool native C++ MCP server (no accepted <code>spec/rfcs</code> record yet).</td>
+                <td><a href="https://github.com/t81dev/t81-foundation/blob/main/docs/research/proposals/RFC-00D8-mcp-compact-envelope.md" target="_blank" rel="noopener">RFC-00D8 ↗</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 6: QUICKSTART & CLI ==================== -->
+      <section id="tab-quickstart" class="tab-content" role="tabpanel">
+        <div class="section-header">
+          <div>
+            <h2>Quickstart &amp; Local Verification</h2>
+            <p>Install the Python SDK wheel or build the native C++23 CLI locally on Linux, macOS, or Windows.</p>
+          </div>
+        </div>
+
+        <div class="code-card">
+          <div class="code-card-head">
+            <strong>1. Install Python SDK &amp; Run the Outsider Proof</strong>
+            <button class="copy-btn" onclick="copyCode('cmd-python', this)">Copy</button>
+          </div>
+          <pre class="mono-box" id="cmd-python">pip install t81
+python -m t81.examples.stranger_proof</pre>
+          <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 8px;">
+            Note: PyPI serves <code>t81==2.3.0</code> until the <code>v2.3.1</code> tag is published; <code>stranger_proof</code> is packaged in the <code>2.3.1</code> wheel.
+          </p>
+        </div>
+
+        <div class="code-card">
+          <div class="code-card-head">
+            <strong>2. Build the Native C++23 CLI Target</strong>
+            <button class="copy-btn" onclick="copyCode('cmd-build', this)">Copy</button>
+          </div>
+          <pre class="mono-box" id="cmd-build">git clone https://github.com/t81dev/t81-foundation.git
+cd t81-foundation
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --target t81 -j4</pre>
+        </div>
+
+        <div class="code-card">
+          <div class="code-card-head">
+            <strong>3. Start the Native C++ MCP Airlock &amp; Export Offline Receipts</strong>
+            <button class="copy-btn" onclick="copyCode('cmd-mcp', this)">Copy</button>
+          </div>
+          <pre class="mono-box" id="cmd-mcp"># Serve the 15-tool JSON-RPC MCP airlock jailed to ./workspace
+./build/t81 mcp serve --root ./workspace
+
+# Export an offline-verifiable RFC-00D4 Ed25519 receipt bundle
+./build/t81 receipt export --help</pre>
+        </div>
+
+        <div class="section-header">
+          <div>
+            <h2>Supported Toolchains</h2>
+            <p>From <code>docs/reference/STATUS.md</code>.</p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Platform</th>
+                <th>OS</th>
+                <th>Compiler</th>
+                <th>Tier</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Linux x86_64</td><td>Ubuntu 24.04</td><td>GCC 14, Clang 18</td><td><span class="badge badge-stable">Primary Tier (Determinism Gate)</span></td></tr>
+              <tr><td>Linux ARM64</td><td>Ubuntu 24.04</td><td>Clang 18</td><td><span class="badge badge-stable">Primary Tier (Determinism Gate)</span></td></tr>
+              <tr><td>macOS ARM64</td><td>macOS 14+</td><td>Apple Clang</td><td><span class="badge badge-frozen">Supported</span></td></tr>
+              <tr><td>macOS x86_64</td><td>macOS 13+</td><td>GCC 14</td><td><span class="badge badge-frozen">Supported</span></td></tr>
+              <tr><td>Windows x86_64</td><td>Windows Server 2022</td><td>MSVC (VS 2022)</td><td><span class="badge badge-planned">Best Effort</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="portal-footer">
+      <p><strong>T81 Foundation</strong> · Apache License 2.0 · Hosted on GitHub Pages from <code>t81dev/t81-foundation</code></p>
+      <p>Descriptive portal synchronized with <code>docs/architecture/OVERVIEW.md</code> and <code>docs/research/continuity/HYPOTHESIS_REGISTER_v1.json</code>. Authority: <code>/spec</code> &gt; <code>OVERVIEW.md</code> &gt; <code>/docs</code>.</p>
+    </footer>
+  </div>
+
+  <!-- Subsystem Inspect Modal -->
+  <div class="modal-backdrop" id="inspect-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div>
+          <span id="modal-badge"></span>
+          <h3 id="modal-title" style="font-family: 'Orbitron', sans-serif; margin-top: 8px; font-size: 1.15rem;"></h3>
+        </div>
+        <button class="modal-close" onclick="closeModal()" aria-label="Close details">&times;</button>
+      </div>
+      <p id="modal-desc" style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 16px;"></p>
+      <div class="kv-list" id="modal-kv"></div>
+      <div style="margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap;" id="modal-links"></div>
+    </div>
+  </div>
+
+  <script>
+    const REPO = 'https://github.com/t81dev/t81-foundation/blob/main/';
+
+    /* ---------- Layer Map Data ---------- */
+    const LAYERS = [
+      {
+        id: 'plane1-lang',
+        plane: 'Plane 1 · Frontend & ISA',
+        title: 'T81Lang Frontend & Frozen TISC v1.9.0 ISA',
+        sub: 'lang/ · isa/ · include/t81/types/',
+        badge: 'Frozen / Stable',
+        badgeClass: 'badge-frozen',
+        nodeClass: '',
+        desc: 'Balanced-ternary data types, T81Lang compiler frontend, and the frozen TISC v1.9.0 instruction set (174 frozen core opcodes 0–173, 209 registry entries). Freeze integrity is CI-enforced.',
+        code: 'isa/, include/t81/types/, lang/',
+        spec: 'spec/tisc-spec.md & spec/t81-data-types.md',
+        specUrl: REPO + 'spec/tisc-spec.md',
+        scope: 'Data types and TISC core opcodes are DCP Verified; T81Lang compiler is Governed non-DCP.'
+      },
+      {
+        id: 'plane1-axion',
+        plane: 'Plane 1 · Policy & Context',
+        title: 'Axion Fail-Closed Policy Engine',
+        sub: 'kernel/axion/ · axion_root.apl',
+        badge: 'Stable (Bounded)',
+        badgeClass: 'badge-stable',
+        nodeClass: '',
+        desc: 'Evaluates immutable .apl policies before protected VM instructions and MCP commit transitions. Default verdict is Deny (-1); agent mutations to axion_root.apl trap fail-closed.',
+        code: 'kernel/axion/policy_engine.cpp',
+        spec: 'spec/axion-kernel.md',
+        specUrl: REPO + 'spec/axion-kernel.md',
+        scope: 'Governed non-DCP, scope-bounded. Runtime policy integration verified on AgentInvoke, TLoadHash, WeightsLoad, and MCP commit paths.'
+      },
+      {
+        id: 'plane3-mcp',
+        plane: 'Plane 3 · Hybrid Reconciliation',
+        title: 'Native C++ MCP Control Plane & Regime Routing',
+        sub: 'tools/cli/core/mcp_server.cpp · src/vm/regime_dispatch.hpp',
+        badge: 'Stable (Bounded)',
+        badgeClass: 'badge-stable',
+        nodeClass: '',
+        desc: '15-tool JSON-RPC 2.0 MCP airlock (tx_begin / tx_commit / tx_abort), --root filesystem jail, KEV/advisory fail-closed gating, and evidence-bounded RegimeSelector (R0–R4).',
+        code: 'tools/cli/core/mcp_server.cpp',
+        spec: 'RFC-00D8 (Draft Proposal) · TERNARYOS_ARCHITECTURE_v0.2.md',
+        specUrl: REPO + 'docs/research/proposals/RFC-00D8-mcp-compact-envelope.md',
+        scope: 'Governed non-DCP; DpeBatchCommit verified in TLA+ (14.2M states, 0 errors). RFC-00D8 has no accepted spec/rfcs record yet.'
+      },
+      {
+        id: 'plane0-vm',
+        plane: 'Plane 0 · Deterministic Substrate',
+        title: 'T81VM Interpreter & Dual-Rail SBDR1T2D',
+        sub: 'vm/vm.cpp · vm/tensor_helpers.cpp',
+        badge: 'Stable (DCP Interpreter)',
+        badgeClass: 'badge-stable',
+        nodeClass: '',
+        desc: 'Bit-exact interpreter (max_abs_err == 0) with NEON/AVX2 Dual-Rail (P, N) TMatMul, lazy SBDR1T2D weight caching, chunked 2B BitNet streaming, and Apple Metal R3 dispatch.',
+        code: 'vm/vm.cpp, vm/vm_support.cpp, vm/tensor_helpers.cpp',
+        spec: 'spec/t81vm-spec.md',
+        specUrl: REPO + 'spec/t81vm-spec.md',
+        scope: 'Interpreter DCP Verified. JIT is a threaded interpreter (non-DCP); neural and privileged Axion opcodes trap as unimplemented by design.'
+      },
+      {
+        id: 'plane0-canonfs',
+        plane: 'Plane 0 · Persistence & Receipts',
+        title: 'CanonFS Store & Ed25519 Receipts (RFC-00D4)',
+        sub: 'fs/ · src/crypto/ed25519_bundle.cpp',
+        badge: 'Stable (Bounded)',
+        badgeClass: 'badge-stable',
+        nodeClass: '',
+        desc: 'SHA3-512 content-addressed object store (h1-*.blk), RFC-00D1 foreign interchange schemas, and native C++23 RFC 8032 Ed25519 receipt sealing & offline bundle verification.',
+        code: 'fs/persistent_driver.cpp, src/crypto/ed25519_bundle.cpp',
+        spec: 'spec/supplemental/canonfs-spec.md · RFC-00D4',
+        specUrl: REPO + 'spec/rfcs/RFC-00D4-accountable-decision-bundle.md',
+        scope: 'Content identity does not establish provenance truth. RFC-00D1 is draft/partially implemented.'
+      },
+      {
+        id: 'exp-ternaryos',
+        plane: 'Experimental Track · Non-DCP',
+        title: 'TernaryOS Headless Enclave & Cognitive Tiers',
+        sub: 'ternaryos/ · experimental/',
+        badge: 'Experimental',
+        badgeClass: 'badge-experimental',
+        nodeClass: 'experimental-node',
+        desc: 'Freestanding AArch64 QEMU boot environment (scheduler, MMU, IPC, typed shell, t81 enclave run) and T1–T5 cognitive tier experiments.',
+        code: 'ternaryos/, experimental/',
+        spec: 'TERNARYOS_BOOT_TO_RECEIPT_CONTRACT_v0.1.md · spec/cognitive-tiers.md',
+        specUrl: REPO + 'ternaryos/GRADUATION.md',
+        scope: 'Explicitly excluded from DCP guarantees and general-purpose OS readiness claims.'
+      },
+      {
+        id: 'plane2-neural',
+        plane: 'Plane 2 · Advisory Only (DEC-004)',
+        title: 'Neural OS Helpers (Horizon D)',
+        sub: 'Design Target · < 100 MB RSS cap on 8 GB M2 hosts',
+        badge: 'Planned / Not Implemented',
+        badgeClass: 'badge-planned',
+        nodeClass: 'planned-node',
+        desc: 'Future compact neural OS helpers and external agents operating strictly in an advisory posture with zero direct write or commit authority to CanonFS, axion_root.apl, or enclave state.',
+        code: 'None (Design Target only)',
+        spec: 'docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md (DEC-004)',
+        specUrl: REPO + 'docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md',
+        scope: 'Not implemented. Treated strictly as Planned / Design Target per DEC-004.'
+      }
+    ];
+
+    function renderLayerMap() {
+      const stack = document.getElementById('layer-stack');
+      stack.innerHTML = LAYERS.map((l, idx) => `
+        <button class="layer-node ${l.nodeClass} ${idx === 0 ? 'active' : ''}" data-layer="${l.id}" onclick="selectLayer('${l.id}')">
+          <div>
+            <div class="layer-node-title">${l.title}</div>
+            <div class="layer-node-sub">${l.plane} · ${l.sub}</div>
+          </div>
+          <span class="badge ${l.badgeClass}">${l.badge}</span>
+        </button>
+      `).join('');
+      selectLayer(LAYERS[0].id);
+    }
+
+    function selectLayer(id) {
+      const layer = LAYERS.find(l => l.id === id);
+      if (!layer) return;
+      document.querySelectorAll('.layer-node').forEach(el => {
+        el.classList.toggle('active', el.dataset.layer === id);
+      });
+      document.getElementById('layer-inspector').innerHTML = `
+        <span class="badge ${layer.badgeClass}">${layer.badge}</span>
+        <h3>${layer.title}</h3>
+        <p>${layer.desc}</p>
+        <div class="kv-list">
+          <div class="kv-row"><span class="kv-key">PLANE</span><span class="kv-val">${layer.plane}</span></div>
+          <div class="kv-row"><span class="kv-key">CODE PATHS</span><span class="kv-val">${layer.code}</span></div>
+          <div class="kv-row"><span class="kv-key">SPEC</span><span class="kv-val"><a href="${layer.specUrl}" target="_blank" rel="noopener">${layer.spec} ↗</a></span></div>
+          <div class="kv-row"><span class="kv-key">BOUNDARY</span><span class="kv-val">${layer.scope}</span></div>
+        </div>
+      `;
+    }
+
+    /* ---------- Subsystem Explorer Data ---------- */
+    const SUBSYSTEMS = [
+      {
+        code: 'SUB-01', name: 'Core Data Types', category: 'frozen', badge: 'Frozen · DCP', badgeClass: 'badge-frozen',
+        summary: 'Balanced-ternary scalars, canonical T81Float soft-float rounding (RFC-0030), BigInt handles, and sorted-vector canonical collections.',
+        paths: 'isa/types/, include/t81/types/', spec: 'spec/t81-data-types.md',
+        gaps: 'Frozen surface governed by PUBLIC_API_LOCK.json v2.3.1.',
+        tags: ['DCP Verified', 'PUBLIC_API_LOCK', 'C++23']
+      },
+      {
+        code: 'SUB-02', name: 'TISC v1.9.0 ISA', category: 'frozen', badge: 'Frozen · DCP', badgeClass: 'badge-frozen',
+        summary: 'Ternary Instruction Set Computer contract with 174 frozen core opcodes (0–173) and 209 registry entries.',
+        paths: 'isa/, spec/tisc-spec.md', spec: 'spec/tisc-spec.md',
+        gaps: '35 registry entries outside the 0–173 core remain outside the frozen core.',
+        tags: ['209 Opcodes', 'RFC-00D6', 'CI Freeze']
+      },
+      {
+        code: 'SUB-03', name: 'T81VM & Dual-Rail SBDR1T2D', category: 'stable', badge: 'Stable · DCP Interpreter', badgeClass: 'badge-stable',
+        summary: 'Deterministic interpreter with explicit trap semantics, NEON/AVX2 Dual-Rail (P, N) TMatMul, SBDR1T2D caching, and Apple Metal R3 dispatch.',
+        paths: 'vm/vm.cpp, vm/tensor_helpers.cpp', spec: 'spec/t81vm-spec.md',
+        gaps: 'JIT is a threaded interpreter (non-DCP); neural, privileged Axion, and 4 async/network opcodes trap as unimplemented.',
+        tags: ['max_abs_err=0', 'SBDR1T2D', 'AVX2/NEON']
+      },
+      {
+        code: 'SUB-04', name: 'Axion Governance Engine', category: 'stable', badge: 'Stable (Bounded)', badgeClass: 'badge-stable',
+        summary: 'Fail-closed .apl policy evaluation integrated before protected VM dispatch and MCP commit side effects.',
+        paths: 'kernel/axion/policy_engine.cpp', spec: 'spec/axion-kernel.md',
+        gaps: 'Governed non-DCP; kernel/axion/README.md notes incremental hardening paths remain.',
+        tags: ['Fail-Closed', 'axion_root.apl', 'Verdicts']
+      },
+      {
+        code: 'SUB-05', name: 'CanonFS & RFC-00D1 Interchange', category: 'stable', badge: 'Stable (Bounded)', badgeClass: 'badge-stable',
+        summary: 'SHA3-512 content-addressed object store (h1-*.blk) with foreign filesystem import/export schemas and denial-before-materialization.',
+        paths: 'fs/, include/t81/canonfs/', spec: 'spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md',
+        gaps: 'RFC-00D1 is draft/partially implemented; golden example and negative-path item RFC-00D1-H1 remain open.',
+        tags: ['SHA3-512', 'RFC-0054', 'RFC-00D1']
+      },
+      {
+        code: 'SUB-06', name: 'Ed25519 Receipts (RFC-00D4/00D6)', category: 'stable', badge: 'Stable (Bounded)', badgeClass: 'badge-stable',
+        summary: 'Native C++23 RFC 8032 / Wycheproof Ed25519 receipt sealing, DAG verification, and offline t81 receipt export bundles.',
+        paths: 'src/crypto/ed25519_bundle.cpp', spec: 'spec/rfcs/RFC-00D4-accountable-decision-bundle.md',
+        gaps: 'Signing-key custody lifecycle not yet specified; enclave signing is on hold. Integrity is not provenance truth.',
+        tags: ['Ed25519', 'RFC-00D4', 'Offline Verify']
+      },
+      {
+        code: 'SUB-07', name: 'Native C++ MCP Control Plane', category: 'stable', badge: 'Stable (Bounded)', badgeClass: 'badge-stable',
+        summary: '15-tool JSON-RPC 2.0 MCP server with --root jail, DPE transactional isolation (tx_begin/commit/abort), and KEV fail-closed gating.',
+        paths: 'tools/cli/core/mcp_server.cpp', spec: 'docs/research/proposals/RFC-00D8-mcp-compact-envelope.md',
+        gaps: 'RFC-00D8 is a draft proposal; closed-loop trit=0 quarantine resolution is in active development.',
+        tags: ['15 Tools', 'DPE + MCP', 'TLA+ 14.2M']
+      },
+      {
+        code: 'SUB-08', name: 'T81Lang Frontend', category: 'stable', badge: 'Stable (Non-DCP)', badgeClass: 'badge-stable',
+        summary: 'Language frontend targeting TISC bytecode with fixture-based bytecode reproducibility checks.',
+        paths: 'lang/', spec: 'spec/t81lang-spec.md',
+        gaps: 'Language spec is Stable, but compiler surface is Governed non-DCP (bounded to fixture checks).',
+        tags: ['Compiler', 'TISC Target', 'Repro Gate']
+      },
+      {
+        code: 'SUB-09', name: 'Python SDK (t81)', category: 'stable', badge: 'Stable (Bounded)', badgeClass: 'badge-stable',
+        summary: 'M3 PyProviderGovernor bindings, bundled CLI, and outsider proof across CPython 3.9–3.14 wheels.',
+        paths: 'ffi/python/t81/, pyproject.toml', spec: 'docs/reference/STATUS.md',
+        gaps: 'PyPI serves 2.3.0 until v2.3.1 tag is published; installed wheel passes stranger_proof.',
+        tags: ['CPython 3.9–3.14', 'Wheels', 'PyPI']
+      },
+      {
+        code: 'SUB-10', name: 'TernaryOS Headless Enclave', category: 'experimental', badge: 'Experimental', badgeClass: 'badge-experimental',
+        summary: 'Freestanding AArch64 QEMU environment with cooperative EL0 scheduler, MMU, IPC, and typed shell (t81 enclave run).',
+        paths: 'ternaryos/', spec: 'ternaryos/GRADUATION.md',
+        gaps: 'Not a general-purpose OS and excluded from DCP release guarantees.',
+        tags: ['AArch64 QEMU', 'EL0 Scheduler', 'Non-DCP']
+      },
+      {
+        code: 'SUB-11', name: 'Cognitive Tiers (T1–T5)', category: 'experimental', badge: 'Experimental', badgeClass: 'badge-experimental',
+        summary: 'Experimental symbolic, reflective, recursive, distributed, and infinite cognitive architecture slices.',
+        paths: 'experimental/, vm/internal/vm_cognitive_opcodes.inc', spec: 'spec/cognitive-tiers.md',
+        gaps: 'T5 is partial; non-DCP unless promoted through governance.',
+        tags: ['T1–T5', 'Research', 'Non-DCP']
+      },
+      {
+        code: 'SUB-12', name: 'Plane 2 Neural OS Helpers (DEC-004)', category: 'planned', badge: 'Planned / Design Target', badgeClass: 'badge-planned',
+        summary: 'Planned compact advisory-only neural helpers (< 100 MB RSS cap on 8 GB M2 hosts) with zero write authority.',
+        paths: 'Design Target Only', spec: 'docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md',
+        gaps: 'Not implemented. Never treated as active runtime capability.',
+        tags: ['DEC-004', 'Horizon D', 'Advisory Only']
+      }
+    ];
+
+    let currentFilter = 'all';
+
+    function renderSubsystems() {
+      const q = (document.getElementById('subsystem-search').value || '').trim().toLowerCase();
+      const grid = document.getElementById('subsystems-grid');
+      const items = SUBSYSTEMS.filter(s => {
+        const matchCat = currentFilter === 'all' || s.category === currentFilter;
+        const blob = `${s.code} ${s.name} ${s.summary} ${s.paths} ${s.spec} ${s.tags.join(' ')}`.toLowerCase();
+        return matchCat && (!q || blob.includes(q));
+      });
+
+      if (!items.length) {
+        grid.innerHTML = `<div class="fact-card" style="grid-column: 1 / -1; text-align: center; color: var(--text-muted);">No subsystems matched your filter.</div>`;
+        return;
+      }
+
+      grid.innerHTML = items.map(s => `
+        <article class="subsystem-card" onclick="openSubsystemModal('${s.code}')" tabindex="0" onkeydown="if(event.key==='Enter')openSubsystemModal('${s.code}')">
+          <div class="card-top">
+            <span class="card-code">${s.code} · INSPECT →</span>
+            <span class="badge ${s.badgeClass}">${s.badge}</span>
+          </div>
+          <h3>${s.name}</h3>
+          <p>${s.summary}</p>
+          <div class="tag-row">${s.tags.map(t => `<span class="mini-tag">${t}</span>`).join('')}</div>
+        </article>
+      `).join('');
+    }
+
+    function openSubsystemModal(code) {
+      const s = SUBSYSTEMS.find(x => x.code === code);
+      if (!s) return;
+      document.getElementById('modal-badge').innerHTML = `<span class="badge ${s.badgeClass}">${s.badge}</span>`;
+      document.getElementById('modal-title').textContent = `${s.code} — ${s.name}`;
+      document.getElementById('modal-desc').textContent = s.summary;
+      document.getElementById('modal-kv').innerHTML = `
+        <div class="kv-row"><span class="kv-key">CODE PATHS</span><span class="kv-val">${s.paths}</span></div>
+        <div class="kv-row"><span class="kv-key">PRIMARY SPEC</span><span class="kv-val">${s.spec}</span></div>
+        <div class="kv-row"><span class="kv-key">BOUNDARIES</span><span class="kv-val">${s.gaps}</span></div>
+      `;
+      document.getElementById('modal-links').innerHTML = `
+        <a class="btn-primary" href="${REPO + s.spec}" target="_blank" rel="noopener">Open Spec on GitHub ↗</a>
+        <button class="btn-secondary" onclick="closeModal()">Close</button>
+      `;
+      document.getElementById('inspect-modal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('inspect-modal').classList.remove('open');
+    }
+
+    /* ---------- Balanced Ternary Encoder ---------- */
+    function toBalancedTernary(n) {
+      if (n === 0) return [0];
+      let v = n;
+      const trits = [];
+      while (v !== 0) {
+        let r = ((v % 3) + 3) % 3;
+        if (r === 2) {
+          r = -1;
+          v = (v + 1) / 3;
+        } else {
+          v = (v - r) / 3;
+        }
+        trits.push(r);
+      }
+      return trits.reverse();
+    }
+
+    function updateTritLab() {
+      const raw = document.getElementById('trit-int-input').value;
+      const n = Number.parseInt(raw, 10);
+      const cells = document.getElementById('trit-cells');
+      const details = document.getElementById('trit-details');
+
+      if (!Number.isFinite(n)) {
+        cells.innerHTML = '<span style="color: var(--text-muted); font-size: 0.82rem;">Enter a valid integer.</span>';
+        details.textContent = '';
+        return;
+      }
+
+      const trits = toBalancedTernary(n);
+      cells.innerHTML = trits.map(t => {
+        const cls = t > 0 ? 'pos' : (t < 0 ? 'neg' : 'zero');
+        const sym = t > 0 ? '+1' : (t < 0 ? '-1' : '0');
+        return `<span class="trit-cell ${cls}">${sym}</span>`;
+      }).join('');
+
+      // Base-81 grouping (4 trits per limb, padded on the left to multiple of 4)
+      const pad = (4 - (trits.length % 4)) % 4;
+      const padded = Array(pad).fill(0).concat(trits);
+      const limbs = [];
+      for (let i = 0; i < padded.length; i += 4) {
+        const chunk = padded.slice(i, i + 4);
+        const val = chunk[0] * 27 + chunk[1] * 9 + chunk[2] * 3 + chunk[3];
+        limbs.push({ chunk: chunk.map(t => t > 0 ? '+' : (t < 0 ? 'T' : '0')).join(''), val });
+      }
+
+      // Dual-Rail (P, N) bitplanes
+      const pPlane = padded.map(t => (t === 1 ? '1' : '0')).join('');
+      const nPlane = padded.map(t => (t === -1 ? '1' : '0')).join('');
+      const nonZero = trits.filter(t => t !== 0).length;
+      const sparsity = (((padded.length - nonZero) / padded.length) * 100).toFixed(1);
+
+      // Polynomial expansion
+      const terms = [];
+      const len = trits.length;
+      trits.forEach((t, idx) => {
+        if (t !== 0) {
+          const p = len - 1 - idx;
+          terms.push(`${t > 0 ? '+' : '-'}3^${p}`);
+        }
+      });
+      const poly = terms.length ? terms.join(' ').replace(/^\+/, '') : '0';
+
+      details.textContent =
+`Decimal Value : ${n}
+Trit Count    : ${trits.length} trits (${padded.length} padded to ${limbs.length} base-81 limb${limbs.length === 1 ? '' : 's'})
+Compact Form  : ${trits.map(t => t > 0 ? '+' : (t < 0 ? 'T' : '0')).join('')}   (T = -1, 0 = 0, + = +1)
+Expansion     : ${n} = ${poly}
+Base-81 Limbs : ${limbs.map((l, i) => `L${limbs.length - 1 - i}[${l.chunk}] = ${l.val >= 0 ? '+' + l.val : l.val}`).join('  |  ')}
+Dual-Rail P   : 0b${pPlane}   (+1 rail)
+Dual-Rail N   : 0b${nPlane}   (-1 rail)
+Block Sparsity: ${sparsity}% zeros across ${padded.length} padded trits`;
+    }
+
+    function setTritSample(val) {
+      document.getElementById('trit-int-input').value = val;
+      updateTritLab();
+    }
+
+    /* ---------- Airlock Policy Simulator ---------- */
+    function runAirlockScenario(path) {
+      document.getElementById('airlock-path-input').value = path;
+      evaluateAirlockPath();
+    }
+
+    function evaluateAirlockPath() {
+      const path = (document.getElementById('airlock-path-input').value || '').trim();
+      const banner = document.getElementById('airlock-verdict');
+      const box = document.getElementById('airlock-receipt');
+
+      let trit = -1;
+      let verdict = 'DENY';
+      let rule = 'fail-closed-default';
+      let reason = 'No matching allow-path or defer-path rule in workspace policy.';
+      let cls = 'verdict-neg';
+      let action = 'tx_abort (zero workspace mutation)';
+
+      if (!path || path.includes('..') || path.startsWith('/')) {
+        trit = -1; verdict = 'DENY'; rule = 'ERR_ROOT_ESCAPE';
+        reason = 'Path escapes --root filesystem jail; rejected before Axion evaluation.';
+        cls = 'verdict-neg'; action = 'tx_abort (fail-closed jail)';
+      } else if (path === 'axion_root.apl' || path.endsWith('/axion_root.apl')) {
+        trit = -1; verdict = 'DENY'; rule = 'ERR_IMMUTABLE_POLICY_ROOT';
+        reason = 'Agent mutation of immutable axion_root.apl is unconditionally forbidden.';
+        cls = 'verdict-neg'; action = 'tx_abort + SecurityFault';
+      } else if (path.startsWith('secrets/') || path.endsWith('.pem') || path.endsWith('.key')) {
+        trit = -1; verdict = 'DENY'; rule = 'deny-path:secrets/*';
+        reason = 'Explicit deny-path rule takes precedence over defer/allow.';
+        cls = 'verdict-neg'; action = 'tx_abort';
+      } else if (path.startsWith('config/') || path.startsWith('infra/') || path.endsWith('.yaml')) {
+        trit = 0; verdict = 'DEFER (QUARANTINE)'; rule = 'defer-path:config/*';
+        reason = 'Staged in CanonFS quarantine (t81.quarantine.v1); workspace untouched pending operator resolution.';
+        cls = 'verdict-zero'; action = 'quarantined in CanonFS (awaiting approve/reject)';
+      } else if (path.startsWith('src/') || path.startsWith('tests/') || path.startsWith('docs/')) {
+        trit = 1; verdict = 'ALLOW (COMMIT)'; rule = 'allow-path:src/*';
+        reason = 'Matched allow-path capability inside --root jail; atomic promote + SHA3-512 verification.';
+        cls = 'verdict-pos'; action = 'tx_commit (atomic promote + receipt sealed)';
+      }
+
+      banner.className = `verdict-banner ${cls}`;
+      banner.innerHTML = `<span>TRIT ${trit > 0 ? '+1' : trit} · ${verdict}</span><span>${rule}</span>`;
+
+      const receipt = {
+        schema: 't81.provider.evidence.v1',
+        simulated_in_browser: true,
+        target_path: path || '(empty)',
+        axion_rule_matched: rule,
+        verdict_trit: trit,
+        verdict_label: verdict,
+        outcome: action,
+        reason: reason,
+        receipt_format: 'RFC-00D4 (Ed25519 canonical signing payload)',
+        note: 'Illustrative client-side preview — run `t81 mcp serve --root <dir>` for real CanonFS + Ed25519 sealing.'
+      };
+      box.textContent = JSON.stringify(receipt, null, 2);
+    }
+
+    /* ---------- Canonical Hypotheses Table ---------- */
+    const HYPOTHESES = [
+      { id: 'H01', claim: 'Equal-information ternary storage can have lower total physical cost than binary storage under stated device and overhead assumptions.', tiers: 'B, D', result: 'Ideal threshold derived (D); current RTL uses 2 binary bits/trit with no measured three-state-device advantage (B). Physical advantage open / BLOCKED.' },
+      { id: 'H02', claim: 'Balanced ternary can improve a specified signed arithmetic or rounding task at equal semantics and cost accounting.', tiers: 'A, B', result: 'Isolated legacy CWEB routines failed balanced positional semantics (add 422/547, mul 140/201, neg 0/27). Preserved as negative evidence.' },
+      { id: 'H03', claim: 'Grouping four trits as base-81 can provide a workload-specific interface or execution benefit beyond equivalent binary packing.', tiers: 'B, D', result: 'Four-trit grouping established (D); grouped numeric/data surfaces exist (B); no grouping-specific performance advantage reproduced yet.' },
+      { id: 'H04', claim: 'An explicitly defined adaptive ternary representation policy can beat fixed ternary and an equally capable adaptive binary policy on a specified workload.', tiers: 'B', result: 'Scheduler thresholds inspected in source; no verified comparative performance advantage established.' },
+      { id: 'H05', claim: 'A specified three-state primitive can reduce circuit or system cost against an equivalent Boolean implementation.', tiers: 'B', result: 'Hardware repo implements 8 ops over signed 2-bit trit signals; no physical or synthesized cost advantage established.' },
+      { id: 'H06', claim: 'Ternary weights or activations can improve accuracy-constrained inference versus equally optimized binary low-bit alternatives.', tiers: 'B, C', result: 'Implementations and prior reports exist; software R1 AVX2/M2 results are regime-bounded, and R2 dual-rail unpack is a confirmed negative.' },
+      { id: 'H07', claim: 'Representation-independent governed execution can improve a defined auditability property.', tiers: 'A', result: 'CLOSED — PARTIALLY SUPPORTED (REGIME-BOUNDED) on 2026-11-27 via reproducible Apple M2 arm64 head-to-head benchmark.' },
+      { id: 'H08', claim: 'AI-assisted iteration improves research trustworthiness or discovery under an independently auditable process.', tiers: 'B', result: 'Source claims, extraction probes, and derivations recorded separately; not a controlled study of AI-assisted discovery.' }
+    ];
+
+    function renderHypotheses() {
+      document.getElementById('hypotheses-tbody').innerHTML = HYPOTHESES.map(h => `
+        <tr>
+          <td><strong style="font-family: 'JetBrains Mono', monospace; color: var(--accent-cyan);">${h.id}</strong></td>
+          <td>${h.claim}</td>
+          <td><span class="mini-tag">${h.tiers}</span></td>
+          <td style="color: var(--text-secondary);">${h.result}</td>
+        </tr>
+      `).join('');
+    }
+
+    /* ---------- Tab Switching ---------- */
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabId;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-selected', String(isActive));
+      });
+      document.querySelectorAll('.tab-content').forEach(sec => {
+        sec.classList.toggle('active', sec.id === `tab-${tabId}`);
+      });
+      if (history.replaceState) {
+        history.replaceState(null, '', '#' + tabId);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function copyCode(id, btn) {
+      const text = document.getElementById(id).textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = 'Copied';
+        setTimeout(() => { btn.textContent = orig; }, 1400);
+      });
+    }
+
+    /* ---------- Subtle Animated Ternary Lattice Background ---------- */
+    function initBackgroundCanvas() {
+      const canvas = document.getElementById('ternary-bg-canvas');
+      if (!canvas) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0;
+      const colors = ['rgba(255,46,99,0.55)', 'rgba(245,158,11,0.5)', 'rgba(0,240,255,0.55)'];
+      const symbols = ['-1', '0', '+1'];
+      const nodes = [];
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      const count = Math.min(48, Math.max(24, Math.floor(window.innerWidth / 30)));
+      for (let i = 0; i < count; i++) {
+        const t = i % 3;
+        nodes.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 0.35,
+          vy: (Math.random() - 0.5) * 0.35,
+          t
+        });
+      }
+
+      function frame() {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < nodes.length; i++) {
+          const a = nodes[i];
+          a.x = (a.x + a.vx + w) % w;
+          a.y = (a.y + a.vy + h) % h;
+
+          for (let j = i + 1; j < nodes.length; j++) {
+            const b = nodes[j];
+            const dx = a.x - b.x;
+            const dy = a.y - b.y;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < 24000) {
+              const alpha = (1 - d2 / 24000) * 0.14;
+              ctx.strokeStyle = `rgba(0, 240, 255, ${alpha.toFixed(3)})`;
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.stroke();
+            }
+          }
+
+          ctx.fillStyle = colors[a.t];
+          ctx.font = '600 10px "JetBrains Mono", monospace';
+          ctx.fillText(symbols[a.t], a.x, a.y);
+        }
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    /* ---------- Event Wiring ---------- */
+    document.addEventListener('DOMContentLoaded', () => {
+      renderLayerMap();
+      renderSubsystems();
+      renderHypotheses();
+      updateTritLab();
+      evaluateAirlockPath();
+      initBackgroundCanvas();
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('subsystem-search').addEventListener('input', renderSubsystems);
+      document.querySelectorAll('.filter-pill[data-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentFilter = btn.dataset.filter;
+          document.querySelectorAll('.filter-pill[data-filter]').forEach(b => b.classList.toggle('active', b === btn));
+          renderSubsystems();
+        });
+      });
+
+      document.getElementById('trit-int-input').addEventListener('input', updateTritLab);
+      document.getElementById('airlock-path-input').addEventListener('keydown', e => {
+        if (e.key === 'Enter') evaluateAirlockPath();
+      });
+
+      document.getElementById('inspect-modal').addEventListener('click', e => {
+        if (e.target.id === 'inspect-modal') closeModal();
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeModal();
+      });
+
+      const hash = (window.location.hash || '').replace('#', '');
+      if (['overview', 'subsystems', 'lab', 'research', 'specs', 'quickstart'].includes(hash)) {
+        switchTab(hash);
+      }
+    });
+  </script>
+</body>
+</html>
