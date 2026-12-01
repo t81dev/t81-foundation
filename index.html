@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>T81 Foundation | Deterministic MCP Airlock &amp; Balanced-Ternary Research</title>
+  <title>T81 Foundation | Deterministic Tri-State Execution &amp; Fail-Closed Commit Gating</title>
   <meta name="description" content="T81 Foundation: a deterministic local-first C++23 control plane and MCP airlock that gates AI agent side effects before commit and seals offline-verifiable Ed25519 execution receipts. Balanced-ternary research platform with a frozen TISC v1.9.0 ISA.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -409,6 +409,53 @@
     .bounded-box h3 { font-family: 'Orbitron', sans-serif; font-size: 0.82rem; letter-spacing: 1.3px; text-transform: uppercase; color: var(--amber); margin-bottom: 8px; }
     .bounded-box ul { padding-left: 18px; display: grid; gap: 5px; font-size: 0.84rem; color: var(--text-2); }
 
+    /* ---------- Spec strip, flight recorder, fault semantics, use cases ---------- */
+    .spec-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 0 0 30px; }
+    .spec-cell { padding: 14px 16px 13px; }
+    .spec-cell .spec-val { font-family: 'Orbitron', sans-serif; font-size: 1.28rem; font-weight: 700; color: var(--cyan); text-shadow: 0 0 14px rgba(0, 229, 255, 0.4); letter-spacing: 0.4px; white-space: nowrap; }
+    .spec-cell .spec-val small { font-size: 0.7rem; color: var(--text-2); font-weight: 500; text-shadow: none; }
+    .spec-cell .spec-label { font-size: 0.7rem; letter-spacing: 1.3px; text-transform: uppercase; color: var(--text); margin-top: 3px; font-weight: 600; }
+    .spec-cell .spec-cond { font-size: 0.72rem; color: var(--muted); margin-top: 5px; line-height: 1.45; font-family: 'JetBrains Mono', monospace; }
+
+    .recorder-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 1040px) { .recorder-grid { grid-template-columns: 1fr; } }
+    .recorder-card { padding: 16px 18px; min-width: 0; }
+    .recorder-card h3 { font-family: 'Orbitron', sans-serif; font-size: 0.8rem; letter-spacing: 1.2px; text-transform: uppercase; color: var(--cyan); margin-bottom: 4px; }
+    .recorder-card .rec-src { font-size: 0.74rem; color: var(--muted); margin-bottom: 10px; font-family: 'JetBrains Mono', monospace; }
+    .recorder-card pre.mono-box { font-size: 0.72rem; line-height: 1.55; white-space: pre-wrap; word-break: break-all; }
+    .rec-ok { color: var(--green); }
+    .rec-bad { color: #ff9db4; }
+    .rec-dim { color: var(--muted); }
+    .rec-note { font-size: 0.76rem; color: var(--text-2); margin-top: 10px; line-height: 1.5; }
+
+    .fault-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    @media (max-width: 980px) { .fault-grid { grid-template-columns: 1fr; } }
+    .fault-card { padding: 18px 20px; }
+    .fault-card h3 { font-family: 'Orbitron', sans-serif; font-size: 0.82rem; letter-spacing: 1.1px; text-transform: uppercase; color: #fff; margin-bottom: 8px; }
+    .fault-card p { font-size: 0.83rem; color: var(--text-2); line-height: 1.55; }
+    .fault-card p + p { margin-top: 8px; }
+    .trit-row { display: flex; gap: 8px; margin: 10px 0 4px; flex-wrap: wrap; }
+    .trit-row span { padding: 3px 9px; font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; border: 1px solid; }
+    .trit-row .n { color: #ff9db4; border-color: rgba(255, 59, 107, 0.55); background: rgba(255, 59, 107, 0.08); }
+    .trit-row .z { color: #ffd07a; border-color: rgba(255, 176, 32, 0.55); background: rgba(255, 176, 32, 0.08); }
+    .trit-row .p { color: #aaffe0; border-color: rgba(45, 255, 179, 0.55); background: rgba(45, 255, 179, 0.08); }
+    .rail-diagram { font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; line-height: 1.6; color: var(--text-2); background: rgba(2, 5, 14, 0.8); border: 1px solid var(--line); padding: 8px 10px; margin: 10px 0 4px; white-space: pre; overflow-x: auto; }
+    .fault-boundary { margin-top: 16px; padding: 12px 16px; border-left: 3px solid var(--amber); background: rgba(255, 176, 32, 0.07); font-size: 0.82rem; color: var(--text-2); line-height: 1.55; }
+    .fault-boundary strong { color: #ffe3a6; }
+
+    .usecase-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    @media (max-width: 980px) { .usecase-grid { grid-template-columns: 1fr; } }
+    .usecase-card { padding: 18px 20px; display: flex; flex-direction: column; gap: 9px; }
+    .usecase-card h3 { font-family: 'Orbitron', sans-serif; font-size: 0.86rem; letter-spacing: 0.9px; color: #fff; line-height: 1.35; }
+    .usecase-card p { font-size: 0.83rem; color: var(--text-2); line-height: 1.55; }
+    .usecase-card .uc-scope { font-size: 0.74rem; color: var(--muted); font-family: 'JetBrains Mono', monospace; margin-top: auto; padding-top: 6px; border-top: 1px dashed var(--line); line-height: 1.5; }
+
+    .footer-links { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; margin-bottom: 10px; }
+    .footer-links a { color: var(--cyan); text-decoration: none; font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; }
+    .footer-links a:hover { text-shadow: var(--glow); text-decoration: underline; }
+    .text-link { color: var(--cyan); cursor: pointer; text-decoration: none; background: none; border: none; font: inherit; padding: 0; }
+    .text-link:hover { text-decoration: underline; }
+
     /* ---------- Facts strip ---------- */
     .facts-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 26px 0; }
     .fact-card { padding: 16px 18px; }
@@ -634,21 +681,150 @@
       <section id="tab-overview" class="tab-content active" role="tabpanel">
         <div class="hero-card panel">
           <div class="scan-bar"></div>
-          <h1>Balanced-Ternary Computing &amp; Governed Execution Research</h1>
-          <p class="hero-subtitle">A deterministic local-first C++23 control plane and MCP airlock that gates AI agent side effects before commit and seals offline-verifiable Ed25519 execution receipts.</p>
+          <h1>Deterministic Tri-State Execution &amp; Fail-Closed Commit Gating for Autonomous Agents</h1>
+          <p class="hero-subtitle">A C++23 virtual machine and pre-commit airlock. Bit-exact execution (<code>max_abs_err == 0</code>) on CI-gated surfaces, fail-closed state isolation, and offline-verifiable Ed25519 receipts before an agent's change reaches disk.</p>
           <p class="hero-lead">
-            T81 Foundation is an open-source research platform investigating balanced ternary (\(\{-1, 0, +1\}\)),
-            deterministic execution, fail-closed policy enforcement, and content-addressed artifacts, running on conventional
-            Linux, macOS, and Windows hosts.
+            Every verdict is three-valued: <strong>-1</strong> deny, <strong>0</strong> defer (unknown stays unknown, never coerced),
+            <strong>+1</strong> allow. The same lattice runs through the ISA, the Axion policy engine, and the receipt.
           </p>
           <div class="hero-actions">
-            <button class="btn-primary" onclick="switchTab('lab')">Try the Admission Simulator</button>
-            <button class="btn-secondary" onclick="document.getElementById('airlock-flow').scrollIntoView({behavior:'smooth'})">See the Airlock Flow</button>
+            <button class="btn-primary" onclick="document.getElementById('flight-recorder').scrollIntoView({behavior:'smooth'})">See the Flight Recorder</button>
+            <button class="btn-secondary" onclick="document.getElementById('airlock-flow').scrollIntoView({behavior:'smooth'})">Airlock Flow</button>
+            <button class="btn-secondary" onclick="switchTab('lab')">Admission Simulator</button>
             <button class="btn-secondary" onclick="switchTab('quickstart')">Quickstart</button>
-            <a class="btn-secondary" href="https://github.com/t81dev/t81-foundation/blob/main/docs/architecture/OVERVIEW.md" target="_blank" rel="noopener">Architecture Doc ↗</a>
           </div>
-          <div class="scope-notice">
-            <strong>Evidence-bounded scope:</strong> T81 is an implemented research instrument, not a claim of production readiness, general ternary superiority, or physical ternary silicon advantage. Negative and inconclusive findings are kept in the <a href="#research" onclick="switchTab('research'); return false;">Research &amp; Evidence</a> tab.
+        </div>
+
+        <!-- Spec strip: every number carries its measurement condition -->
+        <div class="spec-strip">
+          <div class="spec-cell panel">
+            <div class="spec-val">174</div>
+            <div class="spec-label">Frozen TISC opcodes</div>
+            <div class="spec-cond">v1.9.0 · 0–173 · 209 registry entries</div>
+          </div>
+          <div class="spec-cell panel">
+            <div class="spec-val">17.01 <small>µs/layer</small></div>
+            <div class="spec-label">Sparse layer · 90% sparsity</div>
+            <div class="spec-cond">off-L3 · 1 thread · AVX2 · Xeon 6975P-C · 2.88× vs INT8_Sparse128</div>
+          </div>
+          <div class="spec-cell panel">
+            <div class="spec-val">max_abs_err = 0</div>
+            <div class="spec-label">Bit-exact admission budget</div>
+            <div class="spec-cond">checked at tx_commit against the request budget · TISC repeat-run SHA3-512 must match</div>
+          </div>
+          <div class="spec-cell panel">
+            <div class="spec-val">RFC 8032</div>
+            <div class="spec-label">Ed25519, offline-verifiable</div>
+            <div class="spec-cond">in-tree implementation (src/crypto) · no external crypto library per header</div>
+          </div>
+          <div class="spec-cell panel">
+            <div class="spec-val">15 <small>MCP tools</small></div>
+            <div class="spec-label">Native C++ server</div>
+            <div class="spec-cond">JSON-RPC 2.0 over stdio · <code>t81 mcp serve</code></div>
+          </div>
+        </div>
+
+        <!-- Flight recorder: raw output from real runs -->
+        <div class="section-header" id="flight-recorder">
+          <div>
+            <h2>Flight Recorder</h2>
+            <p>Output from real runs, each tagged with where and on what it ran.</p>
+          </div>
+        </div>
+
+        <div class="recorder-grid">
+          <div class="recorder-card panel">
+            <h3>Cross-architecture identity gate</h3>
+            <div class="rec-src">CI · main fc1c8800b · run 46557377284 · Linux x86_64 vs arm64 (clang)</div>
+<pre class="mono-box" id="rec-crossarch"><span class="rec-dim">$ gate / t81lang cross-arch bit-identity</span>
+x86_64 hash: ea52b9edf85a7392f2fb49814253d4f2972a79ee205a8be8246f1c40356dff71
+arm64  hash: ea52b9edf85a7392f2fb49814253d4f2972a79ee205a8be8246f1c40356dff71
+<span class="rec-ok">Cross-arch bit identity passed.</span>
+
+<span class="rec-dim">$ gate / t3k cross-arch bit-identity</span>
+x86_64 hash: c8ee8a402c8d0cc10a2a9f559a729856266c443ce9e93f40a512a93243889e0e
+arm64  hash: c8ee8a402c8d0cc10a2a9f559a729856266c443ce9e93f40a512a93243889e0e
+<span class="rec-ok">Cross-arch bit identity passed.</span></pre>
+            <p class="rec-note">What is hashed: the T81Lang gate hashes compiled outputs of fixed fixtures; the T3_K gate is the SHA-256 of quantized bytes. These are compile and quantization outputs, not T81VM runtime state. <a href="https://github.com/t81dev/t81-foundation/actions/runs/46557377284" target="_blank" rel="noopener">Run log ↗</a></p>
+          </div>
+
+          <div class="recorder-card panel">
+            <h3>Airlock: deny, commit, seal, tamper</h3>
+            <div class="rec-src">local · macOS arm64 · 2026-12-01 · seed 20261130 · tests/e2e/test_sprint3_self_hosting_bootstrap.py</div>
+<pre class="mono-box" id="rec-airlock"><span class="rec-dim">$ python3 -m unittest tests.e2e.test_sprint3_self_hosting_bootstrap</span>
+immutable policy root        <span class="rec-bad">trit -1  ERR_IMMUTABLE_POLICY_ROOT</span>
+unpinned kernel              <span class="rec-bad">trit -1  ERR_POLICY_HASH_DENIED</span>  auto_aborted=true
+candidate kernel             <span class="rec-ok">trit +1  committed</span>  repeat_sha3_identical=true
+model_exec_sha3_512  0e17beb9f235c02008e72a90d122deb1d8c13110b7bc913b3ff7809dae72df7f1d2a5ce5f404b78b4408b80a8a543b77c1a4b2952a74dd0fe315e894e47a12d8
+ed25519_verified     true
+tampered receipt     export rc=1, bundle.json not written
+<span class="rec-ok">OK</span>  Ran 1 test in 1.355s</pre>
+            <p class="rec-note">Lines 2–6 are the test's asserted result fields, reformatted for width; the final line is verbatim <code>unittest</code> output. The tamper step rewrites the receipt's verdict string in place (<code>Allow</code> → <code>Tampr</code>, 5 bytes) and checks that Ed25519 export refuses it. One host, one architecture: this is not the cross-arch result on the left.</p>
+          </div>
+        </div>
+
+        <!-- Fault semantics -->
+        <div class="section-header" id="fault-semantics">
+          <div>
+            <h2>Fault Semantics: Three States, Two Rails</h2>
+            <p>What the representation and the gate do when a value is unknown or an encoding is corrupted.</p>
+          </div>
+        </div>
+
+        <div class="fault-grid">
+          <div class="fault-card panel">
+            <h3>Unknown is a value</h3>
+            <p>A binary gate has to collapse an unreadable input into 0 or 1. The Axion verdict lattice keeps a third outcome: <code>0 Defer</code> is distinct from deny and allow, and it never auto-promotes.</p>
+            <div class="trit-row"><span class="n">-1 deny</span><span class="z">0 defer / unknown</span><span class="p">+1 allow</span></div>
+            <p>Example on <code>main</code>: an advisory clause marked defer returns an unsigned <code>DEFER_ADVISORY_REVIEW</code> and nothing is committed.</p>
+          </div>
+          <div class="fault-card panel">
+            <h3>Dual-rail invariant</h3>
+            <p>Dual-Rail stores a trit vector as two bit planes, <code>P</code> (+1) and <code>N</code> (-1). A legal trit never sets both, so <code>P ∧ N = 0</code> must hold for every bit.</p>
+            <div class="rail-diagram">P N   trit
+0 0     0
+1 0    +1
+0 1    -1
+1 1   illegal → REJECT_NON_DISJOINT_PLANES</div>
+            <p>The MCP dual-rail tools and the Python bindings reject any plane pair that violates it.</p>
+          </div>
+          <div class="fault-card panel">
+            <h3>Bit-exact or refused</h3>
+            <p><code>tx_commit</code> admits compute only if the request's capability budget reports <code>max_abs_err == 0</code>; for TISC programs a repeated T81VM run must also reproduce the same SHA3-512. A dual-rail fallback is counted into the execution receipt rather than hidden.</p>
+            <p>In CI, compile and quantization hashes are compared between Linux x86_64 and arm64 (see the recorder above).</p>
+          </div>
+        </div>
+
+        <div class="fault-boundary">
+          <strong>Fault-model boundary.</strong> The disjoint-plane check catches encodings with both rails set; it does not correct errors, and a single-bit flip that lands on another legal trit is not detected by it. No radiation or fault-injection campaign, real-time (WCET) analysis, or flight-hardware qualification has been run.
+        </div>
+
+        <!-- Use cases -->
+        <div class="section-header">
+          <div>
+            <h2>Where It Fits Today</h2>
+            <p>Three uses that run on commodity hosts now, with the status of each.</p>
+          </div>
+        </div>
+
+        <div class="usecase-grid">
+          <div class="usecase-card panel">
+            <span class="badge badge-stable">Implemented</span>
+            <h3>Agent control planes on air-gapped or high-consequence hosts</h3>
+            <p>Gate an agent's file mutations through <code>tx_begin</code> / <code>tx_commit</code> over a local stdio MCP server. Policy is checked before the live file changes, and receipts verify offline.</p>
+            <div class="uc-scope">Scope: single-file transactions, local stdio, per-session signing key.</div>
+          </div>
+          <div class="usecase-card panel">
+            <span class="badge badge-stable">Implemented</span>
+            <h3>Deterministic replay &amp; black-box ledger</h3>
+            <p>CanonFS content addressing plus an Ed25519 receipt ledger give a sealed record of what ran, against which policy and program hash, with a repeat-run SHA3-512 check.</p>
+            <div class="uc-scope">Scope: content identity, not proof of who or why. Exercised by the self-hosting e2e test.</div>
+          </div>
+          <div class="usecase-card panel">
+            <span class="badge badge-stable">Measured</span>
+            <h3>Sparse edge inference on commodity silicon</h3>
+            <p>Off-L3 ternary SBDR128 matmul measured 2.58×–2.88× faster per layer than INT8_Sparse128 on standard x86_64 AVX2, with no custom ASIC.</p>
+            <div class="uc-scope">Scope: single thread, R1 (ternary activations), one Xeon CI host. <button class="text-link" onclick="switchTab('negatives')">Negative results ↗</button></div>
           </div>
         </div>
 
@@ -695,38 +871,7 @@
           </div>
         </div>
 
-        <div class="bounded-box panel">
-          <h3>Bounded semantics on main today</h3>
-          <ul>
-            <li>Transactions are per-file (one <code>target_path</code>). Multi-file groups, path-scoped rules, and <code>trit = 0</code> quarantine are in open PR <a href="https://github.com/t81dev/t81-foundation/pull/927" target="_blank" rel="noopener">#927</a> and are not on <code>main</code>.</li>
-            <li>Only a successful <code>+1</code> <code>tx_commit</code> seals a receipt. Denials and defers return unsigned JSON.</li>
-            <li>The signing key is a per-session Ed25519 key generated when the server starts. Content identity is not provenance truth.</li>
-            <li>A runnable pre-commit demo is not on <code>main</code> yet; the flow above is read from the server source, not replayed.</li>
-          </ul>
-        </div>
-
-        <div class="facts-strip">
-          <div class="fact-card panel">
-            <div class="fact-value">TISC v1.9.0</div>
-            <div class="fact-label">Frozen Instruction Set</div>
-            <div class="fact-note">174 frozen core opcodes (0–173) · 209 registry entries</div>
-          </div>
-          <div class="fact-card panel">
-            <div class="fact-value">15 Tools</div>
-            <div class="fact-label">Native C++ MCP Server</div>
-            <div class="fact-note">JSON-RPC 2.0 over stdio · RFC-00D8 draft</div>
-          </div>
-          <div class="fact-card panel">
-            <div class="fact-value">SHA3-512</div>
-            <div class="fact-label">CanonFS + Ed25519 Receipts</div>
-            <div class="fact-note">RFC-00D4 / RFC-00D6 offline-verifiable</div>
-          </div>
-          <div class="fact-card panel">
-            <div class="fact-value">H01–H08</div>
-            <div class="fact-label">Canonical Hypothesis Register</div>
-            <div class="fact-note">H07 closed: partially supported (regime-bounded)</div>
-          </div>
-        </div>
+        <p class="note-line" style="margin-top: 14px;">Scope on <code>main</code>: one file per transaction; only a <code>+1</code> commit seals a receipt, denials return unsigned JSON. Full list under <button class="text-link" onclick="showScope()">Scope &amp; limits</button>.</p>
 
         <div class="section-header">
           <div>
@@ -772,6 +917,27 @@
             <strong>Stratified AI OS Blueprint ↗</strong>
             <span>Four-plane model; Plane 2 is a Planned / Design Target.</span>
           </a>
+        </div>
+
+        <!-- Scope & limits (kept in full, placed below the fold) -->
+        <div class="section-header" id="scope-limits">
+          <div>
+            <h2>Scope &amp; Limits</h2>
+            <p>What the evidence supports today. Negative and inconclusive findings live under <button class="text-link" onclick="switchTab('negatives')">Negative results</button>.</p>
+          </div>
+        </div>
+        <div class="bounded-box panel">
+          <h3>Bounded semantics on main today</h3>
+          <ul>
+            <li>Transactions are per-file (one <code>target_path</code>). Multi-file groups, path-scoped rules, and <code>trit = 0</code> quarantine are in open PR <a href="https://github.com/t81dev/t81-foundation/pull/927" target="_blank" rel="noopener">#927</a> and are not on <code>main</code>.</li>
+            <li>Only a successful <code>+1</code> <code>tx_commit</code> seals a receipt. Denials and defers return unsigned JSON.</li>
+            <li>The signing key is a per-session Ed25519 key generated when the server starts. Content identity is not provenance truth.</li>
+            <li>A runnable pre-commit demo is not on <code>main</code> yet; the airlock flow above is read from the server source. The Flight Recorder shows the same gates exercised by an existing end-to-end test, not a standalone demo.</li>
+          </ul>
+        </div>
+
+        <div class="scope-notice" style="margin-top: 16px;">
+          <strong>Evidence-bounded scope:</strong> T81 is an implemented research instrument, not a claim of production readiness, general ternary superiority, or physical ternary silicon advantage. Software results on binary hardware do not establish anything about native ternary hardware.
         </div>
       </section>
 
@@ -954,6 +1120,17 @@
           </div>
         </div>
 
+        <p class="note-line" style="margin-top: 18px;">Every number above is conditional on the host, thread count, and activation type shown. Conditions that went the other way, including the R2 Dual-Rail unpack result, are kept on the <button class="text-link" onclick="switchTab('negatives')">Negative results</button> page.</p>
+      </section>
+
+      <!-- ==================== NEGATIVE RESULTS ==================== -->
+      <section id="tab-negatives" class="tab-content" role="tabpanel">
+        <div class="section-header">
+          <div>
+            <h2>Negative Results &amp; Research Holds</h2>
+            <p>Preserved per the continuity charter. Linked from every benchmark and from the footer; reached at <code>#negatives</code>.</p>
+          </div>
+        </div>
         <div class="negatives-panel panel">
           <h3>Negative results are part of the record</h3>
           <p style="font-size: 0.84rem; color: var(--text-2);">The continuity charter forbids hiding negative or blocked findings. Headline results:</p>
@@ -1162,6 +1339,12 @@ pip install -e .</pre>
     </main>
 
     <footer class="portal-footer">
+      <div class="footer-links">
+        <button class="text-link" onclick="switchTab('negatives')">Negative results</button>
+        <button class="text-link" onclick="showScope()">Scope &amp; limits</button>
+        <button class="text-link" onclick="switchTab('research')">Research &amp; evidence</button>
+        <a href="https://github.com/t81dev/t81-foundation/blob/main/docs/research/RESEARCH_CHARTER.md" target="_blank" rel="noopener">Research charter ↗</a>
+      </div>
       <p><strong>T81 Foundation</strong> · Apache License 2.0 · GitHub Pages from <code>t81dev/t81-foundation</code></p>
       <p>Descriptive portal synchronized with <code>docs/architecture/OVERVIEW.md</code> and <code>docs/research/continuity/HYPOTHESIS_REGISTER_v1.json</code>. Authority: <code>/spec</code> &gt; <code>OVERVIEW.md</code> &gt; <code>/docs</code>.</p>
     </footer>
@@ -1635,6 +1818,14 @@ Block Sparsity: ${sparsity}% zeros across ${padded.length} padded trits`;
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function showScope() {
+      switchTab('overview');
+      setTimeout(() => {
+        const el = document.getElementById('scope-limits');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    }
+
     function copyCode(id, btn) {
       const text = document.getElementById(id).textContent;
       navigator.clipboard.writeText(text).then(() => {
@@ -1716,7 +1907,8 @@ Block Sparsity: ${sparsity}% zeros across ${padded.length} padded trits`;
       document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
       const hash = (window.location.hash || '').replace('#', '');
-      if (['overview', 'subsystems', 'dashboard', 'lab', 'research', 'specs', 'quickstart'].includes(hash)) switchTab(hash);
+      if (['overview', 'subsystems', 'dashboard', 'lab', 'research', 'negatives', 'specs', 'quickstart'].includes(hash)) switchTab(hash);
+      else if (hash === 'scope') showScope();
     });
   </script>
 </body>
