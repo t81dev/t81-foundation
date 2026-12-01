@@ -1,7 +1,7 @@
 # CanonFS Layer
 
 Status: Active  
-Last Verified (UTC): 2026-02-26  
+Last Verified (UTC): 2026-11-30  
 Maturity: `Stable` (bounded persistence/integrity surface)
 
 > **Architecture File Style Guide**
@@ -45,10 +45,10 @@ Diagram source: [`../diagrams/canonfs-dataflow.mmd`](../diagrams/canonfs-dataflo
 
 ## Key Invariants / Guarantees
 
-1. Object identity is content-addressed by canonical hash reference.
-2. Read-path verification is enabled by default (diagnostic override via environment switch).
-3. Driver APIs return explicit deterministic error enums (`Error`), not implicit failure states.
-4. Axion hook evaluation can gate mutation/read operations when configured.
+1. Object identity is content-addressed by canonical hash reference (`SHA3-512` / `CanonHash81`), with `#914` binding `provenance.source_sha3_512` on imported model artifacts through `classify-fixed` / `RFC-00D4` receipt handoffs and lexical symlink rejection before materialization.
+2. Read-path verification is enabled by default (diagnostic override via environment switch); `SBDR1T2D` (`K* = 0`) weight artifacts verify block headers and dual-rail integrity prior to `WLOAD` / `WeightsLoad` execution.
+3. Driver APIs return explicit deterministic error enums (`Error`), not implicit failure states; `tools/cli/core/driver.cpp` conditionally opens `.t81_canonfs` only when `T81_CANONFS_ROOT` is set or CanonFS/Axion opcodes appear.
+4. Axion hook evaluation can gate mutation/read operations when configured; content identity verifies byte integrity, not external provenance truth.
 
 ## Principal Failure Modes and Handling
 
@@ -72,5 +72,7 @@ Diagram source: [`../diagrams/canonfs-dataflow.mmd`](../diagrams/canonfs-dataflo
 - [`include/t81/canonfs/axion_hook.hpp`](../../../include/t81/canonfs/axion_hook.hpp)
 - [`fs/in_memory_driver.cpp`](../../../fs/in_memory_driver.cpp)
 - [`fs/persistent_driver.cpp`](../../../fs/persistent_driver.cpp)
+- [`fs/canonfs_interchange_ops.cpp`](../../../fs/canonfs_interchange_ops.cpp)
+- [`tools/cli/core/driver.cpp`](../../../tools/cli/core/driver.cpp)
 - [`kernel/axion/canonfs_hook.cpp`](../../../kernel/axion/canonfs_hook.cpp)
 - [`spec/supplemental/canonfs-spec.md`](../../../spec/supplemental/canonfs-spec.md)

@@ -1,7 +1,7 @@
 # Architecture documentation index
 
 Status: Active
-Last Updated: 2026-11-29
+Last Updated: 2026-11-30
 
 ## Purpose
 
@@ -12,6 +12,7 @@ control-plane boundaries, and ADR system.
 
 This README is a navigation aid for this directory. It does not change
 specification authority, freeze boundaries, or determinism claim scope.
+(`origin/main` at `356a3678c` holds `TISC v1.9.0` and `PUBLIC_API_LOCK.json` `v2.3.1`; unmerged local branch `cursor/self-hosting-ternary-ai` adds Sprints 1–3 VM/MCP/codegen runtime notes reflected in the dated `2026-11-30` architecture files below.)
 
 ## Navigation
 
@@ -44,6 +45,7 @@ specification authority, freeze boundaries, or determinism claim scope.
 - [TERNARYOS_ARCHITECTURE_v0.2.md](../research/proposals/TERNARYOS_ARCHITECTURE_v0.2.md)
 - [TERNARYOS_MULTI_AGENT_CAPABILITY_BUDGET_v0.2.md](../research/proposals/TERNARYOS_MULTI_AGENT_CAPABILITY_BUDGET_v0.2.md)
 - [T81_RESEARCH_STATUS_2026-11-23_BY_AI_FOR_AI_COEXISTENCE.md](../ai-context/history/T81_RESEARCH_STATUS_2026-11-23_BY_AI_FOR_AI_COEXISTENCE.md)
+- [T81_RESEARCH_STATUS_2026-11-30_SELF_HOSTING_SPRINTS_1_3.md](../ai-context/history/T81_RESEARCH_STATUS_2026-11-30_SELF_HOSTING_SPRINTS_1_3.md) — `origin/main` (`356a3678c`) vs unmerged `cursor/self-hosting-ternary-ai` Sprints 1–3 snapshot
 
 ## Historical Records
 

@@ -1,8 +1,8 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-11-29",
+  "generated_at": "2026-11-30",
   "purpose": "Non-normative operational index; never grants authorization",
-  "selected_view": "2026-11-29-post-912-intake-handoff",
+  "selected_view": "2026-11-30-post-921-self-hosting-branch",
   "operational_views": {
     "2026-11-02": {
       "view_date": "2026-11-02",
@@ -1776,6 +1776,21 @@
           "status": "unchanged",
           "verification": "source_reported",
           "claims_boundary": "SCG-08 Gate 2 NO-GO, H01/10A BLOCKED, F01 M1-M6 STOP, AXION-AI-001 HD01-HD06, and T81-AIOPT-001 M2 EXECUTION_BLOCKED remain intact. This index grants no execution authority."
+        },
+        {
+          "envelope": {
+            "subject": "T81-AIOPT-001 M1 fixed-catalog pattern filtering (preserved negative finding)",
+            "observed_at": "2026-11-02T00:00:00Z",
+            "source_revision": {
+              "commit_sha": "b2b9d3c73df96d6b4227ee0061c56bc2ee04a8fe"
+            },
+            "collector": "Jules_AI_assisted_source_assessment_not_independent_experimental_replication",
+            "retained_receipt": "docs/research/aiopt/T81-AIOPT-001-SCIENTIFIC-REVIEW.md"
+          },
+          "id": "AIOPT-001-M1",
+          "status": "redesign_required",
+          "verification": "falsified",
+          "claims_boundary": "Preserved negative mathematical critique of C40 equality filtering: scalar lookup/index controls invalidate an optimization claim. No ternary speedup is accepted."
         }
       ],
       "pr_observations": [],
@@ -1809,6 +1824,242 @@
           "state": "content_identity_is_source_sha3_512",
           "source": "docs/contracts/MODEL_IMPORT_V1_CONTRACT.md",
           "next": "Repeat safetensors imports of the same bytes keep provenance.source_sha3_512. model import still does not write CanonFS objects."
+        },
+        {
+          "id": "F01-HOST-BOLQ-v1",
+          "priority": "P0",
+          "state": "NOT ADOPTED; residual risks NOT ACCEPTED; M1-M6 STOP; linux_relock_required=true",
+          "source": "docs/research/proposals/RFC-00D7-F01-BOLQ-MIGRATION/REVIEW_PLAN.md",
+          "next": "Maintain F01 M1-M6 STOP, SCG-08 Gate 2 NO-GO, H01/10A BLOCKED, AXION-AI-001 HD01-HD06 (#789-#791), and T81-AIOPT-001 M2 EXECUTION_BLOCKED holds."
+        }
+      ]
+    },
+    "2026-11-30-post-921-self-hosting-branch": {
+      "view_date": "2026-11-30",
+      "freshness": "Dated operational view for origin/main at 356a3678c (#921) plus unmerged local branch cursor/self-hosting-ternary-ai (HEAD 4aa043730 + Sprints 1-3 working tree). Preserves all prior views, frozen TISC v1.9.0 / PUBLIC_API_LOCK.json v2.3.1, and all active research holds.",
+      "coverage": {
+        "inventory_scope": "origin_main_914_913_920_917_921_plus_unmerged_self_hosting_sprints_1_3",
+        "coverage_state": "local_observation_of_origin_main_and_working_branch",
+        "open_pr_count": 3
+      },
+      "repository_observation": {
+        "envelope": {
+          "subject": "t81dev/t81-foundation origin/main after #914, #913, #920, #917, and #921 (with local branch cursor/self-hosting-ternary-ai at 4aa043730 + working tree)",
+          "observed_at": "2026-11-30T20:13:00-05:00",
+          "source_revision": {
+            "commit_sha": "356a3678cfff42b75dc580986f4a168f9ed6249c"
+          },
+          "collector": "local_git_inspection_and_targeted_verification",
+          "retained_receipt": "origin/main commit 356a3678cfff42b75dc580986f4a168f9ed6249c; unmerged branch cursor/self-hosting-ternary-ai at 4aa0437300d411fe1e85c213f3ed21f32e9f8ede; docs/ai-context/history/T81_RESEARCH_STATUS_2026-11-30_SELF_HOSTING_SPRINTS_1_3.md"
+        },
+        "name": "t81dev/t81-foundation",
+        "base_branch": "main",
+        "observed_head": "356a3678cfff42b75dc580986f4a168f9ed6249c"
+      },
+      "scientific_observations": [
+        {
+          "envelope": {
+            "subject": "Active research holds re-evaluated (#913) and preserved at 356a3678c",
+            "observed_at": "2026-11-30T20:13:00-05:00",
+            "source_revision": {
+              "inherit_from": "repository_observation"
+            },
+            "collector": "local_git_inspection",
+            "retained_receipt": "docs/records/audits/2026-11-29-hold-reevaluation/README.md"
+          },
+          "id": "ACTIVE-HOLDS-2026-11-30",
+          "status": "holds_intact",
+          "verification": "source_reported",
+          "claims_boundary": "F01-HOST-BOLQ-v1 NOT ADOPTED (M1-M6 STOP); SCG-08 Gate 2 NO-GO; H01/Investigation 10A BLOCKED; AXION-AI-001 HD01-HD06 (#789-#791) open; T81-AIOPT-001 M2 EXECUTION_BLOCKED. Frozen TISC v1.9.0 and PUBLIC_API_LOCK.json v2.3.1 remain untouched."
+        },
+        {
+          "envelope": {
+            "subject": "T81-AIOPT-001 M1 fixed-catalog pattern filtering (preserved negative finding)",
+            "observed_at": "2026-11-02T00:00:00Z",
+            "source_revision": {
+              "commit_sha": "b2b9d3c73df96d6b4227ee0061c56bc2ee04a8fe"
+            },
+            "collector": "Jules_AI_assisted_source_assessment_not_independent_experimental_replication",
+            "retained_receipt": "docs/research/aiopt/T81-AIOPT-001-SCIENTIFIC-REVIEW.md"
+          },
+          "id": "AIOPT-001-M1",
+          "status": "redesign_required",
+          "verification": "falsified",
+          "claims_boundary": "Preserved negative mathematical critique of C40 equality filtering: scalar lookup/index controls invalidate an optimization claim. No ternary speedup is accepted."
+        },
+        {
+          "envelope": {
+            "subject": "Unmerged local branch cursor/self-hosting-ternary-ai Sprints 1-3 bounded end-to-end verification",
+            "observed_at": "2026-11-30T20:13:00-05:00",
+            "source_revision": {
+              "commit_sha": "4aa0437300d411fe1e85c213f3ed21f32e9f8ede"
+            },
+            "collector": "local_targeted_ctest_and_python_e2e_execution_unmerged_working_tree",
+            "retained_receipt": "docs/ai-context/history/T81_RESEARCH_STATUS_2026-11-30_SELF_HOSTING_SPRINTS_1_3.md"
+          },
+          "id": "SELF-HOSTING-SPRINTS-1-3-BRANCH",
+          "status": "unmerged_local_branch_bounded_verified",
+          "verification": "source_reported",
+          "claims_boundary": "Local branch 4aa043730 + working tree verified Tier6 SBDR1T2D inference (predicted_tokens=[56,49], 79.98% zero trits, 7872 skipped blocks, repeat SHA3-512 match), TiscGraphCompiler verify-and-repair (10/10) + auto_quantize_gate (perplexity_ratio=0.844746, token_agreement=1.0), and bounded self-hosting optimization (261->201 instructions, pinned tx_commit, Ed25519 receipt export) on synthetic BitNet fixtures with zero include/ diffs. Synthetic tooling proof does not claim production readiness or physical ternary silicon superiority."
+        }
+      ],
+      "pr_observations": [
+        {
+          "envelope": {
+            "subject": "PR #914 Bind imported model identity into the receipt handoff",
+            "observed_at": "2026-11-29T21:10:25-05:00",
+            "source_revision": {
+              "commit_sha": "bea04fd61af7d0e651ffb3def207a616c4cbabb1"
+            },
+            "collector": "local_git_inspection",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/914"
+          },
+          "pr_number": 914,
+          "title": "Bind imported model identity into the receipt handoff",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/914",
+          "state": "merged",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "8c49c6b867db74aaec6d438cf8817b3070c6a8e0",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "bea04fd61af7d0e651ffb3def207a616c4cbabb1",
+          "merge_sha": {
+            "commit_sha": "bea04fd61af7d0e651ffb3def207a616c4cbabb1"
+          },
+          "scientific_acceptance": "Propagates source_sha3_512 through classify-fixed/receipt handoff and names lexical nested symlink paths in CLI/CanonFS denial diagnostics.",
+          "integration_readiness": "Merged into main.",
+          "authorization_status": "maintainer_merged"
+        },
+        {
+          "envelope": {
+            "subject": "PR #913 Record the hold reevaluation and package the 2.3.1 proof",
+            "observed_at": "2026-11-30T00:57:08-05:00",
+            "source_revision": {
+              "commit_sha": "a4df968adc93426f193cb9d78647399097ad320c"
+            },
+            "collector": "local_git_inspection",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/913"
+          },
+          "pr_number": 913,
+          "title": "Record the hold reevaluation and package the 2.3.1 proof",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/913",
+          "state": "merged",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "bea04fd61af7d0e651ffb3def207a616c4cbabb1",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "a4df968adc93426f193cb9d78647399097ad320c",
+          "merge_sha": {
+            "commit_sha": "a4df968adc93426f193cb9d78647399097ad320c"
+          },
+          "scientific_acceptance": "Records formal reevaluation keeping all five research holds intact and bumps lock/packaging to 2.3.1 (tag unpushed; PyPI remains 2.3.0).",
+          "integration_readiness": "Merged into main.",
+          "authorization_status": "maintainer_merged"
+        },
+        {
+          "envelope": {
+            "subject": "PR #920 CI transient HTTP 503 lychee and apt mirror retry hardening",
+            "observed_at": "2026-11-30T09:43:23-05:00",
+            "source_revision": {
+              "commit_sha": "433a8d81bfc8bc1183505da6f0ab7cb4dcd0016e"
+            },
+            "collector": "local_git_inspection",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/920"
+          },
+          "pr_number": 920,
+          "title": "ci: retry lychee only when every link error is transient",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/920",
+          "state": "merged",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "a4df968adc93426f193cb9d78647399097ad320c",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "433a8d81bfc8bc1183505da6f0ab7cb4dcd0016e",
+          "merge_sha": {
+            "commit_sha": "433a8d81bfc8bc1183505da6f0ab7cb4dcd0016e"
+          },
+          "scientific_acceptance": "CI infrastructure resilience fix; permanent link failures still fail immediately.",
+          "integration_readiness": "Merged into main.",
+          "authorization_status": "maintainer_merged"
+        },
+        {
+          "envelope": {
+            "subject": "PR #917 Align freeze pins, RFC/ADR indexes, and live status pointers",
+            "observed_at": "2026-11-30T12:16:28-05:00",
+            "source_revision": {
+              "commit_sha": "e41e98c0de5bf307e2a64f95d218c1fc847ccd64"
+            },
+            "collector": "local_git_inspection",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/917"
+          },
+          "pr_number": 917,
+          "title": "Align freeze pins, RFC/ADR indexes, and live status pointers",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/917",
+          "state": "merged",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "433a8d81bfc8bc1183505da6f0ab7cb4dcd0016e",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "e41e98c0de5bf307e2a64f95d218c1fc847ccd64",
+          "merge_sha": {
+            "commit_sha": "e41e98c0de5bf307e2a64f95d218c1fc847ccd64"
+          },
+          "scientific_acceptance": "Documentation and index alignment across PUBLIC_API_LOCK v2.3.1, RFC index, and ADR-0001..0007.",
+          "integration_readiness": "Merged into main.",
+          "authorization_status": "maintainer_merged"
+        },
+        {
+          "envelope": {
+            "subject": "PR #921 Provision model fixtures before repro ledger tests",
+            "observed_at": "2026-11-30T16:02:15-05:00",
+            "source_revision": {
+              "commit_sha": "356a3678cfff42b75dc580986f4a168f9ed6249c"
+            },
+            "collector": "local_git_inspection",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/921"
+          },
+          "pr_number": 921,
+          "title": "fix(ci): provision model fixtures before repro ledger tests",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/921",
+          "state": "merged",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "e41e98c0de5bf307e2a64f95d218c1fc847ccd64",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "356a3678cfff42b75dc580986f4a168f9ed6249c",
+          "merge_sha": {
+            "commit_sha": "356a3678cfff42b75dc580986f4a168f9ed6249c"
+          },
+          "scientific_acceptance": "Fixes weekly repro-ledger workflow fixture provisioning for t81_cli_contract_test_runner.",
+          "integration_readiness": "Merged into main.",
+          "authorization_status": "maintainer_merged"
+        }
+      ],
+      "ci_observations": [
+        {
+          "envelope": {
+            "subject": "Local targeted CTest (12 suites), freeze checks, and Sprint 1-3 Python E2E verification on cursor/self-hosting-ternary-ai",
+            "observed_at": "2026-11-30T20:13:00-05:00",
+            "source_revision": {
+              "commit_sha": "4aa0437300d411fe1e85c213f3ed21f32e9f8ede"
+            },
+            "collector": "local_macOS_arm64_build_and_test_execution",
+            "retained_receipt": "docs/ai-context/history/T81_RESEARCH_STATUS_2026-11-30_SELF_HOSTING_SPRINTS_1_3.md"
+          },
+          "suite_name": "local_self_hosting_sprints_1_3_targeted_verification",
+          "status": "passing",
+          "known_baseline_failures": []
+        }
+      ],
+      "workstreams": [
+        {
+          "id": "self_hosting_sprints_1_3_review",
+          "priority": "P0",
+          "state": "unmerged_local_branch_cursor_self_hosting_ternary_ai",
+          "source": "docs/ai-context/history/T81_RESEARCH_STATUS_2026-11-30_SELF_HOSTING_SPRINTS_1_3.md",
+          "next": "Complete governance/architecture doc updates, clang-format check, and targeted PR review for cursor/self-hosting-ternary-ai without touching frozen include/ headers or active research holds."
+        },
+        {
+          "id": "canonfs_rfc00d1_interchange_hardening",
+          "priority": "P0",
+          "state": "active_maintenance_lane",
+          "source": "docs/BUILDABLE_NEXT_STEPS.md",
+          "next": "Keep RFC-00D1 v1 denial-before-materialization and verify conditional CanonFS attachment remains restricted to programs requiring CanonFS/weights/Axion opcodes."
         },
         {
           "id": "F01-HOST-BOLQ-v1",
@@ -1906,5 +2157,5 @@
     "performance_measurement": false,
     "production_activation": false
   },
-  "next_gate": "2026-11-29 post-#912 overlay: main is at 8c49c6b8 (v2.3.0 tagged at be816e212; #911 and #912 merged on top of 67a23c166) with push CI #46299376715 success. Open work remains the 3 governance-held AXION-AI-001 drafts (#789-#791). H07 stays PARTIALLY SUPPORTED (REGIME-BOUNDED). F01 M1-M6 STOP, SCG-08 Gate 2 NO-GO, H01/10A BLOCKED, and T81-AIOPT-001 M2 EXECUTION_BLOCKED remain intact alongside frozen TISC v1.9.0 and PUBLIC_API_LOCK.json v2.3.0. This index grants no execution, merge, or protocol-amendment authority."
+  "next_gate": "2026-11-30 post-#921 + unmerged branch overlay: origin/main is at 356a3678c (#914, #913, #920, #917, #921 merged; PUBLIC_API_LOCK.json and pyproject.toml at 2.3.1 with v2.3.1 tag unpushed so PyPI remains 2.3.0). Unmerged local branch cursor/self-hosting-ternary-ai (HEAD 4aa043730 + working tree) adds verified Sprints 1-3 (Tier6 SBDR1T2D inference, tisc_codegen, auto_quantize_gate, require-prog-sha3-512 + sbdr_path tx_commit, and bounded peephole+guard-fusion bootstrap loop) with empty git diff include/. All five holds (F01 M1-M6 STOP, SCG-08 Gate 2 NO-GO, H01/10A BLOCKED, AXION-AI-001 HD01-HD06, T81-AIOPT-001 M2 EXECUTION_BLOCKED) and frozen TISC v1.9.0 remain intact. This index grants no execution, merge, or protocol-amendment authority."
 }

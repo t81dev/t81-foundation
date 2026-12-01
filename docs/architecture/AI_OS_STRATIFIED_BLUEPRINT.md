@@ -1,7 +1,7 @@
 # Stratified Neural-Symbolic AI OS Blueprint
 
 **Status:** Planned / Design Target (Non-Normative Architecture Blueprint)  
-**Last Reviewed (UTC):** 2026-11-26  
+**Last Reviewed (UTC):** 2026-11-30  
 **Scope:** Horizon D target architecture over T81's frozen deterministic core (`TISC v1.9.0`, `PUBLIC_API_LOCK.json` `v2.3.1`).  
 **Authority:** This blueprint is a *design target*, **not** an accepted RFC, production-readiness claim, or assertion that neural OS subsystems are currently implemented. All active research holds (`F01-HOST-BOLQ-v1` `M1–M6 STOP`, `SCG-08 Gate 2` `NO-GO` / PR `#859`, `H01` / Investigation 10A `BLOCKED`, `AXION-AI-001` `HD01–HD06`, and `T81-AIOPT-001 M2` `EXECUTION_BLOCKED`) remain strictly intact.
 
@@ -62,7 +62,7 @@ Every durable mutation across planes must complete all five stages in order; any
    - `-1` (`Deny` / Veto): Abort and discard staging; zero state mutation.
    - `0` (`Defer` / Abstain): Escalate or fall back to deterministic Plane 3/0 path; `state_c_ref = null`; zero state mutation.
    - `+1` (`Allow` / Commit): Authorize atomic promotion.
-4. **Commit & Attest (`Plane 3 → Plane 0`):** Atomically publish `State C` (`state_c_ref`), remove staging/backup files (`0` orphans), persist `t81.provider.evidence.v1` in `CanonFS`, and seal an `RFC-00D4` receipt node with native C++23 Ed25519 (`< 1 ms`).
+4. **Commit & Attest (`Plane 3 → Plane 0`):** Atomically publish `State C` (`state_c_ref`), remove staging/backup files (`0` orphans), persist `t81.provider.evidence.v1` in `CanonFS`, and seal an `RFC-00D4` receipt node with native C++23 Ed25519 (`< 1 ms`). On the unmerged `cursor/self-hosting-ternary-ai` branch (Sprints 1–3), `t81.tx_commit` enforces `require-prog-sha3-512:` program pinning, mounts validated `SBDR1T2D` (`K* = 0`) weights via `sbdr_path`, validates `.tisc` `Program` archives, and exports verifiable offline Ed25519 bundles (`examples/self-hosting-loop/bootstrap_loop.py`), demonstrating the Plane 2-advisory → Plane 3-airlock → Plane 0-receipt boundary on synthetic fixtures while Horizon D Plane 2 neural OS helpers themselves remain *Planned / Design Target* (`DEC-004`).
 5. **Cross-Platform Differential Verification (`Plane 0 → Plane 1`):** Verify bit-exact `state_c_ref`, `RFC-00D4` Ed25519 DAG integrity, and bounded `TISC` payload parity across `AArch64` (`macOS`/`Linux`/QEMU `cortex-a57`) and `x86_64` (`Linux`/`Windows`) CI runners.
 
 ---

@@ -8,14 +8,14 @@
       "name": "T81Lang Source to Executable Artifact",
       "classification": "VERIFIED_IMPLEMENTED",
       "tracing_method": "STATICALLY_TRACED",
-      "entry_point": "tools/cli/core/main.cpp:10799 (run_compile)",
+      "entry_point": "tools/cli/core/main.cpp:3508 (t81::cli::compile)",
       "exit_point": "lang/frontend/ir_generator.cpp:8 (tisc::ir::IntermediateProgram)",
       "steps": [
         {
           "step_number": 1,
           "module": "sub.layer.1_lang.cli",
           "file": "tools/cli/core/main.cpp",
-          "line": 10799,
+          "line": 3508,
           "action": "User invokes 't81 compile <source.t81> -o <out.tisc>'",
           "observation_status": "STATICALLY_SUPPORTED",
           "reference_type": "CALL_SITE"
@@ -195,14 +195,14 @@
       "name": "Safetensors Weight Import, Quantization, and Export",
       "classification": "VERIFIED_IMPLEMENTED",
       "tracing_method": "STATICALLY_TRACED",
-      "entry_point": "tools/cli/core/main.cpp:3884 (run_weights_import)",
-      "exit_point": "tools/cli/core/main.cpp:4355 (run_weights_export)",
+      "entry_point": "tools/cli/core/cmd_weights_model.cpp:934 (run_weights_import)",
+      "exit_point": "tools/cli/core/cmd_weights_model.cpp:1408 (run_weights_export)",
       "steps": [
         {
           "step_number": 1,
           "module": "mod.cli.weights_tool",
-          "file": "tools/cli/core/main.cpp",
-          "line": 3884,
+          "file": "tools/cli/core/cmd_weights_model.cpp",
+          "line": 934,
           "action": "User runs 't81 weights import model.safetensors -o model.t81w'",
           "observation_status": "STATICALLY_SUPPORTED",
           "reference_type": "CALL_SITE"
@@ -210,8 +210,8 @@
         {
           "step_number": 2,
           "module": "sub.layer.3_num.ternary_tensors",
-          "file": "tools/cli/core/main.cpp",
-          "line": 3995,
+          "file": "tools/cli/core/cmd_weights_model.cpp",
+          "line": 985,
           "action": "Parses safetensors headers and quantizes float tensors into ternary",
           "observation_status": "STATICALLY_SUPPORTED",
           "reference_type": "CALL_SITE"
@@ -219,8 +219,8 @@
         {
           "step_number": 3,
           "module": "mod.cli.weights_tool",
-          "file": "tools/cli/core/main.cpp",
-          "line": 4355,
+          "file": "tools/cli/core/cmd_weights_model.cpp",
+          "line": 1408,
           "action": "User runs 't81 weights export model.t81w --to-safetensors out.safetensors'",
           "observation_status": "STATICALLY_SUPPORTED",
           "reference_type": "CALL_SITE"
@@ -228,8 +228,8 @@
         {
           "step_number": 4,
           "module": "sub.layer.4_services.canonfs",
-          "file": "tools/cli/core/main.cpp",
-          "line": 4400,
+          "file": "tools/cli/core/cmd_weights_model.cpp",
+          "line": 1453,
           "action": "Unpacks native trits into I8 safetensors tensor buffers",
           "observation_status": "STATICALLY_SUPPORTED",
           "reference_type": "CALL_SITE"
