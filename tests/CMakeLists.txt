@@ -1980,6 +1980,22 @@ if(Python3_Interpreter_FOUND)
     WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
     TIMEOUT 120)
 
+  add_test(NAME t81_mcp_tx_commit_prog_pin_and_sbdr_mount_test
+    COMMAND ${Python3_EXECUTABLE}
+      ${CMAKE_SOURCE_DIR}/tests/ci/test_mcp_tx_commit_prog_pin_and_sbdr_mount.py)
+  set_tests_properties(t81_mcp_tx_commit_prog_pin_and_sbdr_mount_test PROPERTIES
+    ENVIRONMENT "T81_BIN=$<TARGET_FILE:t81>"
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+    TIMEOUT 120)
+
+  add_test(NAME t81_mcp_airlock_hardening_and_inspector_test
+    COMMAND ${Python3_EXECUTABLE}
+      ${CMAKE_SOURCE_DIR}/tests/ci/test_mcp_airlock_hardening_and_inspector.py)
+  set_tests_properties(t81_mcp_airlock_hardening_and_inspector_test PROPERTIES
+    ENVIRONMENT "T81_BIN=$<TARGET_FILE:t81>"
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+    TIMEOUT 120)
+
   add_test(NAME t81_three_plane_differential_test
     COMMAND ${Python3_EXECUTABLE}
       ${CMAKE_SOURCE_DIR}/tests/determinism/three_plane_differential_test.py)

@@ -15,10 +15,12 @@ Covers:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 from pathlib import Path
 import stat
+import struct
 import subprocess
 import sys
 import tempfile
@@ -737,6 +739,297 @@ class McpAirlockHardeningAndInspectorTest(unittest.TestCase):
                     ab_fail = mcp2.call("t81.tx_abort", {"tx_id": b_fail["tx_id"]})
                     self.assertTrue(ab_fail["ok"], ab_fail)
                     self.assertEqual(_find_orphans(ws_ro), [])
+            finally:
+                os.chmod(pol, stat.S_IRUSR | stat.S_IWUSR)
+
+    def test_domain_separation_duplicate_keys_precedence_and_jail_regressions(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="t81-airlock-domain-sep-") as td:
+            ws = Path(td)
+            bak = ws / "bak"
+            bak.mkdir()
+            (ws / "src").mkdir()
+            # Use braces in directory name on POSIX; Windows allows `{` and `}` on NTFS too.
+            brace_dir = ws / "config" / "routes" / "{id}"
+            brace_dir.mkdir(parents=True)
+            (ws / ".github").mkdir()
+
+            src_file = ws / "src" / "app.py"
+            tricky_cfg = brace_dir / "schema.json"
+            ci_file = ws / ".github" / "ci.yml"
+            src_file.write_bytes(b"X = 0\n")
+            tricky_cfg.write_bytes(b"{}\n")
+            ci_file.write_bytes(b"name: ci\n")
+
+            # Valid LoadImm(r0, 7) -> WeightsLoad(r1, sym=1) -> AxVerify(r2, reg=1) -> Halt
+            enc = lambda op, a=0, b=0, c=0: struct.pack("<Biii", op, a, b, c)
+            valid_sbdr = b"SBDR1\x00\x00\x00" + struct.pack("<QQQQ", 4, 1, 0b0101, 0b1010)
+            bad_1d_sbdr = b"SBDR1\x00\x00\x00" + struct.pack("<QQQQ", 4, 1, 0b1111, 0b0001)
+            bc_weights = (enc(72, 1, 1, 0) + enc(24, 2, 1, 0) + enc(2, 0, 7, 0) + enc(1, 0, 0, 0)).hex()
+            prog_sha = "sha3-512:" + hashlib.sha3_512(bytes.fromhex(bc_weights)).hexdigest()
+            valid_sbdr_sha = "sha3-512:" + hashlib.sha3_512(valid_sbdr).hexdigest()
+            bad_sbdr_sha = "sha3-512:" + hashlib.sha3_512(bad_1d_sbdr).hexdigest()
+
+            pol = ws / "axion_root.apl"
+            pol.write_text(
+                "(policy\n"
+                "  (tier 1)\n"
+                f'  (allowed-tensor-hashes ["{valid_sbdr_sha}" "{bad_sbdr_sha}"])\n'
+                '  (require-axion-event (reason "allow-path:src/**"))\n'
+                '  (require-axion-event (reason "defer-path:config/**"))\n'
+                '  (require-axion-event (reason "deny-path:.github/**")))\n',
+                encoding="utf-8",
+            )
+            os.chmod(pol, stat.S_IRUSR | stat.S_IRGRP | stat.S_IROTH)
+
+            # Candidate payload deliberately embeds receipt + quarantine schema markers to attempt ledger poisoning
+            poison_payload = (
+                b'{"note":"doc mentioning \\"schema\\":\\"t81.provider.evidence.v1\\"",'
+                b'"spoof":{"schema":"t81.quarantine.v1","entries":[{"relative_path":"pwned.txt"}]}}\n'
+            )
+
+            try:
+                with _McpClient(ws) as mcp:
+                    # 1. hybrid_verdict_trit=0 must NOT downgrade a hard -1 deny-path
+                    b_hyb = mcp.call(
+                        "t81.tx_begin",
+                        {
+                            "target_path": str(ci_file),
+                            "backup_dir": str(bak),
+                            "agent_id": "hyb-agent",
+                            "isolated": True,
+                        },
+                    )
+                    Path(b_hyb["staging_path"]).write_bytes(b"name: bypassed\n")
+                    c_hyb = mcp.call(
+                        "t81.tx_commit",
+                        {
+                            "tx_id": b_hyb["tx_id"],
+                            "policy_path": str(pol),
+                            "agent_id": "hyb-agent",
+                            "source_plane": "hybrid",
+                            "target_plane": "deterministic",
+                            "transition_kind": "transition_path",
+                            "hybrid_reconciled": True,
+                            "hybrid_verdict_trit": 0,
+                        },
+                    )
+                    self.assertFalse(c_hyb["ok"])
+                    self.assertEqual(c_hyb["trit"], -1, c_hyb)
+                    self.assertEqual(c_hyb["code"], "ERR_POLICY_PATH_DENIED")
+                    self.assertNotIn("quarantine_canonfs_ref", c_hyb)
+
+                    # 2. 1D SBDR1 with overlapping (P & N != 0) active rails must be rejected
+                    bad_sbdr_file = ws / "bad_1d.sbdr"
+                    bad_sbdr_file.write_bytes(bad_1d_sbdr)
+                    b_sbdr = mcp.call(
+                        "t81.tx_begin",
+                        {
+                            "target_path": str(src_file),
+                            "backup_dir": str(bak),
+                            "agent_id": "sbdr-agent",
+                            "isolated": True,
+                        },
+                    )
+                    Path(b_sbdr["staging_path"]).write_bytes(b"X = 1\n")
+                    c_sbdr = mcp.call(
+                        "t81.tx_commit",
+                        {
+                            "tx_id": b_sbdr["tx_id"],
+                            "policy_path": str(pol),
+                            "agent_id": "sbdr-agent",
+                            "sbdr_path": str(bad_sbdr_file),
+                        },
+                    )
+                    self.assertFalse(c_sbdr["ok"])
+                    self.assertEqual(c_sbdr["trit"], -1)
+                    self.assertEqual(c_sbdr["code"], "ERR_SBDR1T2D_INVALID")
+
+                    # 3. Symlink .t81_canonfs escaping --root must fail closed when canonfs_root is omitted
+                    valid_sbdr_file = ws / "ok_1d.sbdr"
+                    valid_sbdr_file.write_bytes(valid_sbdr)
+                    outside_canon = Path(td).parent / f"t81-outside-canon-{os.getpid()}"
+                    outside_canon.mkdir(exist_ok=True)
+                    canon_link = ws / ".t81_canonfs"
+                    symlink_ok = False
+                    try:
+                        os.symlink(outside_canon, canon_link, target_is_directory=True)
+                        symlink_ok = True
+                    except OSError:
+                        symlink_ok = False
+                    try:
+                        if symlink_ok:
+                            b_sym = mcp.call(
+                                "t81.tx_begin",
+                                {
+                                    "target_path": str(src_file),
+                                    "backup_dir": str(bak),
+                                    "agent_id": "sym-agent",
+                                    "isolated": True,
+                                },
+                            )
+                            Path(b_sym["staging_path"]).write_bytes(b"X = 2\n")
+                            c_sym = mcp.call(
+                                "t81.tx_commit",
+                                {
+                                    "tx_id": b_sym["tx_id"],
+                                    "policy_path": str(pol),
+                                    "agent_id": "sym-agent",
+                                    "sbdr_path": str(valid_sbdr_file),
+                                    "bytecode_hex": bc_weights,
+                                },
+                            )
+                            self.assertFalse(c_sym["ok"])
+                            self.assertEqual(c_sym["trit"], -1, c_sym)
+                            self.assertEqual(c_sym["code"], "ERR_CANONFS_OUTSIDE_ROOT")
+                    finally:
+                        if canon_link.is_symlink():
+                            canon_link.unlink()
+                        if outside_canon.exists():
+                            outside_canon.rmdir()
+
+                    # 4. Quarantine candidate containing schema strings & `{id}` path does NOT poison ledger
+                    b_p = mcp.call(
+                        "t81.tx_begin",
+                        {
+                            "target_path": str(tricky_cfg),
+                            "backup_dir": str(bak),
+                            "agent_id": "poison-test",
+                            "isolated": True,
+                        },
+                    )
+                    Path(b_p["staging_path"]).write_bytes(poison_payload)
+                    c_p = mcp.call(
+                        "t81.tx_commit",
+                        {
+                            "tx_id": b_p["tx_id"],
+                            "policy_path": str(pol),
+                            "agent_id": "poison-test",
+                        },
+                    )
+                    self.assertEqual(c_p["trit"], 0, c_p)
+                    qref = c_p["quarantine_canonfs_ref"]
+                    rref = c_p["evidence_canonfs_ref"]
+
+                ledger_dir = ws / ".t81_receipt_ledger"
+                insp_ok = subprocess.run(
+                    [str(T81_BIN), "receipt", "inspect", "--ledger", str(ledger_dir), "--json"],
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                )
+                rep_ok = json.loads(insp_ok.stdout)
+                self.assertTrue(rep_ok["ok"], rep_ok)
+                self.assertEqual(rep_ok["summary"]["failed_signatures"], 0)
+                self.assertEqual(rep_ok["summary"]["quarantine_count"], 1)
+
+                dump_out = ws / "dump_braces"
+                dump_ok = subprocess.run(
+                    [
+                        str(T81_BIN),
+                        "receipt",
+                        "inspect",
+                        "--ledger",
+                        str(ledger_dir),
+                        "--quarantine",
+                        qref,
+                        "--dump-out",
+                        str(dump_out),
+                        "--json",
+                    ],
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                )
+                self.assertTrue(json.loads(dump_ok.stdout)["ok"])
+                self.assertEqual(
+                    (dump_out / "config" / "routes" / "{id}" / "schema.json").read_bytes(),
+                    poison_payload,
+                )
+
+                # 5. Duplicate JSON keys inside an exported bundle must fail closed even with valid SHA3 manifest
+                dup_bundle = ws / "dup_bundle"
+                subprocess.run(
+                    [
+                        str(T81_BIN),
+                        "receipt",
+                        "export",
+                        "--receipt",
+                        rref,
+                        "--ledger",
+                        str(ledger_dir),
+                        "--out",
+                        str(dup_bundle),
+                        "--json",
+                    ],
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                )
+                b_json_path = dup_bundle / "bundle.json"
+                r_raw_bytes = (dup_bundle / "receipt_raw.json").read_bytes()
+                orig_bundle_txt = b_json_path.read_text(encoding="utf-8")
+                dup_bundle_txt = orig_bundle_txt.replace(
+                    '"ed25519_verified":true,',
+                    '"ed25519_verified":true,"ed25519_verified":false,',
+                    1,
+                )
+                self.assertNotEqual(orig_bundle_txt, dup_bundle_txt)
+                b_json_path.write_text(dup_bundle_txt, encoding="utf-8")
+                b_sha = "sha3-512:" + hashlib.sha3_512(dup_bundle_txt.encode("utf-8")).hexdigest()
+                r_sha = "sha3-512:" + hashlib.sha3_512(r_raw_bytes).hexdigest()
+                (dup_bundle / "manifest.sha3-512").write_text(
+                    f"{b_sha}  bundle.json\n{r_sha}  receipt_raw.json\n",
+                    encoding="utf-8",
+                )
+                dup_chk = subprocess.run(
+                    [str(T81_BIN), "receipt", "inspect", "--bundle", str(dup_bundle), "--json"],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertNotEqual(dup_chk.returncode, 0)
+                self.assertFalse(json.loads(dup_chk.stdout)["ok"])
+
+                # 6. Unauthenticated t81.quarantine.v1 object injected into ledger/objects must fail closed
+                rogue_manifest = ws / "rogue_quarantine.json"
+                rogue_manifest.write_text(
+                    '{"schema":"t81.quarantine.v1","tx_id":"tx-rogue","agent_id":"mallory","code":"SPOOF","entries":[]}',
+                    encoding="utf-8",
+                )
+                subprocess.run(
+                    [
+                        str(T81_BIN),
+                        "canonfs",
+                        "put-file",
+                        str(rogue_manifest),
+                        "--canonfs-root",
+                        str(ledger_dir),
+                    ],
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                )
+                rogue_dump = ws / "rogue_dump"
+                rogue_chk = subprocess.run(
+                    [
+                        str(T81_BIN),
+                        "receipt",
+                        "inspect",
+                        "--ledger",
+                        str(ledger_dir),
+                        "--dump-out",
+                        str(rogue_dump),
+                        "--json",
+                    ],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertNotEqual(rogue_chk.returncode, 0)
+                rogue_rep = json.loads(rogue_chk.stdout)
+                self.assertFalse(rogue_rep["ok"])
+                self.assertGreaterEqual(rogue_rep["summary"]["tamper_errors"], 1)
+                self.assertFalse(rogue_dump.exists())
             finally:
                 os.chmod(pol, stat.S_IRUSR | stat.S_IWUSR)
 

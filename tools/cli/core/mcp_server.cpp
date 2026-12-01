@@ -15,6 +15,7 @@
 #include "vm/internal/tensor_helpers.hpp"
 
 #include <algorithm>
+#include <atomic>
 #include <bit>
 #include <cctype>
 #include <cerrno>
@@ -59,15 +60,23 @@ struct ActiveTx {
 };
 
 std::string json_escape_mcp(std::string_view input) {
+  static constexpr char kHex[] = "0123456789abcdef";
   std::string out;
   out.reserve(input.size() + 8);
-  for (char c : input) {
-    switch (c) {
+  for (char ch : input) {
+    const auto uc = static_cast<unsigned char>(ch);
+    switch (ch) {
       case '"':
         out += "\\\"";
         break;
       case '\\':
         out += "\\\\";
+        break;
+      case '\b':
+        out += "\\b";
+        break;
+      case '\f':
+        out += "\\f";
         break;
       case '\n':
         out += "\\n";
@@ -79,11 +88,35 @@ std::string json_escape_mcp(std::string_view input) {
         out += "\\t";
         break;
       default:
-        out.push_back(c);
+        if (uc < 0x20U) {
+          out += "\\u00";
+          out.push_back(kHex[(uc >> 4U) & 0x0FU]);
+          out.push_back(kHex[uc & 0x0FU]);
+        } else {
+          out.push_back(ch);
+        }
         break;
     }
   }
   return out;
+}
+
+void append_utf8_codepoint(std::string& out, uint32_t cp) {
+  if (cp <= 0x7FU) {
+    out.push_back(static_cast<char>(cp));
+  } else if (cp <= 0x7FFU) {
+    out.push_back(static_cast<char>(0xC0U | ((cp >> 6U) & 0x1FU)));
+    out.push_back(static_cast<char>(0x80U | (cp & 0x3FU)));
+  } else if (cp <= 0xFFFFU) {
+    out.push_back(static_cast<char>(0xE0U | ((cp >> 12U) & 0x0FU)));
+    out.push_back(static_cast<char>(0x80U | ((cp >> 6U) & 0x3FU)));
+    out.push_back(static_cast<char>(0x80U | (cp & 0x3FU)));
+  } else if (cp <= 0x10FFFFU) {
+    out.push_back(static_cast<char>(0xF0U | ((cp >> 18U) & 0x07U)));
+    out.push_back(static_cast<char>(0x80U | ((cp >> 12U) & 0x3FU)));
+    out.push_back(static_cast<char>(0x80U | ((cp >> 6U) & 0x3FU)));
+    out.push_back(static_cast<char>(0x80U | (cp & 0x3FU)));
+  }
 }
 
 struct JsonNode {
@@ -113,12 +146,33 @@ private:
     }
   }
 
+  bool parse_hex4(uint16_t& out) {
+    if (i_ + 4 > s_.size()) return false;
+    uint16_t val = 0;
+    for (int k = 0; k < 4; ++k) {
+      const char h = s_[i_++];
+      val <<= 4U;
+      if (h >= '0' && h <= '9') {
+        val |= static_cast<uint16_t>(h - '0');
+      } else if (h >= 'a' && h <= 'f') {
+        val |= static_cast<uint16_t>(10 + (h - 'a'));
+      } else if (h >= 'A' && h <= 'F') {
+        val |= static_cast<uint16_t>(10 + (h - 'A'));
+      } else {
+        return false;
+      }
+    }
+    out = val;
+    return true;
+  }
+
   bool parse_string(std::string& decoded, std::string& raw) {
     if (i_ >= s_.size() || s_[i_] != '"') return false;
     const size_t start = i_++;
     decoded.clear();
     while (i_ < s_.size()) {
       const char c = s_[i_++];
+      if (static_cast<unsigned char>(c) < 0x20U) return false;
       if (c == '"') {
         raw.assign(s_.substr(start, i_ - start));
         return true;
@@ -151,9 +205,25 @@ private:
           case 't':
             decoded.push_back('\t');
             break;
-          default:
-            decoded.push_back(e);
+          case 'u': {
+            uint16_t u1 = 0;
+            if (!parse_hex4(u1)) return false;
+            uint32_t cp = u1;
+            if (u1 >= 0xD800U && u1 <= 0xDBFFU) {
+              if (i_ + 2 > s_.size() || s_[i_] != '\\' || s_[i_ + 1] != 'u') return false;
+              i_ += 2;
+              uint16_t u2 = 0;
+              if (!parse_hex4(u2) || u2 < 0xDC00U || u2 > 0xDFFFU) return false;
+              cp = 0x10000U + ((static_cast<uint32_t>(u1 - 0xD800U) << 10U) |
+                               static_cast<uint32_t>(u2 - 0xDC00U));
+            } else if (u1 >= 0xDC00U && u1 <= 0xDFFFU) {
+              return false;
+            }
+            append_utf8_codepoint(decoded, cp);
             break;
+          }
+          default:
+            return false;
         }
       } else {
         decoded.push_back(c);
@@ -185,12 +255,13 @@ private:
         skip_ws();
         std::string k, kraw;
         if (!parse_string(k, kraw)) return false;
+        if (out.obj.contains(k)) return false;
         skip_ws();
         if (i_ >= s_.size() || s_[i_] != ':') return false;
         ++i_;
         JsonNode val;
         if (!parse_val(val, depth + 1)) return false;
-        out.obj[std::move(k)] = std::move(val);
+        out.obj.emplace(std::move(k), std::move(val));
         skip_ws();
         if (i_ < s_.size() && s_[i_] == ',') {
           ++i_;
@@ -1074,7 +1145,8 @@ bool decode_hex_bytes(std::string_view hex, std::vector<uint8_t>& out) {
   return true;
 }
 
-bool try_load_tisc_archive_bytes(const std::vector<uint8_t>& raw, t81::tisc::Program& out_prog) {
+bool try_load_tisc_archive_bytes(const PathJail& jail, const std::vector<uint8_t>& raw,
+                                 t81::tisc::Program& out_prog) {
   if (raw.size() < 88) return false;
   uint64_t ic = 0;
   std::memcpy(&ic, raw.data(), sizeof(uint64_t));
@@ -1082,11 +1154,18 @@ bool try_load_tisc_archive_bytes(const std::vector<uint8_t>& raw, t81::tisc::Pro
   if (ic > (raw.size() - 8ULL) / 18ULL) return false;
   if (8ULL + ic * 18ULL + 80ULL > raw.size()) return false;
   std::error_code ec;
-  const fs::path tmp_dir = fs::temp_directory_path(ec);
-  if (ec) return false;
-  const std::string tag = sha3_512_hex(raw).substr(0, 16);
-  const fs::path tmp_in = tmp_dir / ("t81_mcp_in_" + tag + ".tisc");
-  const fs::path tmp_rt = tmp_dir / ("t81_mcp_rt_" + tag + ".tisc");
+  const fs::path tmp_dir = !jail.roots.empty() ? jail.roots.front() : fs::temp_directory_path(ec);
+  if (ec || tmp_dir.empty()) return false;
+  static std::atomic<uint64_t> g_tmp_seq{0};
+  const uint64_t seq = ++g_tmp_seq;
+  const std::string full_sha = sha3_512_hex(raw);
+  const size_t colon_pos = full_sha.rfind(':');
+  const std::string hex_only =
+      (colon_pos != std::string::npos) ? full_sha.substr(colon_pos + 1) : full_sha;
+  const std::string tag =
+      hex_only.substr(0, std::min<size_t>(16, hex_only.size())) + "_" + std::to_string(seq);
+  const fs::path tmp_in = tmp_dir / (".t81_mcp_in_" + tag + ".tisc");
+  const fs::path tmp_rt = tmp_dir / (".t81_mcp_rt_" + tag + ".tisc");
   auto cleanup = [&]() {
     std::error_code rm_ec;
     fs::remove(tmp_in, rm_ec);
@@ -1107,9 +1186,11 @@ bool try_load_tisc_archive_bytes(const std::vector<uint8_t>& raw, t81::tisc::Pro
     }
     auto prog = t81::tisc::load_program(tmp_in.string());
     t81::tisc::save_program(prog, tmp_rt.string());
-    std::ifstream rt(tmp_rt, std::ios::binary);
-    std::vector<uint8_t> rt_bytes((std::istreambuf_iterator<char>(rt)),
-                                  std::istreambuf_iterator<char>());
+    std::vector<uint8_t> rt_bytes;
+    {
+      std::ifstream rt(tmp_rt, std::ios::binary);
+      rt_bytes.assign(std::istreambuf_iterator<char>(rt), std::istreambuf_iterator<char>());
+    }
     cleanup();
     if (rt_bytes != raw) return false;
     out_prog = std::move(prog);
@@ -1120,13 +1201,13 @@ bool try_load_tisc_archive_bytes(const std::vector<uint8_t>& raw, t81::tisc::Pro
   }
 }
 
-bool decode_tisc_program_payload(const std::vector<uint8_t>& raw, t81::tisc::Program& out_prog,
-                                 std::string& err_code) {
+bool decode_tisc_program_payload(const PathJail& jail, const std::vector<uint8_t>& raw,
+                                 t81::tisc::Program& out_prog, std::string& err_code) {
   if (raw.empty()) {
     err_code = "REJECT_TRUNCATED_BYTECODE";
     return false;
   }
-  if (try_load_tisc_archive_bytes(raw, out_prog)) {
+  if (try_load_tisc_archive_bytes(jail, raw, out_prog)) {
     return true;
   }
   std::vector<std::byte> bvec(raw.size());
@@ -1139,6 +1220,14 @@ bool decode_tisc_program_payload(const std::vector<uint8_t>& raw, t81::tisc::Pro
   }
   out_prog = std::move(dec.value());
   return true;
+}
+
+bool program_uses_canonfs_opcodes(const t81::tisc::Program& program) {
+  return std::any_of(program.insns.begin(), program.insns.end(), [](const t81::tisc::Insn& insn) {
+    using Op = t81::tisc::Opcode;
+    return insn.opcode == Op::TLoadHash || insn.opcode == Op::WLOAD ||
+           insn.opcode == Op::WeightsLoad || insn.opcode == Op::AxRead || insn.opcode == Op::AxSet;
+  });
 }
 
 struct SubgraphVerifyResult {
@@ -1325,10 +1414,15 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
   const t81::crypto::Ed25519KeyPair session_kp = t81::crypto::ed25519_generate_keypair();
   const std::string session_pub_pem = t81::crypto::export_public_key_pem(session_kp.public_key);
   std::shared_ptr<t81::canonfs::Driver> receipt_canonfs;
+  std::shared_ptr<t81::canonfs::Driver> quarantine_blob_canonfs;
   auto ensure_receipt_canonfs =
       [&](const fs::path& explicit_root) -> std::shared_ptr<t81::canonfs::Driver> {
     try {
       if (!explicit_root.empty()) {
+        std::error_code ec;
+        if (fs::exists(explicit_root, ec) && !fs::is_directory(explicit_root, ec)) {
+          return nullptr;
+        }
         auto d = std::shared_ptr<t81::canonfs::Driver>(
             t81::canonfs::make_persistent_driver(explicit_root));
         if (d) return d;
@@ -1336,10 +1430,34 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
       }
       if (!receipt_canonfs) {
         const fs::path ledger_dir = jail.roots.front() / ".t81_receipt_ledger";
+        std::error_code ec;
+        if (fs::exists(ledger_dir, ec) && !fs::is_directory(ledger_dir, ec)) {
+          return nullptr;
+        }
         receipt_canonfs =
             std::shared_ptr<t81::canonfs::Driver>(t81::canonfs::make_persistent_driver(ledger_dir));
       }
       return receipt_canonfs;
+    } catch (const std::exception&) {
+      return nullptr;
+    }
+  };
+  auto ensure_quarantine_blob_canonfs = [&]() -> std::shared_ptr<t81::canonfs::Driver> {
+    try {
+      if (!quarantine_blob_canonfs) {
+        const fs::path ledger_dir = jail.roots.front() / ".t81_receipt_ledger";
+        std::error_code ec;
+        if (fs::exists(ledger_dir, ec) && !fs::is_directory(ledger_dir, ec)) {
+          return nullptr;
+        }
+        const fs::path qblob_dir = ledger_dir / "quarantine_blobs";
+        if (fs::exists(qblob_dir, ec) && !fs::is_directory(qblob_dir, ec)) {
+          return nullptr;
+        }
+        quarantine_blob_canonfs =
+            std::shared_ptr<t81::canonfs::Driver>(t81::canonfs::make_persistent_driver(qblob_dir));
+      }
+      return quarantine_blob_canonfs;
     } catch (const std::exception&) {
       return nullptr;
     }
@@ -1393,6 +1511,31 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                                        size_t size, std::string& out_ref_hex) -> bool {
     try {
       auto drv = ensure_receipt_canonfs(explicit_canonfs_root);
+      if (!drv) return false;
+      std::vector<std::byte> raw_bytes(size);
+      if (size > 0 && data != nullptr) {
+        std::memcpy(raw_bytes.data(), data, size);
+      }
+      auto wres = drv->write_object(t81::canonfs::ObjectType::RawBlock, raw_bytes);
+      if (!wres.has_value()) return false;
+      auto rres = drv->read_object_bytes(wres.value());
+      if (!rres.has_value() || rres.value().size() != raw_bytes.size() ||
+          (size > 0 && std::memcmp(rres.value().data(), raw_bytes.data(), raw_bytes.size()) != 0)) {
+        return false;
+      }
+      std::ostringstream oss;
+      oss << std::hex << std::setfill('0');
+      for (uint8_t b : wres.value().hash.h.bytes) oss << std::setw(2) << static_cast<unsigned>(b);
+      out_ref_hex = oss.str();
+      return true;
+    } catch (const std::exception&) {
+      return false;
+    }
+  };
+  auto persist_quarantine_blob = [&](const uint8_t* data, size_t size,
+                                     std::string& out_ref_hex) -> bool {
+    try {
+      auto drv = ensure_quarantine_blob_canonfs();
       if (!drv) return false;
       std::vector<std::byte> raw_bytes(size);
       if (size > 0 && data != nullptr) {
@@ -1857,7 +2000,8 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
             bool restore_ok = true;
             if (!tx.isolated) {
               for (size_t idx = 0; idx < tx.entries.size(); ++idx) {
-                if (!write_file_bytes(jail, tx.entries[idx].target_path, verified_backups[idx])) {
+                if (!write_file_bytes_atomic(jail, tx.entries[idx].target_path,
+                                             verified_backups[idx])) {
                   restore_ok = false;
                   break;
                 }
@@ -1921,19 +2065,33 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
             trans_kind_arg.empty()
                 ? (source_plane == target_plane ? "execution_path" : "transition_path")
                 : trans_kind_arg;
-        auto cleanup_tx_files = [&](const ActiveTx& tx_obj) {
-          for (const auto& entry : tx_obj.entries) {
-            std::vector<uint8_t> bbytes;
-            if (!tx_obj.isolated && read_file_bytes(jail, entry.backup_path, bbytes) &&
-                sha3_512_hex(bbytes) == entry.before_sha3_512) {
-              (void)write_file_bytes(jail, entry.target_path, bbytes);
+        auto cleanup_tx_files = [&](const ActiveTx& tx_obj) -> bool {
+          if (!tx_obj.isolated) {
+            std::vector<std::vector<uint8_t>> verified_backups;
+            verified_backups.reserve(tx_obj.entries.size());
+            for (const auto& entry : tx_obj.entries) {
+              std::vector<uint8_t> bbytes;
+              if (!read_file_bytes(jail, entry.backup_path, bbytes) ||
+                  sha3_512_hex(bbytes) != entry.before_sha3_512) {
+                return false;
+              }
+              verified_backups.push_back(std::move(bbytes));
             }
-            std::error_code ec;
+            for (size_t idx = 0; idx < tx_obj.entries.size(); ++idx) {
+              if (!write_file_bytes_atomic(jail, tx_obj.entries[idx].target_path,
+                                           verified_backups[idx])) {
+                return false;
+              }
+            }
+          }
+          std::error_code ec;
+          for (const auto& entry : tx_obj.entries) {
             fs::remove(entry.backup_path, ec);
             if (tx_obj.isolated && !entry.staging_path.empty()) {
               fs::remove(entry.staging_path, ec);
             }
           }
+          return true;
         };
         auto it = active_txs.find(tx_id);
         if (it == active_txs.end()) {
@@ -1945,8 +2103,7 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
           const ActiveTx tx = it->second;
           const bool do_auto_abort = req_auto_abort || tx.isolated;
           bool auto_aborted = false;
-          if (do_auto_abort) {
-            cleanup_tx_files(tx);
+          if (do_auto_abort && cleanup_tx_files(tx)) {
             active_txs.erase(it);
             auto_aborted = true;
           }
@@ -2066,11 +2223,6 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
               policy_ok = false;
               deny_code = "ERR_PLANE_BYPASS_DENIED";
               policy_err = "hybrid_verdict_trit must be in {-1, 0, +1}";
-            } else if (hybrid_verdict_trit == 0) {
-              policy_ok = false;
-              is_deferred = true;
-              deny_code = "DEFER_HYBRID_ABSTAIN";
-              policy_err = "hybrid reconciliation abstained (trit=0); zero state mutation";
             } else if (hybrid_verdict_trit == -1) {
               policy_ok = false;
               deny_code = "ERR_PLANE_BYPASS_DENIED";
@@ -2183,8 +2335,10 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                           matched_rel_path = pcap.rel_path;
                         }
                       } else {
-                        // No explicit path rule matched; require hash allowlist admission.
-                        if (!policy_admits_hash(pres.value(), after_shas[idx])) {
+                        // No explicit path rule matched; require hash allowlist admission
+                        // unless hybrid reconciliation explicitly abstained (trit=0).
+                        if (hybrid_verdict_trit != 0 &&
+                            !policy_admits_hash(pres.value(), after_shas[idx])) {
                           if (!any_deny) {
                             any_deny = true;
                             if (pcap.has_allow_rules &&
@@ -2210,6 +2364,11 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                       policy_err = first_deny_err;
                       matched_path_rule = first_deny_rule;
                       matched_rel_path = first_deny_rel;
+                    } else if (hybrid_verdict_trit == 0) {
+                      policy_ok = false;
+                      is_deferred = true;
+                      deny_code = "DEFER_HYBRID_ABSTAIN";
+                      policy_err = "hybrid reconciliation abstained (trit=0); zero state mutation";
                     } else if (adv_trit == 0) {
                       policy_ok = false;
                       is_deferred = true;
@@ -2347,11 +2506,26 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                         }
                         const uint64_t expected_size =
                             header_and_mask_bytes + active_blocks * 16ULL;
-                        if (bitmap_overflow || active_blocks > total_blocks ||
-                            sbytes.size() != expected_size) {
+                        bool rail_ok = true;
+                        if (!bitmap_overflow && active_blocks <= total_blocks &&
+                            sbytes.size() == expected_size) {
+                          for (uint64_t bi = 0; bi < active_blocks; ++bi) {
+                            uint64_t wp = 0, wn = 0;
+                            std::memcpy(&wp, sbytes.data() + header_and_mask_bytes + bi * 16ULL, 8);
+                            std::memcpy(&wn, sbytes.data() + header_and_mask_bytes + bi * 16ULL + 8,
+                                        8);
+                            if ((wp & wn) != 0ULL || (wp | wn) == 0ULL) {
+                              rail_ok = false;
+                              break;
+                            }
+                          }
+                        } else {
+                          rail_ok = false;
+                        }
+                        if (!rail_ok) {
                           policy_ok = false;
                           deny_code = "ERR_SBDR1T2D_INVALID";
-                          policy_err = "SBDR1T2D bitmap or payload length mismatch";
+                          policy_err = "SBDR1T2D bitmap or payload mismatch";
                         } else {
                           sbdr_sha = sha3_512_hex(sbytes);
                           vm_skipped_blocks += (total_blocks - active_blocks);
@@ -2388,7 +2562,7 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                       } else {
                         t81::tisc::Program prog;
                         std::string dec_err;
-                        if (!decode_tisc_program_payload(raw_bc, prog, dec_err)) {
+                        if (!decode_tisc_program_payload(jail, raw_bc, prog, dec_err)) {
                           policy_ok = false;
                           deny_code = "ERR_VM_DECODE_FAILED";
                           policy_err = "TISC v1.9.0 bytecode decode failed";
@@ -2417,13 +2591,58 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                                 if (jail.resolve(canonfs_root_arg, cr)) {
                                   vm_canon_root = cr;
                                 }
-                              } else if (const char* env_c = std::getenv("T81_CANONFS_ROOT");
-                                         env_c != nullptr && *env_c != '\0') {
-                                vm_canon_root = fs::path(env_c);
-                              } else if (!jail.roots.empty() &&
-                                         fs::is_directory(jail.roots.front() / ".t81_canonfs",
-                                                          ec)) {
-                                vm_canon_root = jail.roots.front() / ".t81_canonfs";
+                              } else if (program_uses_canonfs_opcodes(prog)) {
+                                if (const char* env_c = std::getenv("T81_CANONFS_ROOT");
+                                    env_c != nullptr && *env_c != '\0') {
+                                  fs::path cr;
+                                  if (!jail.resolve(std::string(env_c), cr)) {
+                                    policy_ok = false;
+                                    deny_code = "ERR_CANONFS_OUTSIDE_ROOT";
+                                    policy_err = "T81_CANONFS_ROOT is outside MCP filesystem root";
+                                  } else {
+                                    std::ostringstream cap;
+                                    std::streambuf* old_buf = std::cout.rdbuf(cap.rdbuf());
+                                    const int rc = run_canonfs_fsck_json(cr.string());
+                                    std::cout.rdbuf(old_buf);
+                                    if (rc != 0) {
+                                      policy_ok = false;
+                                      deny_code = "ERR_CANONFS_FSCK_FAILED";
+                                      policy_err =
+                                          "CanonFS integrity check failed (tampered store)";
+                                    } else {
+                                      vm_canon_root = cr;
+                                    }
+                                  }
+                                } else if (!jail.roots.empty()) {
+                                  const fs::path def_croot = jail.roots.front() / ".t81_canonfs";
+                                  const fs::file_status st = fs::symlink_status(def_croot, ec);
+                                  const bool not_found =
+                                      (st.type() == fs::file_type::not_found) ||
+                                      (ec == std::errc::no_such_file_or_directory);
+                                  if (!not_found) {
+                                    fs::path cr;
+                                    if (ec || fs::is_symlink(st) || !fs::is_directory(st) ||
+                                        !jail.resolve(def_croot, cr)) {
+                                      policy_ok = false;
+                                      deny_code = "ERR_CANONFS_OUTSIDE_ROOT";
+                                      policy_err =
+                                          ".t81_canonfs must be a real directory inside MCP root";
+                                    } else {
+                                      std::ostringstream cap;
+                                      std::streambuf* old_buf = std::cout.rdbuf(cap.rdbuf());
+                                      const int rc = run_canonfs_fsck_json(cr.string());
+                                      std::cout.rdbuf(old_buf);
+                                      if (rc != 0) {
+                                        policy_ok = false;
+                                        deny_code = "ERR_CANONFS_FSCK_FAILED";
+                                        policy_err =
+                                            "CanonFS integrity check failed (tampered store)";
+                                      } else {
+                                        vm_canon_root = cr;
+                                      }
+                                    }
+                                  }
+                                }
                               }
                             }
                             std::string receipts[2];
@@ -2493,8 +2712,8 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                 bool blobs_ok = true;
                 for (size_t idx = 0; idx < tx.entries.size(); ++idx) {
                   std::string blob_ref;
-                  if (!persist_raw_ledger_object(fs::path{}, after_bytes_list[idx].data(),
-                                                 after_bytes_list[idx].size(), blob_ref)) {
+                  if (!persist_quarantine_blob(after_bytes_list[idx].data(),
+                                               after_bytes_list[idx].size(), blob_ref)) {
                     blobs_ok = false;
                     break;
                   }
@@ -2524,8 +2743,7 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
               }
 
               bool auto_aborted = false;
-              if (do_auto_abort && !quarantine_persist_failed) {
-                cleanup_tx_files(tx);
+              if (do_auto_abort && !quarantine_persist_failed && cleanup_tx_files(tx)) {
                 active_txs.erase(it);
                 auto_aborted = true;
               }
@@ -2630,11 +2848,13 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                   persist_and_sign_receipt(fs::path{}, meaning_json, evidence_json, authority_json,
                                            evidence_ref_hex, sig_b64, persist_code, persist_err);
               if (!sealed_ok) {
-                cleanup_tx_files(tx);
-                active_txs.erase(it);
-                structured = "{\"ok\":false,\"trit\":-1,\"committed\":false,\"auto_aborted\":true,"
-                             "\"tx_id\":\"" +
-                             tx_id + "\",\"code\":\"" + persist_code + "\",\"error\":\"" +
+                const bool cleaned = cleanup_tx_files(tx);
+                if (cleaned) {
+                  active_txs.erase(it);
+                }
+                structured = "{\"ok\":false,\"trit\":-1,\"committed\":false,\"auto_aborted\":" +
+                             std::string(cleaned ? "true" : "false") + ",\"tx_id\":\"" + tx_id +
+                             "\",\"code\":\"" + persist_code + "\",\"error\":\"" +
                              json_escape_mcp(persist_err) + "\"}";
               } else {
                 bool publish_ok = true;
@@ -2737,7 +2957,7 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
         } else {
           t81::tisc::Program dec_prog;
           std::string err_code;
-          if (!decode_tisc_program_payload(raw, dec_prog, err_code)) {
+          if (!decode_tisc_program_payload(jail, raw, dec_prog, err_code)) {
             structured = "{\"ok\":false,\"verdict\":\"" + err_code + "\"}";
           } else {
             const auto vr = verify_tisc_subgraph(dec_prog);
@@ -2770,7 +2990,7 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
         } else {
           t81::tisc::Program dec_prog;
           std::string err_code;
-          if (!decode_tisc_program_payload(raw, dec_prog, err_code)) {
+          if (!decode_tisc_program_payload(jail, raw, dec_prog, err_code)) {
             structured = "{\"ok\":false,\"verdict\":\"" + err_code + "\"}";
           } else {
             const auto vr = verify_tisc_subgraph(dec_prog);
@@ -2799,27 +3019,73 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                 }
               }
               std::optional<fs::path> resolved_croot;
+              std::string croot_reject_verdict = "REJECT_INVALID_POLICY";
               if (pol_ok && !croot_arg.empty()) {
                 fs::path cr;
                 if (!jail.resolve(croot_arg, cr)) {
                   pol_ok = false;
+                  croot_reject_verdict = "REJECT_CANONFS_OUTSIDE_ROOT";
                 } else {
-                  resolved_croot = cr;
+                  std::ostringstream cap;
+                  std::streambuf* old_buf = std::cout.rdbuf(cap.rdbuf());
+                  const int rc = run_canonfs_fsck_json(cr.string());
+                  std::cout.rdbuf(old_buf);
+                  if (rc != 0) {
+                    pol_ok = false;
+                    croot_reject_verdict = "REJECT_CANONFS_FSCK_FAILED";
+                  } else {
+                    resolved_croot = cr;
+                  }
                 }
-              } else if (pol_ok) {
+              } else if (pol_ok && program_uses_canonfs_opcodes(dec_prog)) {
                 std::error_code ec;
                 if (const char* env_c = std::getenv("T81_CANONFS_ROOT");
                     env_c != nullptr && *env_c != '\0') {
-                  resolved_croot = fs::path(env_c);
-                } else if (!jail.roots.empty() &&
-                           fs::is_directory(jail.roots.front() / ".t81_canonfs", ec)) {
-                  resolved_croot = jail.roots.front() / ".t81_canonfs";
+                  fs::path cr;
+                  if (!jail.resolve(std::string(env_c), cr)) {
+                    pol_ok = false;
+                    croot_reject_verdict = "REJECT_CANONFS_OUTSIDE_ROOT";
+                  } else {
+                    std::ostringstream cap;
+                    std::streambuf* old_buf = std::cout.rdbuf(cap.rdbuf());
+                    const int rc = run_canonfs_fsck_json(cr.string());
+                    std::cout.rdbuf(old_buf);
+                    if (rc != 0) {
+                      pol_ok = false;
+                      croot_reject_verdict = "REJECT_CANONFS_FSCK_FAILED";
+                    } else {
+                      resolved_croot = cr;
+                    }
+                  }
+                } else if (!jail.roots.empty()) {
+                  const fs::path def_croot = jail.roots.front() / ".t81_canonfs";
+                  const fs::file_status st = fs::symlink_status(def_croot, ec);
+                  const bool not_found = (st.type() == fs::file_type::not_found) ||
+                                         (ec == std::errc::no_such_file_or_directory);
+                  if (!not_found) {
+                    fs::path cr;
+                    if (ec || fs::is_symlink(st) || !fs::is_directory(st) ||
+                        !jail.resolve(def_croot, cr)) {
+                      pol_ok = false;
+                      croot_reject_verdict = "REJECT_CANONFS_OUTSIDE_ROOT";
+                    } else {
+                      std::ostringstream cap;
+                      std::streambuf* old_buf = std::cout.rdbuf(cap.rdbuf());
+                      const int rc = run_canonfs_fsck_json(cr.string());
+                      std::cout.rdbuf(old_buf);
+                      if (rc != 0) {
+                        pol_ok = false;
+                        croot_reject_verdict = "REJECT_CANONFS_FSCK_FAILED";
+                      } else {
+                        resolved_croot = cr;
+                      }
+                    }
+                  }
                 }
               }
               if (!pol_ok) {
-                structured = "{\"ok\":false,\"verdict\":\"REJECT_INVALID_POLICY\","
-                             "\"executed\":false,\"program_sha3_512\":\"" +
-                             prog_sha + "\"}";
+                structured = "{\"ok\":false,\"verdict\":\"" + croot_reject_verdict +
+                             "\",\"executed\":false,\"program_sha3_512\":\"" + prog_sha + "\"}";
               } else {
                 t81::vm::internal::reset_dualrail_telemetry();
                 auto vm = t81::vm::make_interpreter_vm(std::make_unique<t81::axion::AIHookEngine>(
