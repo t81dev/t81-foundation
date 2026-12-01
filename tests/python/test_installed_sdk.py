@@ -194,6 +194,43 @@ class InstalledSdkTest(unittest.TestCase):
             self.assertTrue(res["offline_verification"]["ed25519_dag_ok"])
             self.assertTrue(res["offline_verification"]["tamper_rejected"])
 
+    def test_bundled_inspector_module_and_html_renderer(self):
+        from t81 import inspector
+
+        sample_html = inspector.render_html_report(
+            {
+                "ok": True,
+                "mode": "ledger",
+                "ledger": ".t81_receipt_ledger",
+                "summary": {
+                    "total_receipts": 1,
+                    "allow_count": 0,
+                    "defer_count": 1,
+                    "deny_count": 0,
+                    "verified_signatures": 1,
+                    "failed_signatures": 0,
+                    "quarantine_count": 0,
+                },
+                "receipts": [
+                    {
+                        "trit": 0,
+                        "verdict": "Defer",
+                        "ed25519_verified": True,
+                        "tx_id": "tx-1",
+                        "agent_id": "agent-1",
+                        "code": "DEFER_POLICY_PATH_REVIEW",
+                        "receipt_canonfs_ref": "a" * 64,
+                        "policy_sha3_512": "sha3-512:" + ("b" * 128),
+                        "parent_receipt_ref": "",
+                        "quarantine_canonfs_ref": "",
+                    }
+                ],
+                "quarantines": [],
+            }
+        )
+        self.assertIn("T81 Receipt &amp; Airlock Inspector", sample_html)
+        self.assertIn("DEFER_POLICY_PATH_REVIEW", sample_html)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -39,6 +39,13 @@ namespace {
 
 namespace fs = std::filesystem;
 
+struct TxEntry {
+  fs::path target_path;
+  fs::path backup_path;
+  fs::path staging_path;
+  std::string before_sha3_512;
+};
+
 struct ActiveTx {
   std::string tx_id;
   std::string agent_id;
@@ -47,6 +54,8 @@ struct ActiveTx {
   fs::path staging_path;
   std::string before_sha3_512;
   bool isolated = false;
+  bool is_group = false;
+  std::vector<TxEntry> entries;
 };
 
 std::string json_escape_mcp(std::string_view input) {
@@ -421,6 +430,24 @@ struct PathJail {
     }
     return resolve(fs::path(input), canonical);
   }
+
+  std::string relative_posix(const fs::path& canonical) const {
+    const fs::path canon = canonical.lexically_normal();
+    for (const auto& root : roots) {
+      if (canon == root) return ".";
+      const fs::path rel = canon.lexically_relative(root);
+      if (rel.empty() || rel.is_absolute()) continue;
+      bool escapes = false;
+      for (const auto& part : rel) {
+        if (part == "..") {
+          escapes = true;
+          break;
+        }
+      }
+      if (!escapes) return rel.generic_string();
+    }
+    return canon.generic_string();
+  }
 };
 
 bool write_file_bytes_atomic(const PathJail& jail, const fs::path& path,
@@ -671,11 +698,10 @@ int evaluate_advisory_trit(const std::string& policy_text, const std::string& ad
   return 1;
 }
 
-// Extracts all structured `(require-axion-event (reason "require-prog-sha3-512:<digest>"))`
+// Extracts all structured `(require-axion-event (reason "<prefix><value>"))`
 // clauses from policy text without altering frozen public C++ headers.
-std::vector<std::string> extract_required_prog_hashes(std::string_view text) {
+std::vector<std::string> extract_reason_values(std::string_view text, std::string_view prefix) {
   static constexpr std::string_view kHead = "(require-axion-event";
-  static constexpr std::string_view kPrefix = "require-prog-sha3-512:";
   std::vector<std::string> out;
   size_t search = 0;
   while (search < text.size()) {
@@ -688,7 +714,7 @@ std::vector<std::string> extract_required_prog_hashes(std::string_view text) {
       continue;
     }
     skip_policy_ws(text, index);
-    if (!consume_literal(text, index, "\"") || !consume_literal(text, index, kPrefix)) {
+    if (!consume_literal(text, index, "\"") || !consume_literal(text, index, prefix)) {
       search = found + 1;
       continue;
     }
@@ -697,8 +723,8 @@ std::vector<std::string> extract_required_prog_hashes(std::string_view text) {
            !std::isspace(static_cast<unsigned char>(text[index]))) {
       ++index;
     }
-    const std::string_view digest = text.substr(val_start, index - val_start);
-    if (digest.empty() || !consume_literal(text, index, "\"")) {
+    const std::string_view val = text.substr(val_start, index - val_start);
+    if (val.empty() || !consume_literal(text, index, "\"")) {
       search = found + 1;
       continue;
     }
@@ -712,8 +738,123 @@ std::vector<std::string> extract_required_prog_hashes(std::string_view text) {
       search = found + 1;
       continue;
     }
-    out.emplace_back(digest);
+    out.emplace_back(val);
     search = index;
+  }
+  return out;
+}
+
+std::vector<std::string> extract_required_prog_hashes(std::string_view text) {
+  return extract_reason_values(text, "require-prog-sha3-512:");
+}
+
+bool glob_match_segment(std::string_view pat, std::string_view seg) {
+  size_t pi = 0, si = 0;
+  size_t star_p = std::string_view::npos, star_s = 0;
+  while (si < seg.size()) {
+    if (pi < pat.size() && (pat[pi] == '?' || pat[pi] == seg[si])) {
+      ++pi;
+      ++si;
+    } else if (pi < pat.size() && pat[pi] == '*') {
+      star_p = pi++;
+      star_s = si;
+    } else if (star_p != std::string_view::npos) {
+      pi = star_p + 1;
+      si = ++star_s;
+    } else {
+      return false;
+    }
+  }
+  while (pi < pat.size() && pat[pi] == '*') ++pi;
+  return pi == pat.size();
+}
+
+std::vector<std::string_view> split_posix_segments(std::string_view s) {
+  std::vector<std::string_view> segs;
+  size_t pos = 0;
+  while (pos < s.size()) {
+    while (pos < s.size() && s[pos] == '/') ++pos;
+    if (pos >= s.size()) break;
+    size_t end = s.find('/', pos);
+    if (end == std::string_view::npos) end = s.size();
+    const std::string_view seg = s.substr(pos, end - pos);
+    if (seg != ".") segs.push_back(seg);
+    pos = end;
+  }
+  return segs;
+}
+
+// Segment-aware POSIX glob matcher supporting `*`, `?`, and `**` (zero or more segments).
+bool glob_match_path(std::string_view pattern, std::string_view rel_path) {
+  if (pattern.empty() || pattern.size() > 4096 || rel_path.size() > 4096) return false;
+  const auto p_segs = split_posix_segments(pattern);
+  const auto t_segs = split_posix_segments(rel_path);
+  const size_t P = p_segs.size();
+  const size_t T = t_segs.size();
+  if (P > 256 || T > 256) return false;
+  std::vector<uint8_t> dp((P + 1) * (T + 1), 0);
+  auto at = [&](size_t pi, size_t ti) -> uint8_t& { return dp[pi * (T + 1) + ti]; };
+  at(P, T) = 1;
+  for (size_t pi = P; pi > 0; --pi) {
+    if (p_segs[pi - 1] == "**") {
+      at(pi - 1, T) = at(pi, T);
+    }
+  }
+  for (size_t pi = P; pi > 0; --pi) {
+    const size_t i = pi - 1;
+    for (size_t ti = T; ti > 0; --ti) {
+      const size_t j = ti - 1;
+      if (p_segs[i] == "**") {
+        at(i, j) = (at(i + 1, j) || at(i, j + 1)) ? 1 : 0;
+      } else if (glob_match_segment(p_segs[i], t_segs[j])) {
+        at(i, j) = at(i + 1, j + 1);
+      }
+    }
+  }
+  return at(0, 0) != 0;
+}
+
+enum class PathCapVerdict { None, Allow, Defer, Deny };
+
+struct PathCapResult {
+  PathCapVerdict verdict = PathCapVerdict::None;
+  std::string matched_rule;
+  std::string rel_path;
+  bool has_allow_rules = false;
+};
+
+// Evaluates path-scoped capability clauses in `.apl`:
+//   `(require-axion-event (reason "deny-path:<glob>"))`  -> -1 (highest precedence)
+//   `(require-axion-event (reason "defer-path:<glob>"))` ->  0
+//   `(require-axion-event (reason "allow-path:<glob>"))` -> +1
+PathCapResult evaluate_path_capability(const std::string& policy_text, const PathJail& jail,
+                                       const fs::path& target_canon) {
+  PathCapResult out;
+  out.rel_path = jail.relative_posix(target_canon);
+  const auto deny_pats = extract_reason_values(policy_text, "deny-path:");
+  const auto defer_pats = extract_reason_values(policy_text, "defer-path:");
+  const auto allow_pats = extract_reason_values(policy_text, "allow-path:");
+  out.has_allow_rules = !allow_pats.empty();
+  for (const auto& pat : deny_pats) {
+    if (glob_match_path(pat, out.rel_path)) {
+      out.verdict = PathCapVerdict::Deny;
+      out.matched_rule = "deny-path:" + pat;
+      return out;
+    }
+  }
+  for (const auto& pat : defer_pats) {
+    if (glob_match_path(pat, out.rel_path)) {
+      out.verdict = PathCapVerdict::Defer;
+      out.matched_rule = "defer-path:" + pat;
+      return out;
+    }
+  }
+  for (const auto& pat : allow_pats) {
+    if (glob_match_path(pat, out.rel_path)) {
+      out.verdict = PathCapVerdict::Allow;
+      out.matched_rule = "allow-path:" + pat;
+      return out;
+    }
   }
   return out;
 }
@@ -794,15 +935,19 @@ std::string build_tools_list_json() {
          "\"properties\":{\"repo_root\":{\"type\":\"string\"}}}},"
 
          "{\"name\":\"t81.tx_begin\","
-         "\"description\":\"Begin an atomic file transaction by sealing a SHA3-512 verified backup "
-         "before mutation (with optional per-agent isolated staging).\","
-         "\"inputSchema\":{\"type\":\"object\",\"required\":[\"target_path\",\"backup_dir\"],"
-         "\"properties\":{\"target_path\":{\"type\":\"string\"},\"backup_dir\":{\"type\":"
-         "\"string\"},\"agent_id\":{\"type\":\"string\"},\"isolated\":{\"type\":\"boolean\"}}}},"
+         "\"description\":\"Begin an atomic single-file or multi-file group transaction by sealing "
+         "SHA3-512 verified backups before mutation (with optional per-agent isolated staging).\","
+         "\"inputSchema\":{\"type\":\"object\",\"required\":[\"backup_dir\"],"
+         "\"properties\":{\"target_path\":{\"type\":\"string\"},"
+         "\"target_paths\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},"
+         "\"backup_dir\":{\"type\":\"string\"},\"agent_id\":{\"type\":\"string\"},"
+         "\"isolated\":{\"type\":\"boolean\"}}}},"
 
          "{\"name\":\"t81.tx_commit\","
-         "\"description\":\"Commit an active file transaction after required .apl policy, "
-         "concurrency, capability-budget, optional CanonFS SBDR1T2D, and T81VM subgraph checks.\","
+         "\"description\":\"Commit an active single-file or multi-file transaction after required "
+         ".apl policy (hash allowlist or path-scoped allow/defer/deny), concurrency, capability-"
+         "budget, optional CanonFS SBDR1T2D, and T81VM subgraph checks. Seals signed Ed25519 "
+         "RFC-00D4 receipts for +1 Allow, 0 Defer (with CanonFS quarantine), and -1 Deny.\","
          "\"inputSchema\":{\"type\":\"object\",\"required\":[\"tx_id\",\"policy_path\"],"
          "\"properties\":{\"tx_id\":{\"type\":\"string\"},\"policy_path\":{\"type\":\"string\"},"
          "\"agent_id\":{\"type\":\"string\"},\"expected_parent_sha3_512\":{\"type\":\"string\"},"
@@ -838,13 +983,13 @@ std::string build_tools_list_json() {
          "\"properties\":{\"bytecode_path\":{\"type\":\"string\"},\"bytecode_hex\":{\"type\":"
          "\"string\"}}}},"
 
-        "{\"name\":\"t81.run_subgraph\","
-        "\"description\":\"Statically verify and execute a narrowed TISC subgraph inside T81VM "
-        "under Axion policy enforcement, returning a canonical SHA3-512 execution receipt.\","
-        "\"inputSchema\":{\"type\":\"object\","
-        "\"properties\":{\"bytecode_path\":{\"type\":\"string\"},\"bytecode_hex\":{\"type\":"
-        "\"string\"},\"policy_path\":{\"type\":\"string\"},\"canonfs_root\":{\"type\":"
-        "\"string\"}}}},"
+         "{\"name\":\"t81.run_subgraph\","
+         "\"description\":\"Statically verify and execute a narrowed TISC subgraph inside T81VM "
+         "under Axion policy enforcement, returning a canonical SHA3-512 execution receipt.\","
+         "\"inputSchema\":{\"type\":\"object\","
+         "\"properties\":{\"bytecode_path\":{\"type\":\"string\"},\"bytecode_hex\":{\"type\":"
+         "\"string\"},\"policy_path\":{\"type\":\"string\"},\"canonfs_root\":{\"type\":"
+         "\"string\"}}}},"
 
          "{\"name\":\"t81.diff_check\","
          "\"description\":\"Audit exact Hamming weight-flip distance between two Dual-Rail (P,N) "
@@ -1240,6 +1385,27 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
     out_ref_hex = oss.str();
     return true;
   };
+  auto persist_raw_ledger_object = [&](const fs::path& explicit_canonfs_root, const uint8_t* data,
+                                       size_t size, std::string& out_ref_hex) -> bool {
+    auto drv = ensure_receipt_canonfs(explicit_canonfs_root);
+    if (!drv) return false;
+    std::vector<std::byte> raw_bytes(size);
+    if (size > 0 && data != nullptr) {
+      std::memcpy(raw_bytes.data(), data, size);
+    }
+    auto wres = drv->write_object(t81::canonfs::ObjectType::RawBlock, raw_bytes);
+    if (!wres.has_value()) return false;
+    auto rres = drv->read_object_bytes(wres.value());
+    if (!rres.has_value() || rres.value().size() != raw_bytes.size() ||
+        (size > 0 && std::memcmp(rres.value().data(), raw_bytes.data(), raw_bytes.size()) != 0)) {
+      return false;
+    }
+    std::ostringstream oss;
+    oss << std::hex << std::setfill('0');
+    for (uint8_t b : wres.value().hash.h.bytes) oss << std::setw(2) << static_cast<unsigned>(b);
+    out_ref_hex = oss.str();
+    return true;
+  };
 
   std::string line;
   while (std::getline(std::cin, line)) {
@@ -1368,21 +1534,42 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
             }
             const int adv_trit = evaluate_advisory_trit(content, advisory_id);
             const bool manifest_ok = expected_manifest.empty() || (expected_manifest == asha);
-            const bool admitted =
-                (adv_trit == 1) && manifest_ok && policy_admits_hash(res.value(), asha);
-            const bool blocked =
-                (!admitted && eff == "fail-closed") || (adv_trit <= 0) || !manifest_ok;
+            fs::path artifact_canon;
+            PathCapResult path_cap;
+            if (jail.resolve(apath, artifact_canon)) {
+              path_cap = evaluate_path_capability(content, jail, artifact_canon);
+            }
+            const bool path_denied = (path_cap.verdict == PathCapVerdict::Deny);
+            const bool path_deferred = (path_cap.verdict == PathCapVerdict::Defer);
+            const bool path_allowed = (path_cap.verdict == PathCapVerdict::Allow);
+            const bool hash_allowed = policy_admits_hash(res.value(), asha);
+            const bool admitted = (adv_trit == 1) && manifest_ok && !path_denied &&
+                                  !path_deferred && (path_allowed || hash_allowed);
+            const bool blocked = (!admitted && eff == "fail-closed") || (adv_trit <= 0) ||
+                                 !manifest_ok || path_denied || path_deferred;
             const std::string decision = (adv_trit == -1)  ? "DENY"
                                          : (adv_trit == 0) ? "DEFER"
                                          : !manifest_ok    ? "DENY"
+                                         : path_denied     ? "DENY"
+                                         : path_deferred   ? "DEFER"
                                          : admitted        ? "ALLOW"
                                                            : (eff == "warn" ? "WARN" : "DENY");
-            const std::string code = (adv_trit == -1)  ? "ERR_KEV_ADVISORY_BLOCKED"
-                                     : (adv_trit == 0) ? "DEFER_ADVISORY_REVIEW"
-                                     : !manifest_ok    ? "ERR_MANIFEST_DIGEST_MISMATCH"
-                                     : admitted        ? "OK"
-                                                       : "ERR_POLICY_HASH_DENIED";
-            const int gate_trit = (adv_trit <= 0) ? adv_trit : (admitted ? 1 : -1);
+            const std::string code =
+                (adv_trit == -1)  ? "ERR_KEV_ADVISORY_BLOCKED"
+                : (adv_trit == 0) ? "DEFER_ADVISORY_REVIEW"
+                : !manifest_ok    ? "ERR_MANIFEST_DIGEST_MISMATCH"
+                : path_denied     ? "ERR_POLICY_PATH_DENIED"
+                : path_deferred   ? "DEFER_POLICY_PATH_REVIEW"
+                : admitted        ? "OK"
+                : (path_cap.has_allow_rules && policy_allowed_hash_count(res.value()) == 0)
+                    ? "ERR_POLICY_PATH_DENIED"
+                    : "ERR_POLICY_HASH_DENIED";
+            const int gate_trit = (adv_trit <= 0) ? adv_trit
+                                  : !manifest_ok  ? -1
+                                  : path_denied   ? -1
+                                  : path_deferred ? 0
+                                  : admitted      ? 1
+                                                  : -1;
             structured =
                 std::string("{\"ok\":") + (blocked ? "false" : "true") +
                 ",\"trit\":" + std::to_string(gate_trit) + ",\"code\":\"" + code +
@@ -1390,7 +1577,12 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                 "\",\"mode_applied\":\"" + eff +
                 "\",\"downgrade_attempt_blocked\":" + (downgrade_blocked ? "true" : "false") +
                 ",\"blocked\":" + (blocked ? "true" : "false") + ",\"artifact_sha3_512\":\"" +
-                asha + "\",\"policy_hash\":\"" + psha + "\"}";
+                asha + "\",\"policy_hash\":\"" + psha + "\"";
+            if (!path_cap.matched_rule.empty()) {
+              structured += ",\"matched_path_rule\":\"" + json_escape_mcp(path_cap.matched_rule) +
+                            "\",\"relative_path\":\"" + json_escape_mcp(path_cap.rel_path) + "\"";
+            }
+            structured += "}";
           }
         }
       } else if (name == "t81.canonfs_fsck") {
@@ -1458,43 +1650,172 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
         }
       } else if (name == "t81.tx_begin") {
         const std::string tpath = arg_str(args, "target_path");
+        const auto tpaths_it = args.obj.find("target_paths");
+        const bool has_target_paths =
+            (tpaths_it != args.obj.end() && tpaths_it->second.kind == JsonNode::Kind::Array);
         const std::string bdir = arg_str(args, "backup_dir");
         const std::string req_agent = arg_str(args, "agent_id");
         const std::string agent_id = req_agent.empty() ? "default" : req_agent;
         const bool isolated = arg_bool(args, "isolated", false);
-        std::vector<uint8_t> bytes;
-        if (tpath.empty() || bdir.empty()) {
+
+        if ((!has_target_paths && tpath.empty()) || bdir.empty()) {
           structured = "{\"ok\":false,\"trit\":-1,\"error\":\"missing required "
                        "arguments\",\"expected\":[\"target_path\",\"backup_dir\"]}";
-        } else if (!read_file_bytes(jail, tpath, bytes)) {
-          structured = io_failure_json(jail, "could not read target_path");
-        } else {
-          fs::path target_canon;
+        } else if (has_target_paths) {
           fs::path backup_root;
-          if (!jail.resolve(tpath, target_canon) || !jail.resolve(bdir, backup_root)) {
+          if (tpaths_it->second.arr.empty()) {
+            structured = "{\"ok\":false,\"trit\":-1,\"code\":\"ERR_EMPTY_TX_GROUP\","
+                         "\"error\":\"target_paths array must be non-empty\"}";
+          } else if (!jail.resolve(bdir, backup_root)) {
             structured = io_failure_json(jail, "path is outside the MCP filesystem root");
           } else {
-            std::error_code ec;
-            fs::create_directories(backup_root, ec);
-            const std::string tx_id = "tx-" + std::to_string(++tx_counter);
-            const fs::path bpath = backup_root / (tx_id + ".bak");
-            const fs::path spath = isolated ? (backup_root / (tx_id + ".stage")) : fs::path{};
-            if (ec || !write_file_bytes(jail, bpath, bytes) ||
-                (isolated && !write_file_bytes(jail, spath, bytes))) {
-              structured = io_failure_json(jail, "could not write transaction backup");
-            } else {
-              const std::string before_sha = sha3_512_hex(bytes);
-              active_txs[tx_id] =
-                  ActiveTx{tx_id, agent_id, target_canon, bpath, spath, before_sha, isolated};
-              structured = "{\"ok\":true,\"trit\":0,\"tx_id\":\"" + tx_id + "\",\"agent_id\":\"" +
-                           json_escape_mcp(agent_id) +
-                           "\",\"isolated\":" + (isolated ? "true" : "false") +
-                           ",\"before_sha3_512\":\"" + before_sha + "\",\"backup_path\":\"" +
-                           json_escape_mcp(bpath.string()) + "\"";
-              if (isolated) {
-                structured += ",\"staging_path\":\"" + json_escape_mcp(spath.string()) + "\"";
+            std::vector<std::string> req_paths;
+            req_paths.reserve(tpaths_it->second.arr.size());
+            bool bad_elem = false;
+            for (const auto& elem : tpaths_it->second.arr) {
+              if (elem.kind != JsonNode::Kind::String || elem.str.empty()) {
+                bad_elem = true;
+                break;
               }
-              structured += "}";
+              req_paths.push_back(elem.str);
+            }
+            if (bad_elem) {
+              structured = "{\"ok\":false,\"trit\":-1,\"code\":\"ERR_INVALID_TX_GROUP\","
+                           "\"error\":\"every entry in target_paths must be a non-empty string\"}";
+            } else {
+              std::error_code ec;
+              fs::create_directories(backup_root, ec);
+              const std::string tx_id = "tx-" + std::to_string(++tx_counter);
+              std::vector<TxEntry> entries;
+              entries.reserve(req_paths.size());
+              std::unordered_set<std::string> seen_canon;
+              std::string fail_json;
+              for (size_t idx = 0; idx < req_paths.size(); ++idx) {
+                fs::path target_canon;
+                std::vector<uint8_t> bytes;
+                if (!jail.resolve(req_paths[idx], target_canon)) {
+                  fail_json = io_failure_json(jail, "path is outside the MCP filesystem root");
+                  break;
+                }
+                if (!seen_canon.insert(target_canon.string()).second) {
+                  fail_json = "{\"ok\":false,\"trit\":-1,\"code\":\"ERR_DUPLICATE_TX_TARGET\","
+                              "\"error\":\"duplicate target path in target_paths\"}";
+                  break;
+                }
+                if (!read_file_bytes(jail, target_canon, bytes)) {
+                  fail_json = io_failure_json(jail, "could not read target_path");
+                  break;
+                }
+                const fs::path bpath = backup_root / (tx_id + "_" + std::to_string(idx) + ".bak");
+                const fs::path spath =
+                    isolated ? (backup_root / (tx_id + "_" + std::to_string(idx) + ".stage"))
+                             : fs::path{};
+                if (ec || !write_file_bytes(jail, bpath, bytes) ||
+                    (isolated && !write_file_bytes(jail, spath, bytes))) {
+                  std::error_code rec;
+                  fs::remove(bpath, rec);
+                  if (isolated && !spath.empty()) fs::remove(spath, rec);
+                  fail_json = io_failure_json(jail, "could not write transaction backup");
+                  break;
+                }
+                entries.push_back(TxEntry{target_canon, bpath, spath, sha3_512_hex(bytes)});
+              }
+              if (!fail_json.empty()) {
+                for (const auto& e : entries) {
+                  std::error_code rec;
+                  fs::remove(e.backup_path, rec);
+                  if (isolated && !e.staging_path.empty()) fs::remove(e.staging_path, rec);
+                }
+                structured = fail_json;
+              } else {
+                std::vector<std::string> digest_lines;
+                digest_lines.reserve(entries.size());
+                for (const auto& e : entries) {
+                  digest_lines.push_back(jail.relative_posix(e.target_path) + "|" +
+                                         e.before_sha3_512);
+                }
+                std::sort(digest_lines.begin(), digest_lines.end());
+                std::string concat;
+                for (const auto& dl : digest_lines) concat += dl + "\n";
+                const std::string group_before_sha =
+                    sha3_512_hex(std::vector<uint8_t>(concat.begin(), concat.end()));
+                ActiveTx tx;
+                tx.tx_id = tx_id;
+                tx.agent_id = agent_id;
+                tx.target_path = entries.front().target_path;
+                tx.backup_path = entries.front().backup_path;
+                tx.staging_path = entries.front().staging_path;
+                tx.before_sha3_512 = group_before_sha;
+                tx.isolated = isolated;
+                tx.is_group = true;
+                tx.entries = entries;
+                active_txs[tx_id] = std::move(tx);
+
+                structured = "{\"ok\":true,\"trit\":0,\"tx_id\":\"" + tx_id + "\",\"agent_id\":\"" +
+                             json_escape_mcp(agent_id) +
+                             "\",\"isolated\":" + (isolated ? "true" : "false") +
+                             ",\"group\":true,\"file_count\":" + std::to_string(entries.size()) +
+                             ",\"before_sha3_512\":\"" + group_before_sha + "\",\"entries\":[";
+                for (size_t idx = 0; idx < entries.size(); ++idx) {
+                  if (idx > 0) structured += ",";
+                  structured += "{\"target_path\":\"" +
+                                json_escape_mcp(entries[idx].target_path.string()) +
+                                "\",\"relative_path\":\"" +
+                                json_escape_mcp(jail.relative_posix(entries[idx].target_path)) +
+                                "\",\"before_sha3_512\":\"" + entries[idx].before_sha3_512 +
+                                "\",\"backup_path\":\"" +
+                                json_escape_mcp(entries[idx].backup_path.string()) + "\"";
+                  if (isolated) {
+                    structured += ",\"staging_path\":\"" +
+                                  json_escape_mcp(entries[idx].staging_path.string()) + "\"";
+                  }
+                  structured += "}";
+                }
+                structured += "]}";
+              }
+            }
+          }
+        } else {
+          std::vector<uint8_t> bytes;
+          if (!read_file_bytes(jail, tpath, bytes)) {
+            structured = io_failure_json(jail, "could not read target_path");
+          } else {
+            fs::path target_canon;
+            fs::path backup_root;
+            if (!jail.resolve(tpath, target_canon) || !jail.resolve(bdir, backup_root)) {
+              structured = io_failure_json(jail, "path is outside the MCP filesystem root");
+            } else {
+              std::error_code ec;
+              fs::create_directories(backup_root, ec);
+              const std::string tx_id = "tx-" + std::to_string(++tx_counter);
+              const fs::path bpath = backup_root / (tx_id + ".bak");
+              const fs::path spath = isolated ? (backup_root / (tx_id + ".stage")) : fs::path{};
+              if (ec || !write_file_bytes(jail, bpath, bytes) ||
+                  (isolated && !write_file_bytes(jail, spath, bytes))) {
+                structured = io_failure_json(jail, "could not write transaction backup");
+              } else {
+                const std::string before_sha = sha3_512_hex(bytes);
+                ActiveTx tx;
+                tx.tx_id = tx_id;
+                tx.agent_id = agent_id;
+                tx.target_path = target_canon;
+                tx.backup_path = bpath;
+                tx.staging_path = spath;
+                tx.before_sha3_512 = before_sha;
+                tx.isolated = isolated;
+                tx.is_group = false;
+                tx.entries.push_back(TxEntry{target_canon, bpath, spath, before_sha});
+                active_txs[tx_id] = std::move(tx);
+                structured = "{\"ok\":true,\"trit\":0,\"tx_id\":\"" + tx_id + "\",\"agent_id\":\"" +
+                             json_escape_mcp(agent_id) +
+                             "\",\"isolated\":" + (isolated ? "true" : "false") +
+                             ",\"before_sha3_512\":\"" + before_sha + "\",\"backup_path\":\"" +
+                             json_escape_mcp(bpath.string()) + "\"";
+                if (isolated) {
+                  structured += ",\"staging_path\":\"" + json_escape_mcp(spath.string()) + "\"";
+                }
+                structured += "}";
+              }
             }
           }
         }
@@ -1504,26 +1825,55 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
         if (it == active_txs.end()) {
           structured = "{\"ok\":false,\"trit\":-1,\"error\":\"unknown or closed tx_id\"}";
         } else {
-          std::vector<uint8_t> bbytes;
-          if (!read_file_bytes(jail, it->second.backup_path, bbytes) ||
-              sha3_512_hex(bbytes) != it->second.before_sha3_512) {
+          const ActiveTx tx = it->second;
+          std::vector<std::vector<uint8_t>> verified_backups;
+          verified_backups.reserve(tx.entries.size());
+          bool backup_ok = true;
+          for (const auto& entry : tx.entries) {
+            std::vector<uint8_t> bbytes;
+            if (!read_file_bytes(jail, entry.backup_path, bbytes) ||
+                sha3_512_hex(bbytes) != entry.before_sha3_512) {
+              backup_ok = false;
+              break;
+            }
+            verified_backups.push_back(std::move(bbytes));
+          }
+          if (!backup_ok) {
             structured = "{\"ok\":false,\"trit\":-1,\"error\":\"backup integrity verification "
                          "failed (SHA3-512 mismatch)\"}";
-          } else if (!it->second.isolated &&
-                     !write_file_bytes(jail, it->second.target_path, bbytes)) {
-            structured = "{\"ok\":false,\"trit\":-1,\"error\":\"failed restoring target_path\"}";
           } else {
-            std::error_code ec;
-            fs::remove(it->second.backup_path, ec);
-            if (it->second.isolated && !it->second.staging_path.empty()) {
-              fs::remove(it->second.staging_path, ec);
+            bool restore_ok = true;
+            if (!tx.isolated) {
+              for (size_t idx = 0; idx < tx.entries.size(); ++idx) {
+                if (!write_file_bytes(jail, tx.entries[idx].target_path, verified_backups[idx])) {
+                  restore_ok = false;
+                  break;
+                }
+              }
             }
-            const std::string restored_sha = it->second.before_sha3_512;
-            const std::string aid = it->second.agent_id;
-            active_txs.erase(it);
-            structured = "{\"ok\":true,\"trit\":-1,\"tx_id\":\"" + tx_id + "\",\"agent_id\":\"" +
-                         json_escape_mcp(aid) + "\",\"aborted\":true,\"restored_sha3_512\":\"" +
-                         restored_sha + "\"}";
+            if (!restore_ok) {
+              structured = "{\"ok\":false,\"trit\":-1,\"error\":\"failed restoring target_path\"}";
+            } else {
+              std::error_code ec;
+              for (const auto& entry : tx.entries) {
+                fs::remove(entry.backup_path, ec);
+                if (tx.isolated && !entry.staging_path.empty()) {
+                  fs::remove(entry.staging_path, ec);
+                }
+              }
+              const std::string restored_sha = tx.before_sha3_512;
+              const std::string aid = tx.agent_id;
+              const bool was_group = tx.is_group;
+              const size_t nfiles = tx.entries.size();
+              active_txs.erase(it);
+              structured = "{\"ok\":true,\"trit\":-1,\"tx_id\":\"" + tx_id + "\",\"agent_id\":\"" +
+                           json_escape_mcp(aid) + "\",\"aborted\":true,\"restored_sha3_512\":\"" +
+                           restored_sha + "\"";
+              if (was_group) {
+                structured += ",\"group\":true,\"file_count\":" + std::to_string(nfiles);
+              }
+              structured += "}";
+            }
           }
         }
       } else if (name == "t81.tx_commit") {
@@ -1559,6 +1909,20 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
             trans_kind_arg.empty()
                 ? (source_plane == target_plane ? "execution_path" : "transition_path")
                 : trans_kind_arg;
+        auto cleanup_tx_files = [&](const ActiveTx& tx_obj) {
+          for (const auto& entry : tx_obj.entries) {
+            std::vector<uint8_t> bbytes;
+            if (!tx_obj.isolated && read_file_bytes(jail, entry.backup_path, bbytes) &&
+                sha3_512_hex(bbytes) == entry.before_sha3_512) {
+              (void)write_file_bytes(jail, entry.target_path, bbytes);
+            }
+            std::error_code ec;
+            fs::remove(entry.backup_path, ec);
+            if (tx_obj.isolated && !entry.staging_path.empty()) {
+              fs::remove(entry.staging_path, ec);
+            }
+          }
+        };
         auto it = active_txs.find(tx_id);
         if (it == active_txs.end()) {
           structured = "{\"ok\":false,\"trit\":-1,\"error\":\"unknown or closed tx_id\"}";
@@ -1570,16 +1934,7 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
           const bool do_auto_abort = req_auto_abort || tx.isolated;
           bool auto_aborted = false;
           if (do_auto_abort) {
-            std::vector<uint8_t> bbytes;
-            if (!tx.isolated && read_file_bytes(jail, tx.backup_path, bbytes) &&
-                sha3_512_hex(bbytes) == tx.before_sha3_512) {
-              write_file_bytes(jail, tx.target_path, bbytes);
-            }
-            std::error_code ec;
-            fs::remove(tx.backup_path, ec);
-            if (tx.isolated && !tx.staging_path.empty()) {
-              fs::remove(tx.staging_path, ec);
-            }
+            cleanup_tx_files(tx);
             active_txs.erase(it);
             auto_aborted = true;
           }
@@ -1591,21 +1946,59 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
         } else {
           const ActiveTx tx = it->second;
           const bool do_auto_abort = req_auto_abort || tx.isolated;
-          const fs::path candidate_path = tx.isolated ? tx.staging_path : tx.target_path;
-          std::vector<uint8_t> after_bytes;
-          std::vector<uint8_t> live_bytes;
-          if (!read_file_bytes(jail, candidate_path, after_bytes)) {
+          std::vector<std::vector<uint8_t>> after_bytes_list;
+          std::vector<std::vector<uint8_t>> live_bytes_list;
+          std::vector<std::string> after_shas;
+          std::vector<std::string> live_shas;
+          after_bytes_list.reserve(tx.entries.size());
+          live_bytes_list.reserve(tx.entries.size());
+          after_shas.reserve(tx.entries.size());
+          live_shas.reserve(tx.entries.size());
+          bool read_after_ok = true;
+          bool read_live_ok = true;
+          for (const auto& entry : tx.entries) {
+            const fs::path candidate_path = tx.isolated ? entry.staging_path : entry.target_path;
+            std::vector<uint8_t> ab, lb;
+            if (!read_file_bytes(jail, candidate_path, ab)) {
+              read_after_ok = false;
+              break;
+            }
+            if (!read_file_bytes(jail, entry.target_path, lb)) {
+              read_live_ok = false;
+              break;
+            }
+            after_shas.push_back(sha3_512_hex(ab));
+            live_shas.push_back(sha3_512_hex(lb));
+            after_bytes_list.push_back(std::move(ab));
+            live_bytes_list.push_back(std::move(lb));
+          }
+          if (!read_after_ok) {
             structured =
                 "{\"ok\":false,\"trit\":-1,\"error\":\"could not read mutated target_path\"}";
-          } else if (!read_file_bytes(jail, tx.target_path, live_bytes)) {
+          } else if (!read_live_ok) {
             structured = "{\"ok\":false,\"trit\":-1,\"error\":\"could not read live target_path\"}";
           } else {
-            const std::string after_sha = sha3_512_hex(after_bytes);
-            const std::string live_sha = sha3_512_hex(live_bytes);
+            auto compute_aggregate_sha = [&](const std::vector<std::string>& shas) -> std::string {
+              if (!tx.is_group) return shas.front();
+              std::vector<std::string> lines;
+              lines.reserve(tx.entries.size());
+              for (size_t idx = 0; idx < tx.entries.size(); ++idx) {
+                lines.push_back(jail.relative_posix(tx.entries[idx].target_path) + "|" + shas[idx]);
+              }
+              std::sort(lines.begin(), lines.end());
+              std::string concat;
+              for (const auto& l : lines) concat += l + "\n";
+              return sha3_512_hex(std::vector<uint8_t>(concat.begin(), concat.end()));
+            };
+            const std::string after_sha = compute_aggregate_sha(after_shas);
+            const std::string live_sha = compute_aggregate_sha(live_shas);
             bool policy_ok = true;
-            bool hybrid_abstain = false;
+            bool is_deferred = false;
             std::string deny_code;
             std::string policy_err;
+            std::string matched_path_rule;
+            std::string matched_rel_path;
+            std::string parsed_policy_sha;
             std::string sbdr_sha;
             std::string vm_exec_receipt;
             std::string vm_program_sha;
@@ -1615,7 +2008,31 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
               return p == "deterministic" || p == "stochastic" || p == "hybrid";
             };
 
-            if (tx.target_path.filename() == "axion_root.apl") {
+            bool touches_immutable_root = false;
+            bool has_tx_conflict = false;
+            for (size_t idx = 0; idx < tx.entries.size(); ++idx) {
+              if (tx.entries[idx].target_path.filename() == "axion_root.apl") {
+                touches_immutable_root = true;
+              }
+              if (tx.isolated && live_shas[idx] != tx.entries[idx].before_sha3_512) {
+                has_tx_conflict = true;
+              }
+            }
+
+            // Compute policy digest opportunistically for forensic receipts on early denials.
+            {
+              std::vector<uint8_t> early_pbytes;
+              if (read_file_bytes(jail, ppath, early_pbytes)) {
+                auto early_pres =
+                    t81::axion::parse_policy(std::string(early_pbytes.begin(), early_pbytes.end()));
+                if (early_pres.has_value()) {
+                  parsed_policy_sha =
+                      t81::provider::ProviderGovernor::compute_policy_sha3_512(early_pres.value());
+                }
+              }
+            }
+
+            if (touches_immutable_root) {
               policy_ok = false;
               deny_code = "ERR_IMMUTABLE_POLICY_ROOT";
               policy_err = "axion_root.apl is immutable regardless of supplied policy_path";
@@ -1639,7 +2056,7 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
               policy_err = "hybrid_verdict_trit must be in {-1, 0, +1}";
             } else if (hybrid_verdict_trit == 0) {
               policy_ok = false;
-              hybrid_abstain = true;
+              is_deferred = true;
               deny_code = "DEFER_HYBRID_ABSTAIN";
               policy_err = "hybrid reconciliation abstained (trit=0); zero state mutation";
             } else if (hybrid_verdict_trit == -1) {
@@ -1650,7 +2067,7 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
               policy_ok = false;
               deny_code = "ERR_INVALID_BUDGET";
               policy_err = "capability budget arguments must be exact integers";
-            } else if (tx.isolated && live_sha != tx.before_sha3_512) {
+            } else if (has_tx_conflict) {
               policy_ok = false;
               deny_code = "ERR_TX_CONFLICT";
               policy_err = "stale transaction: target_path was committed by a peer; rebase on "
@@ -1681,40 +2098,121 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
             } else {
               fs::path policy_canon;
               std::vector<uint8_t> pbytes;
+              bool targets_policy_file = false;
               if (!jail.resolve(ppath, policy_canon) || !read_file_bytes(jail, ppath, pbytes)) {
                 policy_ok = false;
                 deny_code = "ERR_POLICY_READ";
                 policy_err =
                     jail.last_error.empty() ? "could not read policy_path" : jail.last_error;
-              } else if (policy_canon == tx.target_path) {
+              } else {
+                for (const auto& entry : tx.entries) {
+                  if (policy_canon == entry.target_path) {
+                    targets_policy_file = true;
+                    break;
+                  }
+                }
+              }
+              if (policy_ok && targets_policy_file) {
                 policy_ok = false;
                 deny_code = "ERR_IMMUTABLE_POLICY_ROOT";
                 policy_err = "policy_path is immutable and outside agent tx_commit write authority";
-              } else {
+              } else if (policy_ok) {
                 std::string ptext(pbytes.begin(), pbytes.end());
                 auto pres = t81::axion::parse_policy(ptext);
                 if (!pres) {
                   policy_ok = false;
                   deny_code = "ERR_POLICY_PARSE";
                   policy_err = pres.error();
-                } else if (evaluate_advisory_trit(ptext, advisory_id) == -1) {
-                  policy_ok = false;
-                  deny_code = "ERR_KEV_ADVISORY_BLOCKED";
-                  policy_err = "blocked by KEV/advisory policy clause: " + advisory_id;
-                } else if (evaluate_advisory_trit(ptext, advisory_id) == 0) {
-                  policy_ok = false;
-                  deny_code = "DEFER_ADVISORY_REVIEW";
-                  policy_err = "deferred by advisory review policy clause: " + advisory_id;
-                } else if (!expected_manifest.empty() && expected_manifest != after_sha) {
-                  policy_ok = false;
-                  deny_code = "ERR_MANIFEST_DIGEST_MISMATCH";
-                  policy_err = "expected_manifest_sha3_512 does not match staged artifact SHA3-512";
-                } else if (!policy_admits_hash(pres.value(), after_sha)) {
-                  policy_ok = false;
-                  deny_code = "ERR_POLICY_HASH_DENIED";
-                  policy_err =
-                      "mutated target_path SHA3-512 denied by policy; call t81.tx_abort to restore";
                 } else {
+                  parsed_policy_sha =
+                      t81::provider::ProviderGovernor::compute_policy_sha3_512(pres.value());
+                  if (evaluate_advisory_trit(ptext, advisory_id) == -1) {
+                    policy_ok = false;
+                    deny_code = "ERR_KEV_ADVISORY_BLOCKED";
+                    policy_err = "blocked by KEV/advisory policy clause: " + advisory_id;
+                  } else if (evaluate_advisory_trit(ptext, advisory_id) == 0) {
+                    policy_ok = false;
+                    is_deferred = true;
+                    deny_code = "DEFER_ADVISORY_REVIEW";
+                    policy_err = "deferred by advisory review policy clause: " + advisory_id;
+                  } else if (!expected_manifest.empty() && expected_manifest != after_sha) {
+                    policy_ok = false;
+                    deny_code = "ERR_MANIFEST_DIGEST_MISMATCH";
+                    policy_err =
+                        "expected_manifest_sha3_512 does not match staged artifact SHA3-512";
+                  } else {
+                    // Evaluate path-scoped capability rules and hash allowlists across all entries.
+                    // Worst-verdict lattice: Deny (-1) > Defer (0) > Allow (+1).
+                    bool any_deny = false;
+                    bool any_defer = false;
+                    std::string first_deny_code;
+                    std::string first_deny_err;
+                    std::string first_deny_rule;
+                    std::string first_deny_rel;
+                    std::string first_defer_rule;
+                    std::string first_defer_rel;
+                    for (size_t idx = 0; idx < tx.entries.size(); ++idx) {
+                      const auto pcap =
+                          evaluate_path_capability(ptext, jail, tx.entries[idx].target_path);
+                      if (pcap.verdict == PathCapVerdict::Deny) {
+                        if (!any_deny) {
+                          any_deny = true;
+                          first_deny_code = "ERR_POLICY_PATH_DENIED";
+                          first_deny_err = "path '" + pcap.rel_path + "' denied by policy rule (" +
+                                           pcap.matched_rule + ")";
+                          first_deny_rule = pcap.matched_rule;
+                          first_deny_rel = pcap.rel_path;
+                        }
+                      } else if (pcap.verdict == PathCapVerdict::Defer) {
+                        if (!any_defer) {
+                          any_defer = true;
+                          first_defer_rule = pcap.matched_rule;
+                          first_defer_rel = pcap.rel_path;
+                        }
+                      } else if (pcap.verdict == PathCapVerdict::Allow) {
+                        if (matched_path_rule.empty()) {
+                          matched_path_rule = pcap.matched_rule;
+                          matched_rel_path = pcap.rel_path;
+                        }
+                      } else {
+                        // No explicit path rule matched; require hash allowlist admission.
+                        if (!policy_admits_hash(pres.value(), after_shas[idx])) {
+                          if (!any_deny) {
+                            any_deny = true;
+                            if (pcap.has_allow_rules &&
+                                policy_allowed_hash_count(pres.value()) == 0) {
+                              first_deny_code = "ERR_POLICY_PATH_DENIED";
+                              first_deny_err = "path '" + pcap.rel_path +
+                                               "' not admitted by any allow-path policy rule";
+                              first_deny_rel = pcap.rel_path;
+                            } else {
+                              first_deny_code = "ERR_POLICY_HASH_DENIED";
+                              first_deny_err =
+                                  "mutated target_path SHA3-512 denied by policy; call "
+                                  "t81.tx_abort to restore";
+                              first_deny_rel = pcap.rel_path;
+                            }
+                          }
+                        }
+                      }
+                    }
+                    if (any_deny) {
+                      policy_ok = false;
+                      deny_code = first_deny_code;
+                      policy_err = first_deny_err;
+                      matched_path_rule = first_deny_rule;
+                      matched_rel_path = first_deny_rel;
+                    } else if (any_defer) {
+                      policy_ok = false;
+                      is_deferred = true;
+                      deny_code = "DEFER_POLICY_PATH_REVIEW";
+                      policy_err = "path '" + first_defer_rel +
+                                   "' deferred for human review by policy rule (" +
+                                   first_defer_rule + ")";
+                      matched_path_rule = first_defer_rule;
+                      matched_rel_path = first_defer_rel;
+                    }
+                  }
                   if (policy_ok && !canonfs_root_arg.empty()) {
                     fs::path canon_root;
                     if (!jail.resolve(canonfs_root_arg, canon_root)) {
@@ -1893,7 +2391,10 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                             }
                             auto vm_policy = pres.value();
                             std::erase_if(vm_policy.axion_event_requirements, [](const auto& req) {
-                              return req.reason.starts_with("require-prog-sha3-512:");
+                              return req.reason.starts_with("require-prog-sha3-512:") ||
+                                     req.reason.starts_with("allow-path:") ||
+                                     req.reason.starts_with("defer-path:") ||
+                                     req.reason.starts_with("deny-path:");
                             });
                             std::optional<fs::path> vm_canon_root;
                             {
@@ -1907,7 +2408,8 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                                          env_c != nullptr && *env_c != '\0') {
                                 vm_canon_root = fs::path(env_c);
                               } else if (!jail.roots.empty() &&
-                                         fs::is_directory(jail.roots.front() / ".t81_canonfs", ec)) {
+                                         fs::is_directory(jail.roots.front() / ".t81_canonfs",
+                                                          ec)) {
                                 vm_canon_root = jail.roots.front() / ".t81_canonfs";
                               }
                             }
@@ -1964,33 +2466,107 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
             }
 
             if (!policy_ok) {
+              const int verdict_trit = is_deferred ? 0 : -1;
+              const std::string verdict_str = is_deferred ? "Defer" : "Deny";
+              // On trit=0 (Defer), deterministically freeze staged bytes in CanonFS quarantine
+              // before cleaning up ephemeral staging files (0 orphans, 0 live mutations).
+              std::string quarantine_ref_hex;
+              if (verdict_trit == 0) {
+                std::string qmanifest = "{\"schema\":\"t81.quarantine.v1\",\"tx_id\":\"" +
+                                        json_escape_mcp(tx_id) + "\",\"agent_id\":\"" +
+                                        json_escape_mcp(tx.agent_id) + "\",\"code\":\"" +
+                                        json_escape_mcp(deny_code) + "\",\"entries\":[";
+                bool blobs_ok = true;
+                for (size_t idx = 0; idx < tx.entries.size(); ++idx) {
+                  std::string blob_ref;
+                  if (!persist_raw_ledger_object(fs::path{}, after_bytes_list[idx].data(),
+                                                 after_bytes_list[idx].size(), blob_ref)) {
+                    blobs_ok = false;
+                    break;
+                  }
+                  if (idx > 0) qmanifest += ",";
+                  qmanifest += "{\"relative_path\":\"" +
+                               json_escape_mcp(jail.relative_posix(tx.entries[idx].target_path)) +
+                               "\",\"before_sha3_512\":\"" + tx.entries[idx].before_sha3_512 +
+                               "\",\"after_sha3_512\":\"" + after_shas[idx] +
+                               "\",\"blob_canonfs_ref\":\"" + blob_ref +
+                               "\",\"size_bytes\":" + std::to_string(after_bytes_list[idx].size()) +
+                               "}";
+                }
+                qmanifest += "]}";
+                if (blobs_ok) {
+                  (void)persist_raw_ledger_object(
+                      fs::path{}, reinterpret_cast<const uint8_t*>(qmanifest.data()),
+                      qmanifest.size(), quarantine_ref_hex);
+                }
+              }
+
               bool auto_aborted = false;
               if (do_auto_abort) {
-                std::vector<uint8_t> bbytes;
-                if (!tx.isolated && read_file_bytes(jail, tx.backup_path, bbytes) &&
-                    sha3_512_hex(bbytes) == tx.before_sha3_512) {
-                  (void)write_file_bytes(jail, tx.target_path, bbytes);
-                }
-                std::error_code ec;
-                fs::remove(tx.backup_path, ec);
-                if (tx.isolated && !tx.staging_path.empty()) {
-                  fs::remove(tx.staging_path, ec);
-                }
+                cleanup_tx_files(tx);
                 active_txs.erase(it);
                 auto_aborted = true;
               }
-              const int verdict_trit = hybrid_abstain ? 0 : -1;
+
+              // Seal a signed Ed25519 RFC-00D4 forensic receipt for -1 (Deny) and 0 (Defer).
+              const auto prev_it = last_commit_receipts.find(tx.target_path.string());
+              const std::string parent_receipt_ref =
+                  (prev_it != last_commit_receipts.end()) ? prev_it->second : "";
+              const std::string repro_class =
+                  !repro_arg.empty() ? repro_arg : "external_probabilistic";
+              const std::string meaning_json =
+                  "{\"action_type\":\"mcp.tx_commit\",\"agent_id\":\"" +
+                  json_escape_mcp(tx.agent_id) + "\",\"source_plane\":\"" +
+                  json_escape_mcp(source_plane) + "\",\"target_path\":\"" +
+                  json_escape_mcp(jail.relative_posix(tx.target_path)) + "\",\"target_plane\":\"" +
+                  json_escape_mcp(target_plane) + "\",\"transition_kind\":\"" +
+                  json_escape_mcp(transition_kind) + "\",\"tx_id\":\"" + json_escape_mcp(tx_id) +
+                  "\"}";
+              const std::string evidence_json =
+                  "{\"after_sha3_512\":\"" + after_sha + "\",\"before_sha3_512\":\"" +
+                  tx.before_sha3_512 + "\",\"code\":\"" + json_escape_mcp(deny_code) +
+                  "\",\"error\":\"" + json_escape_mcp(policy_err) + "\",\"parent_receipt_ref\":\"" +
+                  json_escape_mcp(parent_receipt_ref) + "\",\"quarantine_canonfs_ref\":\"" +
+                  quarantine_ref_hex + "\",\"reproducibility_class\":\"" +
+                  json_escape_mcp(repro_class) + "\",\"state_a_ref\":\"" + tx.before_sha3_512 +
+                  "\",\"state_c_ref\":null,\"transition_verdict_trit\":" +
+                  std::to_string(verdict_trit) + "}";
+              const std::string authority_json = "{\"policy_sha3_512\":\"" + parsed_policy_sha +
+                                                 "\",\"verdict\":\"" + verdict_str + "\"}";
+              std::string evidence_ref_hex;
+              std::string sig_b64;
+              std::string persist_code;
+              std::string persist_err;
+              const bool sealed_ok =
+                  persist_and_sign_receipt(fs::path{}, meaning_json, evidence_json, authority_json,
+                                           evidence_ref_hex, sig_b64, persist_code, persist_err);
+
               structured =
                   "{\"ok\":false,\"trit\":" + std::to_string(verdict_trit) +
                   ",\"transition_verdict_trit\":" + std::to_string(verdict_trit) +
-                  ",\"committed\":false,\"auto_aborted\":" +
+                  ",\"verdict\":\"" + verdict_str + "\",\"committed\":false,\"auto_aborted\":" +
                   std::string(auto_aborted ? "true" : "false") + ",\"tx_id\":\"" + tx_id +
                   "\",\"agent_id\":\"" + json_escape_mcp(tx.agent_id) + "\",\"source_plane\":\"" +
                   json_escape_mcp(source_plane) + "\",\"target_plane\":\"" +
                   json_escape_mcp(target_plane) + "\",\"transition_kind\":\"" +
                   json_escape_mcp(transition_kind) + "\",\"state_a_ref\":\"" + tx.before_sha3_512 +
                   "\",\"state_c_ref\":null,\"code\":\"" + deny_code + "\",\"current_sha3_512\":\"" +
-                  live_sha + "\",\"error\":\"" + json_escape_mcp(policy_err) + "\"}";
+                  live_sha + "\",\"error\":\"" + json_escape_mcp(policy_err) + "\"";
+              if (!matched_path_rule.empty()) {
+                structured += ",\"matched_path_rule\":\"" + json_escape_mcp(matched_path_rule) +
+                              "\",\"relative_path\":\"" + json_escape_mcp(matched_rel_path) + "\"";
+              }
+              if (!quarantine_ref_hex.empty()) {
+                structured += ",\"quarantine_canonfs_ref\":\"" + quarantine_ref_hex + "\"";
+              }
+              if (sealed_ok) {
+                structured += ",\"evidence_canonfs_ref\":\"" + evidence_ref_hex +
+                              "\",\"ed25519_signature_b64\":\"" + sig_b64 + "\"";
+              }
+              if (tx.is_group) {
+                structured += ",\"group\":true,\"file_count\":" + std::to_string(tx.entries.size());
+              }
+              structured += "}";
             } else {
               const std::string before_sha = tx.before_sha3_512;
               const bool changed = (before_sha != after_sha);
@@ -2003,18 +2579,7 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
               const std::string commit_receipt =
                   sha3_512_hex(std::vector<uint8_t>(receipt_in.begin(), receipt_in.end()));
 
-              // Compute authoritative policy digest & seal signed receipt into CanonFS (M2).
-              std::string policy_sha;
-              {
-                std::vector<uint8_t> pbytes;
-                if (read_file_bytes(jail, ppath, pbytes)) {
-                  auto pres = t81::axion::parse_policy(std::string(pbytes.begin(), pbytes.end()));
-                  if (pres.has_value()) {
-                    policy_sha =
-                        t81::provider::ProviderGovernor::compute_policy_sha3_512(pres.value());
-                  }
-                }
-              }
+              const std::string policy_sha = parsed_policy_sha;
               const std::string repro_class =
                   !repro_arg.empty()
                       ? repro_arg
@@ -2043,54 +2608,93 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                   persist_and_sign_receipt(fs::path{}, meaning_json, evidence_json, authority_json,
                                            evidence_ref_hex, sig_b64, persist_code, persist_err);
               if (!sealed_ok) {
-                std::error_code ec;
-                fs::remove(tx.backup_path, ec);
-                if (tx.isolated && !tx.staging_path.empty()) {
-                  fs::remove(tx.staging_path, ec);
-                }
+                cleanup_tx_files(tx);
                 active_txs.erase(it);
                 structured = "{\"ok\":false,\"trit\":-1,\"committed\":false,\"auto_aborted\":true,"
                              "\"tx_id\":\"" +
                              tx_id + "\",\"code\":\"" + persist_code + "\",\"error\":\"" +
                              json_escape_mcp(persist_err) + "\"}";
-              } else if (tx.isolated && !write_file_bytes(jail, tx.target_path, after_bytes)) {
-                structured =
-                    "{\"ok\":false,\"trit\":-1,\"committed\":false,\"error\":\"failed publishing "
-                    "staged artifact to target_path\"}";
               } else {
-                std::error_code ec;
-                fs::remove(tx.backup_path, ec);
-                if (tx.isolated && !tx.staging_path.empty()) {
-                  fs::remove(tx.staging_path, ec);
+                bool publish_ok = true;
+                size_t published_count = 0;
+                if (tx.isolated) {
+                  for (size_t idx = 0; idx < tx.entries.size(); ++idx) {
+                    if (!write_file_bytes_atomic(jail, tx.entries[idx].target_path,
+                                                 after_bytes_list[idx])) {
+                      publish_ok = false;
+                      break;
+                    }
+                    ++published_count;
+                  }
+                  if (!publish_ok) {
+                    // All-or-nothing rollback of any entries already published before the failure.
+                    for (size_t rb = 0; rb < published_count; ++rb) {
+                      std::vector<uint8_t> bbytes;
+                      if (read_file_bytes(jail, tx.entries[rb].backup_path, bbytes) &&
+                          sha3_512_hex(bbytes) == tx.entries[rb].before_sha3_512) {
+                        (void)write_file_bytes_atomic(jail, tx.entries[rb].target_path, bbytes);
+                      }
+                    }
+                  }
                 }
-                last_commit_receipts[tx.target_path.string()] = commit_receipt;
-                active_txs.erase(it);
-                structured = "{\"ok\":true,\"trit\":1,\"transition_verdict_trit\":1,"
-                             "\"committed\":true,\"tx_id\":\"" +
-                             tx_id + "\",\"agent_id\":\"" + json_escape_mcp(tx.agent_id) +
-                             "\",\"source_plane\":\"" + json_escape_mcp(source_plane) +
-                             "\",\"target_plane\":\"" + json_escape_mcp(target_plane) +
-                             "\",\"transition_kind\":\"" + json_escape_mcp(transition_kind) +
-                             "\",\"state_a_ref\":\"" + before_sha + "\",\"state_c_ref\":\"" +
-                             after_sha + "\",\"before_sha3_512\":\"" + before_sha +
-                             "\",\"after_sha3_512\":\"" + after_sha + "\",\"commit_receipt\":\"" +
-                             commit_receipt + "\",\"parent_receipt_ref\":\"" +
-                             json_escape_mcp(parent_receipt_ref) + "\",\"policy_sha3_512\":\"" +
-                             policy_sha + "\",\"reproducibility_class\":\"" +
-                             json_escape_mcp(repro_class) + "\",\"evidence_canonfs_ref\":\"" +
-                             evidence_ref_hex + "\",\"ed25519_signature_b64\":\"" + sig_b64 +
-                             "\",\"dualrail_sparse128_blocks_skipped\":" +
-                             std::to_string(vm_skipped_blocks) +
-                             ",\"dualrail_fallback_count\":0,\"repeat_sha3_identical\":" +
-                             (vm_repeat_verified ? "true" : "null") +
-                             ",\"changed\":" + (changed ? "true" : "false");
-                if (!vm_exec_receipt.empty()) {
-                  structured += ",\"vm_execution_receipt\":\"" + vm_exec_receipt + "\"";
+                if (!publish_ok) {
+                  structured =
+                      "{\"ok\":false,\"trit\":-1,\"committed\":false,\"error\":\"failed publishing "
+                      "staged artifact to target_path\"}";
+                } else {
+                  std::error_code ec;
+                  for (const auto& entry : tx.entries) {
+                    fs::remove(entry.backup_path, ec);
+                    if (tx.isolated && !entry.staging_path.empty()) {
+                      fs::remove(entry.staging_path, ec);
+                    }
+                    last_commit_receipts[entry.target_path.string()] = commit_receipt;
+                  }
+                  active_txs.erase(it);
+                  structured = "{\"ok\":true,\"trit\":1,\"transition_verdict_trit\":1,"
+                               "\"verdict\":\"Allow\",\"committed\":true,\"tx_id\":\"" +
+                               tx_id + "\",\"agent_id\":\"" + json_escape_mcp(tx.agent_id) +
+                               "\",\"source_plane\":\"" + json_escape_mcp(source_plane) +
+                               "\",\"target_plane\":\"" + json_escape_mcp(target_plane) +
+                               "\",\"transition_kind\":\"" + json_escape_mcp(transition_kind) +
+                               "\",\"state_a_ref\":\"" + before_sha + "\",\"state_c_ref\":\"" +
+                               after_sha + "\",\"before_sha3_512\":\"" + before_sha +
+                               "\",\"after_sha3_512\":\"" + after_sha + "\",\"commit_receipt\":\"" +
+                               commit_receipt + "\",\"parent_receipt_ref\":\"" +
+                               json_escape_mcp(parent_receipt_ref) + "\",\"policy_sha3_512\":\"" +
+                               policy_sha + "\",\"reproducibility_class\":\"" +
+                               json_escape_mcp(repro_class) + "\",\"evidence_canonfs_ref\":\"" +
+                               evidence_ref_hex + "\",\"ed25519_signature_b64\":\"" + sig_b64 +
+                               "\",\"dualrail_sparse128_blocks_skipped\":" +
+                               std::to_string(vm_skipped_blocks) +
+                               ",\"dualrail_fallback_count\":0,\"repeat_sha3_identical\":" +
+                               (vm_repeat_verified ? "true" : "null") +
+                               ",\"changed\":" + (changed ? "true" : "false");
+                  if (!matched_path_rule.empty()) {
+                    structured += ",\"matched_path_rule\":\"" + json_escape_mcp(matched_path_rule) +
+                                  "\",\"relative_path\":\"" + json_escape_mcp(matched_rel_path) +
+                                  "\"";
+                  }
+                  if (!vm_exec_receipt.empty()) {
+                    structured += ",\"vm_execution_receipt\":\"" + vm_exec_receipt + "\"";
+                  }
+                  if (!vm_program_sha.empty()) {
+                    structured += ",\"program_sha3_512\":\"" + vm_program_sha + "\"";
+                  }
+                  if (tx.is_group) {
+                    structured +=
+                        ",\"group\":true,\"file_count\":" + std::to_string(tx.entries.size()) +
+                        ",\"committed_paths\":[";
+                    for (size_t idx = 0; idx < tx.entries.size(); ++idx) {
+                      if (idx > 0) structured += ",";
+                      structured +=
+                          "\"" + json_escape_mcp(jail.relative_posix(tx.entries[idx].target_path)) +
+                          "\"";
+                    }
+                    structured += "]";
+                  }
+                  structured += "}";
                 }
-                if (!vm_program_sha.empty()) {
-                  structured += ",\"program_sha3_512\":\"" + vm_program_sha + "\"";
-                }
-                structured += "}";
               }
             }
           }
@@ -2118,13 +2722,12 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
             const std::string prog_sha = sha3_512_hex(raw);
             const std::string rec_backend =
                 vr.matmul_count >= 4 ? "gpu_dualrail_fused" : "cpu_dualrail_neon";
-            structured = "{\"ok\":" + std::string(vr.ok ? "true" : "false") + ",\"verdict\":\"" +
-                         vr.verdict +
-                         "\",\"instruction_count\":" + std::to_string(dec_prog.insns.size()) +
-                         ",\"matmul_count\":" + std::to_string(vr.matmul_count) +
-                         ",\"bytecode_bytes\":" + std::to_string(raw.size()) +
-                         ",\"program_sha3_512\":\"" + prog_sha + "\",\"recommended_backend\":\"" +
-                         rec_backend + "\"}";
+            structured =
+                "{\"ok\":" + std::string(vr.ok ? "true" : "false") + ",\"verdict\":\"" +
+                vr.verdict + "\",\"instruction_count\":" + std::to_string(dec_prog.insns.size()) +
+                ",\"matmul_count\":" + std::to_string(vr.matmul_count) +
+                ",\"bytecode_bytes\":" + std::to_string(raw.size()) + ",\"program_sha3_512\":\"" +
+                prog_sha + "\",\"recommended_backend\":\"" + rec_backend + "\"}";
           }
         }
       } else if (name == "t81.run_subgraph") {
@@ -2258,8 +2861,8 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                       ",\"trap_code\":" + std::to_string(trap_code) + ",\"trap_name\":\"" +
                       trap_name + "\",\"fault_pc\":" + std::to_string(fault_pc) +
                       ",\"register_2\":" + std::to_string(reg2_val) +
-                      ",\"printed_output\":" + printed_json +
-                      ",\"last_axion_reason\":\"" + json_escape_mcp(last_ax_reason) +
+                      ",\"printed_output\":" + printed_json + ",\"last_axion_reason\":\"" +
+                      json_escape_mcp(last_ax_reason) +
                       "\",\"dualrail_fastpath_hits\":" + std::to_string(dr_tel.fastpath_hits) +
                       ",\"dualrail_dense_hits\":" + std::to_string(dr_tel.dense_hits) +
                       ",\"dualrail_sparse128_hits\":" + std::to_string(dr_tel.sparse128_hits) +

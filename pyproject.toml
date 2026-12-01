@@ -34,6 +34,7 @@ classifiers = [
 
 [project.scripts]
 t81-stranger-proof = "t81.examples.stranger_proof:main"
+t81-inspect = "t81.inspector:main"
 
 [project.urls]
 Homepage        = "https://github.com/t81dev/t81-foundation"
