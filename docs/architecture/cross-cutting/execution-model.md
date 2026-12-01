@@ -1,7 +1,7 @@
 # Cross-Cutting: Execution Model
 
 Status: Active  
-Last Verified (UTC): 2026-02-26
+Last Verified (UTC): 2026-11-30
 
 > **Architecture File Style Guide**
 > - Terminology mapping: "Interpreter" -> `vm/vm.cpp`; "Trace JIT" -> `vm/jit/jit_compiler.cpp`; "Trace object" -> `include/t81/jit/jit.hpp`.
@@ -33,8 +33,9 @@ Diagram source: [`../diagrams/execution-model-flow.mmd`](../diagrams/execution-m
 
 ## Current Maturity
 
-- Interpreter path: `Stable`, DCP-covered.
-- Trace/JIT path: `Experimental`, non-DCP until equivalence promotion.
+- Interpreter path: `Stable`, DCP-covered (including `canonical_fixed_authoritative()` scalar checks and `t81 vm run --canonfs-root --verify-determinism --json` repeat-digest verification on the unmerged `cursor/self-hosting-ternary-ai` branch).
+- Trace/JIT path: `Experimental`, non-DCP until equivalence promotion (on the unmerged branch, `vm/jit/jit_compiler.cpp` guards comparison opcodes on `Int` register tags and deopts tagged float/fraction operands back to the interpreter).
+- Non-canonical host-float transformer fast paths & `Tier5 -> Tier6` (`72,171` shape ceiling, unmerged branch): bounded runtime inference paths (`SBDR1T2D` Dual-Rail + `t81.verify_subgraph` repair loop in `ffi/python/t81/tisc_codegen.py` + `examples/self-hosting-loop/bootstrap_loop.py`), kept explicitly distinct from DCP scalar guarantees.
 - Future native ternary execution profile: planned in spec/governance references, not current default runtime profile.
 
 ## Key Invariants
@@ -51,6 +52,10 @@ Diagram source: [`../diagrams/execution-model-flow.mmd`](../diagrams/execution-m
 ## Evidence
 
 - [`vm/vm.cpp`](../../../vm/vm.cpp)
+- [`vm/internal/vm_ai_opcodes.inc`](../../../vm/internal/vm_ai_opcodes.inc)
+- [`tools/cli/core/cmd_vm_tisc_ir.cpp`](../../../tools/cli/core/cmd_vm_tisc_ir.cpp)
+- [`ffi/python/t81/tisc_codegen.py`](../../../ffi/python/t81/tisc_codegen.py)
+- [`examples/self-hosting-loop/bootstrap_loop.py`](../../../examples/self-hosting-loop/bootstrap_loop.py)
 - [`include/t81/jit/jit.hpp`](../../../include/t81/jit/jit.hpp)
 - [`vm/jit/jit_compiler.cpp`](../../../vm/jit/jit_compiler.cpp)
 - [`vm/jit/README.md`](../../../vm/jit/README.md)

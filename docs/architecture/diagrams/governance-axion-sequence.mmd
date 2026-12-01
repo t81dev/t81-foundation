@@ -1,11 +1,14 @@
 sequenceDiagram
-    participant GOV as Governance Docs/Policy
-    participant VM as VM Dispatch
-    participant AX as Axion Engine
-    participant LOG as Axion Event Log
+    participant AG as Agent / CLI
+    participant MCP as Native C++ MCP
+    participant VM as T81VM Interpreter
+    participant AX as Axion
+    participant FS as CanonFS
 
-    GOV->>VM: policy text embedded in Program
-    VM->>AX: evaluate syscall context
-    AX-->>VM: Verdict (Allow/Warn/Deny + reason)
-    VM->>LOG: record canonical event reason
-    VM-->>VM: continue or SecurityFault
+    AG->>MCP: tx_begin + typed JSON-RPC request (RFC-00D8)
+    MCP->>FS: canonfs_fsck + SBDR1T2D (K*=0) hash & sbdr_path check
+    MCP->>AX: immutable axion_root.apl + require-prog-sha3-512 policy admission
+    AX-->>MCP: Allow (+1) / Deny (-1)
+    MCP->>VM: verify_subgraph / .tisc archive + double-run TISC v1.9.0
+    VM-->>MCP: max_abs_err=0, fallback=0, SHA3-512 receipt
+    MCP-->>AG: tx_commit (+1 Ed25519 receipt) or atomic tx_abort (-1)

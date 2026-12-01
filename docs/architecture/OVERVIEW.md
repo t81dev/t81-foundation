@@ -1,7 +1,7 @@
 # T81 Architecture Overview
 
 Status: Active  
-Last Verified (UTC): 2026-11-26  
+Last Verified (UTC): 2026-11-30  
 Maturity: Mixed (`Frozen` ISA/types core, `Stable` VM/Axion/CanonFS/MCP control plane, `Experimental` TernaryOS enclave & cognitive tiers)
 
 > **Architecture File Style Guide**
@@ -43,10 +43,10 @@ Diagram source: [`diagrams/overview-layer-cake.mmd`](./diagrams/overview-layer-c
 | :--- | :--- | :--- | :--- | :--- |
 | Data types | `isa/types/`, `include/t81/types/` | [`spec/t81-data-types.md`](../../spec/t81-data-types.md) | Frozen | Deterministic-core surface (`PUBLIC_API_LOCK.json` `v2.3.1`). |
 | TISC ISA | `isa/` + VM decode/dispatch | [`spec/tisc-spec.md`](../../spec/tisc-spec.md) | Frozen | `TISC v1.9.0` (`0–173` frozen core opcodes, `209` total); opcode semantics/freeze governed. |
-| VM interpreter & Dual-Rail | `vm/vm.cpp`, `vm/tensor_helpers.cpp` | [`spec/t81vm-spec.md`](../../spec/t81vm-spec.md) | Stable | DCP includes interpreter path (not JIT); `SBDR1T2D` fast-path + `DualRailTelemetry` (`fallback_count == 0`); 2B BitNet chunked streaming & Metal `R3` dispatch. |
+| VM interpreter & Dual-Rail | `vm/vm.cpp`, `vm/vm_support.cpp`, `vm/internal/vm_ai_opcodes.inc`, `vm/tensor_helpers.cpp` | [`spec/t81vm-spec.md`](../../spec/t81vm-spec.md) | Stable | DCP includes interpreter/`canonical_fixed_authoritative()` paths (not JIT or non-canonical host-float fast paths); `SBDR1T2D` fast-path + `DualRailTelemetry` (`fallback_count == 0`); 2B BitNet chunked streaming & Metal `R3` dispatch; unmerged branch adds `Tier5 -> Tier6` (`72,171` shape ceiling), non-canonical transformer fast paths, JIT `Int`-tag comparison deopt guards, and `t81 vm run --canonfs-root --verify-determinism --json`. |
 | Axion governance | `kernel/axion/` | [`spec/axion-kernel.md`](../../spec/axion-kernel.md) | Stable (bounded) | Fail-closed policy verdicts (`axion_root.apl`) integrated in VM step path before side effects. |
-| CanonFS & Ed25519 receipts | `fs/`, `include/t81/canonfs/`, `src/crypto/ed25519_bundle.cpp` | [`spec/supplemental/canonfs-spec.md`](../../spec/supplemental/canonfs-spec.md) | Stable (bounded) | Content-addressed `SBDR1T2D` (`K* = 0`), RFC-00D1 interchange, native C++23 Ed25519 `RFC-00D4`/`00D6` receipt DAGs, and offline `t81 receipt export` bundles. Integrity does not establish provenance truth. |
-| Native C++ MCP & DPE control plane | `tools/cli/core/mcp_server.cpp`, `tools/cli/core/main.cpp` | [`TERNARYOS_ARCHITECTURE_v0.2.md`](../research/proposals/TERNARYOS_ARCHITECTURE_v0.2.md) | Stable (bounded) | 15-tool compact JSON-RPC server (draft proposal [`RFC-00D8`](../research/proposals/RFC-00D8-mcp-compact-envelope.md); no accepted `spec/rfcs` record for `00D8`), `--root` jail, `DPE`+`MCP` `tx_begin`/`tx_commit`/`tx_abort` isolation (TLA+ `DpeBatchCommit`), KEV/advisory fail-closed gating, `t81==2.3.1` in `pyproject.toml` (tag unpushed; PyPI still `t81==2.3.0`). |
+| CanonFS & Ed25519 receipts | `fs/`, `include/t81/canonfs/`, `src/crypto/ed25519_bundle.cpp` | [`spec/supplemental/canonfs-spec.md`](../../spec/supplemental/canonfs-spec.md) | Stable (bounded) | Content-addressed `SBDR1T2D` (`K* = 0`), RFC-00D1 interchange (denial-before-materialization + `#914` imported `source_sha3_512` binding), native C++23 Ed25519 `RFC-00D4`/`00D6` receipt DAGs, and offline `t81 receipt export` bundles. Integrity does not establish provenance truth. |
+| Native C++ MCP & DPE control plane | `tools/cli/core/mcp_server.cpp`, `tools/cli/core/cmd_vm_tisc_ir.cpp`, `tools/cli/core/driver.cpp`, `tools/cli/core/main.cpp` | [`TERNARYOS_ARCHITECTURE_v0.2.md`](../research/proposals/TERNARYOS_ARCHITECTURE_v0.2.md) | Stable (bounded) | 15-tool compact JSON-RPC server (draft proposal [`RFC-00D8`](../research/proposals/RFC-00D8-mcp-compact-envelope.md); no accepted `spec/rfcs` record for `00D8`), `--root` jail, `DPE`+`MCP` `tx_begin`/`tx_commit`/`tx_abort` isolation (TLA+ `DpeBatchCommit`), KEV/advisory fail-closed gating, `t81==2.3.1` in `pyproject.toml` (tag unpushed; PyPI still `t81==2.3.0`); unmerged branch adds `require-prog-sha3-512:` pinning, `sbdr_path` `SBDR1T2D` mount & `.tisc` archive execution in `mcp_server.cpp`, conditional CanonFS auto-attach in `driver.cpp`, `ffi/python/t81/tisc_codegen.py`, `tools/auto_quantize_gate.py`, and `examples/self-hosting-loop/bootstrap_loop.py`. |
 | TernaryOS enclave & experimental tiers | `ternaryos/`, `experimental/` | [`TERNARYOS_BOOT_TO_RECEIPT_CONTRACT_v0.1.md`](../research/proposals/TERNARYOS_BOOT_TO_RECEIPT_CONTRACT_v0.1.md), [`spec/cognitive-tiers.md`](../../spec/cognitive-tiers.md) | Experimental / Stubbed | Headless AArch64 `TTBR0` enclave (`t81 enclave run`) & cognitive tiers; not part of DCP guarantees or general-purpose OS readiness. |
 
 ## Four-Plane Stratified Architecture Alignment
@@ -102,12 +102,12 @@ sequenceDiagram
     participant FS as CanonFS
 
     AG->>MCP: tx_begin + typed JSON-RPC request (RFC-00D8)
-    MCP->>FS: canonfs_fsck + SBDR1T2D (K*=0) hash check
-    MCP->>AX: immutable axion_root.apl policy admission
+    MCP->>FS: canonfs_fsck + SBDR1T2D (K*=0) hash & sbdr_path check
+    MCP->>AX: immutable axion_root.apl + require-prog-sha3-512 policy admission
     AX-->>MCP: Allow (+1) / Deny (-1)
-    MCP->>VM: verify_subgraph + double-run TISC v1.9.0
+    MCP->>VM: verify_subgraph / .tisc archive + double-run TISC v1.9.0
     VM-->>MCP: max_abs_err=0, fallback=0, SHA3-512 receipt
-    MCP-->>AG: tx_commit (+1 receipt) or atomic tx_abort (-1)
+    MCP-->>AG: tx_commit (+1 Ed25519 receipt) or atomic tx_abort (-1)
 ```
 
 Diagram source: [`diagrams/governance-axion-sequence.mmd`](./diagrams/governance-axion-sequence.mmd)
@@ -115,20 +115,29 @@ Diagram source: [`diagrams/governance-axion-sequence.mmd`](./diagrams/governance
 ## Indeterminate
 
 - Full JIT/interpreter semantic equivalence status is not asserted here.
-- Universal cross-platform bit-identity for all floating-point transcendental behavior is not asserted here.
+- Universal cross-platform bit-identity for all floating-point transcendental behavior (or unmerged branch non-canonical host-float transformer fast paths) is not asserted here; `canonical_fixed_authoritative()` remains the DCP scalar oracle.
+- **Unmerged Branch Verification Scope (Updated 2026-11-30):** Local branch `cursor/self-hosting-ternary-ai` (`4aa043730` + working tree) adds Sprint 1–3 inference, `TiscGraphCompiler` verify-and-repair, `auto_quantize_gate`, `require-prog-sha3-512` + `sbdr_path` pinning/mount, and `examples/self-hosting-loop/bootstrap_loop.py`, verified locally on synthetic BitNet-shape fixtures (`macOS arm64`). These unmerged increments remain non-normative until maintainer review and cross-platform CI merge.
 - **Native `x86_64` AVX2 Scope & Boundary (Updated 2026-11-26):** Native `x86_64` AVX2 `R1` (ternary activations × ternary weights) measurements were recorded on `Intel(R) Xeon(R) 6975P-C` (`ubuntu-24.04`, `480 MiB` L3, `-O3 -march=native`) in PR `#863` (Run `#45325242627`, in-L3 `L = 64`) and PR `#864` (Run `#45328018712`, off-L3 `> 480 MiB` DRAM sweep). Off-L3 `SBDR128_SIMD` measured **`2.58×–2.88×`** faster per layer than `INT8_Sparse128` (`74.85 / 36.86 / 17.01 µs/L` vs `192.97 / 105.36 / 48.91 µs/L` at `50% / 75% / 90%` sparsity) with a confirmed `2.20×` L3→DRAM cliff on `DualRail_Dense` (`22.72 → 10.31 GB/s`). These results are single-thread software `R1` measurements only; `R2` (`int8` activations) Dual-Rail CPU unpack remains a confirmed negative (`cpu_dualrail_unpack`), multi-threaded `x86_64` sparse scaling remains unmeasured (`0`), and software bandwidth gains do not establish physical ternary silicon advantage.
 
 ## Evidence
 
 - [`docs/records/status-history/AVX2_L3_VS_OFF_L3_DRAM_CROSSOVER_2026-11-24.md`](../records/status-history/AVX2_L3_VS_OFF_L3_DRAM_CROSSOVER_2026-11-24.md)
 - [`vm/vm.cpp`](../../vm/vm.cpp)
+- [`vm/vm_support.cpp`](../../vm/vm_support.cpp)
+- [`vm/internal/vm_ai_opcodes.inc`](../../vm/internal/vm_ai_opcodes.inc)
 - [`vm/tensor_helpers.cpp`](../../vm/tensor_helpers.cpp)
+- [`vm/jit/jit_compiler.cpp`](../../vm/jit/jit_compiler.cpp)
 - [`include/t81/vm/vm.hpp`](../../include/t81/vm/vm.hpp)
 - [`include/t81/vm/state.hpp`](../../include/t81/vm/state.hpp)
 - [`kernel/axion/policy_engine.cpp`](../../kernel/axion/policy_engine.cpp)
 - [`fs/persistent_driver.cpp`](../../fs/persistent_driver.cpp)
 - [`fs/canonfs_interchange_ops.cpp`](../../fs/canonfs_interchange_ops.cpp)
 - [`tools/cli/core/mcp_server.cpp`](../../tools/cli/core/mcp_server.cpp)
+- [`tools/cli/core/cmd_vm_tisc_ir.cpp`](../../tools/cli/core/cmd_vm_tisc_ir.cpp)
+- [`tools/cli/core/driver.cpp`](../../tools/cli/core/driver.cpp)
+- [`ffi/python/t81/tisc_codegen.py`](../../ffi/python/t81/tisc_codegen.py)
+- [`tools/auto_quantize_gate.py`](../../tools/auto_quantize_gate.py)
+- [`examples/self-hosting-loop/bootstrap_loop.py`](../../examples/self-hosting-loop/bootstrap_loop.py)
 - [`examples/research/agent-receipt-sidecar/routing_ledger.py`](../../examples/research/agent-receipt-sidecar/routing_ledger.py)
 - [`tests/qemu/test_boot_to_receipt_contract.py`](../../tests/qemu/test_boot_to_receipt_contract.py)
 - [`tests/qemu/test_ternaryos_v02_semantics.py`](../../tests/qemu/test_ternaryos_v02_semantics.py)

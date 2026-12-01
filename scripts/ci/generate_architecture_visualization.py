@@ -1330,9 +1330,9 @@ def build_edges():
             "direction": "source_to_dest",
             "verification_status": "VERIFIED_IMPLEMENTED",
             "evidence": {
-                "source_file": "tools/cli/core/main.cpp",
-                "line": 4471,
-                "notes": "CLI driver delegates 'weights' subcommands to the weights module.",
+                "source_file": "tools/cli/core/cmd_weights_model.cpp",
+                "line": 1524,
+                "notes": "CLI driver delegates 'weights' subcommands to run_weights() in cmd_weights_model.cpp.",
                 "reference_type": "FUNCTION_DEFINITION"
             },
             "derivation_method": "MANUALLY_CURATED"
@@ -1436,8 +1436,8 @@ def build_edges():
             "verification_status": "VERIFIED_IMPLEMENTED",
             "evidence": {
                 "source_file": "tools/cli/core/main.cpp",
-                "line": 10799,
-                "notes": "CLI 'compile' command invokes frontend Lexer, Parser, and IRGenerator pipeline.",
+                "line": 3508,
+                "notes": "CLI 'compile' command invokes t81::cli::compile() driving frontend Lexer, Parser, and IRGenerator.",
                 "reference_type": "CALL_SITE"
             },
             "derivation_method": "STATICALLY_EXTRACTED"
@@ -1451,8 +1451,8 @@ def build_edges():
             "verification_status": "VERIFIED_IMPLEMENTED",
             "evidence": {
                 "source_file": "tools/cli/core/main.cpp",
-                "line": 10826,
-                "notes": "CLI 'run' command instantiates VirtualMachine and calls run_to_halt().",
+                "line": 3552,
+                "notes": "CLI 'run' command invokes t81::cli::run_tisc() instantiating VirtualMachine and run_to_halt().",
                 "reference_type": "CALL_SITE"
             },
             "derivation_method": "STATICALLY_EXTRACTED"
@@ -1466,8 +1466,8 @@ def build_edges():
             "verification_status": "VERIFIED_IMPLEMENTED",
             "evidence": {
                 "source_file": "vm/vm.cpp",
-                "line": 1612,
-                "notes": "Interpreter switch executes 244 opcodes defined in TISC specification.",
+                "line": 1461,
+                "notes": "Interpreter switch executes TISC opcodes across vm/vm.cpp and vm/internal/*.inc dispatch arms.",
                 "reference_type": "DISPATCH_SITE"
             },
             "derivation_method": "STATICALLY_EXTRACTED"
@@ -1481,7 +1481,7 @@ def build_edges():
             "verification_status": "VERIFIED_IMPLEMENTED",
             "evidence": {
                 "source_file": "vm/vm.cpp",
-                "line": 7364,
+                "line": 2797,
                 "notes": "eval_axion_call() routes syscall context to PolicyEngine::evaluate().",
                 "reference_type": "CALL_SITE"
             },
@@ -1540,8 +1540,8 @@ def build_edges():
             "direction": "source_to_dest",
             "verification_status": "VERIFIED_IMPLEMENTED",
             "evidence": {
-                "source_file": "tools/cli/core/main.cpp",
-                "line": 4384,
+                "source_file": "tools/cli/core/cmd_weights_model.cpp",
+                "line": 1437,
                 "notes": "weights export invokes t81::weights::load_t81w() to unpack NativeTensor.",
                 "reference_type": "CALL_SITE"
             },
@@ -1921,14 +1921,14 @@ def build_execution_paths():
             "name": "T81Lang Source to Executable Artifact",
             "classification": "VERIFIED_IMPLEMENTED",
             "tracing_method": "STATICALLY_TRACED",
-            "entry_point": "tools/cli/core/main.cpp:10799 (run_compile)",
+            "entry_point": "tools/cli/core/main.cpp:3508 (t81::cli::compile)",
             "exit_point": "lang/frontend/ir_generator.cpp:8 (tisc::ir::IntermediateProgram)",
             "steps": [
                 {
                     "step_number": 1,
                     "module": "sub.layer.1_lang.cli",
                     "file": "tools/cli/core/main.cpp",
-                    "line": 10799,
+                    "line": 3508,
                     "action": "User invokes 't81 compile <source.t81> -o <out.tisc>'",
                     "observation_status": "STATICALLY_SUPPORTED",
                     "reference_type": "CALL_SITE"
@@ -2002,7 +2002,7 @@ def build_execution_paths():
                     "step_number": 3,
                     "module": "mod.vm.interpreter_core",
                     "file": "vm/vm.cpp",
-                    "line": 1612,
+                    "line": 1461,
                     "action": "Opcode switch dispatches specific operation (e.g. Add, Mul, MatMul)",
                     "observation_status": "STATICALLY_SUPPORTED",
                     "reference_type": "DISPATCH_SITE"
@@ -2024,7 +2024,7 @@ def build_execution_paths():
                 "producing_command": "t81 vm run <file.tisc> --trace -o <trace.txt>",
                 "producing_test": "scripts/ci/trace_repro_gate.py",
                 "pinned_baseline": "4f96cb24358bfd260e67387b2c4db2797b01236f",
-                "observation_scope": "Golden trace explicitly proves emitted VM PC/opcode sequence (LoadImm, Call, Pop, Add, Ret, Halt). Internal C++ function execution at vm.cpp:435 (step()) and opcode switch dispatch at vm.cpp:1612 are statically supported without direct binary instrumentation evidence."
+                "observation_scope": "Golden trace explicitly proves emitted VM PC/opcode sequence (LoadImm, Call, Pop, Add, Ret, Halt). Internal C++ function execution at vm.cpp:435 (step()) and opcode switch dispatch at vm.cpp:1461 are statically supported without direct binary instrumentation evidence."
             }
         },
         {
@@ -2108,14 +2108,14 @@ def build_execution_paths():
             "name": "Safetensors Weight Import, Quantization, and Export",
             "classification": "VERIFIED_IMPLEMENTED",
             "tracing_method": "STATICALLY_TRACED",
-            "entry_point": "tools/cli/core/main.cpp:3884 (run_weights_import)",
-            "exit_point": "tools/cli/core/main.cpp:4355 (run_weights_export)",
+            "entry_point": "tools/cli/core/cmd_weights_model.cpp:934 (run_weights_import)",
+            "exit_point": "tools/cli/core/cmd_weights_model.cpp:1408 (run_weights_export)",
             "steps": [
                 {
                     "step_number": 1,
                     "module": "mod.cli.weights_tool",
-                    "file": "tools/cli/core/main.cpp",
-                    "line": 3884,
+                    "file": "tools/cli/core/cmd_weights_model.cpp",
+                    "line": 934,
                     "action": "User runs 't81 weights import model.safetensors -o model.t81w'",
                     "observation_status": "STATICALLY_SUPPORTED",
                     "reference_type": "CALL_SITE"
@@ -2123,8 +2123,8 @@ def build_execution_paths():
                 {
                     "step_number": 2,
                     "module": "sub.layer.3_num.ternary_tensors",
-                    "file": "tools/cli/core/main.cpp",
-                    "line": 3995,
+                    "file": "tools/cli/core/cmd_weights_model.cpp",
+                    "line": 985,
                     "action": "Parses safetensors headers and quantizes float tensors into ternary",
                     "observation_status": "STATICALLY_SUPPORTED",
                     "reference_type": "CALL_SITE"
@@ -2132,8 +2132,8 @@ def build_execution_paths():
                 {
                     "step_number": 3,
                     "module": "mod.cli.weights_tool",
-                    "file": "tools/cli/core/main.cpp",
-                    "line": 4355,
+                    "file": "tools/cli/core/cmd_weights_model.cpp",
+                    "line": 1408,
                     "action": "User runs 't81 weights export model.t81w --to-safetensors out.safetensors'",
                     "observation_status": "STATICALLY_SUPPORTED",
                     "reference_type": "CALL_SITE"
@@ -2141,8 +2141,8 @@ def build_execution_paths():
                 {
                     "step_number": 4,
                     "module": "sub.layer.4_services.canonfs",
-                    "file": "tools/cli/core/main.cpp",
-                    "line": 4400,
+                    "file": "tools/cli/core/cmd_weights_model.cpp",
+                    "line": 1453,
                     "action": "Unpacks native trits into I8 safetensors tensor buffers",
                     "observation_status": "STATICALLY_SUPPORTED",
                     "reference_type": "CALL_SITE"

@@ -1,11 +1,15 @@
 flowchart TD
-    L[T81Lang Frontend/Stdlib]
-    I[TISC ISA]
-    V[T81VM Interpreter]
-    A[Axion Policy Engine]
-    C[CanonFS]
-    X[Experimental: Cognitive Tiers + Hanoi Concepts]
+    L["T81Lang Frontend / Stdlib"]
+    I["TISC v1.9.0 ISA (Frozen, 209 Opcodes)"]
+    V["T81VM Interpreter + Dual-Rail SBDR1T2D"]
+    A["Axion Fail-Closed Policy Engine"]
+    C["CanonFS Content-Addressed Store"]
+    M["Native C++ MCP Control Plane (15 Tools, RFC-00D8)"]
+    E["Experimental: TernaryOS Headless Enclave + Cognitive Tiers"]
 
     L --> I --> V --> A --> C
-    X -. optional / non-DCP .-> V
-    X -. optional / non-DCP .-> A
+    M --> A
+    M --> V
+    M --> C
+    E -. "optional / non-DCP" .-> V
+    E -. "optional / non-DCP" .-> A

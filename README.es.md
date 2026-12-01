@@ -6,314 +6,289 @@
 
 **Ternario equilibrado · IA/ML consciente de la representación · Ejecución determinista · Arquitectura experimental**
 
-[Carta de Investigación](docs/research/RESEARCH_CHARTER.md) · [Hoja de Ruta](docs/ROADMAP.md) · [Arquitectura](docs/explanation/ARCHITECTURE.md) · [Contexto de Investigación en IA](docs/ai-context/) · [Registro de superficie de determinismo](docs/governance/DETERMINISM_SURFACE_REGISTRY.md)
+[Carta de Investigación](docs/research/RESEARCH_CHARTER.md) · [Resumen de Arquitectura](docs/architecture/OVERVIEW.md) · [Plano de AI OS Estratificado (Horizonte D)](docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md) · [Hoja de Ruta](docs/ROADMAP.md) · [Contexto de Investigación en IA](docs/ai-context/) · [Registro de Superficie de Determinismo](docs/governance/DETERMINISM_SURFACE_REGISTRY.md)
 
 ---
-
-La versión vigente del resumen y de la prueba de 60 segundos está en el [README en inglés](README.md) (`v2.3.1`). Esta traducción es anterior a esa sección.
 
 ## ¿Qué es T81?
 
-**T81 Foundation es una arquitectura informática experimental implementada y un programa de investigación científica de código abierto que investiga si las representaciones computacionales alternativas —en particular el ternario equilibrado— pueden ofrecer ventajas medibles sobre los sistemas binarios convencionales.**
+**T81 Foundation es una arquitectura informática experimental implementada y un programa de investigación científica de código abierto que estudia si las representaciones computacionales alternativas —en particular el ternario equilibrado (`{-1, 0, +1}`)— pueden ofrecer ventajas medibles sobre los sistemas binarios convencionales.**
 
-T81 es una **arquitectura implementada y funcional**: define el Computador de Conjunto de Instrucciones Ternarias (TISC, por sus siglas en inglés) como su contrato de instrucciones computacionales, con una ejecución acotada entre perfiles demostrada tanto en una máquina virtual alojada (T81VM) como en un entorno de micronúcleo aislado *bare-metal* (Axion OS / TernaryOS en AArch64 QEMU).
+T81 es un **instrumento de investigación funcional**, no solo una propuesta teórica: define el **Computador de Conjunto de Instrucciones Ternarias (`TISC v1.9.0`)** como su contrato de instrucciones congelado, con ejecución acotada entre perfiles demostrada tanto en una máquina virtual alojada (`T81VM`) como en un micronúcleo *bare-metal* independiente (`Axion OS / TernaryOS` en AArch64 QEMU), junto con aplicación de políticas con fallo cerrado (`Axion`), almacenamiento de artefactos direccionado por contenido (`CanonFS`), un plano de control MCP nativo en C++ de 15 herramientas (`t81 mcp serve`) y recibos Ed25519 en C++23 verificables sin conexión (`RFC-00D4`).
 
-El proyecto estudia la computación en múltiples dominios: representación matemática, algoritmos, ejecución de software, almacenamiento, arquitectura de hardware y comportamiento verificable del sistema. Su arquitectura orientada a la investigación se originó en las matemáticas discretas, CWEB/Hanoi y la investigación de sistemas numéricos alternativos antes de expandirse a los subsistemas de lenguajes, máquinas virtuales, instrucciones, políticas y garantía de investigación.
+El proyecto estudia la computación en representación matemática, algoritmos, ejecución de software, almacenamiento, arquitectura de hardware y comportamiento verificable del sistema. Su linaje proviene de las matemáticas discretas, CWEB/Hanoi y sistemas numéricos alternativos antes de expandirse a lenguaje, VM, ISA, políticas y aseguramiento de la investigación.
 
-Una dirección secundaria, explícitamente experimental, es la **ejecución adaptativa consciente de la representación**: seleccionar representaciones de datos, algoritmos y rutas de ejecución para cargas de trabajo particulares, especialmente en IA/ML, midiendo al mismo tiempo los costos completos de selección, conversión, computación y precisión. Esta es una hipótesis arquitectónica, **no** una ventaja de rendimiento establecida de T81.
+Una dirección secundaria, explícitamente experimental, es la **ejecución adaptativa consciente de la representación**: elegir representaciones de datos, algoritmos y rutas de ejecución para cargas de trabajo concretas —en especial IA/ML— midiendo al mismo tiempo los costos completos de selección, conversión, cómputo y precisión. Es una hipótesis arquitectónica, **no** una ventaja de rendimiento establecida de T81.
 
 Su pregunta central es:
 
-> ¿Bajo qué condiciones la computación ternaria puede superar, simplificar o mejorar de otro modo un enfoque binario equivalente?
+> ¿Bajo qué condiciones puede la computación ternaria superar, simplificar o mejorar un enfoque binario equivalente?
 
-La respuesta no se da por sentada.
+La respuesta no se da por sentada. Algunos experimentos muestran propiedades útiles de representación o integración de sistemas; otros muestran que las implementaciones binarias convencionales siguen siendo más rápidas o eficientes; varias preguntas fundamentales siguen bloqueadas o abiertas.
 
-Algunos experimentos han demostrado propiedades matemáticas y de representación útiles. Otros han demostrado que las implementaciones binarias convencionales siguen siendo más rápidas o más eficientes. Varias preguntas fundamentales permanecen sin resolver.
-
-T81 existe para investigar esos límites de manera sistemática.
-
-**Esta es una plataforma de investigación experimental, no una afirmación de que ya se haya construido una computadora ternaria superior.**
+**Esta es una plataforma de investigación experimental, no una afirmación de preparación para producción ni de que ya se haya construido una computadora ternaria superior.**
 
 ---
 
-## ¿Por qué ternario?
+## ¿Por qué ternario equilibrado?
 
-La computación moderna utiliza predominantemente estados binarios: 0 y 1.
-
-La computación ternaria utiliza tres estados. En el ternario equilibrado, estos se representan como:
+La computación moderna utiliza de forma abrumadora estados binarios (`0` y `1`). El ternario equilibrado usa tres estados simétricos:
 
 \[
-T = \{-1,0,+1\}
+T = \{-1, 0, +1\}
 \]
 
-Esto crea posibilidades distintivas para la aritmética con signo, la representación numérica, la codificación de estados, los sistemas de decisión y la arquitectura computacional.
-
-Por ejemplo:
+Esta simetría ofrece propiedades distintivas para aritmética con signo, redondeo, representación numérica, lógica epistémica y de políticas (`-1` Denegar, `0` Diferir/Abstenerse, `+1` Permitir/Confirmar) y codificación agrupada en base 81:
 
 | Propiedad | Relación matemática |
-|---|---|
-| Un trit | Tres estados posibles |
-| Cuatro trits | \(3^4 = 81\) estados |
-| Seis trits | \(3^6 = 729\) estados |
+| :--- | :--- |
+| Un trit | Tres estados posibles (`-1, 0, +1`) |
+| Cuatro trits (un dígito base 81) | \(3^4 = 81\) estados |
+| Seis trits (un tryte) | \(3^6 = 729\) estados |
 | Información por trit | \(\log_2 3 \approx 1.585\) bits |
-| Dígito base-81 | Cuatro trits agrupados |
 
-Estas relaciones son hechos matemáticos.
-
-**No** demuestran que los procesadores ternarios sean más rápidos, que la memoria ternaria sea físicamente más densa o que los algoritmos ternarios consuman menos energía.
-
-Esas son cuestiones de ingeniería independientes que requieren comparaciones rigurosas y emparejadas frente a alternativas binarias optimizadas.
-
-T81 investiga la distinción.
+Estas relaciones son hechos matemáticos. **No** demuestran que los procesadores ternarios sean más rápidos, que la memoria ternaria sea físicamente más densa ni que los algoritmos ternarios consuman menos energía. Esas son preguntas de ingeniería que requieren comparaciones equivalentes frente a líneas base binarias competentes.
 
 ---
 
-## ¿Qué hemos aprendido?
+## Qué hemos aprendido (Resumen de evidencia)
 
-La investigación es valiosa cuando identifica tanto oportunidades como limitaciones.
+La investigación solo es útil cuando los resultados desfavorables, negativos y bloqueados se publican con la misma visibilidad que los positivos.
 
-**Resultado principal — una comparación desfavorable frente a binario optimizado:** En el experimento histórico de producto matriz-vector con AVX2 detallado a continuación, INT8 nativo alcanzó **17.15 GFLOP/s**, frente a **12.91 GFLOP/s** para el ternario empaquetado de 2 bits (aproximadamente un **32.8% más de rendimiento** para la implementación nativa INT8). Este es un resultado específico de una carga de trabajo, no una clasificación universal de bases; T81 lo publica de forma destacada porque un resultado desfavorable es evidencia, no un defecto a ocultar.
+| Área | Estado / Resultado | Conclusión acotada | Referencia |
+| :--- | :--- | :--- | :--- |
+| **AVX2 ternario empaquetado vs INT8** | Negativo (`-1`) | INT8 nativo (`17.15 GFLOP/s`) superó al ternario empaquetado de 2 bits (`12.91 GFLOP/s`) en ~`32.8%`. | [Informe ternario empaquetado](docs/research/PACKED_TERNARY_MATVEC_PERFORMANCE_REPORT.md) |
+| **Niveles adaptativos (`H04-R02`)** | Condicional (`0`) | Las ventajas de costo modeladas dependen de supuestos de carga, metadatos y conversión; la velocidad física sigue sin resolverse. | [Resultados H04-R02](experiments/h04_r02_adaptive_representation/RESULTS.md) |
+| **Coincidencia de patrones (`T81-AIOPT-001`)** | M1 no concluyente / M2 `EXECUTION_BLOCKED` | Superar pruebas de corrección no demuestra optimización cuando la carga se reduce a una comparación ordinal. | [T81-AIOPT-001](docs/research/aiopt/) |
+| **Determinismo entre perfiles (`CPA-004`/`005`)** | Verificado (acotado) | Programa canónico de 351 bytes / 17 opcodes coincidió con el oráculo en 3 ejecuciones VM y 3 arranques QEMU AArch64. | [Registro de Determinismo](docs/governance/DETERMINISM_SURFACE_REGISTRY.md) |
+| **Propagación de acarreo (`SCG-08`)** | Gate 1 verificado / Gate 2 `NO-GO` | Arnés aritmético verificado en 64–1024 bits; el benchmark empírico Gate 2 sigue retenido. | `experiments/scg08_arithmetic_work/` |
+| **Ejecución gobernada (`H07`)** | Cerrado — Parcialmente respaldado (acotado por régimen) | T81 ganó en tamaño binario, RSS, latencia `p99` de políticas e integración de recibos; `Wasmtime + OPA` ganó en cómputo AOT (`18.4×`) y arranque en frío (`3.1×`). | [Comparación H07](docs/research/H07_WASMTIME_OPA_COMPARISON.md) |
+| **Silicio ternario físico (`H01` / Inv 10A)** | `BLOCKED` | La emulación por software en CPUs binarias no resuelve el hardware ternario nativo; faltan datos equiparables de caracterización de dispositivos. | [Carta de Investigación](docs/research/RESEARCH_CHARTER.md) |
 
-La historia experimental de T81 ha establecido varios hallazgos importantes.
+### 1. Resultado negativo en AVX2: densidad de representación no es velocidad de ejecución
 
-### 1. Resultado negativo en AVX2: la densidad de representación no es velocidad de ejecución
-
-Los datos ternarios empaquetados pueden reducir los requisitos de almacenamiento.
-
-Sin embargo, el software aún debe decodificar, manipular y ejecutar esas representaciones en hardware binario convencional.
-
-En un experimento histórico de matriz-vector AVX2:
+Los datos ternarios empaquetados reducen el tamaño de almacenamiento, pero el software en CPUs binarias debe desempaquetarlos, decodificarlos y ejecutarlos. En el experimento histórico AVX2 matriz-vector de T81:
 
 | Implementación | Rendimiento reportado |
-|---|---:|
-| INT8 nativo AVX2 | 17.15 GFLOP/s |
-| Ternario empaquetado de 2 bits AVX2 | 12.91 GFLOP/s |
+| :--- | ---: |
+| INT8 AVX2 nativo | 17.15 GFLOP/s |
+| Ternario empaquetado 2-bit AVX2 | 12.91 GFLOP/s |
 
-La representación ternaria compacta no superó a la implementación convencional de INT8 en esa carga de trabajo.
+INT8 nativo superó al ternario empaquetado de 2 bits en aproximadamente **32.8%** en esa carga. Es un hallazgo empírico específico de la carga, ni un ranking universal de bases ni un defecto a ocultar.
 
-Este es un resultado experimental delimitado, no una prueba de que la computación ternaria sea universalmente más lenta.
+### 2. Las representaciones adaptativas tienen ventajas condicionales (`H04-R02`)
 
-[Explorar la investigación sobre ternario empaquetado](docs/research/PACKED_TERNARY_MATVEC_PERFORMANCE_REPORT.md)
+Las investigaciones sobre niveles adaptativos de representación hallaron configuraciones modeladas donde una representación ternaria tiene menor costo que una alternativa binaria equivalente. Esas ventajas dependen de supuestos de carga, sobrecarga de metadatos, costos de conversión y fronteras de representación, dejando sin resolver el rendimiento en hardware físico.
 
-### 2. Las representaciones adaptativas tienen ventajas condicionales
+### 3. La corrección no demuestra optimización (`T81-AIOPT-001`)
 
-La investigación sobre niveles de representación adaptativa ha identificado configuraciones en las que una representación ternaria tiene un costo modelado menor que una alternativa binaria emparejada.
+La investigación `T81-AIOPT-001` evaluó representaciones para coincidencia de patrones de cuatro trits. Aunque M1 superó pruebas locales exhaustivas de corrección, la carga se redujo a una comparación ordinal simple, demostrando que las pruebas de corrección no sustituyen un benchmark comparativo discriminante. M2 sigue en estado `EXECUTION_BLOCKED`.
 
-Esas ventajas dependen de supuestos de carga de trabajo, sobrecarga de metadatos, costos de conversión y límites de representación.
+### 4. Ejecución acotada entre perfiles (`CPA-004`/`CPA-005`)
 
-La investigación corregida H04-R02 preserva estos hallazgos condicionales mientras deja explícitamente sin resolver el rendimiento físico.
+**Clasificación: determinismo acotado y portabilidad, no rendimiento comparativo.** En tres procesos alojados de `T81VM` y tres arranques limpios *bare-metal* en AArch64 QEMU (tras `ExitBootServices` de UEFI), un programa canónico congelado de 351 bytes (17 instrucciones TISC) coincidió con un oráculo matemático independiente en los **25 límites de observación** sobre los 81 registros, 1,563 palabras de memoria lógica, banderas y registros del sistema (`R75–R80`).
 
-[Leer los hallazgos corregidos de H04-R02](experiments/h04_r02_adaptive_representation/RESULTS.md)
+### 5. Retenciones activas de investigación (`SCG-08`, `F01`, `AXION-AI-001`)
 
-### 3. La corrección no establece optimización
+El programa **SCG-08** estudia la propagación de acarreo en ternario equilibrado bajo una métrica de costo ponderada congelada. Su arnés Gate 1 está verificado en 64–1024 bits contra un oráculo de precisión arbitraria, mientras que **el benchmark empírico Gate 2 permanece en `NO-GO`** hasta autorización explícita. Las retenciones activas en `F01-HOST-BOLQ-v1` (`M1–M6 STOP`) y `AXION-AI-001` (`HD01–HD06`) siguen intactas.
 
-La investigación experimental T81-AIOPT-001 examinó múltiples representaciones del emparejamiento de patrones de cuatro trits.
+### 6. La ejecución gobernada depende del régimen (`H07` cerrada)
 
-Su implementación M1 superó extensas pruebas de corrección locales, pero la carga de trabajo experimental podía reducirse a una simple comparación ordinal.
+En la comparación reproducible en Apple Silicon M2 frente a `Wasmtime 51.0.0` (`.cwasm` precompilado) + `OPA 1.23.0` + `OpenSSL 3.6.2` (`#906`), la hipótesis **`H07`** se cerró como **`PARTIALLY SUPPORTED (REGIME-BOUNDED)`**:
 
-El resultado demuestra por qué una prueba de corrección exhaustiva aún puede ser insuficiente para evaluar una ventaja computacional.
+- **Dónde ganó T81:** Tamaño del binario (`5.48 MB` vs `83.36 MB`, `15.2×` menor), RSS del demonio (`3.38 MiB` vs `40.14 MiB` solo para OPA, `11.9×` menor), latencia de cola `p99` de políticas (`298 µs` vs `446 µs`, `N=1,000`), confirmación gobernada por CLI + Ed25519 (`2.75 ms` vs `10.64 ms`), verificación sin conexión (`9.12 ms` vs `10.12 ms`) e integración nativa de anclaje de políticas y recibos Ed25519 sin código pegamento externo.
+- **Dónde ganó `Wasmtime + OPA`:** Cómputo puro AOT (`8.52 ms` vs `157.11 ms` del intérprete `.tisc`, `18.4×` más rápido), arranque en frío extremo a extremo (`54.23 ms` vs `168.22 ms`, `3.1×` más rápido) y mediana `p50` de políticas en caliente (`152.1 µs` vs `166.1 µs`).
+- **Atribución:** Las ventajas observadas de T81 provienen de la integración de sistemas en un único binario C++23, no de superioridad aritmética ternaria.
 
-La pregunta relevante no es simplemente si otra representación funciona, sino si la carga de trabajo elegida puede distinguir diferencias significativas entre algoritmos competidores.
+### 7. La computación ternaria física sigue abierta (`H01` / Investigación 10A)
 
-[Explorar T81-AIOPT-001](docs/research/aiopt/)
-
-### 4. Demostración de ejecución acotada entre perfiles (CPA-004/CPA-005)
-
-**Clasificación de evidencia: determinismo y portabilidad acotados, no rendimiento comparativo ni madurez de todo el sistema.** Las garantías de determinismo están estrictamente acotadas por el [Registro de superficie de determinismo](docs/governance/DETERMINISM_SURFACE_REGISTRY.md).
-
-Investigaciones recientes en el programa de Arquitectura Entre Perfiles (CPA) demostraron que el núcleo computacional de T81 se ejecuta de manera idéntica en entornos de ejecución divergentes:
-
-- **Artefacto de Programa Canónico:** Un programa canónico congelado de 351 bytes que comprende 27 registros canónicos de 13 bytes (SHA-256 `b0649777cfa1c9e0fa1febb8bdfb1191c5cd3deea0d313791a4a32d5f207c80b`) ejecutó un subconjunto admitido de 17 instrucciones TISC.
-- **Equivalencia entre Perfiles:** Ejecuciones limpias en tres procesos T81VM alojados y tres arranques bare-metal limpios en AArch64 QEMU (tras `ExitBootServices` de UEFI) coincidieron con un oráculo matemático derivado de forma independiente en **los 25 límites de observación** (estado inicial + 24 pasos de instrucción).
-- **Coincidencia Integral de Límites:** Se verificó la equivalencia en los 81 valores y etiquetas de registros, 1,563 palabras y etiquetas de memoria lógica, banderas y registros de sistema (R75–R80), deteniéndose deterministamente en PC=27, SP=283.
-- **Distinción:** Demostrar la corrección de ejecución entre perfiles prueba que la arquitectura computacional funciona según lo especificado; **no** es evidencia de superioridad ternaria en rendimiento, energía o hardware sobre las líneas base binarias.
-
-### 5. Programa de investigación activo SCG-08: propagación de acarreo y trabajo aritmético
-
-El programa **SCG-08** investiga la propagación de acarreo en ternario equilibrado y el trabajo aritmético de precisión múltiple bajo una métrica de costo ponderado congelada:
-
-- **Carta de Investigación Fase 0:** Aceptada e integrada (`SCG08_PHASE0_RESEARCH_CHARTER.md`).
-- **Banco de Pruebas Aritmético Fase 1 Puerta 1:** Implementado y verificado en el entorno aislado `experiments/scg08_arithmetic_work/`. Establece corrección matemática a través de 5 anchos de bits de operando estandarizados (64, 128, 256, 512, 1024 bits) frente a un oráculo entero exacto desacoplado de precisión arbitraria en base $10^9$, reproducción determinista, contabilidad exacta de operaciones primitivas y cumplimiento estricto del presupuesto de ensayos ($\le 1,000$ ensayos; 179 ejecutados en el conjunto smoke).
-- **Estado de la Puerta 2 de Benchmarking:** **ESTRICTAMENTE RETENIDO.** Las campañas empíricas a gran escala y las evaluaciones de hipótesis estadísticas permanecen no autorizadas hasta una revisión explícita y autorización de la gobernanza. El código integrado del arnés no constituye autorización experimental.
-
-### 6. La computación física ternaria sigue siendo una pregunta abierta
-
-La computación ternaria emulada por software en CPUs binarias no equivale a computación en hardware ternario nativo.
-
-Evaluar dispositivos físicos requiere evidencia emparejada de área, energía, latencia, fiabilidad, detección, codificación y circuitería periférica.
-
-La evaluación física permanece bloqueada debido a que no se dispone de datos de caracterización de dispositivos emparejados adecuados (Investigación 10A). T81 no interpreta la falta de evidencia como prueba de imposibilidad, ni considera la eficiencia teórica de base como prueba de ventaja física.
+La emulación por software en CPUs binarias no equivale a silicio ternario nativo. Evaluar dispositivos físicos exige evidencia equiparable en área, energía, latencia, fiabilidad, sensado, codificación y circuitería periférica. Donde falta caracterización adecuada, la evaluación permanece `BLOCKED`, sin afirmar ni ventaja física ni imposibilidad.
 
 ---
 
-## La arquitectura de investigación de T81
+## Arquitectura y Madurez de Subsistemas
 
-El repositorio contiene varios subsistemas desarrollados para investigar representaciones computacionales y ejecución controlada.
+T81 organiza su runtime implementado y su objetivo futuro de Horizonte D en cuatro planos ([`AI_OS_STRATIFIED_BLUEPRINT.md`](docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md), `DEC-004`):
 
 ```text
-                     T81 FOUNDATION
-                Arquitectura Implementada e Investigación
-                             |
-          +------------------+------------------+
-          |                  |                  |
-    REPRESENTACIÓN       EJECUCIÓN          GARANTÍA
-          |                  |                  |
-    Ternario equilibrado TISC ISA (Contrato)  Axion Policy
-    Base-81 / Base-243   +-- T81VM (Alojada)  CanonFS
-    Datos empaquetados   +-- Axion (Baremetal)Evidencia
-    Niveles adaptativos  T81Lang Frontend     Procedencia
-          |                  |                  |
-          +------------------+------------------+
-                             |
-                   EXPERIMENTOS CONTROLADOS
-                             |
-               Líneas base binarias convencionales
-                             |
-                  Verificación y comparación
-                             |
-                   Conclusiones de investigación
++-------------------------------------------------------------------+
+| Plane 1: Deterministic Policy & Context (Implemented)             |
+|   Axion .apl (axion_root.apl) · TISC v1.9.0 · {-1, 0, +1} Lattice |
++-------------------------------------------------------------------+
+                                 |
++-------------------------------------------------------------------+
+| Plane 2: Stochastic / Neural Helpers (Planned — Horizon D)        |
+|   Advisory Only · Zero direct write authority · < 100 MB RSS cap  |
++-------------------------------------------------------------------+
+                                 |
++-------------------------------------------------------------------+
+| Plane 3: Hybrid Reconciliation & Control Plane (Implemented)      |
+|   15-Tool C++ MCP · DPE+MCP tx · KEV Gate · RegimeSelector R0–R4  |
++-------------------------------------------------------------------+
+                                 |
++-------------------------------------------------------------------+
+| Plane 0: Deterministic Foundation & Enclave Base (Implemented)    |
+|   T81VM · CanonFS SHA3-512 · C++23 Ed25519 RFC-00D4 · SIMD/Metal  |
++-------------------------------------------------------------------+
 ```
 
-### Contrato Computacional y Perfiles de Ejecución
+### Perfiles de ejecución principales
 
-En la arquitectura T81:
-- **TISC (Ternary Instruction Set Computer):** Sirve como contrato de instrucciones computacionales central, definiendo la semántica de opcodes, vectores de estado de 64 bits y reglas de transición deterministas.
-- **T81VM Alojada:** Perfil de ejecución alojado para desarrollo en espacio de usuario, herramientas, pruebas y reproducción determinista en sistemas operativos anfitriones convencionales (Linux, macOS, Windows).
-- **Axion OS / TernaryOS Aislado:** Perfil de ejecución *bare-metal* que se ejecuta directamente sobre hardware o hipervisores (p. ej., AArch64 QEMU), ejecutando TISC sin dependencias de un SO anfitrión.
-- **CanonFS:** Proporciona identidad de objetos dirigida por contenido, almacenamiento inmutable de artefactos, procedencia criptográfica y contratos de intercambio RFC-00D1.
-- **DAIOS (Deterministic AI OS):** Permanece como un concepto arquitectónico prospectivo y propuesta de arquitectura objetivo (RFC-00D2) para la gobernanza en tiempo de ejecución de agentes autónomos e IA de alto nivel, independiente del motor de ejecución TISC implementado.
+- **TISC (`v1.9.0`):** Contrato central de instrucciones que define la semántica de opcodes, vectores de estado de 64 bits y transiciones deterministas.
+- **`T81VM` alojada:** Intérprete determinista en espacio de usuario, núcleos Dual-Rail `SBDR1T2D` y perfil de reproducción en Linux, macOS y Windows.
+- **`Axion OS / TernaryOS` independiente:** Perfil experimental *bare-metal* (`t81 enclave run`, AArch64 QEMU) sin dependencias del SO anfitrión.
+- **`CanonFS`:** Identidad de objetos direccionada por contenido (`SHA3-512`), almacenamiento inmutable de artefactos, intercambio `RFC-00D1` y paquetes de recibos Ed25519 `RFC-00D4`. Nota: la identidad de contenido verifica integridad de bytes, no la veracidad externa de la procedencia.
+- **`DAIOS` (`RFC-00D2`):** Concepto independiente y no normativo para sistemas operativos deterministas de IA, distinto del runtime TISC implementado.
 
-### Clasificaciones de Madurez de Subsistemas
+### Madurez de subsistemas
 
-El proyecto distingue diferentes clasificaciones de madurez en sus subsistemas. Una implementación funcional no implica igual madurez ni ventajas validadas:
+Una implementación funcional o un borrador de especificación no implica igual madurez ni ventaja validada:
 
-| Componente | Madurez | Rol |
-|---|---|---|
-| **TISC** | Frozen | Contrato de instrucciones computacionales que rige la semántica de ejecución (v1.9.0) |
-| **T81VM** | Stable | Perfil de ejecución alojado para ejecución en máquina virtual y determinismo (acotado por el [Registro de superficie de determinismo](docs/governance/DETERMINISM_SURFACE_REGISTRY.md)) |
-| **Axion Kernel** | Stable | Perfil de ejecución independiente (*bare-metal* AArch64 microkernel/HAL) y autorización de políticas previa a efectos secundarios |
-| **T81Lang** | Stable | Frontend de lenguaje e infraestructura de compilación con destino a TISC |
-| **T81 Core** | Stable | Tipos numéricos, contenedores y primitivas de representación |
-| **CanonFS** | Stable | Artefactos direccionados por contenido y mecanismos de integridad |
-| **DAIOS** | Concept | Propuesta de arquitectura objetivo para sistemas operativos de IA deterministas (RFC-00D2) |
-| **Research experiments** | Experimental | Prueba de hipótesis, validación de corrección y mediciones comparativas |
+| Componente | Madurez | Rol y límites |
+| :--- | :--- | :--- |
+| **TISC ISA** | Congelado (Frozen) | Contrato de instrucciones (`v1.9.0`, `209` opcodes, núcleo `0–173` congelado) |
+| **T81VM** | Estable (Stable) | Intérprete alojado, Dual-Rail `SBDR1T2D` (`fallback_count == 0`), acotado por el [Registro de Determinismo](docs/governance/DETERMINISM_SURFACE_REGISTRY.md) (Trace-JIT excluido del DCP) |
+| **Núcleo Axion** | Estable (Stable) | Motor de políticas de fallo cerrado antes de efectos secundarios (`axion_root.apl`); el enclave AArch64 (`t81 enclave run`) es experimental |
+| **MCP nativo en C++ y DPE** | Estable (acotado) | Servidor JSON-RPC compacto de 15 herramientas (`t81 mcp serve`; borrador [`RFC-00D8`](docs/research/proposals/RFC-00D8-mcp-compact-envelope.md)), aislamiento transaccional `DPE`+`MCP` (`tx_begin`/`tx_commit`/`tx_abort`), compuerta KEV con fallo cerrado |
+| **T81Lang** | Estable (Stable) | Frontend de lenguaje, biblioteca estándar y compilador hacia TISC |
+| **T81 Core y SDK de Python** | Estable (Stable) | Tipos numéricos canónicos (`PUBLIC_API_LOCK.json` `v2.3.1`) y `ffi/python/t81/` (`t81==2.3.1` en el árbol; PyPI sirve `t81==2.3.0` hasta etiquetar `v2.3.1`) |
+| **CanonFS y recibos Ed25519** | Estable (acotado) | Almacenamiento `SHA3-512`, intercambio [`RFC-00D1`](spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md), paquetes Ed25519 C++23 [`RFC-00D4`](spec/rfcs/RFC-00D4-accountable-decision-bundle.md) y `t81 receipt export` sin conexión |
+| **AI OS Estratificado (Horizonte D)** | Planificado / Objetivo de diseño | Arquitectura objetivo neuro-simbólica de cuatro planos ([`AI_OS_STRATIFIED_BLUEPRINT.md`](docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md), `DEC-004`); los asistentes neuronales del Plano 2 **no están implementados** |
+| **DAIOS** | Concepto | Propuesta arquitectónica a futuro (`RFC-00D2`) |
+| **Experimentos de investigación** | Experimental | Pruebas de hipótesis, arneses y comparativas |
 
 ---
 
-## Primeros Pasos
+## Primeros Pasos y Verificación
 
-### Requisitos Previos
+### Requisitos previos
 
-La compilación de T81 requiere:
-- **CMake** 3.24 o superior
-- **Compilador compatible con C++20** (GCC 12+, Clang 15+, o MSVC 2022)
-- **Python** 3.10+ (para scripts de gobernanza, validación y pruebas)
-- *Opcional:* Sistema de compilación Ninja, QEMU AArch64 (para objetivos bare-metal)
+- **CMake** 3.24+
+- **Compilador C++23** (GCC 14+, Clang 18+ o MSVC 2022; se soporta compatibilidad C++20)
+- **Python** 3.10+ (scripts de gobernanza, validación y pruebas e2e)
+- *Opcional:* Ninja, QEMU AArch64 (objetivos *bare-metal*)
 
-### Compilación del Proyecto
-
-Configurar y compilar el proyecto principal:
+### 1. Compilar desde fuentes y ejecutar pruebas básicas
 
 ```bash
-# Configurar compilación fuera del árbol de fuentes
-cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
-
-# Compilar objetivos principales
-cmake --build build --target t81 -j$(nproc)
-
-# Ejecutar el conjunto estándar de pruebas
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build --target t81 -j4
 ctest --test-dir build --output-on-failure
 ```
 
-### Ejecución de Experimentos (Opcional)
+*(En equipos con `8 GB` de memoria unificada como Apple Silicon M2, prefiera compilaciones selectivas `cmake --build build --target <target> -j4` y pruebas filtradas `ctest --test-dir build -R <regex>`.)*
 
-Los experimentos de investigación y arneses (como SCG-08) están protegidos tras banderas de CMake opcionales:
+### 2. Prueba de 60 segundos (`stranger_proof`, `v2.3.1` en este árbol)
+
+Ejecuta una prueba autónoma de **ingesta en streaming BitNet-2B + sesión MCP gobernada + verificación Ed25519 sin conexión**.
+
+> **Nota sobre PyPI:** `pyproject.toml` en este árbol está en `t81==2.3.1`, que incluye `t81.examples.stranger_proof`. Como la etiqueta `v2.3.1` aún no está publicada, PyPI sirve actualmente `t81==2.3.0` (anterior a esta prueba). Hasta que se publiquen las *wheels* `v2.3.1`, instale desde una copia local:
 
 ```bash
-# Configurar con arneses experimentales habilitados
-cmake -B build -S . -DT81_BUILD_EXPERIMENTS=ON -DCMAKE_BUILD_TYPE=Release
+# Desde una copia local (o `pip install 't81>=2.3.1'` cuando se publiquen las wheels v2.3.1)
+pip install -e .
+python3 -m t81.examples.stranger_proof --keep-dir ./t81_proof_out
 
-# Compilar y ejecutar la validación aritmética de SCG-08 Puerta 1
-cmake --build build --target t81_exp_scg08_01_test
+# Reverificar el paquete forense 100% sin conexión (sin servidor en ejecución)
+python3 -m t81.examples.stranger_proof --verify-bundle ./t81_proof_out/forensic_bundle
+```
+
+Consulte [examples/stranger-proof/README.md](examples/stranger-proof/README.md) para ver los hashes `SHA3-512` y salidas Ed25519 esperadas.
+
+### 3. Runtime extremo a extremo, MCP y laboratorios de investigación
+
+```bash
+# Servidor MCP nativo en C++ (15 herramientas: Axion, CanonFS, DPE+MCP tx, KEV, Dual-Rail)
+python3 examples/research/agent-receipt-sidecar/test_native_mcp.py
+
+# Prueba interna de recibos MCP + batería de 11 escenarios de agente comprometido
+bash scripts/ci/run_agent_receipt_dogfood_smoke.sh
+
+# Canalización completa CanonFS -> Axion -> TISC -> T81VM -> Dual-Rail TMatMul (recibo SHA3-512 exacto)
+./examples/research/full-stack-t81-pipeline/run_pipeline.sh
+
+# Decodificación Dual-Rail heterogénea CPU NEON <-> Apple Silicon Metal (respaldo CPU en Linux)
+./examples/research/heterogeneous-dualrail/run_demo.sh --layers=8
+
+# Primitivas de IA ternaria, laboratorio racional exacto, consenso por repetición y triaje determinista
+./examples/research/ternary-ai-primitives/run_primitives.sh
+bash examples/research/exact-rational-lab/run_lab.sh
+bash examples/research/replay-consensus/run_consensus.sh
+bash examples/research/deterministic-risk-triage/run_triage_demo.sh
+```
+
+Consulte [DUAL_RAIL_HETEROGENEOUS_TISC_NOTE.md](docs/research/DUAL_RAIL_HETEROGENEOUS_TISC_NOTE.md), [QUICKSTART.md](examples/research/agent-receipt-sidecar/QUICKSTART.md) y [THREAT_MODEL.md](examples/research/agent-receipt-sidecar/THREAT_MODEL.md) para mediciones fijadas, controles y límites de seguridad.
+
+### 4. Arneses experimentales opcionales (`SCG-08` Gate 1)
+
+```bash
+cmake -S . -B build -DT81_BUILD_EXPERIMENTS=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build build --target t81_exp_scg08_01_test -j4
 ctest --test-dir build -R scg08 --output-on-failure
-
-# Validar el esquema de evidencia
 python3 scripts/ci/validate_scg08_gate1_evidence.py
 ```
 
 ---
 
-## Metodología de investigación
+## Metodología de Investigación
 
-T81 sigue un enfoque basado en la evidencia.
-
-Cada experimento comparativo debe responder cinco preguntas:
+Cada experimento comparativo en T81 debe responder cinco preguntas:
 
 1. **¿Cuál es la hipótesis?** Definir una proposición falsable.
-2. **¿Cuál es la línea base?** Comparar con una alternativa convencional funcionalmente equivalente y adecuadamente optimizada.
+2. **¿Cuál es la línea base?** Comparar contra una alternativa convencional funcionalmente equivalente y bien optimizada.
 3. **¿Qué se mide?** Separar corrección, almacenamiento, latencia, rendimiento, energía y tráfico de memoria.
-4. **¿Cuáles son las limitaciones?** Identificar supuestos, hardware anfitrión, alcance de la carga de trabajo y dependencias sin resolver.
+4. **¿Cuáles son las limitaciones?** Declarar supuestos, hardware anfitrión, alcance de la carga y dependencias pendientes.
 5. **¿Qué conclusión está justificada?** Distinguir resultados respaldados, no respaldados, no concluyentes, bloqueados y no probados.
 
-El proyecto distingue estrictamente entre:
+T81 aplica una escalera estricta de evidencia; estas etiquetas no son intercambiables:
 
-**Implementado → Probado → Medido → Comparativamente establecido**
-
-Estos son diferentes niveles probatorios, no etiquetas intercambiables. Un resultado experimental no debe afirmar más de lo que respaldan sus pruebas.
+**Implementado → Probado → Medido → Establecido comparativamente**
 
 ---
 
-## Navegación por la documentación
+## Navegación de Documentación
 
 | Directorio / Archivo | Descripción |
-|---|---|
-| [`docs/research/`](docs/research/) | Investigaciones científicas primarias y conclusiones experimentales |
-| [`experiments/`](experiments/) | Implementaciones experimentales acotadas, bancos de prueba y registros de evidencia |
-| [`spec/`](spec/) | Especificaciones de conjuntos de instrucciones y catálogo de RFCs |
-| [`docs/governance/`](docs/governance/) | Registros de superficie de gobernanza, modelo de autoridad y [Registro de superficie de determinismo](docs/governance/DETERMINISM_SURFACE_REGISTRY.md) |
-| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Hoja de ruta para colaboradores y secuenciación activa de investigación |
-| [`docs/ai-context/`](docs/ai-context/) | Documentación de continuidad fidedigna y revisiones de estado para colaboradores de IA |
-| [`include/t81/`](include/t81/) | Encabezados C++ públicos y contratos del núcleo |
-| [`vm/`](vm/) | Implementación de la máquina virtual alojada (T81VM) |
-| [`kernel/axion/`](kernel/axion/) | Motor de políticas de Axion y núcleo de gobernanza |
-| [`fs/`](fs/) | Controlador de almacenamiento e intercambio dirigido por contenido CanonFS |
-| [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md) | Mapa completo de directorios y estructura del repositorio |
-| [`SUPPORT_TAXONOMY.md`](SUPPORT_TAXONOMY.md) | Taxonomía de niveles de soporte, límites de plataformas y perfiles |
+| :--- | :--- |
+| [`docs/HANDOFF.md`](docs/HANDOFF.md) | Traspaso operativo para nuevos colaboradores |
+| [`docs/architecture/OVERVIEW.md`](docs/architecture/OVERVIEW.md) | Instantánea canónica de arquitectura, límites de capas y alineación de cuatro planos |
+| [`docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md`](docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md) | Plano de AI OS Neuro-Simbólico Estratificado (*Planificado / Objetivo de diseño — Horizonte D*, `DEC-004`) |
+| [`docs/research/`](docs/research/) | Investigaciones científicas principales, benchmarks y continuidad |
+| [`experiments/`](experiments/) | Arneses experimentales acotados y registros de evidencia |
+| [`spec/`](spec/) | Especificaciones congeladas de ISA y RFCs aceptados |
+| [`docs/governance/`](docs/governance/) | Límites de congelación, modelo de autoridad y [Registro de Determinismo](docs/governance/DETERMINISM_SURFACE_REGISTRY.md) |
+| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Líneas de mantenimiento y secuencia de investigación |
+| [`docs/ai-context/START_HERE.md`](docs/ai-context/START_HERE.md) | Contexto de continuidad y estado actual para colaboradores de IA |
+| [`include/t81/`](include/t81/) | Cabeceras C++ públicas congeladas y contratos de API |
+| [`vm/`](vm/), [`kernel/axion/`](kernel/axion/), [`fs/`](fs/) | Implementaciones principales del runtime (`T81VM`, `Axion`, `CanonFS`) |
+| [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md) | Mapa de directorios del repositorio |
+| [`SUPPORT_TAXONOMY.md`](SUPPORT_TAXONOMY.md) | Taxonomía de niveles de soporte, plataformas y perfiles |
 
 ---
 
 ## Lo que T81 no afirma
 
-T81 no afirma:
+T81 **no** afirma:
 
 - Superioridad universal de la computación ternaria sobre la computación binaria.
 - Superioridad demostrada o viabilidad comercial del silicio ternario nativo.
-- Una ventaja general de rendimiento para la arquitectura integrada T81 sobre entornos convencionales optimizados.
-- Un optimizador de IA adaptativo validado que supere a líneas base sólidas de política fija o de enrutamiento algorítmico.
-- Que las cifras de casos de estudio de los PDF históricos constituyan mediciones reproducidas de manera independiente.
-- Que los pesos de modelos ternarios aceleren intrínsecamente la inferencia de IA.
+- Preparación para producción ni ventaja general de rendimiento frente a runtimes convencionales optimizados.
+- Un optimizador adaptativo de IA validado que supere líneas base sólidas de política fija o selección de algoritmos.
+- Que las cifras de estudios de caso históricos en PDF constituyan mediciones reproducidas de forma independiente.
+- Que los pesos ternarios aceleren inherentemente la inferencia de IA.
 - Que la ejecución determinista o la aplicación de políticas requieran una máquina virtual ternaria.
-- Que un experimento generado por IA esté validado independientemente solo porque pasen sus pruebas locales.
-- Que el código del arnés integrado o la calificación de Puerta 1 autoricen el benchmarking de Fase 2 sin aprobación explícita de gobernanza.
-
-Estos límites son esenciales para la integridad científica de la investigación.
+- Que un experimento generado por IA quede validado de forma independiente solo porque sus pruebas locales pasen.
+- Que el código de arnés fusionado o la calificación Gate 1 autoricen benchmarks de Fase 2 sin aprobación explícita de gobernanza.
 
 ---
 
 ## La pregunta sigue abierta
 
-La computación binaria domina la infraestructura física y de software actual por razones de ingeniería convincentes.
+La computación binaria domina la infraestructura actual por sólidas razones de ingeniería. Ese dominio no elimina el valor de comprobar sistemáticamente dónde ayudan las representaciones alternativas, los modelos de ejecución determinista y los futuros sustratos de hardware, y dónde no.
 
-Ese dominio no elimina el valor de investigar representaciones alternativas, modelos computacionales o futuros sustratos de hardware.
-
-El propósito de T81 es determinar dónde son útiles esas alternativas y dónde no lo son.
-
-**No estamos construyendo una conclusión para buscar evidencia que la respalde.**
-
-**Estamos construyendo la base experimental necesaria para descubrir la conclusión.**
+**No estamos construyendo una conclusión para buscar evidencia que la respalde. Estamos construyendo la base experimental necesaria para descubrir la conclusión.**
 
 ---
 
-**T81 Foundation** — Arquitectura Informática Experimental e Investigación de Sistemas
-
+**T81 Foundation** — Arquitectura Informática Experimental e Investigación de Sistemas  
 [Licencia: Apache 2.0](LICENSE) · [GitHub](https://github.com/t81dev/t81-foundation)

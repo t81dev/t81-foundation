@@ -1,7 +1,7 @@
 # Cross-Cutting: Governance and Axion Enforcement
 
 Status: Active  
-Last Verified (UTC): 2026-02-26
+Last Verified (UTC): 2026-11-30
 
 > **Architecture File Style Guide**
 > - Terminology mapping: "Governance policy" -> `docs/governance/*`; "Axion policy engine" -> `kernel/axion/policy_engine.cpp`; "VM enforcement points" -> `vm/vm.cpp`.
@@ -18,15 +18,17 @@ Describe how governance policy is translated into runtime enforcement and audita
 ```mermaid
 sequenceDiagram
     participant GOV as Governance Docs/Policy
+    participant MCP as Native C++ MCP (RFC-00D8)
     participant VM as VM Dispatch
-    participant AX as Axion Governance Engine
+    participant AX as Axion Engine
     participant LOG as Axion Event Log
 
-    GOV->>VM: policy text embedded in Program
-    VM->>AX: evaluate syscall context
+    GOV->>AX: immutable axion_root.apl + require-prog-sha3-512 policy
+    MCP->>AX: tx_commit / verify_subgraph admission gate
+    VM->>AX: evaluate syscall / kStep context
     AX-->>VM: Verdict (Allow/Warn/Deny + reason)
     VM->>LOG: record canonical event reason
-    VM-->>VM: continue or SecurityFault
+    VM-->>MCP: continue, SecurityFault, or tx_abort (-1)
 ```
 Diagram source: [`../diagrams/governance-axion-sequence.mmd`](../diagrams/governance-axion-sequence.mmd)
 
@@ -34,12 +36,14 @@ Diagram source: [`../diagrams/governance-axion-sequence.mmd`](../diagrams/govern
 
 - Pre-dispatch instruction checks (`kStep`)
 - Privileged/meta operation checks (`AxRead/AxSet/AxVerify`, meta events)
-- JIT trace enter/exit/deopt checks
-- CanonFS hook integration for read/write/publish/revoke paths
+- JIT trace enter/exit/deopt checks (`Int`-tag comparison deopt guards added on unmerged branch)
+- CanonFS hook integration for read/write/publish/revoke paths (and conditional CanonFS auto-attach in `tools/cli/core/driver.cpp` so `.t81_canonfs` is opened only when `T81_CANONFS_ROOT` is set or `TLoadHash`/`WLOAD`/`WeightsLoad`/`AxRead`/`AxSet` appears)
+- Native C++ MCP pre-commit airlock (`tools/cli/core/mcp_server.cpp`): immutable `axion_root.apl` protection (`ERR_IMMUTABLE_POLICY_ROOT`), KEV/advisory fail-closed gating, plus unmerged `cursor/self-hosting-ternary-ai` `require-prog-sha3-512:` program pinning, `sbdr_path` `SBDR1T2D` `K* = 0` weight mounting, `.tisc` `Program` archive validation (`ERR_QUALITY_GATE_FAILED` / `ERR_POLICY_HASH_DENIED`), and offline Ed25519 receipt bundles via `t81 receipt export`
 
 ## Auditability Mechanisms
 
 - Canonical `Verdict.reason` strings in VM/Axion event logs
+- Native C++23 Ed25519 `RFC-00D4`/`00D6` receipt sealing (`src/crypto/ed25519_bundle.cpp`) and `#914` imported `source_sha3_512` receipt handoff binding
 - Governance CI checks for overclaim, freeze integrity, structure, and policy hygiene
 - Repro ledger artifacts that capture trace/test outputs
 
@@ -54,6 +58,9 @@ Diagram source: [`../diagrams/governance-axion-sequence.mmd`](../diagrams/govern
 - [`kernel/axion/engine.cpp`](../../../kernel/axion/engine.cpp)
 - [`vm/vm.cpp`](../../../vm/vm.cpp)
 - [`kernel/axion/canonfs_hook.cpp`](../../../kernel/axion/canonfs_hook.cpp)
+- [`tools/cli/core/mcp_server.cpp`](../../../tools/cli/core/mcp_server.cpp)
+- [`tools/cli/core/driver.cpp`](../../../tools/cli/core/driver.cpp)
+- [`src/crypto/ed25519_bundle.cpp`](../../../src/crypto/ed25519_bundle.cpp)
 - [`docs/governance/`](../../governance)
 - [`.github/workflows/ci.yml`](../../../.github/workflows/ci.yml)
 - [`.github/workflows/repro-ledger.yml`](../../../.github/workflows/repro-ledger.yml)

@@ -730,7 +730,9 @@ public:
           break;
         }
         case t81::tisc::Opcode::Less:
-          if (!reg_ok(insn.a) || !reg_ok(insn.b) || !reg_ok(insn.c)) {
+          if (!reg_ok(insn.a) || !reg_ok(insn.b) || !reg_ok(insn.c) ||
+              ctx.register_tags[insn.b] != ValueTag::Int ||
+              ctx.register_tags[insn.c] != ValueTag::Int) {
             stop_trace = true;
             guard_deopt = true;
             break;
@@ -739,7 +741,9 @@ public:
           ctx.register_tags[insn.a] = ValueTag::Int;
           break;
         case t81::tisc::Opcode::LessEqual:
-          if (!reg_ok(insn.a) || !reg_ok(insn.b) || !reg_ok(insn.c)) {
+          if (!reg_ok(insn.a) || !reg_ok(insn.b) || !reg_ok(insn.c) ||
+              ctx.register_tags[insn.b] != ValueTag::Int ||
+              ctx.register_tags[insn.c] != ValueTag::Int) {
             stop_trace = true;
             guard_deopt = true;
             break;
@@ -748,7 +752,9 @@ public:
           ctx.register_tags[insn.a] = ValueTag::Int;
           break;
         case t81::tisc::Opcode::Greater:
-          if (!reg_ok(insn.a) || !reg_ok(insn.b) || !reg_ok(insn.c)) {
+          if (!reg_ok(insn.a) || !reg_ok(insn.b) || !reg_ok(insn.c) ||
+              ctx.register_tags[insn.b] != ValueTag::Int ||
+              ctx.register_tags[insn.c] != ValueTag::Int) {
             stop_trace = true;
             guard_deopt = true;
             break;
@@ -757,7 +763,9 @@ public:
           ctx.register_tags[insn.a] = ValueTag::Int;
           break;
         case t81::tisc::Opcode::GreaterEqual:
-          if (!reg_ok(insn.a) || !reg_ok(insn.b) || !reg_ok(insn.c)) {
+          if (!reg_ok(insn.a) || !reg_ok(insn.b) || !reg_ok(insn.c) ||
+              ctx.register_tags[insn.b] != ValueTag::Int ||
+              ctx.register_tags[insn.c] != ValueTag::Int) {
             stop_trace = true;
             guard_deopt = true;
             break;
@@ -766,7 +774,9 @@ public:
           ctx.register_tags[insn.a] = ValueTag::Int;
           break;
         case t81::tisc::Opcode::Equal:
-          if (!reg_ok(insn.a) || !reg_ok(insn.b) || !reg_ok(insn.c)) {
+          if (!reg_ok(insn.a) || !reg_ok(insn.b) || !reg_ok(insn.c) ||
+              ctx.register_tags[insn.b] != ValueTag::Int ||
+              ctx.register_tags[insn.c] != ValueTag::Int) {
             stop_trace = true;
             guard_deopt = true;
             break;
@@ -775,7 +785,9 @@ public:
           ctx.register_tags[insn.a] = ValueTag::Int;
           break;
         case t81::tisc::Opcode::NotEqual:
-          if (!reg_ok(insn.a) || !reg_ok(insn.b) || !reg_ok(insn.c)) {
+          if (!reg_ok(insn.a) || !reg_ok(insn.b) || !reg_ok(insn.c) ||
+              ctx.register_tags[insn.b] != ValueTag::Int ||
+              ctx.register_tags[insn.c] != ValueTag::Int) {
             stop_trace = true;
             guard_deopt = true;
             break;

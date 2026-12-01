@@ -56,7 +56,7 @@ bool is_exact_ternary_tensor(const t81::T729DynamicTensor& tensor) {
 TierPromotionResult try_promote_tier(
     const t81::cog::TierStatus& status,
     const std::function<t81::axion::Verdict(const t81::axion::SyscallContext&)>& callback) {
-  if (status.current == t81::cog::TierId::Tier5) {
+  if (status.current == t81::cog::TierId::Tier6) {
     return TierPromotionResult(t81::unexpect, TierPromotionError::NotEligible);
   }
 
@@ -88,6 +88,10 @@ TierPromotionResult try_promote_tier(
     case t81::cog::TierId::Tier4:
       next.current = t81::cog::TierId::Tier5;
       next.label = "Tier5";
+      break;
+    case t81::cog::TierId::Tier5:
+      next.current = t81::cog::TierId::Tier6;
+      next.label = "Tier6";
       break;
     default:
       return TierPromotionResult(t81::unexpect, TierPromotionError::NotEligible);

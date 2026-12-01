@@ -8,6 +8,7 @@
 #include "t81/canonfs/canon_driver.hpp"
 #include "t81/config.hpp"
 #include "t81/crypto/sha3.hpp"
+#include "t81/isa/binary_io.hpp"
 #include "t81/isa/encoding.hpp"
 #include "t81/isa/opcodes.hpp"
 #include "t81/vm/vm.hpp"
@@ -670,6 +671,53 @@ int evaluate_advisory_trit(const std::string& policy_text, const std::string& ad
   return 1;
 }
 
+// Extracts all structured `(require-axion-event (reason "require-prog-sha3-512:<digest>"))`
+// clauses from policy text without altering frozen public C++ headers.
+std::vector<std::string> extract_required_prog_hashes(std::string_view text) {
+  static constexpr std::string_view kHead = "(require-axion-event";
+  static constexpr std::string_view kPrefix = "require-prog-sha3-512:";
+  std::vector<std::string> out;
+  size_t search = 0;
+  while (search < text.size()) {
+    const size_t found = text.find(kHead, search);
+    if (found == std::string_view::npos) break;
+    size_t index = found + kHead.size();
+    skip_policy_ws(text, index);
+    if (!consume_literal(text, index, "(reason")) {
+      search = found + 1;
+      continue;
+    }
+    skip_policy_ws(text, index);
+    if (!consume_literal(text, index, "\"") || !consume_literal(text, index, kPrefix)) {
+      search = found + 1;
+      continue;
+    }
+    const size_t val_start = index;
+    while (index < text.size() && text[index] != '"' &&
+           !std::isspace(static_cast<unsigned char>(text[index]))) {
+      ++index;
+    }
+    const std::string_view digest = text.substr(val_start, index - val_start);
+    if (digest.empty() || !consume_literal(text, index, "\"")) {
+      search = found + 1;
+      continue;
+    }
+    skip_policy_ws(text, index);
+    if (!consume_literal(text, index, ")")) {
+      search = found + 1;
+      continue;
+    }
+    skip_policy_ws(text, index);
+    if (!consume_literal(text, index, ")")) {
+      search = found + 1;
+      continue;
+    }
+    out.emplace_back(digest);
+    search = index;
+  }
+  return out;
+}
+
 std::string trim_ws(std::string s) {
   while (!s.empty() && (s.back() == '\n' || s.back() == '\r' || s.back() == ' ')) s.pop_back();
   return s;
@@ -790,12 +838,13 @@ std::string build_tools_list_json() {
          "\"properties\":{\"bytecode_path\":{\"type\":\"string\"},\"bytecode_hex\":{\"type\":"
          "\"string\"}}}},"
 
-         "{\"name\":\"t81.run_subgraph\","
-         "\"description\":\"Statically verify and execute a narrowed TISC subgraph inside T81VM "
-         "under Axion policy enforcement, returning a canonical SHA3-512 execution receipt.\","
-         "\"inputSchema\":{\"type\":\"object\","
-         "\"properties\":{\"bytecode_path\":{\"type\":\"string\"},\"bytecode_hex\":{\"type\":"
-         "\"string\"},\"policy_path\":{\"type\":\"string\"}}}},"
+        "{\"name\":\"t81.run_subgraph\","
+        "\"description\":\"Statically verify and execute a narrowed TISC subgraph inside T81VM "
+        "under Axion policy enforcement, returning a canonical SHA3-512 execution receipt.\","
+        "\"inputSchema\":{\"type\":\"object\","
+        "\"properties\":{\"bytecode_path\":{\"type\":\"string\"},\"bytecode_hex\":{\"type\":"
+        "\"string\"},\"policy_path\":{\"type\":\"string\"},\"canonfs_root\":{\"type\":"
+        "\"string\"}}}},"
 
          "{\"name\":\"t81.diff_check\","
          "\"description\":\"Audit exact Hamming weight-flip distance between two Dual-Rail (P,N) "
@@ -880,6 +929,73 @@ bool decode_hex_bytes(std::string_view hex, std::vector<uint8_t>& out) {
   return true;
 }
 
+bool try_load_tisc_archive_bytes(const std::vector<uint8_t>& raw, t81::tisc::Program& out_prog) {
+  if (raw.size() < 88) return false;
+  uint64_t ic = 0;
+  std::memcpy(&ic, raw.data(), sizeof(uint64_t));
+  if (ic == 0 || ic > 10'000'000ULL) return false;
+  if (ic > (raw.size() - 8ULL) / 18ULL) return false;
+  if (8ULL + ic * 18ULL + 80ULL > raw.size()) return false;
+  std::error_code ec;
+  const fs::path tmp_dir = fs::temp_directory_path(ec);
+  if (ec) return false;
+  const std::string tag = sha3_512_hex(raw).substr(0, 16);
+  const fs::path tmp_in = tmp_dir / ("t81_mcp_in_" + tag + ".tisc");
+  const fs::path tmp_rt = tmp_dir / ("t81_mcp_rt_" + tag + ".tisc");
+  auto cleanup = [&]() {
+    std::error_code rm_ec;
+    fs::remove(tmp_in, rm_ec);
+    fs::remove(tmp_rt, rm_ec);
+  };
+  try {
+    {
+      std::ofstream os(tmp_in, std::ios::binary | std::ios::trunc);
+      if (!os) {
+        cleanup();
+        return false;
+      }
+      os.write(reinterpret_cast<const char*>(raw.data()), static_cast<std::streamsize>(raw.size()));
+      if (!os.good()) {
+        cleanup();
+        return false;
+      }
+    }
+    auto prog = t81::tisc::load_program(tmp_in.string());
+    t81::tisc::save_program(prog, tmp_rt.string());
+    std::ifstream rt(tmp_rt, std::ios::binary);
+    std::vector<uint8_t> rt_bytes((std::istreambuf_iterator<char>(rt)),
+                                  std::istreambuf_iterator<char>());
+    cleanup();
+    if (rt_bytes != raw) return false;
+    out_prog = std::move(prog);
+    return true;
+  } catch (...) {
+    cleanup();
+    return false;
+  }
+}
+
+bool decode_tisc_program_payload(const std::vector<uint8_t>& raw, t81::tisc::Program& out_prog,
+                                 std::string& err_code) {
+  if (raw.empty()) {
+    err_code = "REJECT_TRUNCATED_BYTECODE";
+    return false;
+  }
+  if (try_load_tisc_archive_bytes(raw, out_prog)) {
+    return true;
+  }
+  std::vector<std::byte> bvec(raw.size());
+  std::memcpy(bvec.data(), raw.data(), raw.size());
+  auto dec = t81::tisc::decode(bvec);
+  if (!dec.has_value()) {
+    err_code = dec.error() == t81::tisc::EncodingError::Truncated ? "REJECT_TRUNCATED_BYTECODE"
+                                                                  : "REJECT_INVALID_OPCODE";
+    return false;
+  }
+  out_prog = std::move(dec.value());
+  return true;
+}
+
 struct SubgraphVerifyResult {
   bool ok = false;
   std::string verdict;
@@ -889,7 +1005,7 @@ struct SubgraphVerifyResult {
 SubgraphVerifyResult verify_tisc_subgraph(const t81::tisc::Program& prog) {
   using t81::tisc::Opcode;
   if (prog.insns.empty()) return {false, "REJECT_EMPTY_PROGRAM", 0};
-  std::unordered_set<int32_t> loaded, shaped, verified;
+  std::unordered_set<int32_t> loaded, shaped, verified, computed;
   bool saw_halt = false;
   size_t matmuls = 0;
   size_t pure_compute_ops = 0;
@@ -899,27 +1015,94 @@ SubgraphVerifyResult verify_tisc_subgraph(const t81::tisc::Program& prog) {
       case Opcode::Nop:
         break;
       case Opcode::LoadImm:
+      case Opcode::Mov:
       case Opcode::Add:
       case Opcode::Sub:
       case Opcode::Mul:
+      case Opcode::Div:
+      case Opcode::Mod:
+      case Opcode::Inc:
+      case Opcode::Dec:
+      case Opcode::Cmp:
+      case Opcode::Less:
+      case Opcode::LessEqual:
+      case Opcode::Greater:
+      case Opcode::GreaterEqual:
+      case Opcode::Equal:
+      case Opcode::NotEqual:
+      case Opcode::I2F:
+      case Opcode::F2I:
+      case Opcode::FAdd:
+      case Opcode::FSub:
+      case Opcode::FMul:
+      case Opcode::FDiv:
+      case Opcode::TVecAdd:
+      case Opcode::TVecSub:
+      case Opcode::TVecMul:
+      case Opcode::TTranspose:
+      case Opcode::TRMSNorm:
+      case Opcode::TRoPE:
+      case Opcode::TSiLU:
+      case Opcode::TSoftmax:
+      case Opcode::TExp:
+      case Opcode::TSqrt:
+      case Opcode::TTenDot:
+      case Opcode::TATTN:
+      case Opcode::EMBED:
+      case Opcode::TWEMBED:
+      case Opcode::GATHER:
+      case Opcode::SCATTER:
+      case Opcode::TQUANT:
+      case Opcode::TACT:
+      case Opcode::TERNACCUM:
+      case Opcode::TGet:
+      case Opcode::TShape:
       case Opcode::TNew:
+        computed.insert(insn.a);
+        ++pure_compute_ops;
+        break;
+      case Opcode::TSet:
+      case Opcode::Print:
+        ++pure_compute_ops;
+        break;
+      case Opcode::Jump:
+      case Opcode::JumpIfZero:
+      case Opcode::JumpIfNotZero:
+        if (insn.a < 0 || static_cast<size_t>(insn.a) >= prog.insns.size()) {
+          return {false, "REJECT_JUMP_OUT_OF_BOUNDS", matmuls};
+        }
         ++pure_compute_ops;
         break;
       case Opcode::WeightsLoad:
+      case Opcode::TLoadHash:
+      case Opcode::WLOAD:
         loaded.insert(insn.a);
+        computed.insert(insn.a);
         break;
       case Opcode::ChkShape:
-        if (!loaded.contains(insn.a)) return {false, "REJECT_SHAPE_BEFORE_LOAD", matmuls};
-        shaped.insert(insn.a);
+        if (loaded.contains(insn.b)) {
+          shaped.insert(insn.b);
+          computed.insert(insn.a);
+        } else if (loaded.contains(insn.a)) {
+          shaped.insert(insn.a);
+        } else {
+          return {false, "REJECT_SHAPE_BEFORE_LOAD", matmuls};
+        }
         break;
       case Opcode::AxVerify:
         if (!loaded.contains(insn.b)) return {false, "REJECT_POLICY_BEFORE_LOAD", matmuls};
         verified.insert(insn.b);
+        computed.insert(insn.a);
         break;
       case Opcode::TMatMul:
-        if (!loaded.contains(insn.c)) return {false, "REJECT_UNLOADED_WEIGHT", matmuls};
-        if (!shaped.contains(insn.c)) return {false, "REJECT_UNCHECKED_SHAPE", matmuls};
-        if (!verified.contains(insn.c)) return {false, "REJECT_UNVERIFIED_POLICY", matmuls};
+      case Opcode::TWMATMUL:
+        if (loaded.contains(insn.c)) {
+          if (!shaped.contains(insn.c)) return {false, "REJECT_UNCHECKED_SHAPE", matmuls};
+          if (!verified.contains(insn.c)) return {false, "REJECT_UNVERIFIED_POLICY", matmuls};
+        } else if (!computed.contains(insn.c)) {
+          return {false, "REJECT_UNLOADED_WEIGHT", matmuls};
+        }
+        computed.insert(insn.a);
         ++matmuls;
         break;
       case Opcode::Halt:
@@ -1425,6 +1608,7 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
             std::string policy_err;
             std::string sbdr_sha;
             std::string vm_exec_receipt;
+            std::string vm_program_sha;
             uint64_t vm_skipped_blocks = 0;
             bool vm_repeat_verified = false;
             auto valid_plane = [](const std::string& p) {
@@ -1555,6 +1739,70 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                       policy_ok = false;
                       deny_code = "ERR_SBDR1T2D_READ";
                       policy_err = "could not read sbdr_path";
+                    } else if (sbytes.size() >= 24 &&
+                               std::memcmp(sbytes.data(), "SBDR1T2D", 8) == 0) {
+                      uint64_t K64 = 0, N64 = 0;
+                      std::memcpy(&K64, sbytes.data() + 8, sizeof(uint64_t));
+                      std::memcpy(&N64, sbytes.data() + 16, sizeof(uint64_t));
+                      if (K64 == 0 || N64 == 0 || K64 > 65536ULL || N64 > 65536ULL) {
+                        policy_ok = false;
+                        deny_code = "ERR_SBDR1T2D_INVALID";
+                        policy_err = "invalid SBDR1T2D dimensions";
+                      } else {
+                        const uint64_t W64 = (K64 + 63ULL) / 64ULL;
+                        const uint64_t total_words = N64 * W64;
+                        const uint64_t mask_words = (total_words + 63ULL) / 64ULL;
+                        const uint64_t header_bytes = 24ULL + mask_words * 8ULL;
+                        if (mask_words > (sbytes.size() / 8ULL) || sbytes.size() < header_bytes) {
+                          policy_ok = false;
+                          deny_code = "ERR_SBDR1T2D_INVALID";
+                          policy_err = "SBDR1T2D truncated or invalid block bitmap";
+                        } else {
+                          uint64_t active_blocks = 0;
+                          bool bitmap_overflow = false;
+                          for (uint64_t wi = 0; wi < mask_words; ++wi) {
+                            uint64_t mw = 0;
+                            std::memcpy(&mw, sbytes.data() + 24 + wi * 8ULL, sizeof(uint64_t));
+                            if (wi + 1 == mask_words && (total_words % 64ULL) != 0) {
+                              const uint64_t valid_mask = (1ULL << (total_words % 64ULL)) - 1ULL;
+                              if ((mw & ~valid_mask) != 0ULL) {
+                                bitmap_overflow = true;
+                                break;
+                              }
+                            }
+                            active_blocks += static_cast<uint64_t>(std::popcount(mw));
+                          }
+                          const uint64_t expected_size = header_bytes + active_blocks * 16ULL;
+                          bool rail_ok = true;
+                          if (!bitmap_overflow && active_blocks <= total_words &&
+                              sbytes.size() == expected_size) {
+                            for (uint64_t bi = 0; bi < active_blocks; ++bi) {
+                              uint64_t wp = 0, wn = 0;
+                              std::memcpy(&wp, sbytes.data() + header_bytes + bi * 16ULL, 8);
+                              std::memcpy(&wn, sbytes.data() + header_bytes + bi * 16ULL + 8, 8);
+                              if ((wp & wn) != 0ULL || (wp | wn) == 0ULL) {
+                                rail_ok = false;
+                                break;
+                              }
+                            }
+                          } else {
+                            rail_ok = false;
+                          }
+                          if (!rail_ok) {
+                            policy_ok = false;
+                            deny_code = "ERR_SBDR1T2D_INVALID";
+                            policy_err = "SBDR1T2D bitmap or payload mismatch";
+                          } else {
+                            sbdr_sha = sha3_512_hex(sbytes);
+                            vm_skipped_blocks += (total_words - active_blocks);
+                            if (!policy_admits_hash(pres.value(), sbdr_sha)) {
+                              policy_ok = false;
+                              deny_code = "ERR_SBDR1T2D_POLICY_DENIED";
+                              policy_err = "SBDR1T2D artifact SHA3-512 denied by policy";
+                            }
+                          }
+                        }
+                      }
                     } else if (sbytes.size() < 24 ||
                                std::memcmp(sbytes.data(), "SBDR1\0\0\0", 8) != 0) {
                       policy_ok = false;
@@ -1605,6 +1853,12 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                       }
                     }
                   }
+                  const auto required_progs = extract_required_prog_hashes(ptext);
+                  if (policy_ok && !required_progs.empty() && bc_hex_arg.empty()) {
+                    policy_ok = false;
+                    deny_code = "ERR_VM_PROGRAM_NOT_PINNED";
+                    policy_err = "policy requires pinned bytecode_hex (require-prog-sha3-512)";
+                  }
                   if (policy_ok && !bc_hex_arg.empty()) {
                     std::vector<uint8_t> raw_bc;
                     if (!decode_hex_bytes(bc_hex_arg, raw_bc) || raw_bc.empty()) {
@@ -1612,59 +1866,94 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                       deny_code = "ERR_VM_INVALID_BYTECODE";
                       policy_err = "invalid bytecode_hex in tx_commit";
                     } else {
-                      std::vector<std::byte> bvec(raw_bc.size());
-                      std::memcpy(bvec.data(), raw_bc.data(), raw_bc.size());
-                      auto dec = t81::tisc::decode(bvec);
-                      if (!dec.has_value()) {
+                      const std::string prog_sha = sha3_512_hex(raw_bc);
+                      if (!required_progs.empty() &&
+                          std::find(required_progs.begin(), required_progs.end(), prog_sha) ==
+                              required_progs.end()) {
                         policy_ok = false;
-                        deny_code = "ERR_VM_DECODE_FAILED";
-                        policy_err = "TISC v1.9.0 bytecode decode failed";
+                        deny_code = "ERR_VM_PROGRAM_NOT_PINNED";
+                        policy_err = "bytecode_hex SHA3-512 is not pinned by policy "
+                                     "(require-prog-sha3-512)";
                       } else {
-                        const auto vr = verify_tisc_subgraph(dec.value());
-                        if (!vr.ok) {
+                        t81::tisc::Program prog;
+                        std::string dec_err;
+                        if (!decode_tisc_program_payload(raw_bc, prog, dec_err)) {
                           policy_ok = false;
-                          deny_code = "ERR_VM_VERIFY_FAILED";
-                          policy_err = "TISC subgraph verification failed: " + vr.verdict;
+                          deny_code = "ERR_VM_DECODE_FAILED";
+                          policy_err = "TISC v1.9.0 bytecode decode failed";
                         } else {
-                          const std::string prog_sha = sha3_512_hex(raw_bc);
-                          std::string receipts[2];
-                          for (int run_i = 0; run_i < 2 && policy_ok; ++run_i) {
-                            t81::vm::internal::reset_dualrail_telemetry();
-                            auto vm = t81::vm::make_interpreter_vm(
-                                std::make_unique<t81::axion::AIHookEngine>(
-                                    std::make_unique<t81::axion::PolicyEngine>(pres.value())));
-                            vm->load_program(dec.value());
-                            const auto run_res = vm->run_to_halt();
-                            const auto dr_tel = t81::vm::internal::dualrail_telemetry();
-                            if (!run_res.has_value()) {
-                              policy_ok = false;
-                              deny_code = "ERR_VM_TRAP";
-                              policy_err = std::string("T81VM trapped during tx_commit: ") +
-                                           trap_name_str(run_res.error());
-                            } else if (dr_tel.fallback_count != 0) {
-                              policy_ok = false;
-                              deny_code = "ERR_VM_DUALRAIL_FALLBACK";
-                              policy_err = "T81VM dualrail_fallback_count != 0 during tx_commit";
-                            } else {
-                              if (run_i == 0) {
-                                vm_skipped_blocks += dr_tel.sparse128_blocks_skipped;
-                              }
-                              const std::string rec_in =
-                                  prog_sha + "|HALT|0|" +
-                                  std::to_string(vm->state().axion_log.size()) + "|" +
-                                  std::to_string(dr_tel.fastpath_hits) + "|" +
-                                  std::to_string(dr_tel.fallback_count);
-                              receipts[run_i] =
-                                  sha3_512_hex(std::vector<uint8_t>(rec_in.begin(), rec_in.end()));
-                            }
-                          }
-                          if (policy_ok && receipts[0] != receipts[1]) {
+                          const auto vr = verify_tisc_subgraph(prog);
+                          if (!vr.ok) {
                             policy_ok = false;
-                            deny_code = "ERR_VM_REPEAT_MISMATCH";
-                            policy_err = "T81VM repeat_sha3_identical failed during tx_commit";
-                          } else if (policy_ok) {
-                            vm_exec_receipt = receipts[0];
-                            vm_repeat_verified = true;
+                            deny_code = "ERR_VM_VERIFY_FAILED";
+                            policy_err = "TISC subgraph verification failed: " + vr.verdict;
+                          } else {
+                            if (!sbdr_sha.empty() && prog.symbol_pool.empty()) {
+                              prog.symbol_pool.push_back(sbdr_sha);
+                            }
+                            auto vm_policy = pres.value();
+                            std::erase_if(vm_policy.axion_event_requirements, [](const auto& req) {
+                              return req.reason.starts_with("require-prog-sha3-512:");
+                            });
+                            std::optional<fs::path> vm_canon_root;
+                            {
+                              std::error_code ec;
+                              if (!canonfs_root_arg.empty()) {
+                                fs::path cr;
+                                if (jail.resolve(canonfs_root_arg, cr)) {
+                                  vm_canon_root = cr;
+                                }
+                              } else if (const char* env_c = std::getenv("T81_CANONFS_ROOT");
+                                         env_c != nullptr && *env_c != '\0') {
+                                vm_canon_root = fs::path(env_c);
+                              } else if (!jail.roots.empty() &&
+                                         fs::is_directory(jail.roots.front() / ".t81_canonfs", ec)) {
+                                vm_canon_root = jail.roots.front() / ".t81_canonfs";
+                              }
+                            }
+                            std::string receipts[2];
+                            for (int run_i = 0; run_i < 2 && policy_ok; ++run_i) {
+                              t81::vm::internal::reset_dualrail_telemetry();
+                              auto vm = t81::vm::make_interpreter_vm(
+                                  std::make_unique<t81::axion::AIHookEngine>(
+                                      std::make_unique<t81::axion::PolicyEngine>(vm_policy)));
+                              if (vm_canon_root.has_value()) {
+                                vm->set_canonfs_root(*vm_canon_root);
+                              }
+                              vm->load_program(prog);
+                              const auto run_res = vm->run_to_halt();
+                              const auto dr_tel = t81::vm::internal::dualrail_telemetry();
+                              if (!run_res.has_value()) {
+                                policy_ok = false;
+                                deny_code = "ERR_VM_TRAP";
+                                policy_err = std::string("T81VM trapped during tx_commit: ") +
+                                             trap_name_str(run_res.error());
+                              } else if (dr_tel.fallback_count != 0) {
+                                policy_ok = false;
+                                deny_code = "ERR_VM_DUALRAIL_FALLBACK";
+                                policy_err = "T81VM dualrail_fallback_count != 0 during tx_commit";
+                              } else {
+                                if (run_i == 0) {
+                                  vm_skipped_blocks += dr_tel.sparse128_blocks_skipped;
+                                }
+                                const std::string rec_in =
+                                    prog_sha + "|HALT|0|" +
+                                    std::to_string(vm->state().axion_log.size()) + "|" +
+                                    std::to_string(dr_tel.fastpath_hits) + "|" +
+                                    std::to_string(dr_tel.fallback_count);
+                                receipts[run_i] = sha3_512_hex(
+                                    std::vector<uint8_t>(rec_in.begin(), rec_in.end()));
+                              }
+                            }
+                            if (policy_ok && receipts[0] != receipts[1]) {
+                              policy_ok = false;
+                              deny_code = "ERR_VM_REPEAT_MISMATCH";
+                              policy_err = "T81VM repeat_sha3_identical failed during tx_commit";
+                            } else if (policy_ok) {
+                              vm_exec_receipt = receipts[0];
+                              vm_program_sha = prog_sha;
+                              vm_repeat_verified = true;
+                            }
                           }
                         }
                       }
@@ -1798,6 +2087,9 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                 if (!vm_exec_receipt.empty()) {
                   structured += ",\"vm_execution_receipt\":\"" + vm_exec_receipt + "\"";
                 }
+                if (!vm_program_sha.empty()) {
+                  structured += ",\"program_sha3_512\":\"" + vm_program_sha + "\"";
+                }
                 structured += "}";
               }
             }
@@ -1817,22 +2109,18 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
           structured = "{\"ok\":false,\"verdict\":\"REJECT_INVALID_INPUT\","
                        "\"hint\":\"provide valid bytecode_hex or readable bytecode_path\"}";
         } else {
-          std::vector<std::byte> bvec(raw.size());
-          std::memcpy(bvec.data(), raw.data(), raw.size());
-          auto dec = t81::tisc::decode(bvec);
-          if (!dec.has_value()) {
-            const std::string err_code = dec.error() == t81::tisc::EncodingError::Truncated
-                                             ? "REJECT_TRUNCATED_BYTECODE"
-                                             : "REJECT_INVALID_OPCODE";
+          t81::tisc::Program dec_prog;
+          std::string err_code;
+          if (!decode_tisc_program_payload(raw, dec_prog, err_code)) {
             structured = "{\"ok\":false,\"verdict\":\"" + err_code + "\"}";
           } else {
-            const auto vr = verify_tisc_subgraph(dec.value());
+            const auto vr = verify_tisc_subgraph(dec_prog);
             const std::string prog_sha = sha3_512_hex(raw);
             const std::string rec_backend =
                 vr.matmul_count >= 4 ? "gpu_dualrail_fused" : "cpu_dualrail_neon";
             structured = "{\"ok\":" + std::string(vr.ok ? "true" : "false") + ",\"verdict\":\"" +
                          vr.verdict +
-                         "\",\"instruction_count\":" + std::to_string(dec.value().insns.size()) +
+                         "\",\"instruction_count\":" + std::to_string(dec_prog.insns.size()) +
                          ",\"matmul_count\":" + std::to_string(vr.matmul_count) +
                          ",\"bytecode_bytes\":" + std::to_string(raw.size()) +
                          ",\"program_sha3_512\":\"" + prog_sha + "\",\"recommended_backend\":\"" +
@@ -1843,6 +2131,7 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
         const std::string bc_path = arg_str(args, "bytecode_path");
         const std::string bc_hex = arg_str(args, "bytecode_hex");
         const std::string ppath = arg_str(args, "policy_path");
+        const std::string croot_arg = arg_str(args, "canonfs_root");
         std::vector<uint8_t> raw;
         bool loaded_ok = false;
         if (!bc_hex.empty()) {
@@ -1854,16 +2143,12 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
           structured = "{\"ok\":false,\"verdict\":\"REJECT_INVALID_INPUT\","
                        "\"hint\":\"provide valid bytecode_hex or readable bytecode_path\"}";
         } else {
-          std::vector<std::byte> bvec(raw.size());
-          std::memcpy(bvec.data(), raw.data(), raw.size());
-          auto dec = t81::tisc::decode(bvec);
-          if (!dec.has_value()) {
-            const std::string err_code = dec.error() == t81::tisc::EncodingError::Truncated
-                                             ? "REJECT_TRUNCATED_BYTECODE"
-                                             : "REJECT_INVALID_OPCODE";
+          t81::tisc::Program dec_prog;
+          std::string err_code;
+          if (!decode_tisc_program_payload(raw, dec_prog, err_code)) {
             structured = "{\"ok\":false,\"verdict\":\"" + err_code + "\"}";
           } else {
-            const auto vr = verify_tisc_subgraph(dec.value());
+            const auto vr = verify_tisc_subgraph(dec_prog);
             const std::string prog_sha = sha3_512_hex(raw);
             if (!vr.ok) {
               structured = "{\"ok\":false,\"verdict\":\"" + vr.verdict +
@@ -1888,6 +2173,24 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                   }
                 }
               }
+              std::optional<fs::path> resolved_croot;
+              if (pol_ok && !croot_arg.empty()) {
+                fs::path cr;
+                if (!jail.resolve(croot_arg, cr)) {
+                  pol_ok = false;
+                } else {
+                  resolved_croot = cr;
+                }
+              } else if (pol_ok) {
+                std::error_code ec;
+                if (const char* env_c = std::getenv("T81_CANONFS_ROOT");
+                    env_c != nullptr && *env_c != '\0') {
+                  resolved_croot = fs::path(env_c);
+                } else if (!jail.roots.empty() &&
+                           fs::is_directory(jail.roots.front() / ".t81_canonfs", ec)) {
+                  resolved_croot = jail.roots.front() / ".t81_canonfs";
+                }
+              }
               if (!pol_ok) {
                 structured = "{\"ok\":false,\"verdict\":\"REJECT_INVALID_POLICY\","
                              "\"executed\":false,\"program_sha3_512\":\"" +
@@ -1896,7 +2199,10 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                 t81::vm::internal::reset_dualrail_telemetry();
                 auto vm = t81::vm::make_interpreter_vm(std::make_unique<t81::axion::AIHookEngine>(
                     std::make_unique<t81::axion::PolicyEngine>(pol)));
-                vm->load_program(dec.value());
+                if (resolved_croot.has_value()) {
+                  vm->set_canonfs_root(*resolved_croot);
+                }
+                vm->load_program(dec_prog);
                 const auto run_res = vm->run_to_halt();
                 const auto dr_tel = t81::vm::internal::dualrail_telemetry();
                 const bool halted = run_res.has_value();
@@ -1904,6 +2210,15 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                 const std::string trap_name = halted ? "" : trap_name_str(run_res.error());
                 const uint64_t fault_pc =
                     vm->state().contexts.empty() ? 0ULL : vm->state().contexts[0].pc;
+                const int64_t reg2_val =
+                    vm->state().contexts.empty() ? 0LL : vm->state().contexts[0].registers[2];
+                const auto& printed_vec = vm->state().printed_output;
+                std::string printed_json = "[";
+                for (size_t pi = 0; pi < printed_vec.size(); ++pi) {
+                  if (pi > 0) printed_json += ",";
+                  printed_json += "\"" + json_escape_mcp(printed_vec[pi]) + "\"";
+                }
+                printed_json += "]";
                 const size_t ax_events = vm->state().axion_log.size();
                 const std::string last_ax_reason =
                     ax_events == 0 ? "" : vm->state().axion_log.back().verdict.reason;
@@ -1942,6 +2257,8 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                       "\",\"executed\":true,\"halted\":" + (halted ? "true" : "false") +
                       ",\"trap_code\":" + std::to_string(trap_code) + ",\"trap_name\":\"" +
                       trap_name + "\",\"fault_pc\":" + std::to_string(fault_pc) +
+                      ",\"register_2\":" + std::to_string(reg2_val) +
+                      ",\"printed_output\":" + printed_json +
                       ",\"last_axion_reason\":\"" + json_escape_mcp(last_ax_reason) +
                       "\",\"dualrail_fastpath_hits\":" + std::to_string(dr_tel.fastpath_hits) +
                       ",\"dualrail_dense_hits\":" + std::to_string(dr_tel.dense_hits) +
@@ -1949,7 +2266,7 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                       ",\"dualrail_sparse128_blocks_skipped\":" +
                       std::to_string(dr_tel.sparse128_blocks_skipped) +
                       ",\"dualrail_fallback_count\":" + std::to_string(dr_tel.fallback_count) +
-                      ",\"instruction_count\":" + std::to_string(dec.value().insns.size()) +
+                      ",\"instruction_count\":" + std::to_string(dec_prog.insns.size()) +
                       ",\"matmul_count\":" + std::to_string(vr.matmul_count) +
                       ",\"axion_events\":" + std::to_string(ax_events) +
                       ",\"program_sha3_512\":\"" + prog_sha + "\",\"policy_sha3_512\":\"" +

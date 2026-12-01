@@ -1,7 +1,7 @@
 # Cross-Cutting: Capability Boundaries (DCP vs Non-DCP)
 
 Status: Active  
-Last Verified (UTC): 2026-02-26
+Last Verified (UTC): 2026-11-30
 
 > **Architecture File Style Guide**
 > - Terminology mapping: "DCP boundary" -> `docs/product/DETERMINISTIC_CORE_PROFILE.md`; "determinism status" -> `docs/governance/DETERMINISM_SURFACE_REGISTRY.md`; "CanonFS capability bits" -> `include/t81/canonfs/canon_types.hpp`.
@@ -17,9 +17,9 @@ Summarize product/governance capability boundaries so architectural claims stay 
 
 | Surface | Boundary class | Claim level |
 | :--- | :--- | :--- |
-| Core types + ISA + VM interpreter | DCP-included | Verified/Freeze-governed deterministic claims |
-| Canonical serialization and CI determinism gates | DCP-included | Verified/bounded by registry status |
-| Trace-JIT, experimental tiers, hanoi, distributed | Non-DCP default | Experimental/reserved; no production deterministic guarantee |
+| Core types + ISA + VM interpreter (`canonical_fixed_authoritative()`) | DCP-included | Verified/Freeze-governed deterministic claims |
+| Canonical serialization, `CanonFS` hash checks, and CI determinism gates | DCP-included | Verified/bounded by registry status |
+| Trace-JIT (`vm/jit/`), non-canonical host-float transformer fast paths (unmerged branch), experimental tiers, hanoi, distributed | Non-DCP default | Experimental/reserved; no production deterministic guarantee |
 | Broader runtime/perf/network timing | Out of determinism scope | Explicitly non-guaranteed |
 
 ## Capability Graph

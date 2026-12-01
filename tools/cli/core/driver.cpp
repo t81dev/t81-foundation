@@ -1428,6 +1428,23 @@ int run_tisc(const fs::path& path, const std::optional<fs::path>& policy_path, b
   }
 
   auto vm = t81::vm::make_interpreter_vm();
+  {
+    const fs::path canon_root = discover_canonfs_root_for_weights();
+    std::error_code ec;
+    const char* env_root = std::getenv("T81_CANONFS_ROOT");
+    const bool has_explicit_env = (env_root != nullptr && *env_root != '\0');
+    const bool program_uses_canonfs = std::any_of(
+        program.insns.begin(), program.insns.end(), [](const t81::tisc::Insn& insn) {
+          using Op = t81::tisc::Opcode;
+          return insn.opcode == Op::TLoadHash || insn.opcode == Op::WLOAD ||
+                 insn.opcode == Op::WeightsLoad || insn.opcode == Op::AxRead ||
+                 insn.opcode == Op::AxSet;
+        });
+    if (has_explicit_env || (program_uses_canonfs && fs::is_directory(canon_root, ec))) {
+      vm->set_canonfs_driver(
+          std::shared_ptr<t81::canonfs::Driver>(t81::canonfs::make_persistent_driver(canon_root)));
+    }
+  }
   vm->load_program(program);
   if (policy_path && !vm->state().policy.has_value()) {
     error("Could not apply requested policy: " + policy_path->string());

@@ -1,7 +1,7 @@
 # Experimental Tiers and Hanoi Concepts Layer
 
 Status: Active  
-Last Verified (UTC): 2026-02-26  
+Last Verified (UTC): 2026-11-30  
 Maturity: `Experimental` / `Stubbed`
 
 > **Architecture File Style Guide**
@@ -37,7 +37,7 @@ Diagram source: [`../diagrams/experimental-tiers-structure.mmd`](../diagrams/exp
 ## Key Invariants / Guarantees
 
 1. These surfaces are not part of DCP by default.
-2. Core/frozen semantics must remain unaffected by experimental-tier evolution.
+2. Core/frozen semantics must remain unaffected by experimental-tier evolution (on the unmerged `cursor/self-hosting-ternary-ai` branch, `Tier5 -> Tier6` runtime promotion in `vm/vm_support.cpp` raises only the VM-internal tensor shape ceiling to `72,171` without modifying `include/t81/experimental/cog/tier.hpp` or frozen `include/` headers).
 3. Promotions/enforcement interactions occur through explicit VM/Axion integration points.
 4. Historical Hanoi spec/docs are archived/non-normative for current core behavior.
 
@@ -60,6 +60,7 @@ Diagram source: [`../diagrams/experimental-tiers-structure.mmd`](../diagrams/exp
 - [`experimental/hanoi/README.md`](../../../experimental/hanoi/README.md)
 - [`include/t81/experimental/cog/tier.hpp`](../../../include/t81/experimental/cog/tier.hpp)
 - [`vm/vm.cpp`](../../../vm/vm.cpp)
+- [`vm/vm_support.cpp`](../../../vm/vm_support.cpp)
 - [`spec/cognitive-tiers.md`](../../../spec/cognitive-tiers.md)
 - [`spec/supplemental/hanoi-kernel-spec.md`](../../../spec/supplemental/hanoi-kernel-spec.md)
 - [`docs/product/DETERMINISTIC_CORE_PROFILE.md`](../../product/DETERMINISTIC_CORE_PROFILE.md)

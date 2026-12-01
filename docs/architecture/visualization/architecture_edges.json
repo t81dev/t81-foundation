@@ -71,9 +71,9 @@
       "direction": "source_to_dest",
       "verification_status": "VERIFIED_IMPLEMENTED",
       "evidence": {
-        "source_file": "tools/cli/core/main.cpp",
-        "line": 4471,
-        "notes": "CLI driver delegates 'weights' subcommands to the weights module.",
+        "source_file": "tools/cli/core/cmd_weights_model.cpp",
+        "line": 1524,
+        "notes": "CLI driver delegates 'weights' subcommands to run_weights() in cmd_weights_model.cpp.",
         "reference_type": "FUNCTION_DEFINITION"
       },
       "derivation_method": "MANUALLY_CURATED"
@@ -177,8 +177,8 @@
       "verification_status": "VERIFIED_IMPLEMENTED",
       "evidence": {
         "source_file": "tools/cli/core/main.cpp",
-        "line": 10799,
-        "notes": "CLI 'compile' command invokes frontend Lexer, Parser, and IRGenerator pipeline.",
+        "line": 3508,
+        "notes": "CLI 'compile' command invokes t81::cli::compile() driving frontend Lexer, Parser, and IRGenerator.",
         "reference_type": "CALL_SITE"
       },
       "derivation_method": "STATICALLY_EXTRACTED"
@@ -192,8 +192,8 @@
       "verification_status": "VERIFIED_IMPLEMENTED",
       "evidence": {
         "source_file": "tools/cli/core/main.cpp",
-        "line": 10826,
-        "notes": "CLI 'run' command instantiates VirtualMachine and calls run_to_halt().",
+        "line": 3552,
+        "notes": "CLI 'run' command invokes t81::cli::run_tisc() instantiating VirtualMachine and run_to_halt().",
         "reference_type": "CALL_SITE"
       },
       "derivation_method": "STATICALLY_EXTRACTED"
@@ -207,8 +207,8 @@
       "verification_status": "VERIFIED_IMPLEMENTED",
       "evidence": {
         "source_file": "vm/vm.cpp",
-        "line": 1612,
-        "notes": "Interpreter switch executes 244 opcodes defined in TISC specification.",
+        "line": 1461,
+        "notes": "Interpreter switch executes TISC opcodes across vm/vm.cpp and vm/internal/*.inc dispatch arms.",
         "reference_type": "DISPATCH_SITE"
       },
       "derivation_method": "STATICALLY_EXTRACTED"
@@ -222,7 +222,7 @@
       "verification_status": "VERIFIED_IMPLEMENTED",
       "evidence": {
         "source_file": "vm/vm.cpp",
-        "line": 7364,
+        "line": 2797,
         "notes": "eval_axion_call() routes syscall context to PolicyEngine::evaluate().",
         "reference_type": "CALL_SITE"
       },
@@ -281,8 +281,8 @@
       "direction": "source_to_dest",
       "verification_status": "VERIFIED_IMPLEMENTED",
       "evidence": {
-        "source_file": "tools/cli/core/main.cpp",
-        "line": 4384,
+        "source_file": "tools/cli/core/cmd_weights_model.cpp",
+        "line": 1437,
         "notes": "weights export invokes t81::weights::load_t81w() to unpack NativeTensor.",
         "reference_type": "CALL_SITE"
       },
