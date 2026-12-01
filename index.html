@@ -982,6 +982,7 @@
     <nav class="tabs-nav-bar" role="tablist" aria-label="Portal sections">
       <button class="tab-btn active" role="tab" aria-selected="true" data-tab="overview">Overview &amp; Layer Map</button>
       <button class="tab-btn" role="tab" aria-selected="false" data-tab="subsystems">Subsystem Explorer</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="dashboard">Architecture Dashboard</button>
       <button class="tab-btn" role="tab" aria-selected="false" data-tab="lab">Interactive Lab</button>
       <button class="tab-btn" role="tab" aria-selected="false" data-tab="research">Research Commons &amp; Evidence</button>
       <button class="tab-btn" role="tab" aria-selected="false" data-tab="specs">Specs &amp; Math</button>
@@ -1100,6 +1101,31 @@
         </div>
 
         <div class="cards-grid" id="subsystems-grid"></div>
+      </section>
+
+      <!-- ==================== TAB: ARCHITECTURE DASHBOARD ==================== -->
+      <section id="tab-dashboard" class="tab-content" role="tabpanel">
+        <div class="section-header">
+          <div>
+            <h2>Architecture &amp; Research Status Dashboard</h2>
+            <p>The T81-ARCH-VIZ-003 dashboard from <code>docs/architecture/visualization/</code>, embedded here with its 3D and accessible 2D views.</p>
+          </div>
+          <a class="btn-secondary" href="docs/architecture/visualization/index.html" target="_blank" rel="noopener">Open full screen ↗</a>
+        </div>
+
+        <div class="scope-notice" style="margin-bottom: 16px;">
+          <span><strong>Point-in-time snapshot, not live state.</strong> The architecture datasets are pinned to baseline <code>4f96cb2435</code> (ARCH-VIZ-002). The PR and research-program snapshots are dated 2026-11-10. Check the dashboard's Dataset Provenance view for each file's baseline.</span>
+        </div>
+
+        <div class="fact-card" style="padding: 0; overflow: hidden;">
+          <iframe src="docs/architecture/visualization/index.html" title="T81 Architecture and Research Status Dashboard" loading="lazy" style="width: 100%; height: 880px; border: 0; display: block; background: #040711;"></iframe>
+        </div>
+
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 12px;">
+          Reference:
+          <a href="https://github.com/t81dev/t81-foundation/blob/main/docs/architecture/visualization/ARCHITECTURE_VISUALIZATION_REPORT.md" target="_blank" rel="noopener">Visualization Report ↗</a> ·
+          <a href="https://github.com/t81dev/t81-foundation/blob/main/docs/architecture/visualization/DASHBOARD_GUIDE.md" target="_blank" rel="noopener">Dashboard Guide ↗</a>
+        </p>
       </section>
 
       <!-- ==================== TAB 3: INTERACTIVE LAB ==================== -->
@@ -2024,7 +2050,7 @@ Block Sparsity: ${sparsity}% zeros across ${padded.length} padded trits`;
       });
 
       const hash = (window.location.hash || '').replace('#', '');
-      if (['overview', 'subsystems', 'lab', 'research', 'specs', 'quickstart'].includes(hash)) {
+      if (['overview', 'subsystems', 'dashboard', 'lab', 'research', 'specs', 'quickstart'].includes(hash)) {
         switchTab(hash);
       }
     });
