@@ -102,13 +102,25 @@ Full register: `ACTIVE_RISKS.md`
 
 Full backlog: `HARDENING_BACKLOG.md`
 
-Recent commit audit: `d1. **Now** — Merge PR `#927` once required checks are green (maintainer action; auto-merge is off)
+Recent commit audit: `docs/records/audits/RECENT_COMMIT_AUDIT_2026-03-05.md`
+
+---
+
+## Experimental and Governed Non-DCP (Do Not Overclaim)
+
+Cognitive Tiers · Hanoi VM · Distributed · Trace-JIT · llama.cpp adapter · std.io/sys/async/agent · broad Axion OS runtime claims beyond the current verified registry boundary
+
+Full boundary: `EXTENSION_PROFILE.md`
+
+---
+
+## Next Decision Points
+
+1. **Now** — Merge PR `#927` once required checks are green (maintainer action; auto-merge is off)
 2. **After merge** — Maintainer approval to push the annotated `v2.3.1` tag, which triggers `python-wheels.yml` and PyPI publication. PyPI still serves `t81==2.3.0` until then.
 3. **Now** — Keep `main` boring on the current workflow set, with particular attention to Windows, ARM64, and required-context stability
 4. **Next** — Re-verify the past-due April items (CI-04, RFC-00D1-H2) against current CI before reusing their targets
-5. **Next after RFC-00D1 follow-through** — Narrow RFC-00D0 into a resolver/descriptor prototype before any broader TCP/IP implementation worktatus` so the control pages match the current CI and RFC posture
-3. **2026-04-12** — Review any remaining RFC-00D1 negative-path or contract ambiguities without widening source kinds, target kinds, or interchange formats
-4. **Next after RFC-00D1 follow-through** — Narrow RFC-00D0 into a resolver/descriptor prototype before any broader TCP/IP implementation work
+5. **Next after RFC-00D1 follow-through** — Narrow RFC-00D0 into a resolver/descriptor prototype before any broader TCP/IP implementation work
 
 ---
 
