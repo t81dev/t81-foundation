@@ -1327,18 +1327,22 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
   std::shared_ptr<t81::canonfs::Driver> receipt_canonfs;
   auto ensure_receipt_canonfs =
       [&](const fs::path& explicit_root) -> std::shared_ptr<t81::canonfs::Driver> {
-    if (!explicit_root.empty()) {
-      auto d = std::shared_ptr<t81::canonfs::Driver>(
-          t81::canonfs::make_persistent_driver(explicit_root));
-      if (d) return d;
+    try {
+      if (!explicit_root.empty()) {
+        auto d = std::shared_ptr<t81::canonfs::Driver>(
+            t81::canonfs::make_persistent_driver(explicit_root));
+        if (d) return d;
+        return nullptr;
+      }
+      if (!receipt_canonfs) {
+        const fs::path ledger_dir = jail.roots.front() / ".t81_receipt_ledger";
+        receipt_canonfs =
+            std::shared_ptr<t81::canonfs::Driver>(t81::canonfs::make_persistent_driver(ledger_dir));
+      }
+      return receipt_canonfs;
+    } catch (const std::exception&) {
       return nullptr;
     }
-    if (!receipt_canonfs) {
-      const fs::path ledger_dir = jail.roots.front() / ".t81_receipt_ledger";
-      receipt_canonfs =
-          std::shared_ptr<t81::canonfs::Driver>(t81::canonfs::make_persistent_driver(ledger_dir));
-    }
-    return receipt_canonfs;
   };
   auto persist_and_sign_receipt =
       [&](const fs::path& explicit_canonfs_root, const std::string& meaning_json,
@@ -1387,24 +1391,28 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
   };
   auto persist_raw_ledger_object = [&](const fs::path& explicit_canonfs_root, const uint8_t* data,
                                        size_t size, std::string& out_ref_hex) -> bool {
-    auto drv = ensure_receipt_canonfs(explicit_canonfs_root);
-    if (!drv) return false;
-    std::vector<std::byte> raw_bytes(size);
-    if (size > 0 && data != nullptr) {
-      std::memcpy(raw_bytes.data(), data, size);
-    }
-    auto wres = drv->write_object(t81::canonfs::ObjectType::RawBlock, raw_bytes);
-    if (!wres.has_value()) return false;
-    auto rres = drv->read_object_bytes(wres.value());
-    if (!rres.has_value() || rres.value().size() != raw_bytes.size() ||
-        (size > 0 && std::memcmp(rres.value().data(), raw_bytes.data(), raw_bytes.size()) != 0)) {
+    try {
+      auto drv = ensure_receipt_canonfs(explicit_canonfs_root);
+      if (!drv) return false;
+      std::vector<std::byte> raw_bytes(size);
+      if (size > 0 && data != nullptr) {
+        std::memcpy(raw_bytes.data(), data, size);
+      }
+      auto wres = drv->write_object(t81::canonfs::ObjectType::RawBlock, raw_bytes);
+      if (!wres.has_value()) return false;
+      auto rres = drv->read_object_bytes(wres.value());
+      if (!rres.has_value() || rres.value().size() != raw_bytes.size() ||
+          (size > 0 && std::memcmp(rres.value().data(), raw_bytes.data(), raw_bytes.size()) != 0)) {
+        return false;
+      }
+      std::ostringstream oss;
+      oss << std::hex << std::setfill('0');
+      for (uint8_t b : wres.value().hash.h.bytes) oss << std::setw(2) << static_cast<unsigned>(b);
+      out_ref_hex = oss.str();
+      return true;
+    } catch (const std::exception&) {
       return false;
     }
-    std::ostringstream oss;
-    oss << std::hex << std::setfill('0');
-    for (uint8_t b : wres.value().hash.h.bytes) oss << std::setw(2) << static_cast<unsigned>(b);
-    out_ref_hex = oss.str();
-    return true;
   };
 
   std::string line;
@@ -1543,33 +1551,37 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
             const bool path_deferred = (path_cap.verdict == PathCapVerdict::Defer);
             const bool path_allowed = (path_cap.verdict == PathCapVerdict::Allow);
             const bool hash_allowed = policy_admits_hash(res.value(), asha);
+            const bool path_or_hash_admitted = path_allowed || hash_allowed;
             const bool admitted = (adv_trit == 1) && manifest_ok && !path_denied &&
-                                  !path_deferred && (path_allowed || hash_allowed);
+                                  !path_deferred && path_or_hash_admitted;
             const bool blocked = (!admitted && eff == "fail-closed") || (adv_trit <= 0) ||
                                  !manifest_ok || path_denied || path_deferred;
-            const std::string decision = (adv_trit == -1)  ? "DENY"
+            const std::string decision = (adv_trit == -1) ? "DENY"
+                                         : !manifest_ok   ? "DENY"
+                                         : path_denied    ? "DENY"
+                                         : (!path_deferred && !path_or_hash_admitted)
+                                             ? (eff == "warn" ? "WARN" : "DENY")
                                          : (adv_trit == 0) ? "DEFER"
-                                         : !manifest_ok    ? "DENY"
-                                         : path_denied     ? "DENY"
                                          : path_deferred   ? "DEFER"
-                                         : admitted        ? "ALLOW"
-                                                           : (eff == "warn" ? "WARN" : "DENY");
+                                                           : "ALLOW";
             const std::string code =
-                (adv_trit == -1)  ? "ERR_KEV_ADVISORY_BLOCKED"
+                (adv_trit == -1) ? "ERR_KEV_ADVISORY_BLOCKED"
+                : !manifest_ok   ? "ERR_MANIFEST_DIGEST_MISMATCH"
+                : path_denied    ? "ERR_POLICY_PATH_DENIED"
+                : (!path_deferred && !path_or_hash_admitted)
+                    ? ((path_cap.has_allow_rules && policy_allowed_hash_count(res.value()) == 0)
+                           ? "ERR_POLICY_PATH_DENIED"
+                           : "ERR_POLICY_HASH_DENIED")
                 : (adv_trit == 0) ? "DEFER_ADVISORY_REVIEW"
-                : !manifest_ok    ? "ERR_MANIFEST_DIGEST_MISMATCH"
-                : path_denied     ? "ERR_POLICY_PATH_DENIED"
                 : path_deferred   ? "DEFER_POLICY_PATH_REVIEW"
-                : admitted        ? "OK"
-                : (path_cap.has_allow_rules && policy_allowed_hash_count(res.value()) == 0)
-                    ? "ERR_POLICY_PATH_DENIED"
-                    : "ERR_POLICY_HASH_DENIED";
-            const int gate_trit = (adv_trit <= 0) ? adv_trit
-                                  : !manifest_ok  ? -1
-                                  : path_denied   ? -1
-                                  : path_deferred ? 0
-                                  : admitted      ? 1
-                                                  : -1;
+                                  : "OK";
+            const int gate_trit = (adv_trit == -1)                             ? -1
+                                  : !manifest_ok                               ? -1
+                                  : path_denied                                ? -1
+                                  : (!path_deferred && !path_or_hash_admitted) ? -1
+                                  : (adv_trit == 0)                            ? 0
+                                  : path_deferred                              ? 0
+                                                                               : 1;
             structured =
                 std::string("{\"ok\":") + (blocked ? "false" : "true") +
                 ",\"trit\":" + std::to_string(gate_trit) + ",\"code\":\"" + code +
@@ -2126,15 +2138,11 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                 } else {
                   parsed_policy_sha =
                       t81::provider::ProviderGovernor::compute_policy_sha3_512(pres.value());
-                  if (evaluate_advisory_trit(ptext, advisory_id) == -1) {
+                  const int adv_trit = evaluate_advisory_trit(ptext, advisory_id);
+                  if (adv_trit == -1) {
                     policy_ok = false;
                     deny_code = "ERR_KEV_ADVISORY_BLOCKED";
                     policy_err = "blocked by KEV/advisory policy clause: " + advisory_id;
-                  } else if (evaluate_advisory_trit(ptext, advisory_id) == 0) {
-                    policy_ok = false;
-                    is_deferred = true;
-                    deny_code = "DEFER_ADVISORY_REVIEW";
-                    policy_err = "deferred by advisory review policy clause: " + advisory_id;
                   } else if (!expected_manifest.empty() && expected_manifest != after_sha) {
                     policy_ok = false;
                     deny_code = "ERR_MANIFEST_DIGEST_MISMATCH";
@@ -2202,6 +2210,11 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                       policy_err = first_deny_err;
                       matched_path_rule = first_deny_rule;
                       matched_rel_path = first_deny_rel;
+                    } else if (adv_trit == 0) {
+                      policy_ok = false;
+                      is_deferred = true;
+                      deny_code = "DEFER_ADVISORY_REVIEW";
+                      policy_err = "deferred by advisory review policy clause: " + advisory_id;
                     } else if (any_defer) {
                       policy_ok = false;
                       is_deferred = true;
@@ -2466,11 +2479,12 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
             }
 
             if (!policy_ok) {
-              const int verdict_trit = is_deferred ? 0 : -1;
-              const std::string verdict_str = is_deferred ? "Defer" : "Deny";
+              int verdict_trit = is_deferred ? 0 : -1;
+              std::string verdict_str = is_deferred ? "Defer" : "Deny";
               // On trit=0 (Defer), deterministically freeze staged bytes in CanonFS quarantine
               // before cleaning up ephemeral staging files (0 orphans, 0 live mutations).
               std::string quarantine_ref_hex;
+              bool quarantine_persist_failed = false;
               if (verdict_trit == 0) {
                 std::string qmanifest = "{\"schema\":\"t81.quarantine.v1\",\"tx_id\":\"" +
                                         json_escape_mcp(tx_id) + "\",\"agent_id\":\"" +
@@ -2494,15 +2508,23 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                                "}";
                 }
                 qmanifest += "]}";
-                if (blobs_ok) {
-                  (void)persist_raw_ledger_object(
-                      fs::path{}, reinterpret_cast<const uint8_t*>(qmanifest.data()),
-                      qmanifest.size(), quarantine_ref_hex);
+                if (!blobs_ok || !persist_raw_ledger_object(
+                                     fs::path{}, reinterpret_cast<const uint8_t*>(qmanifest.data()),
+                                     qmanifest.size(), quarantine_ref_hex)) {
+                  quarantine_persist_failed = true;
+                  quarantine_ref_hex.clear();
+                  verdict_trit = -1;
+                  verdict_str = "Deny";
+                  deny_code = "ERR_QUARANTINE_PERSIST_FAILED";
+                  policy_err =
+                      "failed persisting deferred candidate to CanonFS quarantine; staging "
+                      "files retained for recovery (" +
+                      policy_err + ")";
                 }
               }
 
               bool auto_aborted = false;
-              if (do_auto_abort) {
+              if (do_auto_abort && !quarantine_persist_failed) {
                 cleanup_tx_files(tx);
                 active_txs.erase(it);
                 auto_aborted = true;

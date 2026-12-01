@@ -3919,52 +3919,101 @@ int main(int argc, char* argv[]) {
         } else {
           const fs::path obj_dir = ledger_dir / "objects";
           std::error_code ec;
-          if (!fs::is_directory(obj_dir, ec)) {
+          if (!fs::is_directory(obj_dir, ec) || ec) {
             ++tamper_errors;
             fail_reason = "CanonFS receipt ledger objects directory not found";
           } else {
             auto drv = t81::canonfs::make_persistent_driver(ledger_dir);
             std::vector<fs::path> blk_files;
-            for (const auto& entry : fs::directory_iterator(obj_dir, ec)) {
-              if (entry.is_regular_file() && entry.path().extension() == ".blk") {
-                blk_files.push_back(entry.path());
+            std::error_code dir_ec;
+            fs::directory_iterator dir_it(obj_dir, dir_ec);
+            if (dir_ec) {
+              ++tamper_errors;
+              fail_reason = "failed to enumerate CanonFS receipt ledger objects directory: " +
+                            dir_ec.message();
+            } else {
+              for (fs::directory_iterator end; dir_it != end;) {
+                std::error_code entry_ec;
+                const bool is_reg = dir_it->is_regular_file(entry_ec);
+                if (entry_ec) {
+                  ++tamper_errors;
+                  fail_reason =
+                      "failed to inspect CanonFS receipt ledger entry: " + entry_ec.message();
+                  break;
+                }
+                if (is_reg && dir_it->path().extension() == ".blk") {
+                  blk_files.push_back(dir_it->path());
+                }
+                dir_it.increment(dir_ec);
+                if (dir_ec) {
+                  ++tamper_errors;
+                  fail_reason = "failed while enumerating CanonFS receipt ledger objects: " +
+                                dir_ec.message();
+                  break;
+                }
               }
             }
-            std::sort(blk_files.begin(), blk_files.end());
-            for (const auto& blk : blk_files) {
-              const std::string stem = blk.stem().string();
-              auto parsed_hash = t81::canonfs::parse_storage_key_v1(stem);
-              if (!parsed_hash.has_value()) continue;
-              t81::canonfs::CanonRef ref{};
-              ref.hash = *parsed_hash;
-              const std::string ref_hex = stem.substr(3);  // strip "h1-"
-              auto obj = drv->read_object_bytes(ref);
-              if (!obj.has_value()) {
+            if (tamper_errors == 0) {
+              std::sort(blk_files.begin(), blk_files.end());
+              for (const auto& blk : blk_files) {
+                const std::string stem = blk.stem().string();
+                auto parsed_hash = t81::canonfs::parse_storage_key_v1(stem);
+                if (!parsed_hash.has_value()) continue;
+                t81::canonfs::CanonRef ref{};
+                ref.hash = *parsed_hash;
+                const std::string ref_hex = stem.substr(3);  // strip "h1-"
+                auto obj = drv->read_object_bytes(ref);
+                if (!obj.has_value()) {
+                  ++tamper_errors;
+                  fail_reason = "CanonFS object integrity verification failed for " + ref_hex;
+                  continue;
+                }
+                std::string raw(reinterpret_cast<const char*>(obj->data()), obj->size());
+                if (raw.find("\"schema\":\"t81.provider.evidence.v1\"") != std::string::npos) {
+                  if (!filter_receipt.empty() && filter_receipt != ref_hex) continue;
+                  receipts.push_back(parse_and_verify_receipt(ref_hex, raw));
+                } else if (raw.find("\"schema\":\"t81.quarantine.v1\"") != std::string::npos) {
+                  if (!filter_quarantine.empty() && filter_quarantine != ref_hex) continue;
+                  quarantines.emplace_back(ref_hex, std::move(raw));
+                }
+              }
+              if (!filter_receipt.empty() && receipts.empty()) {
                 ++tamper_errors;
-                fail_reason = "CanonFS object integrity verification failed for " + ref_hex;
-                continue;
+                fail_reason = "requested receipt not found in ledger: " + filter_receipt;
               }
-              std::string raw(reinterpret_cast<const char*>(obj->data()), obj->size());
-              if (raw.find("\"schema\":\"t81.provider.evidence.v1\"") != std::string::npos) {
-                if (!filter_receipt.empty() && filter_receipt != ref_hex) continue;
-                receipts.push_back(parse_and_verify_receipt(ref_hex, raw));
-              } else if (raw.find("\"schema\":\"t81.quarantine.v1\"") != std::string::npos) {
-                if (!filter_quarantine.empty() && filter_quarantine != ref_hex) continue;
-                quarantines.emplace_back(ref_hex, std::move(raw));
+              if (!filter_quarantine.empty() && quarantines.empty()) {
+                ++tamper_errors;
+                fail_reason =
+                    "requested quarantine manifest not found in ledger: " + filter_quarantine;
               }
-            }
-            if (!filter_receipt.empty() && receipts.empty()) {
-              ++tamper_errors;
-              fail_reason = "requested receipt not found in ledger: " + filter_receipt;
-            }
-            if (!filter_quarantine.empty() && quarantines.empty()) {
-              ++tamper_errors;
-              fail_reason =
-                  "requested quarantine manifest not found in ledger: " + filter_quarantine;
             }
             if (!dump_out_dir.empty() && tamper_errors == 0) {
-              fs::create_directories(dump_out_dir, ec);
+              std::error_code dump_ec;
+              fs::create_directories(dump_out_dir, dump_ec);
+              fs::path dump_root_canon;
+              if (dump_ec) {
+                ++tamper_errors;
+                fail_reason = "failed creating quarantine dump directory: " + dump_ec.message();
+              } else {
+                dump_root_canon = fs::canonical(dump_out_dir, dump_ec);
+                if (dump_ec || !fs::is_directory(dump_root_canon, dump_ec) || dump_ec) {
+                  ++tamper_errors;
+                  fail_reason = "failed resolving quarantine dump directory: " + dump_ec.message();
+                }
+              }
+              auto path_strictly_within_root = [](const fs::path& root_canon,
+                                                  const fs::path& candidate_canon) -> bool {
+                const fs::path norm = candidate_canon.lexically_normal();
+                if (norm == root_canon) return false;
+                const fs::path rel_sub = norm.lexically_relative(root_canon);
+                if (rel_sub.empty() || rel_sub.is_absolute()) return false;
+                for (const auto& part : rel_sub) {
+                  if (part == ".." || part == ".") return false;
+                }
+                return true;
+              };
               for (const auto& [qref, qraw] : quarantines) {
+                if (tamper_errors > 0) break;
                 size_t pos = 0;
                 while ((pos = qraw.find("{\"relative_path\":\"", pos)) != std::string::npos) {
                   const size_t end_obj = qraw.find('}', pos);
@@ -3975,10 +4024,18 @@ int main(int argc, char* argv[]) {
                   const std::string bref_hex = extract_str_field_from(slice, "blob_canonfs_ref");
                   const std::string after_sha = extract_str_field_from(slice, "after_sha3_512");
                   fs::path rel_p(rel);
-                  bool safe_rel = !rel.empty() && !rel_p.is_absolute();
+                  bool safe_rel = !rel.empty() && (rel.find('\0') == std::string::npos) &&
+                                  !rel_p.is_absolute() && !rel_p.has_root_name() &&
+                                  !rel_p.has_root_directory();
+                  std::vector<fs::path> rel_parts;
                   for (const auto& part : rel_p) {
-                    if (part == ".." || part == ".") safe_rel = false;
+                    if (part.empty() || part == ".." || part == ".") {
+                      safe_rel = false;
+                      break;
+                    }
+                    rel_parts.push_back(part);
                   }
+                  if (rel_parts.empty()) safe_rel = false;
                   t81::canonfs::CanonRef bref{};
                   if (!safe_rel || !parse_hex_ref(bref_hex, bref)) {
                     ++tamper_errors;
@@ -4000,8 +4057,70 @@ int main(int argc, char* argv[]) {
                     fail_reason = "quarantined blob SHA3-512 mismatch for " + rel;
                     break;
                   }
-                  const fs::path dst = dump_out_dir / rel_p;
-                  fs::create_directories(dst.parent_path(), ec);
+                  fs::path cur = dump_root_canon;
+                  bool confined_ok = true;
+                  for (size_t pi = 0; pi + 1 < rel_parts.size(); ++pi) {
+                    cur /= rel_parts[pi];
+                    std::error_code st_ec;
+                    const fs::file_status st = fs::symlink_status(cur, st_ec);
+                    const bool not_found = (st.type() == fs::file_type::not_found) ||
+                                           (st_ec == std::errc::no_such_file_or_directory);
+                    if (st_ec && !not_found) {
+                      confined_ok = false;
+                      fail_reason =
+                          "failed inspecting quarantine output directory: " + st_ec.message();
+                      break;
+                    }
+                    if (!not_found) {
+                      if (fs::is_symlink(st) || !fs::is_directory(st)) {
+                        confined_ok = false;
+                        fail_reason =
+                            "refusing symlink or non-directory component in quarantine dump "
+                            "path: " +
+                            rel;
+                        break;
+                      }
+                    } else {
+                      std::error_code mk_ec;
+                      fs::create_directory(cur, mk_ec);
+                      if (mk_ec) {
+                        confined_ok = false;
+                        fail_reason =
+                            "failed creating quarantine output subdirectory: " + mk_ec.message();
+                        break;
+                      }
+                    }
+                  }
+                  const fs::path dst = cur / rel_parts.back();
+                  if (confined_ok) {
+                    std::error_code dst_st_ec;
+                    const fs::file_status dst_st = fs::symlink_status(dst, dst_st_ec);
+                    const bool dst_not_found = (dst_st.type() == fs::file_type::not_found) ||
+                                               (dst_st_ec == std::errc::no_such_file_or_directory);
+                    if (dst_st_ec && !dst_not_found) {
+                      confined_ok = false;
+                      fail_reason =
+                          "failed inspecting quarantine dump destination: " + dst_st_ec.message();
+                    } else if (!dst_not_found &&
+                               (fs::is_symlink(dst_st) || fs::is_directory(dst_st))) {
+                      confined_ok = false;
+                      fail_reason =
+                          "refusing symlink or directory destination in quarantine dump path: " +
+                          rel;
+                    }
+                  }
+                  if (confined_ok) {
+                    std::error_code can_ec;
+                    const fs::path dst_canon = fs::weakly_canonical(dst, can_ec);
+                    if (can_ec || !path_strictly_within_root(dump_root_canon, dst_canon)) {
+                      confined_ok = false;
+                      fail_reason = "quarantine dump destination escapes dump root: " + rel;
+                    }
+                  }
+                  if (!confined_ok) {
+                    ++tamper_errors;
+                    break;
+                  }
                   std::ofstream ofs(dst, std::ios::binary | std::ios::trunc);
                   if (!ofs) {
                     ++tamper_errors;
@@ -4013,6 +4132,11 @@ int main(int argc, char* argv[]) {
                               static_cast<std::streamsize>(bobj->size()));
                   }
                   ofs.flush();
+                  if (!ofs) {
+                    ++tamper_errors;
+                    fail_reason = "failed flushing quarantined file: " + dst.string();
+                    break;
+                  }
                   dumped_files.push_back(rel);
                 }
               }

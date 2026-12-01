@@ -545,6 +545,201 @@ class McpAirlockHardeningAndInspectorTest(unittest.TestCase):
             finally:
                 os.chmod(pol, stat.S_IRUSR | stat.S_IWUSR)
 
+    def test_hardening_regressions(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="t81-airlock-regressions-") as td:
+            ws = Path(td)
+            bak = ws / "bak"
+            bak.mkdir()
+            (ws / "config").mkdir()
+            (ws / ".github").mkdir()
+
+            cfg_file = ws / "config" / "prod.yaml"
+            ci_file = ws / ".github" / "ci.yml"
+            cfg_file.write_bytes(b"replicas: 1\n")
+            ci_file.write_bytes(b"name: ci\n")
+
+            pol = ws / "axion_root.apl"
+            pol.write_text(
+                "(policy\n"
+                "  (tier 1)\n"
+                '  (require-axion-event (reason "defer-path:config/**"))\n'
+                '  (require-axion-event (reason "deny-path:.github/**"))\n'
+                '  (require-axion-event (reason "defer-advisory:CVE-2026-4242")))\n',
+                encoding="utf-8",
+            )
+            os.chmod(pol, stat.S_IRUSR | stat.S_IRGRP | stat.S_IROTH)
+
+            try:
+                with _McpClient(ws) as mcp:
+                    # 1. deny-path must beat defer-advisory in both gate_check and tx_commit
+                    g_prec = mcp.call(
+                        "t81.gate_check",
+                        {
+                            "artifact_path": str(ci_file),
+                            "policy_path": str(pol),
+                            "advisory_id": "CVE-2026-4242",
+                        },
+                    )
+                    self.assertFalse(g_prec["ok"])
+                    self.assertEqual(g_prec["trit"], -1)
+                    self.assertEqual(g_prec["code"], "ERR_POLICY_PATH_DENIED")
+
+                    b_prec = mcp.call(
+                        "t81.tx_begin",
+                        {
+                            "target_path": str(ci_file),
+                            "backup_dir": str(bak),
+                            "agent_id": "prec-agent",
+                            "isolated": True,
+                        },
+                    )
+                    Path(b_prec["staging_path"]).write_bytes(b"name: hijacked\n")
+                    c_prec = mcp.call(
+                        "t81.tx_commit",
+                        {
+                            "tx_id": b_prec["tx_id"],
+                            "policy_path": str(pol),
+                            "agent_id": "prec-agent",
+                            "advisory_id": "CVE-2026-4242",
+                        },
+                    )
+                    self.assertFalse(c_prec["ok"])
+                    self.assertEqual(c_prec["trit"], -1)
+                    self.assertEqual(c_prec["code"], "ERR_POLICY_PATH_DENIED")
+                    self.assertEqual(ci_file.read_bytes(), b"name: ci\n")
+
+                    # Create a valid quarantine entry for dump-out confinement checks
+                    b_q = mcp.call(
+                        "t81.tx_begin",
+                        {
+                            "target_path": str(cfg_file),
+                            "backup_dir": str(bak),
+                            "agent_id": "q-agent",
+                            "isolated": True,
+                        },
+                    )
+                    Path(b_q["staging_path"]).write_bytes(b"replicas: 7\n")
+                    c_q = mcp.call(
+                        "t81.tx_commit",
+                        {
+                            "tx_id": b_q["tx_id"],
+                            "policy_path": str(pol),
+                            "agent_id": "q-agent",
+                        },
+                    )
+                    self.assertEqual(c_q["trit"], 0)
+                    qref = c_q["quarantine_canonfs_ref"]
+                    self.assertEqual(len(qref), 64)
+
+                ledger_dir = ws / ".t81_receipt_ledger"
+
+                # 2. --dump-out must reject symlink escape without overwriting external files
+                outside_dir = ws / "outside"
+                outside_dir.mkdir()
+                outside_sentinel = outside_dir / "prod.yaml"
+                outside_sentinel.write_bytes(b"SENTINEL\n")
+                symlink_dump = ws / "dump_symlink_escape"
+                symlink_dump.mkdir()
+                try:
+                    os.symlink(outside_dir, symlink_dump / "config", target_is_directory=True)
+                    symlink_created = True
+                except OSError:
+                    symlink_created = False
+                if symlink_created:
+                    esc = subprocess.run(
+                        [
+                            str(T81_BIN),
+                            "receipt",
+                            "inspect",
+                            "--ledger",
+                            str(ledger_dir),
+                            "--quarantine",
+                            qref,
+                            "--dump-out",
+                            str(symlink_dump),
+                            "--json",
+                        ],
+                        capture_output=True,
+                        text=True,
+                        check=False,
+                    )
+                    self.assertNotEqual(esc.returncode, 0)
+                    esc_json = json.loads(esc.stdout)
+                    self.assertFalse(esc_json["ok"])
+                    self.assertEqual(outside_sentinel.read_bytes(), b"SENTINEL\n")
+
+                # 3. Unreadable objects directory must fail closed (not ok:true with 0 receipts)
+                if os.name == "posix" and hasattr(os, "geteuid") and os.geteuid() != 0:
+                    obj_dir = ledger_dir / "objects"
+                    orig_mode = stat.S_IMODE(obj_dir.stat().st_mode)
+                    try:
+                        os.chmod(obj_dir, 0)
+                        unreadable = subprocess.run(
+                            [
+                                str(T81_BIN),
+                                "receipt",
+                                "inspect",
+                                "--ledger",
+                                str(ledger_dir),
+                                "--json",
+                            ],
+                            capture_output=True,
+                            text=True,
+                            check=False,
+                        )
+                        self.assertNotEqual(unreadable.returncode, 0)
+                        self.assertFalse(json.loads(unreadable.stdout)["ok"])
+                    finally:
+                        os.chmod(obj_dir, orig_mode)
+
+                # 4. Quarantine persistence failure must surface error and retain staging copy
+                ws_ro = ws / "blocked_ledger_ws"
+                ws_ro.mkdir()
+                (ws_ro / "bak").mkdir()
+                (ws_ro / "config").mkdir()
+                cfg2 = ws_ro / "config" / "prod.yaml"
+                cfg2.write_bytes(b"replicas: 2\n")
+                pol2 = ws_ro / "axion_root.apl"
+                pol2.write_text(
+                    '(policy (tier 1) (require-axion-event (reason "defer-path:config/**")))\n',
+                    encoding="utf-8",
+                )
+                # Block ledger creation deterministically on all platforms via a regular file
+                (ws_ro / ".t81_receipt_ledger").write_bytes(b"not-a-directory\n")
+                with _McpClient(ws_ro) as mcp2:
+                    b_fail = mcp2.call(
+                        "t81.tx_begin",
+                        {
+                            "target_path": str(cfg2),
+                            "backup_dir": str(ws_ro / "bak"),
+                            "agent_id": "persist-agent",
+                            "isolated": True,
+                        },
+                    )
+                    staging_p = Path(b_fail["staging_path"])
+                    staging_p.write_bytes(b"replicas: 42\n")
+                    c_fail = mcp2.call(
+                        "t81.tx_commit",
+                        {
+                            "tx_id": b_fail["tx_id"],
+                            "policy_path": str(pol2),
+                            "agent_id": "persist-agent",
+                        },
+                    )
+                    self.assertFalse(c_fail["ok"])
+                    self.assertEqual(c_fail["trit"], -1)
+                    self.assertEqual(c_fail["code"], "ERR_QUARANTINE_PERSIST_FAILED")
+                    self.assertFalse(c_fail["auto_aborted"])
+                    self.assertNotIn("quarantine_canonfs_ref", c_fail)
+                    self.assertTrue(staging_p.is_file())
+                    self.assertEqual(staging_p.read_bytes(), b"replicas: 42\n")
+                    self.assertEqual(cfg2.read_bytes(), b"replicas: 2\n")
+                    ab_fail = mcp2.call("t81.tx_abort", {"tx_id": b_fail["tx_id"]})
+                    self.assertTrue(ab_fail["ok"], ab_fail)
+                    self.assertEqual(_find_orphans(ws_ro), [])
+            finally:
+                os.chmod(pol, stat.S_IRUSR | stat.S_IWUSR)
+
 
 if __name__ == "__main__":
     unittest.main()
