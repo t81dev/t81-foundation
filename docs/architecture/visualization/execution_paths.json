@@ -89,7 +89,7 @@
           "step_number": 3,
           "module": "mod.vm.interpreter_core",
           "file": "vm/vm.cpp",
-          "line": 1612,
+          "line": 1461,
           "action": "Opcode switch dispatches specific operation (e.g. Add, Mul, MatMul)",
           "observation_status": "STATICALLY_SUPPORTED",
           "reference_type": "DISPATCH_SITE"
@@ -111,7 +111,7 @@
         "producing_command": "t81 vm run <file.tisc> --trace -o <trace.txt>",
         "producing_test": "scripts/ci/trace_repro_gate.py",
         "pinned_baseline": "4f96cb24358bfd260e67387b2c4db2797b01236f",
-        "observation_scope": "Golden trace explicitly proves emitted VM PC/opcode sequence (LoadImm, Call, Pop, Add, Ret, Halt). Internal C++ function execution at vm.cpp:435 (step()) and opcode switch dispatch at vm.cpp:1612 are statically supported without direct binary instrumentation evidence."
+        "observation_scope": "Golden trace explicitly proves emitted VM PC/opcode sequence (LoadImm, Call, Pop, Add, Ret, Halt). Internal C++ function execution at vm.cpp:435 (step()) and opcode switch dispatch at vm.cpp:1461 are statically supported without direct binary instrumentation evidence."
       }
     },
     {

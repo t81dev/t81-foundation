@@ -1,6 +1,6 @@
 # Extension Profile
 
-Last Updated: 2026-11-19
+Last Updated: 2026-11-30
 Owner: @t81dev
 
 **What is explicitly not frozen. What can break. What has no determinism guarantees.**
@@ -27,7 +27,7 @@ governed non-DCP or experimental / non-DCP.
 | **Cognitive Tiers** | `experimental/tiers/cog/`, `experimental/tiers/` | Experimental | Yes | Non-verified | Experimental — non-DCP unless promoted |
 | **Hanoi VM Kernel** | `experimental/hanoi/` | Experimental | Yes | Non-verified | Experimental — non-DCP unless promoted |
 | **Distributed Compute** | `experimental/distributed/` | Experimental | Yes | Non-deterministic by design | Experimental — non-DCP unless promoted |
-| **Trace-JIT** | `runtime/jit/jit_compiler.cpp` | Experimental / stub | Yes | Non-verified (equivalence unproven) | Experimental — non-DCP unless promoted |
+| **Trace-JIT** | `vm/jit/jit_compiler.cpp` | Experimental / stub | Yes | Non-verified (equivalence unproven) | Experimental — non-DCP unless promoted |
 | **Experimental Headers** | `include/t81/experimental/` | Experimental | Yes | Non-verified | Experimental — non-DCP |
 | **Notebooks** | `notebooks/` | Example only | Yes | Non-verified | Not applicable |
 | **Examples** | `examples/` | Example only | Yes | Non-verified | Not applicable |

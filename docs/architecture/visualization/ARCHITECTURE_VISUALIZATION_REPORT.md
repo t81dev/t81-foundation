@@ -51,7 +51,7 @@ To reconcile source references against the pinned codebase without turning unver
 - **Reference Taxonomy:** Every line-level source reference is categorized into one of six explicit reference types:
   - `FUNCTION_DEFINITION`: Entry point or body of a C/C++ function.
   - `CALL_SITE`: Specific line where a function or method invocation occurs.
-  - `DISPATCH_SITE`: Control flow branching construct (e.g. `switch (insn.opcode)` at `vm/vm.cpp:1612`) that dispatches execution based on opcode or event, distinct from a function call or definition.
+  - `DISPATCH_SITE`: Control flow branching construct (e.g. `switch (insn.opcode)` at `vm/vm.cpp:1461`) that dispatches execution based on opcode or event, distinct from a function call or definition.
   - `DECLARATION`: Struct, class, typedef, or function prototype declaration.
   - `COMMENT`: Non-executable explanatory comments or docstrings.
   - `DESCRIPTIVE_FILE`: Whole-file descriptive anchors without single executable line semantics.
@@ -127,7 +127,7 @@ The repository is reconstructed into 7 logical architectural layers:
 | `path.08` | Freestanding AArch64 Boot | `STATICALLY_TRACED` | Static Source Trace | `qemu_slice6_bare_kernel.c:101`| `qemu_slice6_cpp_bridge.cpp:1823` |
 | `path.09` | Hardware RTL Simulation | `STATICALLY_TRACED` | Static Source Trace | `tb_dot_product.v:1` | `design_c_ht1_ternary.v:55` |
 
-*Note on Tracing Provenance:* In accordance with T81-ARCH-VIZ-002, all 9 execution pathways and 33 steps are classified as `STATICALLY_TRACED` / `STATICALLY_SUPPORTED`. The canonical VM trace `tests/fixtures/canonical_traces/01_bigint_add.trace` (SHA-256 `a00b67b1d76124d4a247a54a737d369dfc3e8326ca5f0d5a99fc0adbd93efbf0`) explicitly proves the emitted instruction stepping PC/opcode sequence, while C++ source-line execution (`vm.cpp:435`, `vm.cpp:1612`) and policy/state transitions are statically supported without direct binary instrumentation.
+*Note on Tracing Provenance:* In accordance with T81-ARCH-VIZ-002, all 9 execution pathways and 33 steps are classified as `STATICALLY_TRACED` / `STATICALLY_SUPPORTED`. The canonical VM trace `tests/fixtures/canonical_traces/01_bigint_add.trace` (SHA-256 `a00b67b1d76124d4a247a54a737d369dfc3e8326ca5f0d5a99fc0adbd93efbf0`) explicitly proves the emitted instruction stepping PC/opcode sequence, while C++ source-line execution (`vm.cpp:435`, `vm.cpp:1461`) and policy/state transitions are statically supported without direct binary instrumentation.
 
 ---
 

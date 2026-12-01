@@ -193,26 +193,26 @@ def test_dispatch_site_semantic_enforcement(temp_dataset):
     with open(paths_path, "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    # 1. Positively verify that the authentic dataset classifies vm.cpp:1612 as DISPATCH_SITE
-    step_1612 = None
+    # 1. Positively verify that the authentic dataset classifies vm.cpp:1461 as DISPATCH_SITE
+    step_1461 = None
     for p in data["paths"]:
         if p["id"] == "path.02_tisc_decode_and_exec":
             for s in p["steps"]:
-                if s.get("file") == "vm/vm.cpp" and s.get("line") == 1612:
-                    step_1612 = s
+                if s.get("file") == "vm/vm.cpp" and s.get("line") == 1461:
+                    step_1461 = s
                     break
-    assert step_1612 is not None
-    assert step_1612["reference_type"] == "DISPATCH_SITE"
+    assert step_1461 is not None
+    assert step_1461["reference_type"] == "DISPATCH_SITE"
 
     # 2. Reject FUNCTION_DEFINITION on dispatch switch statement
-    step_1612["reference_type"] = "FUNCTION_DEFINITION"
+    step_1461["reference_type"] = "FUNCTION_DEFINITION"
     with open(paths_path, "w", encoding="utf-8") as f:
         json.dump(data, f)
     with pytest.raises(ValueError, match="must be classified as DISPATCH_SITE, not FUNCTION_DEFINITION"):
         run_validation_in_dir(temp_dataset)
 
     # 3. Reject CALL_SITE on dispatch switch statement
-    step_1612["reference_type"] = "CALL_SITE"
+    step_1461["reference_type"] = "CALL_SITE"
     with open(paths_path, "w", encoding="utf-8") as f:
         json.dump(data, f)
     with pytest.raises(ValueError, match="must be classified as DISPATCH_SITE, not CALL_SITE"):

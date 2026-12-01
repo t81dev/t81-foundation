@@ -1,6 +1,6 @@
 # AI RFC Backlog
 
-Last Updated: 2026-11-24
+Last Updated: 2026-11-30
 Owner: @t81dev
 Scope: AI integration RFC implementation sequencing and compliance tracking
 
