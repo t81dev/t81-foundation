@@ -48,6 +48,8 @@ EXPECTED_TOP_LEVEL = {
     "ffi",
     "fs",
     "include",
+    # GitHub Pages portal served from the branch root, next to _config.yml.
+    "index.html",
     "inference",
     "install.ps1",
     "install.sh",
