@@ -6,238 +6,225 @@
 
 **平衡三进制 · 表示感知型 AI/ML · 确定性执行 · 实验性架构**
 
-[研究章程](docs/research/RESEARCH_CHARTER.md) · [研究路线图](docs/ROADMAP.md) · [架构文档](docs/explanation/ARCHITECTURE.md) · [AI 研究上下文](docs/ai-context/) · [确定性表面注册表](docs/governance/DETERMINISM_SURFACE_REGISTRY.md)
+[研究章程](docs/research/RESEARCH_CHARTER.md) · [架构总览](docs/architecture/OVERVIEW.md) · [分层 AI OS 蓝图（地平线 D）](docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md) · [研究路线图](docs/ROADMAP.md) · [AI 研究上下文](docs/ai-context/) · [确定性表面注册表](docs/governance/DETERMINISM_SURFACE_REGISTRY.md)
 
 ---
-
-当前摘要和 60 秒证明以[英文 README](README.md) 为准（`v2.3.1`）。本译文早于该节。
 
 ## 什么是 T81？
 
-**T81 基金会是一个已实现的实验性计算架构与开源科学研究项目，旨在探讨替代计算表示法（特别是平衡三进制）是否能比传统二进制系统提供可测量的优势。**
+**T81 基金会是一个已实现的实验性计算架构与开源科学研究项目，旨在探讨替代计算表示法——特别是平衡三进制（`{-1, 0, +1}`）——是否能相对传统二进制系统提供可测量的优势。**
 
-T81 是一个**已实现且能正常运行的架构**：它将三进制指令集计算机（TISC）定义为其计算指令契约，并通过托管虚拟机（T81VM）和裸机独立微内核环境（AArch64 QEMU 上的 Axion OS / TernaryOS）展示了有边界的跨环境执行。
+T81 是一个**可运行的研究工具**，而非仅停留在纸面的构想：它以冻结的**三进制指令集计算机（`TISC v1.9.0`）**作为计算指令契约，在托管虚拟机（`T81VM`）与裸机独立微内核环境（AArch64 QEMU 上的 `Axion OS / TernaryOS`）之间展示了有边界的跨环境确定性执行，并配套默认拒绝策略执行引擎（`Axion`）、内容寻址构件存储（`CanonFS`）、15 工具原生 C++ MCP 控制面（`t81 mcp serve`）以及可离线验证的 C++23 Ed25519 回执（`RFC-00D4`）。
 
-该项目从多个领域研究计算：数学表示、算法、软件执行、存储、硬件架构以及可验证的系统行为。其以研究为先的架构起源于离散数学、CWEB/Hanoi 以及对替代数字系统的探索，之后逐步扩展到语言、虚拟机、指令集、策略治理和研究保障子系统。
+该项目跨多个维度研究计算：数学表示、算法、软件执行、存储、硬件架构与可验证的系统行为。其脉络源自离散数学、CWEB/Hanoi 以及替代数字系统研究，并逐步扩展到语言、虚拟机、指令集、策略治理和研究保障子系统。
 
-第二个明确的实验方向是**表示感知型自适应执行**：为特定工作负载（尤其是 AI/ML）选择数据表示法、算法和执行路径，同时衡量选择、转换、计算和准确性的全部成本。这是一种架构假设，**并非**既定的 T81 性能优势。
+第二个明确的实验方向是**表示感知型自适应执行**：为特定工作负载（尤其是 AI/ML）选择数据表示法、算法和执行路径，同时度量选择、转换、计算和准确率的完整成本。这是一种架构假设，**并非**既定的 T81 性能优势。
 
-其核心问题是：
+其核心研究问题是：
 
 > 在什么条件下，三进制计算能够优于、简化或以其他方式改进同等的二进制方法？
 
-答案并非不证自明。
+答案并不预先假定。部分实验展示了有价值的数学、表示或系统集成特性；另一些实验表明传统二进制实现仍然更快或更高效；若干根本问题仍处于阻塞或未解决状态。
 
-部分实验展示了有价值的数学和表示特性。另一些实验则表明，传统二进制实现仍然更快或更高效。若干根本性问题仍未解决。
-
-T81 的存在是为了系统地探索这些边界。
-
-**这是一个实验性研究平台，并非声称已经制造出了优越的三进制计算机。**
+**这是一个实验性研究平台，不构成生产就绪声明，也不声称已经造出了更优越的三进制计算机。**
 
 ---
 
-## 为什么选择三进制？
+## 为什么研究平衡三进制？
 
-现代计算绝大多数采用二进制状态：0 和 1。
-
-三进制计算使用三种状态。在平衡三进制中，它们表示为：
+现代计算几乎全部采用二进制状态（`0` 和 `1`）。平衡三进制使用三种对称状态：
 
 \[
-T = \{-1,0,+1\}
+T = \{-1, 0, +1\}
 \]
 
-这为带符号算术、数值表示、状态编码、决策系统和计算架构创造了独特的可能性。
+这种对称性为有符号算术、舍入、数值表示、认知/策略三值逻辑（`-1` 拒绝、`0` 暂缓/弃权、`+1` 允许/提交）以及分组 Base-81 编码带来了独特性质：
 
-例如：
+| 属性 | 数学关系 |
+| :--- | :--- |
+| 1 个三进制位（trit） | 3 种可能状态（`-1, 0, +1`） |
+| 4 个 trit（1 个 Base-81 数字） | \(3^4 = 81\) 种状态 |
+| 6 个 trit（1 个 tryte） | \(3^6 = 729\) 种状态 |
+| 每 trit 信息量 | \(\log_2 3 \approx 1.585\) 比特 |
 
-| 特性 | 数学关系 |
-|---|---|
-| 一个 trit（三进制位） | 3 种可能状态 |
-| 四个 trits | \(3^4 = 81\) 种状态 |
-| 六个 trits | \(3^6 = 729\) 种状态 |
-| 每个 trit 的信息量 | \(\log_2 3 \approx 1.585\) bits |
-| 81 进制数位 | 四个组合的 trits |
-
-这些关系是客观的数学事实。
-
-它们**不能**证明三进制处理器速度更快、三进制存储器物理密度更高，或者三进制算法能耗更低。
-
-这些是独立的工程问题，需要与优化后的二进制替代方案进行严格、对等的对照比较。
-
-T81 致力于研究这其中的本质区别。
+这些关系属于数学事实。它们**并不**证明三进制处理器更快、三进制存储器在物理上更密集或三进制算法更节能。这些属于工程问题，必须在同等语义与能力前提下与高水平二进制基线进行对照评估。
 
 ---
 
-## 我们得出了哪些结论？
+## 我们的研究发现（证据摘要）
 
-研究的价值在于同时发现机遇与局限性。
+只有将不利、负向和阻塞结果与正向结果同样醒目地公开，研究才具有科学价值。
 
-**核心结果——与优化二进制的不利对比：** 在以下历史 AVX2 矩阵向量乘法实验中，原生 INT8 达到了 **17.15 GFLOP/s**，而紧凑 2-bit 三进制实现仅为 **12.91 GFLOP/s**（原生 INT8 实现的吞吐量大约**高出 32.8%**）。这是特定工作负载下的结果，并非普适的进制排序；T81 明确公开该结果，因为不利的实验结果同样是科学证据，而非需要掩盖的缺陷。
+| 领域 | 状态 / 结果 | 有边界结论 | 参考文档 |
+| :--- | :--- | :--- | :--- |
+| **AVX2 压缩三进制 vs INT8** | 负向（`-1`） | 原生 INT8（`17.15 GFLOP/s`）比压缩 2-bit 三进制（`12.91 GFLOP/s`）高约 `32.8%`。 | [压缩三进制报告](docs/research/PACKED_TERNARY_MATVEC_PERFORMANCE_REPORT.md) |
+| **自适应分层（`H04-R02`）** | 有条件（`0`） | 建模成本优势取决于负载、元数据与转换假设；物理速度尚未解决。 | [H04-R02 结果](experiments/h04_r02_adaptive_representation/RESULTS.md) |
+| **模式匹配（`T81-AIOPT-001`）** | M1 无定论 / M2 `EXECUTION_BLOCKED` | 当负载可化简为序数比较时，通过正确性测试不能确立优化优势。 | [T81-AIOPT-001](docs/research/aiopt/) |
+| **跨环境确定性（`CPA-004`/`005`）** | 已验证（有边界） | 351 字节 / 17 条指令规范程序在 3 次托管 VM 与 3 次 AArch64 QEMU 启动中完全匹配预言机。 | [确定性注册表](docs/governance/DETERMINISM_SURFACE_REGISTRY.md) |
+| **进位传播（`SCG-08`）** | Gate 1 已验证 / Gate 2 `NO-GO` | 64–1024 位算术工作量测试台已验证；Gate 2 实证基准测试仍处于冻结状态。 | `experiments/scg08_arithmetic_work/` |
+| **受治理执行（`H07`）** | 已关闭 — 部分支持（区间有界） | T81 在体积、常驻内存、`p99` 策略尾延迟与回执集成占优；`Wasmtime + OPA` 在 AOT 计算（`18.4×`）与冷启动（`3.1×`）占优。 | [H07 对比报告](docs/research/H07_WASMTIME_OPA_COMPARISON.md) |
+| **物理三进制芯片（`H01` / 调查 10A）** | `BLOCKED` | 二进制 CPU 上的软件模拟无法裁定原生三进制硬件；缺乏匹配的器件表征证据。 | [研究章程](docs/research/RESEARCH_CHARTER.md) |
 
-T81 的实验历程确立了几个重要结论：
+### 1. AVX2 负向结果：表示密度不等于执行速度
 
-### 1. AVX2 负面结果：表示密度不等于执行速度
+压缩三进制数据可以降低存储占用，但二进制 CPU 上的软件仍须执行解包、解码与计算。在 T81 的历史 AVX2 矩阵-向量实验中：
 
-紧凑三进制数据可以减少存储空间需求。
-
-然而，软件仍然必须在传统二进制硬件上解码、操作和执行这些表示。
-
-在历史 AVX2 矩阵向量乘法实验中：
-
-| 实现方式 | 测得吞吐量 |
-|---|---:|
+| 实现方式 | 实测吞吐量 |
+| :--- | ---: |
 | 原生 INT8 AVX2 | 17.15 GFLOP/s |
-| 紧凑 2-bit 三进制 AVX2 | 12.91 GFLOP/s |
+| 压缩 2-bit 三进制 AVX2 | 12.91 GFLOP/s |
 
-紧凑的三进制表示在该工作负载下并未超越传统的 INT8 实现。
+在该工作负载下，原生 INT8 的吞吐量比压缩 2-bit 三进制高约 **32.8%**。这是一个特定工作负载的实证结果——既不是普适进制排名，也不是需要掩盖的缺陷。
 
-这是一个有边界的实验结果，并非三进制计算在所有场景下均较慢的普适证明。
+### 2. 自适应表示具有有条件优势（`H04-R02`）
 
-[探索紧凑三进制研究](docs/research/PACKED_TERNARY_MATVEC_PERFORMANCE_REPORT.md)
+关于自适应表示分层的研究识别出若干建模配置，其中三进制表示的建模成本低于匹配的二进制替代方案。但这些优势高度依赖工作负载假设、元数据开销、转换成本及表示边界，且未解决物理硬件性能问题。
 
-### 2. 自适应表示具备条件性优势
+### 3. 正确性不等于优化优势（`T81-AIOPT-001`）
 
-对自适应表示分层的研究发现了特定配置，在这些配置下三进制表示的建模成本低于对等的二进制方案。
+调查 `T81-AIOPT-001` 评估了四 trit 模式匹配的多种表示。尽管 M1 通过了详尽的本地正确性测试，该工作负载可化简为简单序数比较——说明通过正确性检查不能替代具备区分度的对比基准。M2 仍保持 `EXECUTION_BLOCKED`。
 
-这些优势取决于工作负载假设、元数据开销、转换成本和表示边界。
+### 4. 有边界的跨环境执行（`CPA-004`/`CPA-005`）
 
-修正后的 H04-R02 研究保留了这些条件性发现，同时明确指出物理层面的性能仍未解决。
+**证据分类：有边界确定性与可移植性，而非对比性能。** 在 3 次托管 `T81VM` 进程与 3 次全新裸机 AArch64 QEMU 启动（UEFI `ExitBootServices` 之后）中，冻结的 351 字节规范程序（17 条 TISC 指令）在全部 **25 个观测边界**上与独立数学预言机完全一致，覆盖全部 81 个寄存器、1,563 个逻辑内存字、标志位及系统寄存器（`R75–R80`）。
 
-[阅读修正后的 H04-R02 发现](experiments/h04_r02_adaptive_representation/RESULTS.md)
+### 5. 现行研究冻结项（`SCG-08`、`F01`、`AXION-AI-001`）
 
-### 3. 正确性不等于优化
+项目 **SCG-08** 在冻结加权代价指标下研究平衡三进制进位传播。其 Gate 1 测试台已在 64–1024 位宽度下相对精确任意精度预言机完成验证，而 **Gate 2 实证基准测试仍保持 `NO-GO`**，需明确授权方可解除。`F01-HOST-BOLQ-v1`（`M1–M6 STOP`）和 `AXION-AI-001`（`HD01–HD06`）冻结状态同样保持不变。
 
-实验研究 T81-AIOPT-001 考察了四 trit 模式匹配的多种表示。
+### 6. 受治理执行具有区间边界（`H07` 已关闭）
 
-其 M1 实现在本地通过了全面的正确性测试，但该实验工作负载实际上可简化为普通的序数比较。
+在 Apple Silicon M2 上与 `Wasmtime 51.0.0`（预编译 `.cwasm`）+ `OPA 1.23.0` + `OpenSSL 3.6.2` 的可复现对照基准测试（`#906`）中，假设 **`H07`** 以 **`PARTIALLY SUPPORTED (REGIME-BOUNDED)`（部分支持，区间有界）** 状态关闭：
 
-这一结果说明，即使通过了详尽的正确性测试，也可能不足以证明其具有计算优势。
+- **T81 占优项：** 二进制体积（`5.48 MB` vs `83.36 MB`，缩小 `15.2×`）、常驻进程 RSS（`3.38 MiB` vs 仅 OPA `40.14 MiB`，降低 `11.9×`）、`p99` 策略尾延迟（`298 µs` vs `446 µs`，`N=1,000`）、CLI 受治理提交 + Ed25519（`2.75 ms` vs `10.64 ms`）、离线回执验证（`9.12 ms` vs `10.12 ms`）以及无需外部胶水代码的内置策略锚定与 Ed25519 回执集成。
+- **`Wasmtime + OPA` 占优项：** 纯 AOT 计算（`8.52 ms` vs `157.11 ms` `.tisc` 解释器，快 `18.4×`）、端到端冷启动（`54.23 ms` vs `168.22 ms`，快 `3.1×`）以及热态策略中位数 `p50`（`152.1 µs` vs `166.1 µs`）。
+- **归因：** 观测到的 T81 优势来自单二进制 C++23 系统集成，而非三进制算术优势。
 
-关键问题不仅在于替代表示是否可行，更在于所选工作负载是否足以区分竞品算法之间的本质差异。
+### 7. 物理三进制计算仍是开放问题（`H01` / 调查 10A）
 
-[探索 T81-AIOPT-001](docs/research/aiopt/)
-
-### 4. 展示了有边界的跨环境执行（CPA-004/CPA-005）
-
-**证据等级：有边界的确定性与可移植性，而非相对性能或全系统成熟度。** 确定性保证受到[确定性表面注册表](docs/governance/DETERMINISM_SURFACE_REGISTRY.md)的严格限制。
-
-跨环境架构（CPA）近期的研究证明，T81 的计算核心在不同执行环境中表现出完全一致的执行行为：
-
-- **规范程序构件：** 一个固化的 351 字节规范程序（包含 27 条规范的 13 字节记录，SHA-256 `b0649777cfa1c9e0fa1febb8bdfb1191c5cd3deea0d313791a4a32d5f207c80b`）执行了 17 条准入的 TISC 指令子集。
-- **跨环境等价性：** 在三个独立的托管 T81VM 进程和三次全新的 AArch64 QEMU 裸机引导（在 UEFI `ExitBootServices` 之后）中，执行状态在**全部 25 个观测边界**（初始状态 + 24 步指令）均与独立数学参考 Oracle 完全一致。
-- **全面的边界匹配：** 在全部 81 个寄存器数值与标签、1,563 个逻辑内存字与标签、标志位及系统寄存器（R75–R80）中均得到一致验证，确定性停机于 PC=27, SP=283。
-- **边界区分：** 证明跨环境执行的正确性仅表明计算架构按规范运作；这**不是**三进制在性能、能耗或硬件上优于二进制基准的证据。
-
-### 5. SCG-08 活跃研究项目：进位传播与算术工作量
-
-**SCG-08** 项目在固化的加权成本度量下研究平衡三进制进位传播与多精度算术工作量：
-
-- **阶段 0 研究章程：** 已接受并合并（`SCG08_PHASE0_RESEARCH_CHARTER.md`）。
-- **阶段 1 关口 1 算术测试框架：** 已在独立测试套件 `experiments/scg08_arithmetic_work/` 中实现并验证。它通过与基于 $10^9$ 进制解耦的高精度整数 Oracle 对比，确立了 5 个标准化操作数位宽（64, 128, 256, 512, 1024 位）的数学正确性、确定性重放、精确的原语操作计数以及严格的测试预算约束（$\le 1,000$ 次试验；冒烟测试执行了 179 次）。
-- **关口 2 基准测试状态：** **严格保留（未授权）。** 在通过权威审查和关口提升之前，严禁执行大规模实证研究和统计假设评估。合并测试框架代码并不构成实验授权。
-
-### 6. 物理三进制计算仍是未决问题
-
-在二进制 CPU 上通过软件模拟的三进制计算不等于原生三进制硬件上的计算。
-
-评估物理器件需要关于面积、能耗、延迟、可靠性、传感、编码以及外围电路的对等证据。
-
-由于缺乏充分的配对器件表征数据，物理评估目前仍处于受阻状态（研究 10A）。T81 既不将缺乏证据视为不可能的证明，也不将理论上的进制效率直接当作物理优势的证明。
+在二进制 CPU 上通过软件模拟三进制计算不等同于原生三进制硅片。评估物理器件需要面积、能耗、延迟、可靠性、传感、编码及外围电路的匹配证据。在缺乏充分器件表征证据时，评估保持 `BLOCKED`——既不宣称物理优势，也不宣称不可能。
 
 ---
 
-## T81 研究架构
+## 架构与子系统成熟度
 
-本存储库包含为研究计算表示法与受控执行而开发的若干子系统。
+T81 将已实现的运行时与未来地平线 D 设计目标划分为四个平面（[`AI_OS_STRATIFIED_BLUEPRINT.md`](docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md)，`DEC-004`）：
 
 ```text
-                     T81 FOUNDATION
-                已实现架构与科学研究
-                             |
-          +------------------+------------------+
-          |                  |                  |
-       表示层                 执行层               保障层
-          |                  |                  |
-    平衡三进制           TISC ISA (指令契约)   Axion 策略引擎
-    Base-81 / Base-243   +-- T81VM (托管模式)  CanonFS 存储
-    紧凑数据格式          +-- Axion (裸机模式)  证据与溯源
-    自适应分层           T81Lang 编译器前端    完整性审计
-          |                  |                  |
-          +------------------+------------------+
-                             |
-                        受控对比实验
-                             |
-                      传统二进制基准线
-                             |
-                        验证与比较
-                             |
-                        研究结论
++-------------------------------------------------------------------+
+| Plane 1: Deterministic Policy & Context (Implemented)             |
+|   Axion .apl (axion_root.apl) · TISC v1.9.0 · {-1, 0, +1} Lattice |
++-------------------------------------------------------------------+
+                                 |
++-------------------------------------------------------------------+
+| Plane 2: Stochastic / Neural Helpers (Planned — Horizon D)        |
+|   Advisory Only · Zero direct write authority · < 100 MB RSS cap  |
++-------------------------------------------------------------------+
+                                 |
++-------------------------------------------------------------------+
+| Plane 3: Hybrid Reconciliation & Control Plane (Implemented)      |
+|   15-Tool C++ MCP · DPE+MCP tx · KEV Gate · RegimeSelector R0–R4  |
++-------------------------------------------------------------------+
+                                 |
++-------------------------------------------------------------------+
+| Plane 0: Deterministic Foundation & Enclave Base (Implemented)    |
+|   T81VM · CanonFS SHA3-512 · C++23 Ed25519 RFC-00D4 · SIMD/Metal  |
++-------------------------------------------------------------------+
 ```
 
-### 计算契约与执行环境配置文件
+### 核心执行配置文件
 
-在 T81 架构中：
-- **TISC（三进制指令集计算机）：** 作为核心计算指令契约，规范操作码语义、64 位状态向量和确定性状态转移规则。
-- **托管 T81VM：** 面向常规主机操作系统（Linux、macOS、Windows）的用户空间开发、工具链、测试和确定性重放的执行配置文件。
-- **独立 Axion OS / TernaryOS：** 直接运行在裸机硬件或虚拟机管理程序（如 AArch64 QEMU）上的裸机执行配置文件，无需用户态操作系统即可执行 TISC。
-- **CanonFS：** 提供内容寻址的对象身份、不可变构件存储、加密溯源和 RFC-00D1 交换契约。
-- **DAIOS（确定性 AI 操作系统）：** 作为面向高层自主智能体和 AI 运行时治理的独立、前瞻性概念与目标架构提案（RFC-00D2），与底层的 TISC 执行引擎保持明确区分。
+- **TISC（`v1.9.0`）：** 中央计算指令契约，定义操作码语义、64 位状态向量和确定性状态转移。
+- **托管 `T81VM`：** 面向 Linux、macOS 与 Windows 的用户态确定性解释器、双轨 `SBDR1T2D` 内核及重放配置。
+- **独立裸机 `Axion OS / TernaryOS`：** 不依赖宿主机操作系统的实验性裸机执行配置（`t81 enclave run`，AArch64 QEMU）。
+- **`CanonFS`：** 内容寻址对象身份（`SHA3-512`）、不可变构件存储、`RFC-00D1` 外部文件系统互换和 Ed25519 `RFC-00D4` 回执包。注意：内容身份仅验证字节完整性，不证明外部来源的真实性。
+- **`DAIOS`（`RFC-00D2`）：** 独立、非规范性的确定性 AI 操作系统架构构想，区别于已实现的 TISC 运行时。
 
-### 子系统成熟度分类
+### 子系统成熟度
 
-项目对其各子系统明确区分了不同的成熟度等级。具备可用实现并不意味着具有相同的成熟度或已验证的优势：
+代码存在或草案完成并不意味着同等成熟度或已验证优势：
 
-| 组件 | 成熟度 | 角色 |
-|---|---|---|
-| **TISC** | Frozen | 规范执行语义的计算指令契约 (v1.9.0) |
-| **T81VM** | Stable | 虚拟机执行和确定性的托管执行配置文件（受[确定性表面注册表](docs/governance/DETERMINISM_SURFACE_REGISTRY.md)约束） |
-| **Axion Kernel** | Stable | 裸机执行配置文件（AArch64 裸机微内核/HAL）及副作用发生前的策略授权 |
-| **T81Lang** | Stable | 面向 TISC 的语言前端与编译基础设施 |
-| **T81 Core** | Stable | 数值类型、容器与表示原语 |
-| **CanonFS** | Stable | 内容寻址构件与完整性机制 |
-| **DAIOS** | Concept | 确定性 AI 操作系统的目标架构提案 (RFC-00D2) |
-| **Research experiments** | Experimental | 假设检验、正确性验证与对比测量 |
+| 组件 | 成熟度 | 角色与边界 |
+| :--- | :--- | :--- |
+| **TISC ISA** | 已冻结（Frozen） | 指令契约（`v1.9.0`，共 `209` 条操作码，`0–173` 核心已冻结） |
+| **T81VM** | 稳定（Stable） | 托管解释器与双轨 `SBDR1T2D`（`fallback_count == 0`），边界见[确定性表面注册表](docs/governance/DETERMINISM_SURFACE_REGISTRY.md)（Trace-JIT 不在 DCP 范围内） |
+| **Axion 内核** | 稳定（Stable） | 副作用前默认拒绝策略引擎（`axion_root.apl`）；独立 AArch64 飞地（`t81 enclave run`）属实验性质 |
+| **原生 C++ MCP 与 DPE** | 稳定（有边界） | 15 工具紧凑 JSON-RPC 服务（`t81 mcp serve`；草案提案 [`RFC-00D8`](docs/research/proposals/RFC-00D8-mcp-compact-envelope.md)）、`DPE`+`MCP` `tx_begin`/`tx_commit`/`tx_abort` 事务隔离、KEV/公告默认拒绝门控 |
+| **T81Lang** | 稳定（Stable） | 面向 TISC 的语言前端、标准库与编译器 |
+| **T81 核心与 Python SDK** | 稳定（Stable） | 规范数值类型（`PUBLIC_API_LOCK.json` `v2.3.1`）与 `ffi/python/t81/`（代码树为 `t81==2.3.1`；在推送 `v2.3.1` 标签前 PyPI 仍为 `t81==2.3.0`） |
+| **CanonFS 与 Ed25519 回执** | 稳定（有边界） | `SHA3-512` 存储、[`RFC-00D1`](spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md) 互换、原生 C++23 Ed25519 [`RFC-00D4`](spec/rfcs/RFC-00D4-accountable-decision-bundle.md) 回执包及离线 `t81 receipt export` |
+| **分层 AI OS（地平线 D）** | 规划 / 设计目标 | 四平面神经-符号目标架构（[`AI_OS_STRATIFIED_BLUEPRINT.md`](docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md)，`DEC-004`）；Plane 2 神经 OS 辅助模块**尚未实现** |
+| **DAIOS** | 概念（Concept） | 前瞻性架构概念（`RFC-00D2`） |
+| **研究实验** | 实验性（Experimental） | 假设检验、测试台与对比基准 |
 
 ---
 
-## 快速入门
+## 快速开始与验证
 
-### 环境准备
+### 环境要求
 
-构建 T81 需要以下环境：
-- **CMake** 3.24 或更高版本
-- **兼容 C++20 的编译器**（GCC 12+、Clang 15+ 或 MSVC 2022）
-- **Python** 3.10+（用于运行治理、验证和测试脚本）
-- *可选：* Ninja 构建系统、QEMU AArch64（用于裸机目标调试）
+- **CMake** 3.24+
+- **C++23 编译器**（GCC 14+、Clang 18+ 或 MSVC 2022；支持 C++20 兼容通道）
+- **Python** 3.10+（用于治理、校验与端到端测试脚本）
+- *可选：* Ninja、QEMU AArch64（裸机目标）
 
-### 构建项目
-
-配置并构建核心项目：
+### 1. 从源码构建并运行核心测试
 
 ```bash
-# 配置源码外构建目录
-cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
-
-# 编译核心目标
-cmake --build build --target t81 -j$(nproc)
-
-# 运行标准测试套件
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build --target t81 -j4
 ctest --test-dir build --output-on-failure
 ```
 
-### 运行实验测试（可选）
+*（在 `8 GB` 统一内存主机如 Apple Silicon M2 上，建议使用按目标构建 `cmake --build build --target <target> -j4` 与过滤测试 `ctest --test-dir build -R <regex>`。）*
 
-研究实验与测试框架（如 SCG-08）由可选的 CMake 开关控制：
+### 2. 60 秒验证（`stranger_proof`，代码树 `v2.3.1`）
+
+运行自包含的 **BitNet-2B 流式导入 + 受治理 MCP 会话 + 离线 Ed25519 回执校验** 验证流程。
+
+> **PyPI 说明：** 当前代码树中的 `pyproject.toml` 为 `t81==2.3.1`（包含 `t81.examples.stranger_proof`）。由于 `v2.3.1` 发布标签尚未推送，PyPI 当前仍提供 `t81==2.3.0`（早于该示例）。在 `v2.3.1` 轮子发布前，请从本地检出安装：
 
 ```bash
-# 启用实验测试框架进行配置
-cmake -B build -S . -DT81_BUILD_EXPERIMENTS=ON -DCMAKE_BUILD_TYPE=Release
+# 从本地检出安装（待 v2.3.1 发布至 PyPI 后可使用 `pip install 't81>=2.3.1'`）
+pip install -e .
+python3 -m t81.examples.stranger_proof --keep-dir ./t81_proof_out
 
-# 构建并执行 SCG-08 关口 1 算术验证
-cmake --build build --target t81_exp_scg08_01_test
+# 100% 离线复验导出的取证回执包（无需运行服务端）
+python3 -m t81.examples.stranger_proof --verify-bundle ./t81_proof_out/forensic_bundle
+```
+
+预期的固定 `SHA3-512` 与 Ed25519 输出详见 [examples/stranger-proof/README.md](examples/stranger-proof/README.md)。
+
+### 3. 端到端运行时、MCP 与研究实验台
+
+```bash
+# 原生 C++ MCP 服务（15 个工具：Axion 策略、CanonFS、DPE+MCP 事务、KEV 门控、双轨算子）
+python3 examples/research/agent-receipt-sidecar/test_native_mcp.py
+
+# 自托管 MCP 回执自测 + 11 场景受感染智能体对抗测试
+bash scripts/ci/run_agent_receipt_dogfood_smoke.sh
+
+# 全栈 CanonFS -> Axion -> TISC -> T81VM -> Dual-Rail TMatMul（比特精确 SHA3-512 回执）
+./examples/research/full-stack-t81-pipeline/run_pipeline.sh
+
+# 异构 CPU NEON <-> Apple Silicon Metal 双轨解码（Linux 自动回退至 CPU）
+./examples/research/heterogeneous-dualrail/run_demo.sh --layers=8
+
+# 三进制 AI 原语、精确有理数实验、重放共识与确定性风险分流
+./examples/research/ternary-ai-primitives/run_primitives.sh
+bash examples/research/exact-rational-lab/run_lab.sh
+bash examples/research/replay-consensus/run_consensus.sh
+bash examples/research/deterministic-risk-triage/run_triage_demo.sh
+```
+
+固定实测数据、对照组与安全边界见 [DUAL_RAIL_HETEROGENEOUS_TISC_NOTE.md](docs/research/DUAL_RAIL_HETEROGENEOUS_TISC_NOTE.md)、[QUICKSTART.md](examples/research/agent-receipt-sidecar/QUICKSTART.md) 与 [THREAT_MODEL.md](examples/research/agent-receipt-sidecar/THREAT_MODEL.md)。
+
+### 4. 可选实验测试台（`SCG-08` Gate 1）
+
+```bash
+cmake -S . -B build -DT81_BUILD_EXPERIMENTS=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build build --target t81_exp_scg08_01_test -j4
 ctest --test-dir build -R scg08 --output-on-failure
-
-# 验证证据记录模式
 python3 scripts/ci/validate_scg08_gate1_evidence.py
 ```
 
@@ -245,75 +232,63 @@ python3 scripts/ci/validate_scg08_gate1_evidence.py
 
 ## 研究方法论
 
-T81 遵循证据优先的准则。
+T81 中的每一项对比实验都必须回答五个问题：
 
-每项对比实验都必须回答五个问题：
+1. **假设是什么？** 定义可证伪的命题。
+2. **基线是什么？** 与功能等价、经过充分优化的传统替代方案对比。
+3. **测量了什么？** 区分正确性、存储、延迟、吞吐、能耗与内存流量。
+4. **局限性是什么？** 明确假设条件、宿主机硬件、负载范围与未解依赖。
+5. **什么结论有依据？** 区分已支持、不支持、无定论、被阻塞与未测试的结果。
 
-1. **假设是什么？** 明确一个具备可证伪性的命题。
-2. **基准是什么？** 与功能对等且充分优化的传统方案进行对比。
-3. **测量什么指标？** 分别测量正确性、存储量、延迟、吞吐量、能耗和内存流量。
-4. **局限性是什么？** 识别相关假设、运行硬件、工作负载范围及未解决的依赖关系。
-5. **什么结论是合理的？** 严格区分得到支持、未受支持、不确定、受阻和未测试的结论。
+T81 严格执行证据层级，不同标签不可互换：
 
-项目严格遵守证据等级划分：
-
-**已实现 → 已测试 → 已测量 → 经对比确立**
-
-这些是不同的证据等级，绝不能混淆替代。实验结果不得做出超出证据支持范围的主张。
+**已实现（Implemented）→ 已测试（Tested）→ 已测量（Measured）→ 已对比确立（Comparatively established）**
 
 ---
 
 ## 文档导航
 
 | 目录 / 文件 | 说明 |
-|---|---|
-| [`docs/research/`](docs/research/) | 主要科学调查与实验结论 |
-| [`experiments/`](experiments/) | 有边界的实验实现、测试套件与证据记录 |
-| [`spec/`](spec/) | 指令集规范与 RFC 目录 |
-| [`docs/governance/`](docs/governance/) | 治理平面注册表、权威模型及[确定性表面注册表](docs/governance/DETERMINISM_SURFACE_REGISTRY.md) |
-| [`docs/ROADMAP.md`](docs/ROADMAP.md) | 贡献者路线图与活跃研究时序规划 |
-| [`docs/ai-context/`](docs/ai-context/) | 面向 AI 研究协作者的权威连续性文档与状态审查 |
-| [`include/t81/`](include/t81/) | 核心公共 C++ 头文件与接口契约 |
-| [`vm/`](vm/) | 托管虚拟机实现 (T81VM) |
-| [`kernel/axion/`](kernel/axion/) | Axion 策略引擎与治理内核 |
-| [`fs/`](fs/) | CanonFS 内容寻址存储与交换驱动 |
-| [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md) | 存储库完整目录结构映射 |
-| [`SUPPORT_TAXONOMY.md`](SUPPORT_TAXONOMY.md) | 支持层级、平台边界与环境配置文件分类 |
+| :--- | :--- |
+| [`docs/HANDOFF.md`](docs/HANDOFF.md) | 新贡献者与维护者交接入口 |
+| [`docs/architecture/OVERVIEW.md`](docs/architecture/OVERVIEW.md) | 权威架构快照、分层边界与四平面对齐 |
+| [`docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md`](docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md) | 分层神经-符号 AI OS 蓝图（*规划 / 设计目标 — 地平线 D*，`DEC-004`） |
+| [`docs/research/`](docs/research/) | 主要科学调查、基准测试与研究连续性记录 |
+| [`experiments/`](experiments/) | 有边界实验测试台与证据记录 |
+| [`spec/`](spec/) | 冻结 ISA 规范与已接受 RFC |
+| [`docs/governance/`](docs/governance/) | 冻结边界、权威模型与[确定性表面注册表](docs/governance/DETERMINISM_SURFACE_REGISTRY.md) |
+| [`docs/ROADMAP.md`](docs/ROADMAP.md) | 维护通道与研究推进顺序 |
+| [`docs/ai-context/START_HERE.md`](docs/ai-context/START_HERE.md) | 面向 AI 协作者的连续性上下文与实时状态 |
+| [`include/t81/`](include/t81/) | 冻结的公共 C++ 头文件与 API 契约 |
+| [`vm/`](vm/)、[`kernel/axion/`](kernel/axion/)、[`fs/`](fs/) | 核心运行时实现（`T81VM`、`Axion`、`CanonFS`） |
+| [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md) | 仓库目录结构说明 |
+| [`SUPPORT_TAXONOMY.md`](SUPPORT_TAXONOMY.md) | 支持层级、平台边界与配置说明 |
 
 ---
 
-## T81 不做以下主张
+## T81 不做哪些声明
 
-T81 明确**不**主张：
+T81 **不**声明：
 
-- 三进制计算全面优于二进制计算。
-- 原生三进制芯片具有已证明的优越性或商业可行性。
-- 集成后的 T81 架构相对于优化后的传统运行时具有普适的性能优势。
-- 存在经过验证的、超越强基线策略或算法路由的自适应 AI 优化器。
-- 历史 PDF 手稿中的案例研究数字构成独立复现的测量数据。
+- 三进制计算相对二进制计算具有普适优越性。
+- 原生三进制硅片已证明具备优势或商业可行性。
+- 生产就绪性，或相对优化的传统运行时具备普遍性能优势。
+- 存在已验证且优于强固定策略或算法选择基线的自适应 AI 优化器。
+- 历史 PDF 案例数据构成独立复现的实测结果。
 - 三进制模型权重天然能够加速 AI 推理。
 - 确定性执行或策略执行必须依赖三进制虚拟机。
-- AI 生成的实验仅仅因为本地测试通过便已被独立验证。
-- 合并测试代码或通过关口 1 资格认证即代表自动授权开展阶段 2 基准测试。
-
-坚守这些界限是维护本项科学研究严谨性的基石。
+- AI 生成的实验仅凭本地测试通过即等同于独立科学验证。
+- 已合并的测试台代码或 Gate 1 验收在未经明确治理批准的情况下授权开展 Phase 2 基准测试。
 
 ---
 
-## 问题依然未决
+## 问题依然开放
 
-基于深厚的工程积淀，二进制计算在当今物理和软件基础设施中占据主导地位。
+二进制计算因充分的工程原因主导当今基础设施。但这种主导地位并不削弱系统性检验替代表示法、确定性执行模型与未来硬件基底的价值——既弄清它们在哪里有效，也弄清它们在哪里无效。
 
-这种主导地位并不削弱探索替代表示法、新型计算模型或未来硬件基底的科学价值。
-
-T81 的使命在于查明这些替代方案在何种场景下有用——以及在何种场景下无用。
-
-**我们不是先预设结论再去拼凑证据。**
-
-**我们正在构建发现客观结论所需的实验基石。**
+**我们不是先定结论再寻找证据，而是在构建发现结论所需的实验基础。**
 
 ---
 
-**T81 基金会** — 实验性计算架构与系统研究
-
-[许可协议：Apache 2.0](LICENSE) · [GitHub](https://github.com/t81dev/t81-foundation)
+**T81 Foundation** — 实验性计算架构与系统研究  
+[许可证：Apache 2.0](LICENSE) · [GitHub](https://github.com/t81dev/t81-foundation)
