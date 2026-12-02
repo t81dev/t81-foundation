@@ -3663,6 +3663,22 @@ bool rjson_int_strict(const ReceiptJsonNode& obj, const std::string& key, int& o
   return true;
 }
 
+bool rjson_u64_strict(const ReceiptJsonNode& obj, const std::string& key,
+                      std::optional<uint64_t>& out) {
+  out.reset();
+  if (obj.kind != ReceiptJsonNode::Kind::Object) return false;
+  auto it = obj.obj.find(key);
+  if (it == obj.obj.end()) return true;
+  if (it->second.kind != ReceiptJsonNode::Kind::Number) return false;
+  uint64_t parsed = 0;
+  const auto& r = it->second.raw;
+  if (r.empty() || r.front() == '-') return false;
+  auto [ptr, ec] = std::from_chars(r.data(), r.data() + r.size(), parsed);
+  if (ec != std::errc{} || ptr != r.data() + r.size()) return false;
+  out = parsed;
+  return true;
+}
+
 }  // namespace
 
 // ──────────────────────────────────────────────────────────────
@@ -4012,12 +4028,19 @@ int main(int argc, char* argv[]) {
 
     } else if (args.command == "receipt") {
       if (args.command_args.empty() ||
-          (args.command_args[0] != "export" && args.command_args[0] != "inspect")) {
+          (args.command_args[0] != "export" && args.command_args[0] != "inspect" &&
+           args.command_args[0] != "approve" && args.command_args[0] != "reject")) {
         std::cerr
             << "Usage:\n"
             << "  t81 receipt export --receipt <hex_ref> --out <dir> [--ledger <dir>] [--json]\n"
             << "  t81 receipt inspect [--ledger <dir>] [--bundle <dir>] [--receipt <hex_ref>]\n"
-            << "                      [--quarantine <hex_ref>] [--dump-out <dir>] [--json]\n";
+            << "                      [--quarantine <hex_ref>] [--dump-out <dir>] [--json]\n"
+            << "  t81 receipt approve --quarantine <hex_ref> --root <dir> [--ledger <dir>]\n"
+            << "                      [--key <priv.pem>] [--approver <id>] [--reason <text>]\n"
+            << "                      [--require-distinct-approver] [--json]\n"
+            << "  t81 receipt reject  --quarantine <hex_ref> [--ledger <dir>]\n"
+            << "                      [--key <priv.pem>] [--approver <id>] [--reason <text>]\n"
+            << "                      [--require-distinct-approver] [--json]\n";
         return 1;
       }
       auto parse_hex_ref = [](const std::string& hex, t81::canonfs::CanonRef& out_ref) -> bool {
@@ -4036,6 +4059,724 @@ int main(int argc, char* argv[]) {
         }
         return true;
       };
+      auto path_strictly_within_root = [](const fs::path& root_canon,
+                                          const fs::path& candidate_canon) -> bool {
+        const fs::path norm = candidate_canon.lexically_normal();
+        if (norm == root_canon) return false;
+        const fs::path rel_sub = norm.lexically_relative(root_canon);
+        if (rel_sub.empty() || rel_sub.is_absolute()) return false;
+        for (const auto& part : rel_sub) {
+          if (part == ".." || part == ".") return false;
+        }
+        return true;
+      };
+
+      struct InspectedReceipt {
+        std::string ref_hex;
+        std::string tx_id;
+        std::string agent_id;
+        std::string action_type;
+        std::string resolution;
+        std::string verdict;
+        int trit = -1;
+        std::string code;
+        std::string error_msg;
+        std::string policy_sha;
+        std::string state_a_ref;
+        std::string state_c_ref;
+        std::string commit_receipt;
+        std::string parent_receipt_ref;
+        std::string quarantine_ref;
+        std::string public_key_pem;
+        std::optional<std::array<uint8_t, 32>> public_key_bytes;
+        bool parse_ok = false;
+        bool ed25519_verified = false;
+      };
+
+      auto parse_and_verify_receipt = [&](const std::string& ref_hex,
+                                          const std::string& raw) -> InspectedReceipt {
+        InspectedReceipt rec;
+        rec.ref_hex = ref_hex;
+        ReceiptJsonNode root;
+        StrictReceiptJsonParser parser(raw);
+        if (!parser.parse(root) || root.kind != ReceiptJsonNode::Kind::Object ||
+            rjson_str(root, "schema") != "t81.provider.evidence.v1") {
+          return rec;
+        }
+        const auto pay_it = root.obj.find("payload");
+        if (pay_it == root.obj.end() || pay_it->second.kind != ReceiptJsonNode::Kind::Object) {
+          return rec;
+        }
+        const ReceiptJsonNode& payload_node = pay_it->second;
+        const auto auth_it = payload_node.obj.find("authority");
+        const auto evid_it = payload_node.obj.find("evidence");
+        const auto mean_it = payload_node.obj.find("meaning");
+        if (auth_it == payload_node.obj.end() ||
+            auth_it->second.kind != ReceiptJsonNode::Kind::Object ||
+            evid_it == payload_node.obj.end() ||
+            evid_it->second.kind != ReceiptJsonNode::Kind::Object ||
+            mean_it == payload_node.obj.end() ||
+            mean_it->second.kind != ReceiptJsonNode::Kind::Object) {
+          return rec;
+        }
+        const std::string sig_b64 = rjson_str(root, "ed25519_signature_b64");
+        const std::string pub_pem = rjson_str(root, "public_key_pem");
+        if (sig_b64.empty() || pub_pem.empty()) {
+          return rec;
+        }
+        rec.public_key_pem = pub_pem;
+        const ReceiptJsonNode& auth = auth_it->second;
+        const ReceiptJsonNode& evid = evid_it->second;
+        const ReceiptJsonNode& mean = mean_it->second;
+        rec.tx_id = rjson_str(mean, "tx_id");
+        rec.agent_id = rjson_str(mean, "agent_id");
+        rec.action_type = rjson_str(mean, "action_type");
+        rec.resolution = rjson_str(mean, "resolution");
+        rec.verdict = rjson_str(auth, "verdict");
+        const int fallback_trit = rec.verdict == "Allow" ? 1 : (rec.verdict == "Defer" ? 0 : -1);
+        if (!rjson_int_strict(evid, "transition_verdict_trit", rec.trit, fallback_trit) ||
+            rec.trit < -1 || rec.trit > 1) {
+          return rec;
+        }
+        rec.code = rjson_str(evid, "code");
+        if (rec.code.empty() && rec.verdict == "Allow") rec.code = "OK";
+        rec.error_msg = rjson_str(evid, "error");
+        rec.policy_sha = rjson_str(auth, "policy_sha3_512");
+        rec.state_a_ref = rjson_str(evid, "state_a_ref");
+        rec.state_c_ref = rjson_str(evid, "state_c_ref");
+        rec.commit_receipt = rjson_str(evid, "commit_receipt");
+        rec.parent_receipt_ref = rjson_str(evid, "parent_receipt_ref");
+        rec.quarantine_ref = rjson_str(evid, "quarantine_canonfs_ref");
+        rec.parse_ok = true;
+        auto pub = t81::crypto::import_public_key_pem(pub_pem);
+        if (pub.has_value()) {
+          rec.public_key_bytes = *pub;
+          rec.ed25519_verified =
+              t81::crypto::verify_rfc00d4_payload_b64(*pub, payload_node.raw, sig_b64);
+        }
+        return rec;
+      };
+
+      if (args.command_args[0] == "approve" || args.command_args[0] == "reject") {
+        const bool is_approve = (args.command_args[0] == "approve");
+        const std::string res_verb = is_approve ? "approved" : "rejected";
+        fs::path ledger_dir = ".t81_receipt_ledger";
+        fs::path root_dir;
+        fs::path key_path;
+        std::string quarantine_hex;
+        std::string approver_id = "operator";
+        std::string reason_text;
+        bool require_distinct_approver = false;
+        bool json_out = false;
+
+        auto emit_resolve_err = [&](const std::string& code, const std::string& msg) -> int {
+          if (json_out) {
+            std::cout << "{\"schema\":\"t81.receipt-resolve.v1\",\"ok\":false,\"resolution\":\""
+                      << res_verb << "\",\"trit\":-1,\"code\":\"" << json_escape(code)
+                      << "\",\"error\":\"" << json_escape(msg) << "\",\"quarantine_canonfs_ref\":\""
+                      << json_escape(quarantine_hex) << "\"}\n";
+          } else {
+            std::cerr << "t81 receipt " << args.command_args[0] << " failed [" << code
+                      << "]: " << msg << "\n";
+          }
+          return 1;
+        };
+
+        for (size_t i = 1; i < args.command_args.size(); ++i) {
+          const std::string& tok = args.command_args[i];
+          if (tok == "--quarantine" && i + 1 < args.command_args.size()) {
+            quarantine_hex = args.command_args[++i];
+          } else if (tok == "--root" && i + 1 < args.command_args.size()) {
+            root_dir = args.command_args[++i];
+          } else if (tok == "--ledger" && i + 1 < args.command_args.size()) {
+            ledger_dir = args.command_args[++i];
+          } else if (tok == "--key" && i + 1 < args.command_args.size()) {
+            key_path = args.command_args[++i];
+          } else if (tok == "--approver" && i + 1 < args.command_args.size()) {
+            approver_id = args.command_args[++i];
+          } else if (tok == "--reason" && i + 1 < args.command_args.size()) {
+            reason_text = args.command_args[++i];
+          } else if (tok == "--require-distinct-approver") {
+            require_distinct_approver = true;
+          } else if (tok == "--json") {
+            json_out = true;
+          } else {
+            return emit_resolve_err("ERR_INVALID_ARGS", "unknown argument '" + tok + "'");
+          }
+        }
+
+        t81::canonfs::CanonRef q_canon_ref{};
+        if (!parse_hex_ref(quarantine_hex, q_canon_ref)) {
+          return emit_resolve_err("ERR_INVALID_ARGS",
+                                  "requires a valid 64-hex --quarantine CanonFS reference");
+        }
+        if (is_approve && root_dir.empty()) {
+          return emit_resolve_err("ERR_INVALID_ARGS",
+                                  "t81 receipt approve requires --root <workspace_dir>");
+        }
+
+        t81::crypto::Ed25519KeyPair approver_kp{};
+        if (!key_path.empty()) {
+          std::ifstream kfs(key_path, std::ios::binary);
+          if (!kfs) {
+            return emit_resolve_err("ERR_INVALID_APPROVER_KEY",
+                                    "cannot open approver private key file: " + key_path.string());
+          }
+          std::ostringstream kss;
+          kss << kfs.rdbuf();
+          auto seed_opt = t81::crypto::import_private_key_pem(kss.str());
+          if (!seed_opt.has_value()) {
+            return emit_resolve_err("ERR_INVALID_APPROVER_KEY",
+                                    "invalid PKCS#8 Ed25519 private key PEM: " + key_path.string());
+          }
+          approver_kp = t81::crypto::ed25519_keypair_from_seed(*seed_opt);
+        } else {
+          approver_kp = t81::crypto::ed25519_generate_keypair();
+        }
+
+        const fs::path obj_dir = ledger_dir / "objects";
+        std::error_code dir_check_ec;
+        if (!fs::is_directory(obj_dir, dir_check_ec) || dir_check_ec) {
+          return emit_resolve_err("ERR_LEDGER_CORRUPT",
+                                  "CanonFS receipt ledger objects directory not found");
+        }
+
+        auto drv = t81::canonfs::make_persistent_driver(ledger_dir);
+        std::vector<fs::path> blk_files;
+        {
+          std::error_code it_ec;
+          fs::directory_iterator dir_it(obj_dir, it_ec);
+          if (it_ec) {
+            return emit_resolve_err(
+                "ERR_LEDGER_CORRUPT",
+                "failed enumerating CanonFS receipt ledger: " + it_ec.message());
+          }
+          for (fs::directory_iterator end; dir_it != end;) {
+            std::error_code entry_ec;
+            const bool is_reg = dir_it->is_regular_file(entry_ec);
+            if (entry_ec) {
+              return emit_resolve_err("ERR_LEDGER_CORRUPT",
+                                      "failed inspecting ledger entry: " + entry_ec.message());
+            }
+            if (is_reg && dir_it->path().extension() == ".blk") {
+              blk_files.push_back(dir_it->path());
+            }
+            dir_it.increment(it_ec);
+            if (it_ec) {
+              return emit_resolve_err("ERR_LEDGER_CORRUPT",
+                                      "failed enumerating ledger entries: " + it_ec.message());
+            }
+          }
+        }
+        std::sort(blk_files.begin(), blk_files.end());
+
+        ReceiptJsonNode quarantine_node;
+        bool found_quarantine = false;
+        std::optional<InspectedReceipt> parent_receipt;
+        bool parent_sig_corrupt = false;
+        bool already_resolved = false;
+        std::string existing_resolution_ref;
+        for (const auto& blk : blk_files) {
+          const std::string stem = blk.stem().string();
+          auto parsed_hash = t81::canonfs::parse_storage_key_v1(stem);
+          if (!parsed_hash.has_value()) continue;
+          t81::canonfs::CanonRef ref{};
+          ref.hash = *parsed_hash;
+          const std::string ref_hex = stem.substr(3);
+          auto obj = drv->read_object_bytes(ref);
+          if (!obj.has_value()) {
+            return emit_resolve_err("ERR_LEDGER_CORRUPT",
+                                    "CanonFS object integrity verification failed for " + ref_hex);
+          }
+          std::string raw(reinterpret_cast<const char*>(obj->data()), obj->size());
+          ReceiptJsonNode obj_node;
+          StrictReceiptJsonParser obj_parser(raw);
+          if (!obj_parser.parse(obj_node) || obj_node.kind != ReceiptJsonNode::Kind::Object) {
+            return emit_resolve_err("ERR_LEDGER_CORRUPT",
+                                    "malformed or non-JSON object in receipt ledger: " + ref_hex);
+          }
+          const std::string schema = rjson_str(obj_node, "schema");
+          if (schema == "t81.quarantine.v1") {
+            const auto ent_it = obj_node.obj.find("entries");
+            if (ent_it == obj_node.obj.end() ||
+                ent_it->second.kind != ReceiptJsonNode::Kind::Array) {
+              return emit_resolve_err("ERR_LEDGER_CORRUPT",
+                                      "invalid quarantine manifest entries in ledger: " + ref_hex);
+            }
+            if (ref_hex == quarantine_hex) {
+              found_quarantine = true;
+              quarantine_node = std::move(obj_node);
+            }
+          } else if (schema == "t81.provider.evidence.v1" && obj_node.obj.contains("payload")) {
+            InspectedReceipt rec = parse_and_verify_receipt(ref_hex, raw);
+            if (!rec.parse_ok) {
+              return emit_resolve_err("ERR_LEDGER_CORRUPT",
+                                      "invalid receipt structure in ledger: " + ref_hex);
+            }
+            if (!rec.ed25519_verified) {
+              if (rec.quarantine_ref == quarantine_hex && rec.trit == 0 &&
+                  rec.action_type != "receipt.resolve") {
+                parent_sig_corrupt = true;
+              } else {
+                return emit_resolve_err(
+                    "ERR_LEDGER_CORRUPT",
+                    "Ed25519 signature verification failed for receipt in ledger: " + ref_hex);
+              }
+            } else if (rec.quarantine_ref == quarantine_hex) {
+              if (rec.action_type == "receipt.resolve") {
+                already_resolved = true;
+                existing_resolution_ref = rec.ref_hex;
+              } else if (rec.trit == 0 && !parent_receipt.has_value()) {
+                parent_receipt = std::move(rec);
+              }
+            }
+          } else {
+            return emit_resolve_err("ERR_LEDGER_CORRUPT",
+                                    "unexpected object schema in receipt ledger: " + ref_hex);
+          }
+        }
+
+        if (!found_quarantine) {
+          return emit_resolve_err("ERR_QUARANTINE_NOT_FOUND",
+                                  "quarantine manifest not found in ledger: " + quarantine_hex);
+        }
+        if (parent_sig_corrupt || !parent_receipt.has_value() ||
+            !parent_receipt->public_key_bytes.has_value()) {
+          return emit_resolve_err(
+              "ERR_PARENT_RECEIPT_INVALID",
+              "no Ed25519-verified trit=0 parent receipt found for quarantine " + quarantine_hex);
+        }
+        if (already_resolved) {
+          return emit_resolve_err("ERR_QUARANTINE_ALREADY_RESOLVED",
+                                  "quarantine " + quarantine_hex +
+                                      " was already resolved by receipt " +
+                                      existing_resolution_ref);
+        }
+
+        const bool distinct_approver =
+            (approver_kp.public_key != *parent_receipt->public_key_bytes);
+        if (require_distinct_approver && !distinct_approver) {
+          return emit_resolve_err("ERR_APPROVER_SAME_AS_PROPOSER",
+                                  "approver Ed25519 public key matches proposing receipt key "
+                                  "(--require-distinct-approver)");
+        }
+
+        const std::string q_tx_id = rjson_str(quarantine_node, "tx_id");
+        std::string state_a_ref = parent_receipt->state_a_ref;
+        std::string state_c_ref;
+        std::vector<std::string> promoted_paths;
+
+        struct PromoteEntry {
+          std::string relative_path;
+          std::string before_sha;
+          std::string after_sha;
+          fs::path target_path;
+          fs::path stage_path;
+          fs::path bak_path;
+          std::vector<uint8_t> live_bytes;
+          std::vector<uint8_t> blob_bytes;
+        };
+        std::vector<PromoteEntry> promote_entries;
+
+        auto write_bytes_file = [](const fs::path& dst, const std::vector<uint8_t>& bytes) -> bool {
+          std::error_code st_ec;
+          const fs::file_status st = fs::symlink_status(dst, st_ec);
+          const bool not_found = (st.type() == fs::file_type::not_found) ||
+                                 (st_ec == std::errc::no_such_file_or_directory);
+          if (!not_found && (fs::is_symlink(st) || fs::is_directory(st))) {
+            return false;
+          }
+          std::ofstream ofs(dst, std::ios::binary | std::ios::trunc);
+          if (!ofs) return false;
+          if (!bytes.empty()) {
+            ofs.write(reinterpret_cast<const char*>(bytes.data()),
+                      static_cast<std::streamsize>(bytes.size()));
+          }
+          ofs.flush();
+          return static_cast<bool>(ofs);
+        };
+        auto rollback_promoted = [&](size_t count) {
+          for (size_t rb = 0; rb < count; ++rb) {
+            const auto& e = promote_entries[rb];
+            fs::path rb_tmp = e.target_path;
+            rb_tmp += ".t81-rb.tmp";
+            if (write_bytes_file(rb_tmp, e.live_bytes)) {
+              std::error_code ren_ec;
+              fs::rename(rb_tmp, e.target_path, ren_ec);
+              if (ren_ec) {
+                std::error_code rm_ec;
+                fs::remove(rb_tmp, rm_ec);
+                (void)write_bytes_file(e.target_path, e.live_bytes);
+              }
+            } else {
+              (void)write_bytes_file(e.target_path, e.live_bytes);
+            }
+          }
+        };
+
+        if (is_approve) {
+          std::error_code root_ec;
+          const fs::path root_canon = fs::canonical(root_dir, root_ec);
+          if (root_ec || !fs::is_directory(root_canon, root_ec) || root_ec) {
+            return emit_resolve_err(
+                "ERR_ROOT_ESCAPE",
+                "cannot canonicalize --root workspace directory: " + root_dir.string());
+          }
+
+          const fs::path qblob_dir = ledger_dir / "quarantine_blobs";
+          std::error_code qb_ec;
+          if (!fs::is_directory(qblob_dir / "objects", qb_ec) || qb_ec) {
+            return emit_resolve_err("ERR_QUARANTINE_BLOB_INVALID",
+                                    "CanonFS quarantine_blobs store not found in ledger");
+          }
+          auto blob_drv = t81::canonfs::make_persistent_driver(qblob_dir);
+          if (!blob_drv) {
+            return emit_resolve_err("ERR_QUARANTINE_BLOB_INVALID",
+                                    "CanonFS quarantine_blobs driver unavailable");
+          }
+
+          std::unordered_set<std::string> seen_rels;
+          const auto& entries_arr = quarantine_node.obj.at("entries").arr;
+          for (const auto& entry_node : entries_arr) {
+            if (entry_node.kind != ReceiptJsonNode::Kind::Object) {
+              return emit_resolve_err("ERR_QUARANTINE_BLOB_INVALID",
+                                      "malformed entry object in quarantine manifest");
+            }
+            const std::string rel = rjson_str(entry_node, "relative_path");
+            const std::string before_sha = rjson_str(entry_node, "before_sha3_512");
+            const std::string after_sha = rjson_str(entry_node, "after_sha3_512");
+            const std::string bref_hex = rjson_str(entry_node, "blob_canonfs_ref");
+            std::optional<uint64_t> expected_size;
+            if (!rjson_u64_strict(entry_node, "size_bytes", expected_size)) {
+              return emit_resolve_err("ERR_QUARANTINE_BLOB_INVALID",
+                                      "invalid size_bytes in quarantine manifest");
+            }
+
+            fs::path rel_p(rel);
+            bool safe_rel = !rel.empty() && (rel.find('\0') == std::string::npos) &&
+                            !rel_p.is_absolute() && !rel_p.has_root_name() &&
+                            !rel_p.has_root_directory() && !before_sha.empty() &&
+                            !after_sha.empty();
+            std::vector<fs::path> rel_parts;
+            for (const auto& part : rel_p) {
+              if (part.empty() || part == ".." || part == ".") {
+                safe_rel = false;
+                break;
+              }
+              rel_parts.push_back(part);
+            }
+            if (rel_parts.empty()) safe_rel = false;
+            t81::canonfs::CanonRef bref{};
+            if (!safe_rel || !parse_hex_ref(bref_hex, bref)) {
+              return emit_resolve_err(
+                  "ERR_QUARANTINE_BLOB_INVALID",
+                  "unsafe relative_path or invalid blob ref in quarantine: " + rel);
+            }
+            if (!seen_rels.insert(rel).second) {
+              return emit_resolve_err("ERR_QUARANTINE_BLOB_INVALID",
+                                      "duplicate relative_path in quarantine manifest: " + rel);
+            }
+            auto bobj = blob_drv->read_object_bytes(bref);
+            if (!bobj.has_value()) {
+              return emit_resolve_err("ERR_QUARANTINE_BLOB_INVALID",
+                                      "quarantined blob missing or corrupt: " + bref_hex);
+            }
+            if (expected_size.has_value() && *expected_size != bobj->size()) {
+              return emit_resolve_err("ERR_QUARANTINE_BLOB_INVALID",
+                                      "quarantined blob size mismatch for " + rel);
+            }
+            std::vector<uint8_t> blob_bytes(bobj->size());
+            if (!bobj->empty()) {
+              std::transform(bobj->begin(), bobj->end(), blob_bytes.begin(),
+                             [](std::byte b) { return std::to_integer<uint8_t>(b); });
+            }
+            const std::string actual_blob_sha =
+                "sha3-512:" + t81::crypto::sha3_512_hex(
+                                  std::span<const uint8_t>(blob_bytes.data(), blob_bytes.size()));
+            if (actual_blob_sha != after_sha) {
+              return emit_resolve_err("ERR_QUARANTINE_BLOB_INVALID",
+                                      "quarantined blob SHA3-512 mismatch for " + rel);
+            }
+
+            // Strict --root confinement with zero symlinks on every intermediate component and
+            // target.
+            fs::path cur = root_canon;
+            for (size_t pi = 0; pi + 1 < rel_parts.size(); ++pi) {
+              cur /= rel_parts[pi];
+              std::error_code st_ec;
+              const fs::file_status st = fs::symlink_status(cur, st_ec);
+              if (st_ec || fs::is_symlink(st) || !fs::is_directory(st)) {
+                return emit_resolve_err(
+                    "ERR_ROOT_ESCAPE",
+                    "refusing symlink, missing, or non-directory component in target path: " + rel);
+              }
+            }
+            const fs::path target_path = cur / rel_parts.back();
+            {
+              std::error_code dst_ec;
+              const fs::file_status dst_st = fs::symlink_status(target_path, dst_ec);
+              const bool dst_missing = (dst_st.type() == fs::file_type::not_found) ||
+                                       (dst_ec == std::errc::no_such_file_or_directory);
+              if (dst_missing) {
+                return emit_resolve_err(
+                    "ERR_QUARANTINE_DRIFT",
+                    "live target file missing (drifted from State A before_sha3_512): " + rel);
+              }
+              if (dst_ec) {
+                return emit_resolve_err("ERR_ROOT_ESCAPE",
+                                        "failed inspecting live target path: " + dst_ec.message());
+              }
+              if (fs::is_symlink(dst_st) || !fs::is_regular_file(dst_st)) {
+                return emit_resolve_err(
+                    "ERR_ROOT_ESCAPE",
+                    "refusing symlink or non-regular file at live target path: " + rel);
+              }
+              std::error_code can_ec;
+              const fs::path target_canon = fs::canonical(target_path, can_ec);
+              if (can_ec || !path_strictly_within_root(root_canon, target_canon)) {
+                return emit_resolve_err("ERR_ROOT_ESCAPE",
+                                        "target path escapes canonical --root: " + rel);
+              }
+            }
+
+            // Multi-file CAS drift check against recorded before_sha3_512.
+            std::vector<uint8_t> live_bytes;
+            {
+              std::ifstream lfs(target_path, std::ios::binary);
+              if (!lfs) {
+                return emit_resolve_err("ERR_QUARANTINE_DRIFT",
+                                        "cannot read live target file for CAS check: " + rel);
+              }
+              lfs.seekg(0, std::ios::end);
+              const std::streamoff sz = lfs.tellg();
+              if (sz < 0) {
+                return emit_resolve_err("ERR_QUARANTINE_DRIFT",
+                                        "cannot determine size of live target file: " + rel);
+              }
+              lfs.seekg(0, std::ios::beg);
+              live_bytes.resize(static_cast<size_t>(sz));
+              if (sz > 0 && !lfs.read(reinterpret_cast<char*>(live_bytes.data()), sz)) {
+                return emit_resolve_err("ERR_QUARANTINE_DRIFT",
+                                        "failed reading live target file for CAS check: " + rel);
+              }
+            }
+            const std::string live_sha =
+                "sha3-512:" + t81::crypto::sha3_512_hex(
+                                  std::span<const uint8_t>(live_bytes.data(), live_bytes.size()));
+            if (live_sha != before_sha) {
+              return emit_resolve_err("ERR_QUARANTINE_DRIFT",
+                                      "CAS precondition failed for '" + rel + "': live SHA3-512 (" +
+                                          live_sha + ") != recorded before_sha3_512 (" +
+                                          before_sha + ")");
+            }
+
+            const std::string tag = quarantine_hex.substr(0, 12);
+            fs::path stage_p = target_path;
+            stage_p += ".t81-resolve-" + tag + ".stage";
+            fs::path bak_p = target_path;
+            bak_p += ".t81-resolve-" + tag + ".bak";
+            promote_entries.push_back(PromoteEntry{rel, before_sha, after_sha, target_path, stage_p,
+                                                   bak_p, std::move(live_bytes),
+                                                   std::move(blob_bytes)});
+          }
+
+          if (promote_entries.empty()) {
+            return emit_resolve_err("ERR_QUARANTINE_BLOB_INVALID",
+                                    "quarantine manifest contains zero entries");
+          }
+
+          auto compute_group_digest = [&](bool use_after) -> std::string {
+            if (promote_entries.size() == 1) {
+              return use_after ? promote_entries[0].after_sha : promote_entries[0].before_sha;
+            }
+            std::vector<std::string> lines;
+            lines.reserve(promote_entries.size());
+            for (const auto& e : promote_entries) {
+              lines.push_back(e.relative_path + "|" + (use_after ? e.after_sha : e.before_sha));
+            }
+            std::sort(lines.begin(), lines.end());
+            std::string concat;
+            for (const auto& l : lines) concat += l + "\n";
+            return "sha3-512:" +
+                   t81::crypto::sha3_512_hex(std::span<const uint8_t>(
+                       reinterpret_cast<const uint8_t*>(concat.data()), concat.size()));
+          };
+          state_a_ref = compute_group_digest(false);
+          state_c_ref = compute_group_digest(true);
+
+          auto cleanup_temp_files = [&]() {
+            for (const auto& e : promote_entries) {
+              std::error_code ec;
+              fs::remove(e.stage_path, ec);
+              fs::remove(e.bak_path, ec);
+            }
+          };
+
+          // Phase 1: Stage all blobs and backups before mutating any live target.
+          for (const auto& e : promote_entries) {
+            if (!write_bytes_file(e.bak_path, e.live_bytes) ||
+                !write_bytes_file(e.stage_path, e.blob_bytes)) {
+              cleanup_temp_files();
+              return emit_resolve_err(
+                  "ERR_PROMOTE_FAILED",
+                  "failed staging files for atomic promotion of " + e.relative_path);
+            }
+          }
+
+          // Phase 2: Atomically promote every staged entry with all-or-nothing rollback.
+          size_t promoted_count = 0;
+          for (const auto& e : promote_entries) {
+            std::error_code ren_ec;
+            fs::rename(e.stage_path, e.target_path, ren_ec);
+            if (ren_ec) {
+              rollback_promoted(promoted_count);
+              cleanup_temp_files();
+              return emit_resolve_err(
+                  "ERR_PROMOTE_FAILED",
+                  "atomic rename failed for " + e.relative_path + ": " + ren_ec.message());
+            }
+            ++promoted_count;
+          }
+          cleanup_temp_files();
+
+          // Phase 3: Read-back verification of every promoted target.
+          for (const auto& e : promote_entries) {
+            std::ifstream vfs(e.target_path, std::ios::binary);
+            std::vector<uint8_t> vbytes;
+            bool read_ok = static_cast<bool>(vfs);
+            if (read_ok) {
+              vfs.seekg(0, std::ios::end);
+              const std::streamoff sz = vfs.tellg();
+              if (sz < 0) {
+                read_ok = false;
+              } else {
+                vfs.seekg(0, std::ios::beg);
+                vbytes.resize(static_cast<size_t>(sz));
+                if (sz > 0 && !vfs.read(reinterpret_cast<char*>(vbytes.data()), sz)) {
+                  read_ok = false;
+                }
+              }
+            }
+            const std::string vsha =
+                read_ok ? ("sha3-512:" + t81::crypto::sha3_512_hex(std::span<const uint8_t>(
+                                             vbytes.data(), vbytes.size())))
+                        : std::string{};
+            if (!read_ok || vsha != e.after_sha) {
+              rollback_promoted(promote_entries.size());
+              return emit_resolve_err("ERR_PROMOTE_FAILED",
+                                      "post-commit SHA3-512 verification failed for " +
+                                          e.relative_path + "; rolled back all entries");
+            }
+            promoted_paths.push_back(e.relative_path);
+          }
+        }
+
+        // Phase 4: Seal chained RFC-00D4 Ed25519 child receipt in CanonFS.
+        const int verdict_trit = is_approve ? 1 : -1;
+        const std::string verdict_str = is_approve ? "Allow" : "Deny";
+        const std::string res_code =
+            is_approve ? "OK_QUARANTINE_APPROVED" : "ERR_QUARANTINE_REJECTED";
+        const std::string meaning_json =
+            "{\"action_type\":\"receipt.resolve\",\"agent_id\":\"" + json_escape(approver_id) +
+            "\",\"quarantine_canonfs_ref\":\"" + quarantine_hex + "\",\"resolution\":\"" +
+            res_verb + "\",\"source_plane\":\"operator_airlock\",\"target_plane\":\"" +
+            (is_approve ? "deterministic" : "quarantine") + "\",\"transition_kind\":\"" +
+            (is_approve ? "quarantine_approve" : "quarantine_reject") + "\",\"tx_id\":\"" +
+            json_escape(q_tx_id) + "\"}";
+        const std::string evidence_json =
+            "{\"after_sha3_512\":" +
+            (is_approve ? ("\"" + json_escape(state_c_ref) + "\"") : "null") +
+            ",\"before_sha3_512\":\"" + json_escape(state_a_ref) + "\",\"code\":\"" + res_code +
+            "\",\"error\":\"\",\"parent_receipt_ref\":\"" + json_escape(parent_receipt->ref_hex) +
+            "\",\"quarantine_canonfs_ref\":\"" + quarantine_hex + "\",\"reason\":\"" +
+            json_escape(reason_text) +
+            "\",\"reproducibility_class\":\"deterministic\",\"resolution\":\"" + res_verb +
+            "\",\"state_a_ref\":\"" + json_escape(state_a_ref) + "\",\"state_c_ref\":" +
+            (is_approve ? ("\"" + json_escape(state_c_ref) + "\"") : "null") +
+            ",\"transition_verdict_trit\":" + std::to_string(verdict_trit) + "}";
+        const std::string authority_json =
+            "{\"approver_id\":\"" + json_escape(approver_id) +
+            "\",\"distinct_approver\":" + (distinct_approver ? "true" : "false") +
+            ",\"policy_sha3_512\":\"" + json_escape(parent_receipt->policy_sha) +
+            "\",\"verdict\":\"" + verdict_str + "\"}";
+
+        const std::string payload = t81::crypto::rfc00d4_canonical_signing_payload(
+            meaning_json, evidence_json, authority_json);
+        const std::string sig_b64 = t81::crypto::sign_rfc00d4_payload_b64(
+            approver_kp.seed, approver_kp.public_key, payload);
+        const bool self_ok =
+            t81::crypto::verify_rfc00d4_payload_b64(approver_kp.public_key, payload, sig_b64);
+        const std::string pub_pem = t81::crypto::export_public_key_pem(approver_kp.public_key);
+        const std::string sealed =
+            "{\"schema\":\"t81.provider.evidence.v1\",\"payload\":" + payload +
+            ",\"ed25519_signature_b64\":\"" + sig_b64 + "\",\"public_key_pem\":\"" +
+            json_escape(pub_pem) + "\"}";
+        std::vector<std::byte> raw_bytes(sealed.size());
+        for (size_t bi = 0; bi < sealed.size(); ++bi) {
+          raw_bytes[bi] = static_cast<std::byte>(static_cast<unsigned char>(sealed[bi]));
+        }
+        bool persist_ok = false;
+        t81::canonfs::CanonRef written_ref{};
+        if (self_ok) {
+          auto wres = drv->write_object(t81::canonfs::ObjectType::RawBlock, raw_bytes);
+          if (wres.has_value()) {
+            written_ref = wres.value();
+            auto rres = drv->read_object_bytes(written_ref);
+            persist_ok = rres.has_value() && rres.value().size() == raw_bytes.size() &&
+                         std::equal(rres.value().begin(), rres.value().end(), raw_bytes.begin());
+          }
+        }
+        if (!persist_ok) {
+          if (is_approve) {
+            rollback_promoted(promote_entries.size());
+          }
+          return emit_resolve_err(
+              "ERR_EVIDENCE_PERSIST_FAILED",
+              "failed sealing or verifying resolution receipt in CanonFS; rolled back");
+        }
+        std::ostringstream ref_oss;
+        ref_oss << std::hex << std::setfill('0');
+        for (uint8_t b : written_ref.hash.h.bytes) {
+          ref_oss << std::setw(2) << static_cast<unsigned>(b);
+        }
+        const std::string evidence_ref_hex = ref_oss.str();
+
+        if (json_out) {
+          std::cout << "{\"schema\":\"t81.receipt-resolve.v1\",\"ok\":true,\"resolution\":\""
+                    << res_verb << "\",\"trit\":" << verdict_trit << ",\"verdict\":\""
+                    << verdict_str << "\",\"code\":\"" << res_code
+                    << "\",\"quarantine_canonfs_ref\":\"" << quarantine_hex
+                    << "\",\"parent_receipt_ref\":\"" << json_escape(parent_receipt->ref_hex)
+                    << "\",\"evidence_canonfs_ref\":\"" << evidence_ref_hex
+                    << "\",\"ed25519_signature_b64\":\"" << sig_b64 << "\",\"approver_id\":\""
+                    << json_escape(approver_id)
+                    << "\",\"distinct_approver\":" << (distinct_approver ? "true" : "false")
+                    << ",\"state_a_ref\":\"" << json_escape(state_a_ref) << "\",\"state_c_ref\":"
+                    << (is_approve ? ("\"" + json_escape(state_c_ref) + "\"") : "null")
+                    << ",\"tx_id\":\"" << json_escape(q_tx_id) << "\"";
+          if (is_approve) {
+            std::cout << ",\"promoted_paths\":[";
+            for (size_t i = 0; i < promoted_paths.size(); ++i) {
+              if (i > 0) std::cout << ",";
+              std::cout << "\"" << json_escape(promoted_paths[i]) << "\"";
+            }
+            std::cout << "]";
+          }
+          std::cout << "}\n";
+        } else {
+          std::cout << "Quarantine " << quarantine_hex.substr(0, 16) << "... " << res_verb
+                    << " (trit=" << (is_approve ? "+1" : "-1") << ")\n"
+                    << "  Parent Receipt: " << parent_receipt->ref_hex << "\n"
+                    << "  Child Receipt:  " << evidence_ref_hex << "\n"
+                    << "  Approver:       " << approver_id
+                    << (distinct_approver ? " (distinct key)" : " (same key as proposer)") << "\n";
+          if (is_approve) {
+            std::cout << "  Promoted Files: " << promoted_paths.size() << "\n";
+          }
+        }
+        return 0;
+      }
+
       if (args.command_args[0] == "inspect") {
         fs::path ledger_dir = ".t81_receipt_ledger";
         fs::path bundle_dir;
@@ -4063,90 +4804,13 @@ int main(int argc, char* argv[]) {
           }
         }
 
-        struct InspectedReceipt {
-          std::string ref_hex;
-          std::string tx_id;
-          std::string agent_id;
-          std::string verdict;
-          int trit = -1;
-          std::string code;
-          std::string error_msg;
-          std::string policy_sha;
-          std::string state_a_ref;
-          std::string state_c_ref;
-          std::string commit_receipt;
-          std::string parent_receipt_ref;
-          std::string quarantine_ref;
-          bool parse_ok = false;
-          bool ed25519_verified = false;
-        };
-
-        auto parse_and_verify_receipt = [&](const std::string& ref_hex,
-                                            const std::string& raw) -> InspectedReceipt {
-          InspectedReceipt rec;
-          rec.ref_hex = ref_hex;
-          ReceiptJsonNode root;
-          StrictReceiptJsonParser parser(raw);
-          if (!parser.parse(root) || root.kind != ReceiptJsonNode::Kind::Object ||
-              rjson_str(root, "schema") != "t81.provider.evidence.v1") {
-            return rec;
-          }
-          const auto pay_it = root.obj.find("payload");
-          if (pay_it == root.obj.end() || pay_it->second.kind != ReceiptJsonNode::Kind::Object) {
-            return rec;
-          }
-          const ReceiptJsonNode& payload_node = pay_it->second;
-          const auto auth_it = payload_node.obj.find("authority");
-          const auto evid_it = payload_node.obj.find("evidence");
-          const auto mean_it = payload_node.obj.find("meaning");
-          if (auth_it == payload_node.obj.end() ||
-              auth_it->second.kind != ReceiptJsonNode::Kind::Object ||
-              evid_it == payload_node.obj.end() ||
-              evid_it->second.kind != ReceiptJsonNode::Kind::Object ||
-              mean_it == payload_node.obj.end() ||
-              mean_it->second.kind != ReceiptJsonNode::Kind::Object) {
-            return rec;
-          }
-          const std::string sig_b64 = rjson_str(root, "ed25519_signature_b64");
-          const std::string pub_pem = rjson_str(root, "public_key_pem");
-          if (sig_b64.empty() || pub_pem.empty()) {
-            return rec;
-          }
-          const ReceiptJsonNode& auth = auth_it->second;
-          const ReceiptJsonNode& evid = evid_it->second;
-          const ReceiptJsonNode& mean = mean_it->second;
-          rec.tx_id = rjson_str(mean, "tx_id");
-          rec.agent_id = rjson_str(mean, "agent_id");
-          rec.verdict = rjson_str(auth, "verdict");
-          const int fallback_trit = rec.verdict == "Allow" ? 1 : (rec.verdict == "Defer" ? 0 : -1);
-          if (!rjson_int_strict(evid, "transition_verdict_trit", rec.trit, fallback_trit) ||
-              rec.trit < -1 || rec.trit > 1) {
-            return rec;
-          }
-          rec.code = rjson_str(evid, "code");
-          if (rec.code.empty() && rec.verdict == "Allow") rec.code = "OK";
-          rec.error_msg = rjson_str(evid, "error");
-          rec.policy_sha = rjson_str(auth, "policy_sha3_512");
-          rec.state_a_ref = rjson_str(evid, "state_a_ref");
-          rec.state_c_ref = rjson_str(evid, "state_c_ref");
-          rec.commit_receipt = rjson_str(evid, "commit_receipt");
-          rec.parent_receipt_ref = rjson_str(evid, "parent_receipt_ref");
-          rec.quarantine_ref = rjson_str(evid, "quarantine_canonfs_ref");
-          rec.parse_ok = true;
-          auto pub = t81::crypto::import_public_key_pem(pub_pem);
-          if (pub.has_value()) {
-            rec.ed25519_verified =
-                t81::crypto::verify_rfc00d4_payload_b64(*pub, payload_node.raw, sig_b64);
-          }
-          return rec;
-        };
-
         struct AuthenticatedQuarantine {
           std::string ref_hex;
           std::string raw_json;
           ReceiptJsonNode parsed;
         };
 
+        std::vector<InspectedReceipt> all_receipts;
         std::vector<InspectedReceipt> receipts;
         std::vector<AuthenticatedQuarantine> quarantines;
         std::vector<std::string> dumped_files;
@@ -4222,6 +4886,7 @@ int main(int argc, char* argv[]) {
               ++tamper_errors;
               if (fail_reason.empty()) fail_reason = "Ed25519 signature verification failed";
             }
+            all_receipts.push_back(rec);
             receipts.push_back(std::move(rec));
           }
         } else {
@@ -4261,7 +4926,6 @@ int main(int argc, char* argv[]) {
                 }
               }
             }
-            std::vector<InspectedReceipt> all_receipts;
             std::vector<AuthenticatedQuarantine> candidate_quarantines;
             std::unordered_set<std::string> verified_quarantine_refs;
             if (tamper_errors == 0) {
@@ -4297,7 +4961,8 @@ int main(int argc, char* argv[]) {
                     if (fail_reason.empty()) {
                       fail_reason = "invalid receipt structure in ledger: " + ref_hex;
                     }
-                  } else if (rec.ed25519_verified && rec.trit == 0 && !rec.quarantine_ref.empty()) {
+                  } else if (rec.ed25519_verified && rec.trit == 0 &&
+                             rec.action_type != "receipt.resolve" && !rec.quarantine_ref.empty()) {
                     verified_quarantine_refs.insert(rec.quarantine_ref);
                   }
                   all_receipts.push_back(std::move(rec));
@@ -4345,9 +5010,9 @@ int main(int argc, char* argv[]) {
                   }
                 }
               }
-              for (auto& rec : all_receipts) {
+              for (const auto& rec : all_receipts) {
                 if (filter_receipt.empty() || filter_receipt == rec.ref_hex) {
-                  receipts.push_back(std::move(rec));
+                  receipts.push_back(rec);
                 }
               }
               if (!filter_receipt.empty() && receipts.empty()) {
@@ -4401,17 +5066,6 @@ int main(int argc, char* argv[]) {
                   }
                 }
               }
-              auto path_strictly_within_root = [](const fs::path& root_canon,
-                                                  const fs::path& candidate_canon) -> bool {
-                const fs::path norm = candidate_canon.lexically_normal();
-                if (norm == root_canon) return false;
-                const fs::path rel_sub = norm.lexically_relative(root_canon);
-                if (rel_sub.empty() || rel_sub.is_absolute()) return false;
-                for (const auto& part : rel_sub) {
-                  if (part == ".." || part == ".") return false;
-                }
-                return true;
-              };
               for (const auto& qitem : quarantines) {
                 if (tamper_errors > 0) break;
                 const auto& entries_arr = qitem.parsed.obj.at("entries").arr;
@@ -4551,6 +5205,46 @@ int main(int argc, char* argv[]) {
           }
         }
 
+        // Correlate quarantine manifests with child resolution receipts (fail-closed on conflict).
+        struct QuarantineResolutionInfo {
+          std::string state = "pending";
+          std::string receipt_ref;
+        };
+        std::map<std::string, QuarantineResolutionInfo> q_resolutions;
+        int pending_q = 0, approved_q = 0, rejected_q = 0;
+        for (const auto& qitem : quarantines) {
+          const std::string& qref = qitem.ref_hex;
+          std::vector<const InspectedReceipt*> matches;
+          for (const auto& r : all_receipts) {
+            if (r.action_type == "receipt.resolve" && r.quarantine_ref == qref) {
+              matches.push_back(&r);
+            }
+          }
+          QuarantineResolutionInfo info;
+          if (matches.empty()) {
+            info.state = "pending";
+            ++pending_q;
+          } else if (matches.size() == 1 && matches[0]->ed25519_verified &&
+                     !matches[0]->parent_receipt_ref.empty() &&
+                     ((matches[0]->trit == 1 && matches[0]->resolution == "approved") ||
+                      (matches[0]->trit == -1 && matches[0]->resolution == "rejected"))) {
+            info.state = matches[0]->resolution;
+            info.receipt_ref = matches[0]->ref_hex;
+            if (info.state == "approved")
+              ++approved_q;
+            else
+              ++rejected_q;
+          } else {
+            info.state = "conflict";
+            if (!matches.empty()) info.receipt_ref = matches[0]->ref_hex;
+            ++tamper_errors;
+            if (fail_reason.empty()) {
+              fail_reason = "conflicting or unverified resolution receipt for quarantine " + qref;
+            }
+          }
+          q_resolutions[qref] = std::move(info);
+        }
+
         int allow_cnt = 0, defer_cnt = 0, deny_cnt = 0, sig_ok = 0, sig_fail = 0;
         for (const auto& r : receipts) {
           if (r.trit == 1)
@@ -4582,13 +5276,18 @@ int main(int argc, char* argv[]) {
                     << ",\"deny_count\":" << deny_cnt << ",\"verified_signatures\":" << sig_ok
                     << ",\"failed_signatures\":" << sig_fail
                     << ",\"quarantine_count\":" << quarantines.size()
+                    << ",\"pending_quarantines\":" << pending_q
+                    << ",\"approved_quarantines\":" << approved_q
+                    << ",\"rejected_quarantines\":" << rejected_q
                     << ",\"tamper_errors\":" << tamper_errors << "},\"receipts\":[";
           for (size_t i = 0; i < receipts.size(); ++i) {
             const auto& r = receipts[i];
             if (i > 0) std::cout << ",";
             std::cout << "{\"receipt_canonfs_ref\":\"" << json_escape(r.ref_hex)
                       << "\",\"tx_id\":\"" << json_escape(r.tx_id) << "\",\"agent_id\":\""
-                      << json_escape(r.agent_id) << "\",\"verdict\":\"" << json_escape(r.verdict)
+                      << json_escape(r.agent_id) << "\",\"action_type\":\""
+                      << json_escape(r.action_type) << "\",\"resolution\":\""
+                      << json_escape(r.resolution) << "\",\"verdict\":\"" << json_escape(r.verdict)
                       << "\",\"trit\":" << r.trit << ",\"code\":\"" << json_escape(r.code)
                       << "\",\"error\":\"" << json_escape(r.error_msg)
                       << "\",\"ed25519_verified\":" << (r.ed25519_verified ? "true" : "false")
@@ -4607,11 +5306,16 @@ int main(int argc, char* argv[]) {
             if (i > 0) std::cout << ",";
             const std::string& qref = quarantines[i].ref_hex;
             const std::string& qraw = quarantines[i].raw_json;
+            const auto& qinfo = q_resolutions[qref];
+            const std::string res_fields = "\"resolution_state\":\"" + json_escape(qinfo.state) +
+                                           "\",\"resolution_receipt_ref\":\"" +
+                                           json_escape(qinfo.receipt_ref) + "\"";
             if (!qraw.empty() && qraw.front() == '{') {
               std::cout << "{\"quarantine_canonfs_ref\":\"" << json_escape(qref) << "\","
-                        << qraw.substr(1);
+                        << res_fields << "," << qraw.substr(1);
             } else {
-              std::cout << "{\"quarantine_canonfs_ref\":\"" << json_escape(qref) << "\"}";
+              std::cout << "{\"quarantine_canonfs_ref\":\"" << json_escape(qref) << "\","
+                        << res_fields << "}";
             }
           }
           std::cout << "]";
@@ -4631,7 +5335,9 @@ int main(int argc, char* argv[]) {
           std::cout << "  Receipts:   " << receipts.size() << " (+1 Allow: " << allow_cnt
                     << ", 0 Defer: " << defer_cnt << ", -1 Deny: " << deny_cnt << ")\n"
                     << "  Signatures: " << sig_ok << " verified, " << sig_fail << " failed\n"
-                    << "  Quarantine: " << quarantines.size() << " manifest(s)\n";
+                    << "  Quarantine: " << quarantines.size()
+                    << " manifest(s) (pending: " << pending_q << ", approved: " << approved_q
+                    << ", rejected: " << rejected_q << ")\n";
           for (const auto& r : receipts) {
             const char* tlabel = (r.trit == 1) ? "+1" : (r.trit == 0 ? " 0" : "-1");
             std::cout << "  [" << tlabel << " " << r.verdict
@@ -4641,6 +5347,10 @@ int main(int argc, char* argv[]) {
                       << "...";
             if (!r.quarantine_ref.empty()) {
               std::cout << " quarantine=" << r.quarantine_ref.substr(0, 16) << "...";
+              auto qit = q_resolutions.find(r.quarantine_ref);
+              if (qit != q_resolutions.end()) {
+                std::cout << " [" << qit->second.state << "]";
+              }
             }
             std::cout << "\n";
           }
