@@ -1,0 +1,35 @@
+# commit: 8c49c6b867db74aaec6d438cf8817b3070c6a8e0
+# host: Darwin 25.5.0 arm64 (macOS arm64; NOT x86_64)
+# t81 wheel: t81==2.3.0 from PyPI, installed into a venv (Python 3.14.3)
+# input: bundle from build/gate-demo-out produced by drive_demo.py in the previous record
+
+$ python -m t81.examples.stranger_proof --verify-bundle build/gate-demo-out/forensic_bundle   # documented form
+/Users/t81dev/Code/t81-foundation/build/t81venv/bin/python: Error while finding module specification for 't81.examples.stranger_proof' (ModuleNotFoundError: No module named 't81.examples')
+exit=1
+
+$ python ffi/python/t81/examples/stranger_proof.py --verify-bundle build/gate-demo-out/forensic_bundle   # repo script, installed wheel
+Offline Forensic Bundle Verification: PASS (manifest_ok=True, ed25519_dag_ok=True, ref=59e627e9614e016f1784798c98b75f1a032b641128da7a0784e71684c3224e12)
+exit=0
+
+$ ... stranger_proof.py --verify-bundle build/gate-demo-out/forensic_bundle_tampered   # 1 byte flipped
+Offline Forensic Bundle Verification: FAIL (manifest_ok=False, ed25519_dag_ok=False, ref=59e627e9614e016f1784798c98b75f1a032b641128da7a0784e71684c3224e12)
+exit=1
+
+$ drive_demo.py --verify-bundle ... (Ed25519 via t81.verify_dag from the installed wheel)
+{
+  "ok": true,
+  "code": "VERIFIED",
+  "checks": {
+    "manifest": true,
+    "bundle_links_receipt": true,
+    "ed25519": true,
+    "artifact": true,
+    "gate_binding": true,
+    "policy_pin": null
+  },
+  "all_failures": [],
+  "ed25519_verifier": "t81.verify_dag",
+  "receipt_canonfs_ref": "59e627e9614e016f1784798c98b75f1a032b641128da7a0784e71684c3224e12",
+  "after_sha3_512": "sha3-512:9caceb9ab5b16e8c205b618b7118ac83cb6a8fe0743f0414bcdc729bc76324fcc75bab587cb9bb004776b64b4e1838df079003970deecf0e48a5c15d9d6da6b7"
+}
+exit=0

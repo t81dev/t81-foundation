@@ -1,0 +1,66 @@
+# commit: ed39d7308a6ff5353a57c3cf23cc6139864b2ebb (+ uncommitted duplicate-key hardening)
+# host: Darwin 25.5.0 arm64, macOS 26.5.2
+# python: Python 3.14.3
+# t81: T81 Foundation 2.3.0
+# openssl: OpenSSL 3.6.2 7 Apr 2026 (Library: OpenSSL 3.6.2 7 Apr 2026)
+
+$ python3 -m unittest examples/supply-chain-quarantine/test_quarantine.py -v
+test_act1_rogue_weight_quarantined (examples.supply-chain-quarantine.test_quarantine.SupplyChainQuarantineTest.test_act1_rogue_weight_quarantined) ... ok
+test_act2_unverified_graph_blocked (examples.supply-chain-quarantine.test_quarantine.SupplyChainQuarantineTest.test_act2_unverified_graph_blocked) ... ok
+test_act3_verified_promotion_and_seal (examples.supply-chain-quarantine.test_quarantine.SupplyChainQuarantineTest.test_act3_verified_promotion_and_seal) ... ok
+test_inspector_catches_forged_sidecar_gate_evidence (examples.supply-chain-quarantine.test_quarantine.SupplyChainQuarantineTest.test_inspector_catches_forged_sidecar_gate_evidence) ... ok
+test_inspector_passes_genuine_bundle_and_generates_html (examples.supply-chain-quarantine.test_quarantine.SupplyChainQuarantineTest.test_inspector_passes_genuine_bundle_and_generates_html) ... ok
+test_inspector_rejects_duplicate_payload_key (examples.supply-chain-quarantine.test_quarantine.SupplyChainQuarantineTest.test_inspector_rejects_duplicate_payload_key) ... ok
+test_inspector_rejects_one_byte_flip_in_receipt_raw (examples.supply-chain-quarantine.test_quarantine.SupplyChainQuarantineTest.test_inspector_rejects_one_byte_flip_in_receipt_raw) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.108s
+
+OK
+unittest_exit=0
+
+$ python3 examples/supply-chain-quarantine/quarantine_gate.py --out build/quarantine-out
+== Setup ==
+  live manifest        release_manifest.json  sha3-512 739d85fe34435874...
+  axion_root.apl       mode 0o444 (immutable policy root)
+  approved manifest    a7b0455ba2264f61...
+  approved SBDR weight 3f789f58f0e5dafd...
+  rogue SBDR weight    30455584c3f98eaf... (NOT allowlisted)
+  TISC valid compute   VERIFIED_OK  prog ffe28c7a11fb3ba0...
+  TISC missing AxVerify REJECT_UNVERIFIED_POLICY  prog 6d8e8c3dd4f194c3...
+== Act 1: Rogue Weight Quarantine ==
+  tx_commit -> trit=-1 code=ERR_SBDR1T2D_POLICY_DENIED auto_aborted=True
+  reason: SBDR1T2D artifact SHA3-512 denied by policy
+  live manifest sha3-512 739d85fe34435874...  unchanged=True  orphans=[]
+== Act 2: Unverified Graph Block ==
+  tx_commit -> trit=-1 code=ERR_VM_VERIFY_FAILED auto_aborted=True
+  reason: TISC subgraph verification failed: REJECT_UNVERIFIED_POLICY
+  live manifest sha3-512 739d85fe34435874...  unchanged=True  orphans=[]
+== Act 3: Verified Promotion & Seal ==
+  tx_commit -> trit=1 committed=True repeat_sha3_identical=True fallback=0 skipped_blocks=3
+  live manifest sha3-512 739d85fe34435874... -> a7b0455ba2264f61...
+  vm_execution_receipt 2d613ed3ae6eeb32...  commit_receipt deee9148e7399ce8...
+  t81 receipt export -> build/quarantine-out/forensic_bundle
+quarantine_gate_exit=0
+
+$ python3 examples/supply-chain-quarantine/inspect_bundle.py build/quarantine-out/forensic_bundle --html build/quarantine-out/audit_card.html
+T81 Offline Receipt Inspector — PASS
+  Bundle:         /Users/t81dev/Code/t81-foundation/build/quarantine-out/forensic_bundle
+  Ed25519 Check:  PASS (openssl-ed25519)
+  Manifest Check: PASS  |  Bundle->Raw Link: PASS
+  --- Cryptographically Signed Payload (Ed25519) ---
+  agent_id:       quarantine-promoter
+  policy_sha3_512:sha3-512:588f3f54ebc3538d0c334f21c762af6ebd2950f23c8df17977806536e2f3089e3c51156ebba87dd12362d40712c05a418505e6f302a067bcf3c81027b4a68d9a
+  before_sha3_512:739d85fe34435874...44508323
+  after_sha3_512: a7b0455ba2264f61...44137998
+  commit_receipt: deee9148e7399ce8...dd739774
+  verdict / trit: Allow / 1
+  --- Unsigned Sidecar Metadata (Transitively Bound via commit_receipt) ---
+  gate_binding:   PASS
+  prog_sha:       ffe28c7a11fb3ba0...7b9aad20
+  sbdr_sha3_512:  3f789f58f0e5dafd...57f5991b
+  vm_exec_receipt:2d613ed3ae6eeb32...6d822c21
+  repeat_sha3:    True  |  fallback_count: 0
+  Scope: Signed fields prove integrity under the producer key only; sidecar fields (prog_sha, repeat_sha3, fallback_count) are unsigned metadata.
+  HTML audit card written to: build/quarantine-out/audit_card.html
+inspect_bundle_exit=0
