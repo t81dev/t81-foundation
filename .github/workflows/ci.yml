@@ -1,1 +1,78 @@
-PLACEHOLDER
+name: T81 Foundation CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  checks: read
+
+# Cancel superseded runs on the same ref (PRs and feature branches).
+# Nightly schedule and workflow_dispatch keep independent groups.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ############################################################################
+  # JOB: changes — path filter for selective heavy lanes
+  ############################################################################
+  changes:
+    name: " detect / changed paths "
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+      heavy: ${{ steps.filter.outputs.heavy }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+        with:
+          fetch-depth: 0
+
+      - name: Detect changed paths
+        id: filter
+        uses: dorny/paths-filter@de90cc6fb38fc0963ad72b210f1f284cd68cea36 # v3.0.2
+        with:
+          filters: |
+            code:
+              - 'src/**'
+              - 'include/**'
+              - 'vm/**'
+              - 'core/**'
+              - 'isa/**'
+              - 'kernel/**'
+              - 'fs/**'
+              - 'crypto/**'
+              - 'lang/**'
+              - 'ffi/**'
+              - 'runtime/**'
+              - 'ternaryos/**'
+              - 'experimental/**'
+              - 'tests/**'
+              - 'CMakeLists.txt'
+              - 'cmake/**'
+              - 'CMakePresets.json'
+              - 'tools/**'
+              - 'scripts/ci/**'
+              - '.github/workflows/ci.yml'
+            heavy:
+              - 'src/**'
+              - 'include/**'
+              - 'vm/**'
+              - 'core/**'
+              - 'isa/**'
+              - 'kernel/**'
+              - 'tests/**'
+              - 'CMakeLists.txt'
+              - 'cmake/**'
+              - 'benchmarks/**'
+              - 'fuzz/**'
+              - '.github/workflows/ci.yml'
