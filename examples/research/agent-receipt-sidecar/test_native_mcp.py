@@ -206,14 +206,44 @@ def check_path_confinement() -> None:
             )
             request_id += 1
 
-            # Unknown JSON escapes collapse to the escaped character, so this is `..`.
-            _refuse_path(proc, b"\\..\\/workspace-evil/secret.bin", secret_hash, request_id)
+            # Invalid RFC 8259 escape (`\.`) and raw NUL (`\x00`) are rejected fail-closed
+            # at the JSON-RPC parser boundary (-32700) without deadlocking stdio or leaking hashes.
+            bad_escape_resp = _rpc(
+                proc,
+                b'{"jsonrpc":"2.0","id":'
+                + str(request_id).encode()
+                + b',"method":"tools/call","params":{"name":"t81.determinism_hash","arguments":{"path":"\\..\\/workspace-evil/secret.bin"}}}',
+            )
+            assert bad_escape_resp.get("error", {}).get("code") == -32700, bad_escape_resp
+            assert secret_hash not in json.dumps(bad_escape_resp), bad_escape_resp
             request_id += 1
-            nul = _rpc(
+
+            raw_nul_resp = _rpc(
                 proc,
                 b'{"jsonrpc":"2.0","id":'
                 + str(request_id).encode()
                 + b',"method":"tools/call","params":{"name":"t81.determinism_hash","arguments":{"path":"nested/ok.txt\x00/../../workspace-evil/secret.bin"}}}',
+            )
+            assert raw_nul_resp.get("error", {}).get("code") == -32700, raw_nul_resp
+            assert secret_hash not in json.dumps(raw_nul_resp), raw_nul_resp
+            request_id += 1
+
+            dup_key_resp = _rpc(
+                proc,
+                b'{"jsonrpc":"2.0","id":'
+                + str(request_id).encode()
+                + b',"method":"tools/call","params":{"name":"t81.determinism_hash","arguments":{"path":"nested/ok.txt","path":"../workspace-evil/secret.bin"}}}',
+            )
+            assert dup_key_resp.get("error", {}).get("code") == -32700, dup_key_resp
+            assert secret_hash not in json.dumps(dup_key_resp), dup_key_resp
+            request_id += 1
+
+            # RFC 8259 `\u0000` decodes to an embedded NUL inside `std::string` and is refused by `jail.resolve`.
+            nul = _rpc(
+                proc,
+                b'{"jsonrpc":"2.0","id":'
+                + str(request_id).encode()
+                + b',"method":"tools/call","params":{"name":"t81.determinism_hash","arguments":{"path":"nested/ok.txt\\u0000/../../workspace-evil/secret.bin"}}}',
             )["result"]["structured"]
             assert not nul["ok"], nul
             assert nul.get("sha3_512") != secret_hash

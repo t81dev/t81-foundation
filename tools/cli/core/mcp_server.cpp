@@ -1560,10 +1560,19 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
 
   std::string line;
   while (std::getline(std::cin, line)) {
-    if (line.empty()) continue;
+    if (line.find_first_not_of(" \t\r\n") == std::string::npos) continue;
     JsonNode req;
     ScopedJsonParser parser(line);
-    if (!parser.parse(req) || req.kind != JsonNode::Kind::Object) {
+    if (!parser.parse(req)) {
+      std::cout << "{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{\"code\":-32700,\"message\":"
+                   "\"Parse error: invalid RFC 8259 JSON or duplicate object key\"}}\n"
+                << std::flush;
+      continue;
+    }
+    if (req.kind != JsonNode::Kind::Object) {
+      std::cout << "{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{\"code\":-32600,\"message\":"
+                   "\"Invalid Request: JSON-RPC envelope must be an object\"}}\n"
+                << std::flush;
       continue;
     }
     const auto id_it = req.obj.find("id");
