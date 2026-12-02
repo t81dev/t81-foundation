@@ -1,0 +1,85 @@
+{
+  "historical_baseline": "4f96cb24358bfd260e67387b2c4db2797b01236f",
+  "references": {
+    "lang/frontend/lexer.cpp:92": {
+      "file": "lang/frontend/lexer.cpp",
+      "line": 146,
+      "source": "Token Lexer::next_token() {"
+    },
+    "tools/cli/core/main.cpp:3884": {
+      "file": "tools/cli/core/cmd_weights_model.cpp",
+      "line": 934,
+      "source": "int run_weights_import(const Args& args) {"
+    },
+    "tools/cli/core/main.cpp:3995": {
+      "file": "tools/cli/core/cmd_weights_model.cpp",
+      "line": 1048,
+      "source": "load_model_artifact(opts.input, opts.format, \"model import\", \"help model import\");"
+    },
+    "tools/cli/core/main.cpp:4355": {
+      "file": "tools/cli/core/cmd_weights_model.cpp",
+      "line": 1408,
+      "source": "int run_weights_export(const Args& args) {"
+    },
+    "tools/cli/core/main.cpp:4384": {
+      "file": "tools/cli/core/cmd_weights_model.cpp",
+      "line": 1437,
+      "source": "mf = t81::weights::load_t81w(input);"
+    },
+    "tools/cli/core/main.cpp:4400": {
+      "file": "tools/cli/core/cmd_weights_model.cpp",
+      "line": 1453,
+      "source": "ExportTensor{name, tensor.shape, tensor.num_trits(), unpack_native_trits(tensor)});"
+    },
+    "tools/cli/core/main.cpp:4471": {
+      "file": "tools/cli/core/cmd_weights_model.cpp",
+      "line": 1524,
+      "source": "int run_weights(const Args& args) {"
+    },
+    "tools/cli/core/main.cpp:10799": {
+      "file": "tools/cli/core/main.cpp",
+      "line": 3494,
+      "source": "if (args.command == \"compile\") {"
+    },
+    "tools/cli/core/main.cpp:10826": {
+      "file": "tools/cli/core/main.cpp",
+      "line": 3521,
+      "source": "} else if (args.command == \"run\") {"
+    },
+    "vm/vm.cpp:369": {
+      "file": "vm/vm.cpp",
+      "line": 2603,
+      "source": "t81::vm::internal::sync_system_registers(state_, program_, instruction_count_,"
+    },
+    "vm/vm.cpp:435": {
+      "file": "vm/vm.cpp",
+      "line": 244,
+      "source": "std::expected<void, Trap> step() override {"
+    },
+    "vm/vm.cpp:482": {
+      "file": "vm/vm.cpp",
+      "line": 291,
+      "source": "auto trace_it = compiled_traces_.find(ctx.pc);"
+    },
+    "vm/vm.cpp:509": {
+      "file": "vm/vm.cpp",
+      "line": 318,
+      "source": "const auto verdict = eval_axion_call(t81::axion::reasons::kStep, pc, insn.opcode, {},"
+    },
+    "vm/vm.cpp:1612": {
+      "file": "vm/vm.cpp",
+      "line": 1421,
+      "source": "switch (insn.opcode) {"
+    },
+    "vm/vm.cpp:1883": {
+      "file": "vm/internal/vm_llm_math_opcodes.inc",
+      "line": 37,
+      "source": "auto load_res = t81::vm::internal::load_canon_tensor_by_hash(*canonfs_driver_, hash_str);"
+    },
+    "vm/vm.cpp:7364": {
+      "file": "vm/vm.cpp",
+      "line": 2744,
+      "source": "return axion_engine_->evaluate(sys_ctx);"
+    }
+  }
+}

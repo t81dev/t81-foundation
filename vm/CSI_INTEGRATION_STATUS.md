@@ -1,5 +1,10 @@
 # CSI VM Integration Status Report
 
+> Historical development notes. The current [opcode probe](run_csi_syntax_tests.sh)
+> checks the live opcode definitions. The opt-in `--integration` check
+> exposes the CSI prototype's compilation diagnostics. Full
+> integration remains blocked by missing stochastic decoder and provenance headers.
+
 ## Overview
 
 **Status:** EXPERIMENTAL - NOT FOR PRODUCTION USE  
@@ -35,7 +40,7 @@
   - Delegation to CSI integration layer
   - Graceful error handling
   
-- **CSI Integration** (`vm/csi_integration.cpp`)
+- **CSI Integration** (`experimental/ai/csi/csi_integration.cpp`)
   - Complete opcode dispatch implementation
   - Policy engine integration
   - CanonFS provenance management
@@ -50,7 +55,7 @@
 - **Test Suites**
   - Unit tests (`vm/test_csi_integration.cpp`)
   - VM dispatch tests (`vm/test_csi_vm_dispatch.cpp`)
-  - End-to-end tests (`vm/test_csi_end_to_end.cpp`)
+  - End-to-end tests (`experimental/ai/csi/test_csi_end_to_end.cpp`)
   - Syntax-only test runner (`vm/run_csi_syntax_tests.sh`)
 
 ## 🎯 Test Results

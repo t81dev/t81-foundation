@@ -46,7 +46,7 @@ option(T81_BUILD_CSI_INTEGRATION "Build CSI VM integration (Experimental)" OFF)
 if(T81_BUILD_CSI_INTEGRATION)
     # CSI integration sources
     set(CSI_SOURCES
-        csi_integration.cpp
+        ../experimental/ai/csi/csi_integration.cpp
         csi_integration.hpp
     )
     

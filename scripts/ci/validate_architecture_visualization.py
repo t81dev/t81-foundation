@@ -8,8 +8,11 @@ for docs/architecture/visualization/ datasets.
 
 import json
 import os
+import re
+import subprocess
 import sys
 import hashlib
+from functools import lru_cache
 
 DATA_DIR = "docs/architecture/visualization"
 REQUIRED_FILES = [
@@ -95,16 +98,39 @@ def load_json(name, base_dir=DATA_DIR):
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
 
-def check_file_and_line(filepath, line, context_desc):
-    if not os.path.exists(filepath):
-        raise FileNotFoundError(f"{context_desc}: Referenced file does not exist: {filepath}")
+def citation_source(baseline, filepath, context_desc):
+    if not isinstance(baseline, str) or not re.fullmatch(r"[0-9a-f]{40}", baseline):
+        raise ValueError(f"{context_desc}: expected a full Git commit SHA for the dataset baseline")
+    lines = read_git_blob(baseline, filepath)
+    if lines is None:
+        raise FileNotFoundError(
+            f"{context_desc}: Referenced file does not exist at {baseline}: {filepath}"
+        )
+    return lines
+
+
+@lru_cache(maxsize=128)
+def read_git_blob(baseline, filepath):
+    result = subprocess.run(
+        ["git", "--no-lazy-fetch", "cat-file", "blob", f"{baseline}:{filepath}"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    if result.returncode == 0:
+        return result.stdout.splitlines()
+    return None
+
+
+def check_file_and_line(baseline, filepath, line, context_desc):
+    lines = citation_source(baseline, filepath, context_desc)
     if line is not None:
-        if not isinstance(line, int) or line < 1:
+        if type(line) is not int or line < 1:
             raise ValueError(f"{context_desc}: Line number must be a positive integer, got: {line}")
-        with open(filepath, "r", encoding="utf-8", errors="replace") as f:
-            total_lines = sum(1 for _ in f)
-        if line > total_lines:
-            raise ValueError(f"{context_desc}: Line {line} out of bounds for {filepath} (total lines: {total_lines})")
+        if line > len(lines):
+            raise ValueError(f"{context_desc}: Line {line} out of bounds for {filepath} (total lines: {len(lines)})")
+    return lines
 
 def validate(data_dir=DATA_DIR, allow_missing_evidence_index=False):
     print(f"== Validating Architecture Visualization Datasets ({data_dir}) ==")
@@ -170,7 +196,7 @@ def validate(data_dir=DATA_DIR, allow_missing_evidence_index=False):
 
         # Validate that cited source files exist and have bounds
         for sp in n.get("source_paths", []):
-            check_file_and_line(sp, None, f"Node {nid}")
+            check_file_and_line(nodes_data.get("baseline_commit"), sp, None, f"Node {nid}")
 
     print(f" [PASS] Validated {len(node_ids)} nodes and their source file paths.")
 
@@ -202,7 +228,8 @@ def validate(data_dir=DATA_DIR, allow_missing_evidence_index=False):
             reftype = ev.get("reference_type")
             if reftype not in VALID_REFERENCE_TYPES:
                 raise ValueError(f"Edge {eid} evidence has invalid reference_type: {reftype}")
-            check_file_and_line(sf, line, f"Edge {eid}")
+            for bound in (line, ev.get("line_start"), ev.get("line_end")):
+                check_file_and_line(edges_data.get("baseline_commit"), sf, bound, f"Edge {eid}")
 
             # Semantic compatibility enforcement:
             # COMMENT, DECLARATION, or DESCRIPTIVE_FILE cannot be used as proof of runtime invocation or dataflow
@@ -212,6 +239,13 @@ def validate(data_dir=DATA_DIR, allow_missing_evidence_index=False):
                 )
 
     print(f" [PASS] Validated {len(edge_ids)} edges, derivation methods, and referential integrity.")
+
+    gaps_data = data["architecture_gaps.json"]
+    for gap in gaps_data.get("gaps", []):
+        evidence = gap.get("evidence", {})
+        if evidence.get("source_file"):
+            check_file_and_line(gaps_data.get("baseline_commit"), evidence["source_file"],
+                                evidence.get("line"), f"Gap {gap['id']}")
 
     # 4. Validate Interfaces
     for iface in ifaces_data.get("interfaces", []):
@@ -255,23 +289,20 @@ def validate(data_dir=DATA_DIR, allow_missing_evidence_index=False):
         for s in p.get("steps", []):
             if s["module"] not in node_ids:
                 raise ValueError(f"Execution path step references unknown node: {s['module']}")
-            check_file_and_line(s["file"], s.get("line"), f"Path {p['id']} Step {s.get('step_number')}")
+            ctx = f"Path {p['id']} Step {s.get('step_number')}"
+            src_lines = check_file_and_line(paths_data.get("baseline_commit"), s["file"], s.get("line"), ctx)
 
             # Dispatch action semantics: control-flow switch/dispatch sites must be classified as DISPATCH_SITE
             action_lower = s.get("action", "").lower()
             if ("switch" in action_lower or "dispatch" in action_lower) and s.get("reference_type") in {"FUNCTION_DEFINITION", "CALL_SITE"}:
-                # Verify if target line is a switch/dispatch statement in source
-                try:
-                    with open(s["file"], "r", encoding="utf-8") as src_f:
-                        src_lines = src_f.readlines()
-                    target_line = src_lines[s["line"] - 1].strip()
+                line = s.get("line")
+                if line is not None:
+                    target_line = src_lines[line - 1].strip()
                     if target_line.startswith("switch") or "switch " in target_line:
                         raise ValueError(
-                            f"Path {p['id']} Step {s.get('step_number')}: control flow dispatch switch statement at {s['file']}:{s['line']} must be classified as DISPATCH_SITE, not {s.get('reference_type')}"
+                            f"{ctx}: control flow dispatch switch statement at {s['file']}:{line} "
+                            f"must be classified as DISPATCH_SITE, not {s.get('reference_type')}"
                         )
-                except (IndexError, FileNotFoundError):
-                    pass
-
 
             # Do not allow COMMENT to serve as an executable path step anchor
             s_reftype = s.get("reference_type")
@@ -378,11 +409,11 @@ def validate_component_evidence_index(data, nodes, layer_ids):
 
         # Check files referenced in evidence exist
         for tf in test_files:
-            if not os.path.exists(tf):
-                raise FileNotFoundError(f"Component {cid}: test file does not exist: {tf}")
+            if read_git_blob(data["baseline_commit"], tf) is None:
+                raise FileNotFoundError(f"Component {cid}: test file does not exist at the evidence baseline: {tf}")
         for rf in receipt_files:
-            if not os.path.exists(rf):
-                raise FileNotFoundError(f"Component {cid}: receipt file does not exist: {rf}")
+            if read_git_blob(data["baseline_commit"], rf) is None:
+                raise FileNotFoundError(f"Component {cid}: receipt file does not exist at the evidence baseline: {rf}")
 
         # Classification Integrity: Enforce prerequisites for VERIFIED promotion
         # VERIFIED requires:
@@ -417,6 +448,49 @@ def validate_component_evidence_index(data, nodes, layer_ids):
     if missing_nodes:
         raise ValueError(f"Component evidence index missing entries for nodes: {sorted(missing_nodes)}")
 
+def current_source_references(data_dir):
+    filename = "current_source_references.json"
+    if not os.path.isfile(os.path.join(data_dir, filename)):
+        return {}
+    data = load_json(filename, base_dir=data_dir)
+    baseline = data["historical_baseline"]
+    references = {}
+    for citation, entry in data["references"].items():
+        path, _, old_line = citation.rpartition(":")
+        check_file_and_line(baseline, path, int(old_line), citation)
+        current_path = entry["file"]
+        if os.path.isabs(current_path) or ".." in current_path.split("/"):
+            raise ValueError(f"{citation}: current source path must be repository-relative")
+        if type(entry["line"]) is not int or entry["line"] < 1 or not entry["source"].strip():
+            raise ValueError(f"{citation}: current source reference requires a line and source text")
+        references[(baseline, path, int(old_line))] = entry
+    return references
+
+
+def compare_cited_line(anomalies, references, baseline, filepath, line, context):
+    reference = references.get((baseline, filepath, line))
+    current_path = reference["file"] if reference else filepath
+    if not os.path.isfile(current_path):
+        anomalies["missing_source_paths"].append({"context": context, "path": current_path})
+        return
+    if line is None:
+        return
+
+    previous = citation_source(baseline, filepath, context)
+    valid_original = type(line) is int and 1 <= line <= len(previous)
+    current_line = reference["line"] if reference else line
+    expected = reference["source"] if reference else previous[line - 1].strip() if valid_original else None
+    with open(current_path, encoding="utf-8", errors="replace") as source:
+        current = source.read().splitlines()
+    if expected is None or current_line > len(current) or current[current_line - 1].strip() != expected:
+        anomalies["stale_line_references"].append({
+            "context": context,
+            "file": current_path,
+            "line": current_line,
+            "baseline": baseline,
+        })
+
+
 def detect_drift(data_dir=DATA_DIR):
     """
     Performs deterministic architecture drift detection against the current repository tree.
@@ -450,106 +524,49 @@ def detect_drift(data_dir=DATA_DIR):
                     "path": sp
                 })
 
+    references = current_source_references(data_dir)
+
     # 2. Check Edge references
     for e in edges_data.get("edges", []):
-        eid = e["id"]
-        ev = e.get("evidence", {})
-        sf = ev.get("source_file")
-        if sf:
-            if not os.path.exists(sf):
-                anomalies["missing_source_paths"].append({
-                    "context": f"Edge {eid}",
-                    "path": sf
-                })
-            else:
-                reftype = ev.get("reference_type")
-                if reftype not in VALID_REFERENCE_TYPES:
-                    anomalies["unsupported_reference_types"].append({
-                        "context": f"Edge {eid}",
-                        "reference_type": reftype,
-                        "file": sf
-                    })
-                lstart = ev.get("line_start")
-                lend = ev.get("line_end")
-                with open(sf, "r", encoding="utf-8", errors="replace") as f:
-                    total_lines = sum(1 for _ in f)
-                if lstart is not None and (lstart < 1 or lstart > total_lines):
-                    anomalies["stale_line_references"].append({
-                        "context": f"Edge {eid}",
-                        "file": sf,
-                        "line": lstart,
-                        "total_lines": total_lines
-                    })
-                if lend is not None and (lend < 1 or lend > total_lines):
-                    anomalies["stale_line_references"].append({
-                        "context": f"Edge {eid}",
-                        "file": sf,
-                        "line": lend,
-                        "total_lines": total_lines
-                    })
+        ctx = f"Edge {e['id']}"
+        evidence = e.get("evidence", {})
+        filepath = evidence.get("source_file")
+        if not filepath:
+            continue
+        reftype = evidence.get("reference_type")
+        if reftype not in VALID_REFERENCE_TYPES:
+            anomalies["unsupported_reference_types"].append({
+                "context": ctx, "reference_type": reftype, "file": filepath,
+            })
+        bounds = [evidence[key] for key in ("line", "line_start", "line_end")
+                  if evidence.get(key) is not None]
+        for line in bounds or [None]:
+            compare_cited_line(anomalies, references, edges_data["baseline_commit"], filepath, line, ctx)
 
     # 3. Check Execution Paths
-    for p in paths_data.get("paths", []):
-        pid = p["id"]
-        for s in p.get("steps", []):
-            snum = s.get("step_number")
-            sf = s.get("file")
-            line = s.get("line")
-            reftype = s.get("reference_type")
-            ctx = f"Path {pid} Step {snum}"
-
-            if not os.path.exists(sf):
-                anomalies["missing_source_paths"].append({
-                    "context": ctx,
-                    "path": sf
-                })
-            else:
-                with open(sf, "r", encoding="utf-8", errors="replace") as f:
-                    total_lines = sum(1 for _ in f)
-                if line is not None and (line < 1 or line > total_lines):
-                    anomalies["stale_line_references"].append({
-                        "context": ctx,
-                        "file": sf,
-                        "line": line,
-                        "total_lines": total_lines
-                    })
-
+    for path in paths_data.get("paths", []):
+        for step in path.get("steps", []):
+            ctx = f"Path {path['id']} Step {step.get('step_number')}"
+            filepath = step.get("file")
+            reftype = step.get("reference_type")
+            compare_cited_line(anomalies, references, paths_data["baseline_commit"], filepath,
+                               step.get("line"), ctx)
             if reftype not in VALID_REFERENCE_TYPES:
                 anomalies["unsupported_reference_types"].append({
-                    "context": ctx,
-                    "reference_type": reftype,
-                    "file": sf
+                    "context": ctx, "reference_type": reftype, "file": filepath,
                 })
-
-            if s.get("module") not in node_ids:
+            if step.get("module") not in node_ids:
                 anomalies["record_inconsistencies"].append({
                     "context": ctx,
-                    "issue": f"Referenced module {s.get('module')} not found in nodes"
+                    "issue": f"Referenced module {step.get('module')} not found in nodes",
                 })
 
     # 4. Check Gaps
-    for g in gaps_data.get("gaps", []):
-        gid = g["id"]
-        ev = g.get("evidence", {})
-        sf = ev.get("source_file")
-        line = ev.get("line")
-        ctx = f"Gap {gid}"
-        if sf:
-            if not os.path.exists(sf):
-                anomalies["missing_source_paths"].append({
-                    "context": ctx,
-                    "path": sf
-                })
-            elif line is not None:
-                with open(sf, "r", encoding="utf-8", errors="replace") as f:
-                    total_lines = sum(1 for _ in f)
-                if line < 1 or line > total_lines:
-                    anomalies["stale_line_references"].append({
-                        "context": ctx,
-                        "file": sf,
-                        "line": line,
-                        "total_lines": total_lines
-                    })
+    for gap in gaps_data.get("gaps", []):
+        evidence = gap.get("evidence", {})
+        if evidence.get("source_file"):
+            compare_cited_line(anomalies, references, gaps_data["baseline_commit"],
+                               evidence["source_file"], evidence.get("line"), f"Gap {gap['id']}")
 
     # 5. Check Interfaces
     for iface in ifaces_data.get("interfaces", []):

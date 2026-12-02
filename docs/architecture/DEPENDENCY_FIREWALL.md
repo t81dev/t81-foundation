@@ -6,12 +6,12 @@ This document is the normative structural dependency policy for the `t81-foundat
 
 ```mermaid
 graph TD
-  CT[core/types]
-  CI[core/isa]
-  CV[core/vm]
+  CT[isa/types]
+  CI[isa]
+  CV[vm]
   KA[kernel/axion]
-  RT[runtime/tracing]
-  RJ[runtime/jit]
+  RT[vm/tracing]
+  RJ[vm/jit]
   EX[experimental/*]
   TOOLS[tools/*]
   PUB[include/t81/**]
@@ -46,24 +46,23 @@ graph TD
 
 ## Rules
 
-- `core/types` has no upward dependencies.
-- `core/isa` may depend only on `core/types`.
-- `core/vm` may depend only on `core/isa` and `core/types`.
-- `kernel/axion` may depend on `core/*`.
-- `runtime/*` may depend on `core/*`.
-- `experimental/*` may depend on any layer, but `core/*` must not depend on `experimental/*`.
+- `isa/types` has no upward dependencies.
+- `isa` may depend only on `isa/types`.
+- `vm` may depend only on `isa` and `isa/types`.
+- `kernel/axion` may depend on `isa/` and `vm/`.
+- Runtime tracing and JIT may depend on `isa/` and `vm/`.
+- `experimental/*` may depend on any layer, but `isa/` and `vm/` must not depend on `experimental/*`.
 - `tools/*` may depend only on public headers under `include/t81/**`.
 - Public headers under `include/t81/**` must not include `internal/**`.
 - Relative includes that traverse into `internal/**` from public headers are forbidden.
 
 ## Enforcement
 
-The following scripts enforce this firewall:
-
-- `scripts/architecture/check_dependency_firewall.py`
-- `scripts/architecture/check_legacy_paths.sh`
-
-Both scripts must pass before merge for structural changes.
+The [dependency firewall checker](../../scripts/architecture/check_dependency_firewall.py)
+scans C and C++ includes for core-to-experimental, public-to-internal, and
+tool-to-private dependencies. The [legacy include checker](../../scripts/architecture/check_legacy_paths.sh)
+detects retired C and C++ include paths in active source directories. The
+architecture invariants job reports these results in CI as informational checks.
 
 ## Enforcement Escalation Plan
 

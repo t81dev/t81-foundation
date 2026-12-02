@@ -27,8 +27,8 @@ The AD identifiers below are continuity-index labels, not substitutes for formal
 
 | Decision ID | Alternative / Proposal | Disposition | Rationale & Evidence |
 | :--- | :--- | :--- | :--- |
-| **RD-001** | **Software CPU Ternary ALU Acceleration** | **REJECTED & FROZEN (STOP)** | Benchmark `t81_radix_comparison` proved software tryte addition is $10.6\times$ slower than native binary ALU addition. CPU software ternary math is frozen. |
-| **RD-002** | **Software SWAR SIMD MatVec Speedup** | **REJECTED for Execution Speed** | Benchmark `t81_packed_ternary_matvec` proved SIMD bit-shuffle decode instruction tax limits speed to $75.3\%$ of INT8 AVX2 in cache. Retained solely for storage compression. |
+| **RD-001** | **Software CPU Ternary ALU Acceleration** | **NEGATIVE in the reported scalar comparison** | The reported software tryte addition took $10.6\times$ as long as native 64-bit binary addition in that workload. See the [evidence index](EVIDENCE_AND_FINDINGS.md#24-software-radix-addition-benchmark-experimentsradix_comparison-h01-h02) for the comparison scope. |
+| **RD-002** | **Software SWAR SIMD MatVec Speedup** | **NEGATIVE in the reported cache-resident comparison** | The packed ternary implementation attained $75.3\%$ of INT8 AVX2 throughput in cache. The footprint and throughput results describe that workload and implementation. |
 | **RD-003** | **Custom VM Requirement for Accountable Evidence** | **UNRESOLVED — comparative protocol incomplete** | [Precursor report](../../examples/governance/accountable-computation/REPORT.md) tested local A/B/C arms, **not** deployed Wasmtime/OPA. It observed unauthorized result creation in 0/150 A, 90/150 B and 0/150 C negative requests; cross-platform, complexity and full Baseline-X comparisons remain inconclusive. [CLM-03/04](../../experiments/research_001/CLAIM_REGISTER.md) remain under active test. |
 | **RD-004** | **Commercial Desktop OS & Silicon Hardware Scope** | **DEFERRED / OUT OF SCOPE** | T81 is a hypothesis-driven research platform. Bare-metal kernel / TernaryOS ambitions are deferred until Layers 1–4 are stabilized. |
 

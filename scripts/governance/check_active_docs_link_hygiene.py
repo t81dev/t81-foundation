@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Prevent legacy docs/guides path references on the active docs surface."""
+"""Check legacy guide references and relative targets in maintained docs."""
 
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -50,6 +52,48 @@ TEXT_SUFFIXES = {
 }
 
 
+# Historical receipts, research snapshots, and translations have pinned
+# contexts. Only maintained contributor and reference paths use this gate.
+LINK_ROOTS = (
+    "architecture", "developer-guide", "explanation", "process",
+    "reference", "status", "user-guide",
+)
+INLINE_LINK = re.compile(r"\]\(\s*(?:<([^>]+)>|([^\s)]+))")
+FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
+
+
+def missing_relative_links(root: Path) -> list[str]:
+    docs = root / "docs"
+    paths = list(docs.glob("*.md"))
+    for directory in LINK_ROOTS:
+        paths.extend((docs / directory).rglob("*.md"))
+
+    issues = []
+    for path in sorted(paths):
+        if path.is_relative_to(docs / "architecture/diagnostics"):
+            continue
+        fence = ""
+        for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            marker = FENCE.match(line)
+            if marker:
+                delimiter = marker[1]
+                if not fence:
+                    fence = delimiter
+                elif delimiter.startswith(fence) and not line[marker.end():].strip():
+                    fence = ""
+                continue
+            if fence:
+                continue
+            for match in INLINE_LINK.finditer(line):
+                url = match[1] or match[2]
+                target = urlsplit(url)
+                if target.scheme or target.netloc or not target.path or target.path.startswith("/"):
+                    continue
+                if not (path.parent / unquote(target.path)).exists():
+                    issues.append(f"{path.relative_to(root)}:{lineno}: missing relative link target: {url}")
+    return issues
+
+
 def should_skip(path: Path) -> bool:
     if path in EXCLUDED_FILES:
         return True
@@ -88,6 +132,7 @@ def main() -> int:
                 if pattern in line:
                     issues.append(f"{rel}:{idx}: legacy guides path reference: {pattern}")
 
+    issues.extend(missing_relative_links(REPO_ROOT))
     if issues:
         print("active docs link hygiene check FAILED")
         for issue in issues:
@@ -95,7 +140,7 @@ def main() -> int:
         return 1
 
     print("active docs link hygiene check PASSED")
-    print("- no legacy docs/guides path references found on the active docs surface")
+    print("- no legacy docs/guides paths or missing relative inline link targets on maintained pages")
     return 0
 
 

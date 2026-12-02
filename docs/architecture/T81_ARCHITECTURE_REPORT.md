@@ -1,5 +1,11 @@
 # T81 Architecture — Governed Deterministic Ternary Runtime
 
+> Historical architecture narrative. Use the [current overview](OVERVIEW.md),
+> [research charter](../research/RESEARCH_CHARTER.md), and
+> [determinism registry](../governance/DETERMINISM_SURFACE_REGISTRY.md) for
+> current scope. The narrative's production-readiness, universal fail-closed,
+> provenance, and comparative claims exceed the evidence documented there.
+
 ## 1. Overview
 
 T81 is a deterministic, policy-gated runtime for auditable AI inference. It operates as a ternary-native execution model built atop binary hardware substrates. The system is designed to provide exact bit-for-bit reproducible execution traces, enforcing governance and policy *before* side effects occur, and treating execution artifacts as immutable, content-addressed records.

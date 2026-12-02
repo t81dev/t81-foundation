@@ -32,7 +32,7 @@ Minimal compile/run flow:
 
 This manual is the support contract for the shipped `t81` binary. If a command,
 flag, or output shape is not documented here or in
-[`docs/product/CLI_JSON_SCHEMA_CONTRACTS.md`](../../../product/CLI_JSON_SCHEMA_CONTRACTS.md),
+[`docs/product/CLI_JSON_SCHEMA_CONTRACTS.md`](../../product/CLI_JSON_SCHEMA_CONTRACTS.md),
 it is not part of the stable public automation contract.
 
 Support boundary:
@@ -52,9 +52,9 @@ Determinism scope:
   workstation state such as `env`, `completion`, `man`, `feedback`, and most
   `internal` flows are operational tooling, not deterministic proof surfaces.
 - Reviewer entry points for determinism scope and residual risk are
-  [`docs/governance/DETERMINISM_THREAT_MODEL.md`](../../../governance/DETERMINISM_THREAT_MODEL.md),
-  [`docs/reference/CAPABILITY_CONTRACT.md`](../../../reference/CAPABILITY_CONTRACT.md),
-  and [`docs/reference/REPRODUCIBILITY.md`](../../../reference/REPRODUCIBILITY.md).
+  [`docs/governance/DETERMINISM_THREAT_MODEL.md`](../../governance/DETERMINISM_THREAT_MODEL.md),
+  [`docs/reference/CAPABILITY_CONTRACT.md`](../../reference/CAPABILITY_CONTRACT.md),
+  and [`docs/reference/REPRODUCIBILITY.md`](../../reference/REPRODUCIBILITY.md).
 
 Machine-readable contract:
 

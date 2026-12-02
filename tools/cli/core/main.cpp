@@ -97,7 +97,6 @@
 #include "t81/weights.hpp"
 #include "tools/cli/ai/ai_cli_shared.hpp"
 #include "tools/cli/logging.hpp"
-#include "vm/internal/memory_segments.hpp"
 #if defined(T81_HAS_LLAMA_CPP)
 #include "t81/experimental/llama_cpp_adapter.hpp"
 #endif

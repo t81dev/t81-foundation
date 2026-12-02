@@ -1,21 +1,17 @@
-> **Latest post-`v2.1.0` modularization & CI status (2026-11-20):** Read [T81_RESEARCH_STATUS_2026-11-20_MONOLITH_SPLIT.md](T81_RESEARCH_STATUS_2026-11-20_MONOLITH_SPLIT.md) first. `main` at `217cc0698` completes the `main.cpp` (`11,135 → 4,107` lines, `-63.1%`) and `vm.cpp` (`7,762 → 3,133` lines, `-59.6%`) monolith splits (`-11,657` lines total, zero locked-header or behavioral changes), adds Python SDK `v2.1.0` Dual-Rail/Axion/SHA3 bindings + RFC-00D1 export negative tests (`7/7`), and fixes Windows MSVC/clang-cl CI + Intel oneAPI GPG key URL. All platform builds (Linux/macOS/Windows) and core gates are green; all `F01`, `SCG-08` Gate 2, `H01`/10A, and `AXION-AI-001` holds remain intact.
-
-> **Latest `v2.1.0` status (2026-11-19):** Read [T81_RESEARCH_STATUS_2026-11-19_V210_CONSOLIDATION.md](T81_RESEARCH_STATUS_2026-11-19_V210_CONSOLIDATION.md) first. Tagged `v2.1.0` at `9ddeeccda` (`main` at `f25387cb7`, `PUBLIC_API_LOCK.json` synced to `2.1.0`, 18/18 governance scripts passing under `set -euo pipefail`, `AI Experiments CI` green). Adds 15-tool hardened native C++ MCP server (`ScopedJsonParser`, `t81.diff_check`, `t81.memory_search`, `t81.adapter_apply` dense/`SBDR1`, halting `t81.run_subgraph`), NEON + AVX2 `T81VM` Dual-Rail `TMatMul` with block-zero skip & `SBDR1T2D` direct `CanonDualRailRhsCache` load (`t81_dualrail_sbdr_vm_test` in CTest), `BF16`/`SBDR1T2D` Safetensors ingest verified on `models/tiny-random-llama-exported.safetensors`, grouped `t81 --help` / `t81 help mcp` + CLI manual parity, and preserved negative findings (1-stage ternary KV-cache tie collisions, dense VSA vs fair 1-bit binary, `INT4×Ternary` 4-plane compute crossover). All `F01`, `SCG-08` Gate 2, `H01`/10A, and `AXION-AI-001` holds remain intact.
-
-> **Latest `v2.0.1` + Dual-Rail & Full-Stack VM Integration status (2026-11-19):** Read [T81_RESEARCH_STATUS_2026-11-19_V201_DUALRAIL_FULLSTACK.md](T81_RESEARCH_STATUS_2026-11-19_V201_DUALRAIL_FULLSTACK.md) first. `v2.0.1` is tagged at `f3b41b583` (`v2.0.0` remains frozen at `7d4582ce5`), `Python Wheels` passed 6/6 platforms, and `main` (`16d083136`) lands `BM_DualRailTrit` (`14.4×` NEON pack, `K*=5.4`), `+47%` lexer speedup, zero-copy Apple M2 Metal fused decode (`89.1 GB/s`, `3.32 TOPS`, bit-exact `CPU == GPU` `SHA3-512`), `t81.verify_subgraph` (11th MCP tool), Seam 1–3 `CanonFS → Axion → TISC → T81VM → DualRail` integration (`24k×–35k×` VM `TMatMul` speedup), and preserved negative results (MCP AST cache, manual Keccak-f unrolling, ARM64 CSA-3, `T81Prob<27>` vs `int64_t`). All `F01`, `SCG-08` Gate 2, `H01`/10A, and `AXION-AI-001` holds remain intact.
-
-> **Latest `v2.0.0` + Agent Airlock status (2026-11-18):** Read [T81_RESEARCH_STATUS_2026-11-18_V2_MCP_AIRLOCK.md](T81_RESEARCH_STATUS_2026-11-18_V2_MCP_AIRLOCK.md) first. `v2.0.0` is tagged and frozen at `7d4582ce5`; `main` (`47fa1c399`) adds native C++ `t81 mcp serve` (`~109 µs` warm `gate_check`), `t81 ai checkpoint-verify`, `RFC-00D4` signed receipts + multi-agent `verify_dag` (`11/11` gauntlet scenarios, `0.0%` unauthorized side effects), `deterministic-risk-triage`, and Linux/wheel CMake fixes. All `F01` (`M1–M6 STOP`), `SCG-08` Gate 2 (`NO-GO`), `H01`/10A (`BLOCKED`), and `AXION-AI-001` (`HD01–HD06` open) holds remain intact.
-
-> **Latest PM operational status (2026-11-17):** Read [T81_PM_STATUS_2026-11-17.md](T81_PM_STATUS_2026-11-17.md) first. `#801` is merged (`0c89cec6a`), `#802`/`#823` are closed as superseded, `#790`/`#791` are flagged for `ADR-0008` renumbering, and `#798` + `#829` (Batch 1) are in CI. All `F01` (`M1–M6 STOP`), `SCG-08` Gate 2 (`NO-GO`), `H01`/10A (`BLOCKED`), and `AXION-AI-001` (`HD01–HD06` open) holds remain intact.
-
-> **Selected-PR reconciliation (2026-11-17):** Read [T81_RESEARCH_STATUS_2026-11-17_PR824.md](T81_RESEARCH_STATUS_2026-11-17_PR824.md) and the new dated view in [CURRENT_STATE.json](CURRENT_STATE.json). PR #824 is squash-merged at `ab15820a2dd8ebcadde0efecf1fbb0d43b57d3f9`; PR #823 is closed as superseded. **F01-HOST-BOLQ-v1 NOT ADOPTED; residual risks NOT ACCEPTED; M1–M6 STOP; `linux_relock_required=true`.** Earlier dated status overlays are indexed in Section 14 below.
-
 # T81 Research Continuity — START_HERE
 
 **Document ID:** `docs/ai-context/START_HERE.md`
 **Version:** 1.0.1 · **Last Reviewed:** 2026-11-17
-**Source Snapshot:** `main` at `0c89cec6ab87fe7aad16666b2bd75bbc6722ebe9` (refresh before use)
+**Original Source Snapshot:** `main` at `0c89cec6ab87fe7aad16666b2bd75bbc6722ebe9` (refresh before use)
 **Status:** Non-normative navigation and research handoff index; not an accepted contract or independent verification
+
+
+Start with the [short bootstrap](BOOTSTRAP.md) for orientation and the
+[current handoff summary](ACTIVE_RESEARCH_HANDOFF.md#current-handoff-summary)
+for repository status, local work, and the next decision. The
+[historical overlays](#14-historical-status-overlays) retain the earlier
+snapshots and their evidence bounds.
+
 
 ---
 
@@ -69,7 +65,7 @@ Every claim or finding in T81 research must be explicitly tagged with its eviden
 
 | Tier | Definition | Standard of Proof Required |
 | :--- | :--- | :--- |
-| **Tier A** | **Reproduced on Pinned Source:** Executed and verified locally with pinned commit SHA and reproducible artifacts. | Runnable test/experiment script passing cleanly under default toolchain. |
+| **Tier A** | **Reproduced on Pinned Source:** Executed and verified locally with pinned commit SHA and reproducible artifacts. | Exact revision, executed command and configuration, environment, inputs, and retained outputs. Record failures and disclose who performed the replay. |
 | **Tier B** | **Inspected Source Code:** Verified by direct inspection of implementation code, but without executable integration test. | Code path and line references in active repository files. |
 | **Tier C** | **Historical / External Report:** Unverified AI synthesis, user report, or historical document. | Document reference; marked explicitly as UNVERIFIED. |
 | **Tier D** | **Mathematical / Model Derivation:** Theoretical derivation or software model under explicit stated assumptions. | Formal proof or Python script model with explicit parameter boundaries. |
@@ -90,12 +86,12 @@ Before taking any operational or research action:
 
 Research agents are strictly forbidden from repeating or generating the following invalid claims:
 
-1. **PROHIBITED:** Claiming software CPU ternary arithmetic or SWAR tryte packing provides an execution speedup on general-purpose binary CPUs (Falsified in the tested workloads: software tryte addition was $10.6\times$ slower than 64-bit binary ALU addition; historical cache-resident packed 2-bit ternary AVX2 matrix-vector multiplication measured **12.91 GFLOP/s** versus **17.15 GFLOP/s** for native INT8 AVX2, or **75.3%** of the binary baseline throughput, consistent with a SIMD decode tax). These are workload-specific negatives, not universal radix claims.
+1. **PROHIBITED:** Generalizing ternary CPU speed claims beyond tested workloads and controls. The local tryte addition test and the historical cache-resident packed-trit AVX2 comparison have workload-specific negative results. See the [evidence index](EVIDENCE_AND_FINDINGS.md) for the source and scope.
 2. **PROHIBITED:** Claiming T81 is a commercial operating system running on physical ternary microprocessors (Falsified: no physical ternary silicon exists in the repository; all execution uses binary hardware emulation).
 3. **PROHIBITED:** Claiming that a custom VM is strictly necessary **or** that Wasmtime + OPA has already demonstrated equivalent safety in the complete Baseline-X protocol. The [bounded precursor report](../../examples/governance/accountable-computation/REPORT.md) did not deploy Wasmtime/OPA; the [claim register](../../experiments/research_001/CLAIM_REGISTER.md) leaves that comparison under active test.
 4. **PROHIBITED:** Redefining, renumbering, or silently closing canonical hypotheses H01–H08.
 5. **PROHIBITED:** Treating bounded cross-profile execution correctness (CPA-004/CPA-005) as proof of ternary speed, energy, or hardware performance superiority.
-6. **PROHIBITED:** Asking incoming AI agents to re-establish whether bounded cross-profile TISC execution works. The cross-profile agreement between hosted T81VM and freestanding Axion OS across 25 observation boundaries is established evidence.
+6. Report cross-profile agreement within the recorded CPA inputs and observation boundaries. Use the pinned artifacts when the task calls for independent reproduction.
 
 ---
 
@@ -127,6 +123,10 @@ If repository files contain conflicting statements:
 
 
 ---
+
+Sections 10–14 retain dated observations and decision history. Use the
+[current handoff summary](ACTIVE_RESEARCH_HANDOFF.md#current-handoff-summary)
+for operational routing.
 
 ## 10. Latest Operational Addenda (2026-10-29)
 
@@ -211,7 +211,14 @@ The Cross-Profile Architecture (CPA) program achieved a major milestone:
 
 ## 14. Historical Status Overlays
 
-Preserved for audit traceability (superseded as live operational guidance by the 2026-11-17 overlays above):
+Use these snapshots at their stated dates and revisions. See the original
+[published entry point at `c314f6f6f`](https://github.com/t81dev/t81-foundation/blob/c314f6f6fd9ed1a90414132344a5ed5a5dab3f6f/docs/ai-context/START_HERE.md)
+for the previous banner summaries.
+
+- 2026-11-20: [CLI and VM modularization](T81_RESEARCH_STATUS_2026-11-20_MONOLITH_SPLIT.md)
+- 2026-11-19: [v2.1.0 consolidation](T81_RESEARCH_STATUS_2026-11-19_V210_CONSOLIDATION.md) · [v2.0.1 and Dual-Rail](T81_RESEARCH_STATUS_2026-11-19_V201_DUALRAIL_FULLSTACK.md)
+- 2026-11-18: [v2.0.0 engineering audit](V2_0_0_AUDIT_AND_HORIZON_2026-11-18.md) · [Agent Airlock snapshot](T81_RESEARCH_STATUS_2026-11-18_V2_MCP_AIRLOCK.md)
+- 2026-11-17: [PM snapshot](T81_PM_STATUS_2026-11-17.md) · [PR #824 reconciliation](T81_RESEARCH_STATUS_2026-11-17_PR824.md)
 
 - 2026-11-15: [T81_RESEARCH_STATUS_2026-11-15.md](T81_RESEARCH_STATUS_2026-11-15.md) · [Architecture Assessment](../records/audits/2026-11-15-architecture-assessment/README.md)
 - 2026-11-13: [T81_RESEARCH_STATUS_2026-11-13.md](T81_RESEARCH_STATUS_2026-11-13.md)

@@ -5,8 +5,8 @@
 #include <memory>
 #include <stdexcept>
 
-#include "../experimental/ai/csi/stochastic_decoder.hpp"
-#include "../experimental/ai/csi/stochastic_provenance.hpp"
+#include "stochastic_decoder.hpp"
+#include "stochastic_provenance.hpp"
 #include "t81/axion/engine.hpp"
 #include "t81/canonfs/canon_driver.hpp"
 #include "t81/vm/vm.hpp"

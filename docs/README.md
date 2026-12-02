@@ -10,12 +10,12 @@ This directory is the canonical documentation surface below `/spec` and
 If you only want the shortest current contributor path, read these first:
 
 - [Maintainer Handoff](HANDOFF.md)
-- [Contributor Roadmap](ROADMAP.md)
+- [Research and Engineering Roadmap](ROADMAP.md)
 - [Buildable Next Steps](BUILDABLE_NEXT_STEPS.md)
 - [T81 Operator Guide](explanation/T81_OPERATOR_GUIDE.md)
+- [Python SDK quickstart](user-guide/quickstart/PYTHON_SDK_QUICKSTART.md)
 
-Those three files describe the current engineering posture more directly than
-the broader documentation tree:
+The handoff, roadmap, and buildable next steps cover the current engineering posture.
 
 - the bounded AI OS-object family is a protected subsystem
 - RFC-00D1 CanonFS interchange is the best current draft-to-code bridge
@@ -25,7 +25,7 @@ the broader documentation tree:
 
 - [Architecture Overview](architecture/OVERVIEW.md)
 - [Maintainer Handoff](HANDOFF.md)
-- [Contributor Roadmap](ROADMAP.md)
+- [Research and Engineering Roadmap](ROADMAP.md)
 - [Buildable Next Steps](BUILDABLE_NEXT_STEPS.md)
 - [Specification Authority Model](governance/SPEC_AUTHORITY_MODEL.md)
 - [Freeze Enforcement](governance/FREEZE_ENFORCEMENT.md)
@@ -52,7 +52,7 @@ the broader documentation tree:
 
 ### 🏛️ Core Documentation
 
-- [Architecture](architecture/) - High-level architecture and ADR system
+- [Architecture](architecture/README.md) - High-level architecture and ADR system
 - [Governance](governance/) - Governance policy and authority model
 - [Status](status/) - Project status and control center
 
@@ -64,9 +64,9 @@ the broader documentation tree:
 
 ### 📊 Archives & Records
 
-- [Records](records/) - Audit trails, archived artifacts, and inventory records
+- [Records](records/README.md) - Audit trails, archived artifacts, and inventory records
 
 ## Records and Site Build
 
-- [Records](records/) contains audits, inventories, status-history, and archive artifacts.
+- [Records](records/README.md) contains audits, inventories, status-history, and archive artifacts.
 - [Site Build Machinery](site/) contains static-site build templates, config, and assets only.

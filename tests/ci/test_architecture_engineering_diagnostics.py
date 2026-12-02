@@ -62,15 +62,37 @@ def isolated_dataset():
 
 def test_positive_visualization_and_evidence_index_validation():
     """Positive test: existing datasets and component_evidence_index validate cleanly."""
-    res = subprocess.run([sys.executable, SCRIPT_PATH, "--drift-check"], capture_output=True, text=True)
+    res = subprocess.run([sys.executable, SCRIPT_PATH, "--report-inventory"], capture_output=True, text=True)
     assert res.returncode == 0, f"Validator failed:\n{res.stdout}\n{res.stderr}"
     assert "All Visualization Data Invariants Verified Successfully!" in res.stdout
-    assert "Zero drift detected against repository tree." in res.stdout
+    assert "Distinct historical baselines: 3" in res.stdout
 
-def test_positive_detect_drift_clean_baseline():
-    """Positive test: detect_drift reports zero anomalies on baseline tree."""
-    anomalies = detect_drift(DATA_DIR)
-    assert sum(len(v) for v in anomalies.values()) == 0, f"Unexpected baseline drift: {anomalies}"
+def test_historical_weights_citation_needs_current_reference(isolated_dataset):
+    """The current source mapping resolves the weights cite while its historical line stays pinned."""
+    os.remove(os.path.join(isolated_dataset, "current_source_references.json"))
+    anomalies = detect_drift(isolated_dataset)
+    assert any(
+        item["context"] == "Edge edge.contain.sub.cli_to_mod.weights_tool"
+        and item["file"] == "tools/cli/core/main.cpp"
+        for item in anomalies["stale_line_references"]
+    )
+
+
+def test_current_source_reference_fails_if_the_expected_line_moves(isolated_dataset):
+    path = os.path.join(isolated_dataset, "current_source_references.json")
+    with open(path, encoding="utf-8") as source:
+        data = json.load(source)
+    entry = data["references"]["tools/cli/core/main.cpp:4471"]
+    entry["line"] += 1
+    with open(path, "w", encoding="utf-8") as output:
+        json.dump(data, output)
+
+    assert any(
+        item["context"] == "Edge edge.contain.sub.cli_to_mod.weights_tool"
+        and item["file"] == "tools/cli/core/cmd_weights_model.cpp"
+        for item in detect_drift(isolated_dataset)["stale_line_references"]
+    )
+
 
 def test_evidence_index_completeness_and_schema():
     """Positive test: component_evidence_index covers all 35 nodes and adheres to schema."""
@@ -224,8 +246,7 @@ def test_negative_drift_stale_line_reference(isolated_dataset):
         json.dump(data, f)
 
     drift = detect_drift(isolated_dataset)
-    assert len(drift["stale_line_references"]) == 1
-    assert drift["stale_line_references"][0]["line"] == 999999
+    assert any(item["line"] == 999999 for item in drift["stale_line_references"])
 
 def test_negative_drift_unsupported_reference_type(isolated_dataset):
     """Negative drift test: detects unsupported reference type strings."""
@@ -289,7 +310,7 @@ def test_evidence_index_rejects_nonexistent_test_or_receipt(isolated_dataset):
     with open(index_path, "w", encoding="utf-8") as f:
         json.dump(data, f)
 
-    with pytest.raises(FileNotFoundError, match="test file does not exist: tests/cpp/phantom_nonexistent_test.cpp"):
+    with pytest.raises(FileNotFoundError, match="test file does not exist at the evidence baseline: tests/cpp/phantom_nonexistent_test.cpp"):
         validate(isolated_dataset)
 
 # ---------------------------------------------------------------------------
@@ -352,11 +373,10 @@ echo "COMPLETED_REACHED: $COMPLETED_TESTS"
 
 def test_python_optimized_mode_validation():
     """Verify validator operates fail-closed under `python -O` (assert-independent)."""
-    cmd = [sys.executable, "-O", SCRIPT_PATH, "--drift-check"]
+    cmd = [sys.executable, "-O", SCRIPT_PATH]
     res = subprocess.run(cmd, capture_output=True, text=True)
     assert res.returncode == 0, f"Validator failed under python -O:\n{res.stdout}\n{res.stderr}"
     assert "All Visualization Data Invariants Verified Successfully!" in res.stdout
-    assert "Zero drift detected against repository tree." in res.stdout
 
 def test_python_optimized_mode_rejects_corrupted_evidence_index(isolated_dataset):
     """Verify python -O mode rejects malformed evidence index entries with nonzero exit code."""
@@ -542,8 +562,10 @@ def test_drift_detects_missing_component_evidence_paths(isolated_dataset):
     receipt_ctx = next(m["context"] for m in missing if m["path"] == "docs/research/nonexistent_receipt_drift.md")
     assert "receipt_files" in receipt_ctx
 
-def test_baseline_inventory_separated_from_integrity_failures():
-    """Verifies that having mixed historical baselines does not cause validate() or detect_drift() to report drift."""
-    # Positive validation passes cleanly even though baselines are 47, 33, and 24 commits behind HEAD
-    anomalies = detect_drift(DATA_DIR)
-    assert sum(len(v) for v in anomalies.values()) == 0, f"Expected 0 drift anomalies, got: {anomalies}"
+def test_report_inventory_and_current_source_references():
+    command = [sys.executable, SCRIPT_PATH, "--drift-check"]
+    result = subprocess.run(command, capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "All Visualization Data Invariants Verified Successfully!" in result.stdout
+    assert "Distinct historical baselines: 3" in result.stdout
+    assert "Zero drift detected against repository tree." in result.stdout

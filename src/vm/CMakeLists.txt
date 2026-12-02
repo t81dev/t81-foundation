@@ -32,6 +32,10 @@ target_include_directories(t81_jit PRIVATE
 target_sources(t81_vm PRIVATE $<TARGET_OBJECTS:t81_jit>)
 target_link_libraries(t81_vm PUBLIC t81_core t81_isa t81_axion t81_ffi t81_experimental)
 
+if(T81_ENABLE_EXPERIMENTAL_QUANT_TERN)
+  target_compile_definitions(t81_vm PRIVATE T81_ENABLE_EXPERIMENTAL_QUANT_TERN)
+endif()
+
 if(T81_ENABLE_DPE)
   message(STATUS "[t81] T81_ENABLE_DPE=ON -- building DPE task graph (RFC-DPE-0002 through RFC-DPE-0009)")
 

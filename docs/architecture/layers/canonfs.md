@@ -1,11 +1,11 @@
 # CanonFS Layer
 
 Status: Active  
-Last Verified (UTC): 2026-02-26  
+Last Updated: 2026-11-20\
 Maturity: `Stable` (bounded persistence/integrity surface)
 
 > **Architecture File Style Guide**
-> - Terminology mapping: "CanonFS Driver" -> `src/canonfs/*`; "Canon types" -> `include/t81/canonfs/canon_types.hpp`; "Axion hook" -> `include/t81/canonfs/axion_hook.hpp`.
+> - Terminology mapping: "CanonFS Driver" -> `fs/*`; "Canon types" -> `include/t81/canonfs/canon_types.hpp`; "Axion hook" -> `include/t81/canonfs/axion_hook.hpp`.
 > - Link style: repo-relative markdown links to concrete files only.
 > - Diagram conventions: GitHub-renderable Mermaid only.
 > - Maturity labels: `Frozen`, `Stable`, `Experimental`, `Stubbed`.
@@ -23,7 +23,21 @@ Provide content-addressed object storage with deterministic write/read behavior,
 - Axion policy hook helpers  
   [`include/t81/canonfs/axion_hook.hpp`](../../../include/t81/canonfs/axion_hook.hpp), [`kernel/axion/canonfs_hook.cpp`](../../../kernel/axion/canonfs_hook.cpp)
 - Drivers: in-memory and persistent  
-  [`src/canonfs/in_memory_driver.cpp`](../../../src/canonfs/in_memory_driver.cpp), [`src/canonfs/persistent_driver.cpp`](../../../src/canonfs/persistent_driver.cpp)
+  [`fs/in_memory_driver.cpp`](../../../fs/in_memory_driver.cpp), [`fs/persistent_driver.cpp`](../../../fs/persistent_driver.cpp)
+
+## Host Interchange
+
+The CLI exposes `canonfs import` and `canonfs export` for host files and
+directories. The CLI passes the selected built-in profile and any explicit
+policy document into the interchange operations. The operations apply those
+constraints and report `ok`, `partial`, or `error` in the v1 JSON result.
+Results can reference validated manifest and provenance records. Those
+references identify stored content, and the records describe what the operation
+reported.
+
+See the [RFC-00D1 candidate contract](../../../spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md#12-current-v1-candidate-contract),
+the [CLI handler](../../../tools/cli/core/cmd_axion_canonfs.cpp), and the
+[interchange implementation](../../../fs/canonfs_interchange_ops.cpp).
 
 ## Data Flow
 
@@ -70,7 +84,7 @@ Diagram source: [`../diagrams/canonfs-dataflow.mmd`](../diagrams/canonfs-dataflo
 - [`include/t81/canonfs/canon_driver.hpp`](../../../include/t81/canonfs/canon_driver.hpp)
 - [`include/t81/canonfs/canon_types.hpp`](../../../include/t81/canonfs/canon_types.hpp)
 - [`include/t81/canonfs/axion_hook.hpp`](../../../include/t81/canonfs/axion_hook.hpp)
-- [`src/canonfs/in_memory_driver.cpp`](../../../src/canonfs/in_memory_driver.cpp)
-- [`src/canonfs/persistent_driver.cpp`](../../../src/canonfs/persistent_driver.cpp)
+- [`fs/in_memory_driver.cpp`](../../../fs/in_memory_driver.cpp)
+- [`fs/persistent_driver.cpp`](../../../fs/persistent_driver.cpp)
 - [`kernel/axion/canonfs_hook.cpp`](../../../kernel/axion/canonfs_hook.cpp)
 - [`spec/supplemental/canonfs-spec.md`](../../../spec/supplemental/canonfs-spec.md)

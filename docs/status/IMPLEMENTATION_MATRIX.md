@@ -1,10 +1,10 @@
 # Implementation Matrix
 
 Status: Active
-Last Updated: 2026-03-22
+Last Updated: 2026-11-20
 Owner: @t81dev
 
-Alignment truth. One row per subsystem. No narrative.
+Subsystem alignment and maturity. Each row retains the date of its last alignment review. The page date records the latest editorial update.
 
 Authority remains: `/spec` > `docs/architecture/OVERVIEW.md` > `/docs` > `/book`.
 
@@ -37,13 +37,19 @@ Classification rule: implementation maturity is not the same thing as DCP / veri
 
 ---
 
+## Current Implementation References
+
+- [VM layer](../architecture/layers/vm.md) records the interpreter entry point and the extracted opcode groups.
+- [CanonFS layer](../architecture/layers/canonfs.md) describes the implemented host interchange path and links to the draft RFC-00D1 candidate contract.
+- [v2.1.0 release notes](../releases/v2.1.0.md) record release-specific implementation changes.
+
 ## Governed AGI Surface Taxonomy
 
 | Layer | Paths | Determinism Status | Promotion State | Governance Gate |
 | :--- | :--- | :--- | :--- | :--- |
-| Deterministic Substrate | `core/types`, `core/isa`, `core/vm`, `include/t81/**` | DCP / registry Verified | Verified | Freeze enforcement + DCP release discipline |
+| Deterministic Substrate | `isa/types/`, `isa/`, `vm/`, and public headers for registry-listed surfaces | DCP / registry Verified | Verified | Freeze enforcement + DCP release discipline |
 | Governance Kernel | `kernel/axion` | Governed non-DCP, scope-bounded | Governed non-DCP | Axion evidence milestones + incident-response; broader kernel behavior still requires explicit promotion before stronger deterministic claims |
-| AGI Runtime / Research | `runtime/tracing`, `experimental/*`, cognitive tiers | Non-DCP unless promoted | Experimental | Governed AGI promotion pipeline |
+| AGI Runtime / Research | `vm/tracing/`, `experimental/*`, cognitive tiers | Non-DCP unless promoted | Experimental | Governed AGI promotion pipeline |
 | Governed Inference | `third_party/llama.cpp`, `tooling/model/`, CLI `llama-run` | Governed non-DCP | Experimental | Governed AGI pipeline + release boundary classification |
 
 ---

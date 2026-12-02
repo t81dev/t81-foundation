@@ -204,14 +204,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
 
-      - name: Run dependency firewall check
-        run: python3 scripts/architecture/check_dependency_firewall.py
-
-      - name: Run legacy path check
+      - name: Run legacy include check
         run: scripts/architecture/check_legacy_paths.sh
 
-      - name: Run restructure verification (optional invariant)
-        run: scripts/restructure/verify_restructure_clean.sh
+      - name: Run dependency firewall check
+        run: python3 scripts/architecture/check_dependency_firewall.py
 
   ############################################################################
   # JOB: deterministic-core-profile-check (informational)

@@ -6,6 +6,10 @@ on:
     paths:
       - 'experiments/ai/**'
       - 'CMakeLists.txt'
+      - 'cmake/Options.cmake'
+      - 'src/vm/CMakeLists.txt'
+      - 'vm/internal/vm_ai_opcodes.inc'
+      - 'tests/cpp/vm_quant_tern_test.cpp'
       - 'scripts/test_ai_simple.sh'
       - 'scripts/ci/check_ai_experiment_boundary.py'
       - 'scripts/ci/check_ai_status_doc_freshness.py'
@@ -68,6 +72,10 @@ on:
     paths:
       - 'experiments/ai/**'
       - 'CMakeLists.txt'
+      - 'cmake/Options.cmake'
+      - 'src/vm/CMakeLists.txt'
+      - 'vm/internal/vm_ai_opcodes.inc'
+      - 'tests/cpp/vm_quant_tern_test.cpp'
       - 'scripts/test_ai_simple.sh'
       - 'scripts/ci/check_ai_experiment_boundary.py'
       - 'scripts/ci/check_ai_status_doc_freshness.py'
@@ -172,6 +180,23 @@ jobs:
     - name: Configure AI Experiments
       run: |
         cmake -S . -B build -G Ninja -DT81_ENABLE_AI_EXPERIMENTS=ON
+
+    - name: Check scalar QUANT_TERN opt-in boundary
+      run: |
+        grep -Fx 'T81_ENABLE_EXPERIMENTAL_QUANT_TERN:BOOL=OFF' build/CMakeCache.txt
+        cmake --build build --target t81_vm_quant_tern_test --parallel 2
+        ctest --test-dir build --no-tests=error --output-on-failure \
+          -R '^t81_vm_quant_tern_test$'
+        cmake -S . -B build/quant-tern -G Ninja \
+          -DCMAKE_BUILD_TYPE=Release \
+          -DT81_ENABLE_EXPERIMENTAL_QUANT_TERN=ON \
+          -DT81_BUILD_TESTS=ON \
+          -DT81_BUILD_TUI=OFF -DT81_BUILD_EXAMPLES=OFF \
+          -DT81_BUILD_BENCHMARKS=OFF -DT81_BUILD_FUZZ_TESTS=OFF \
+          -DT81_ENABLE_DPE=OFF -DT81_ENABLE_TERNARYOS=OFF
+        cmake --build build/quant-tern --target t81_vm_quant_tern_test --parallel 2
+        ctest --test-dir build/quant-tern --no-tests=error --output-on-failure \
+          -R '^t81_vm_quant_tern_test$'
     
     - name: Build AI CLI
       id: build_ai

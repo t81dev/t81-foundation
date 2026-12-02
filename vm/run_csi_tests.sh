@@ -108,7 +108,7 @@ fi
 # Compile end-to-end tests
 g++ -std=c++17 -I../include -I../experimental/ai/csi \
     -DT81_BUILD_CSI_INTEGRATION -DT81_BUILD_EXPERIMENTAL_CSI \
-    ../test_csi_end_to_end.cpp \
+    ../../experimental/ai/csi/test_csi_end_to_end.cpp \
     -o test_csi_end_to_end \
     -L. -lt81_vm_test -lt81_csi -lpthread 2>/dev/null
 
@@ -163,7 +163,7 @@ print_status "Running basic syntax verification..."
 # Test that CSI headers compile
 g++ -std=c++17 -I../include -I../experimental/ai/csi \
     -DT81_BUILD_CSI_INTEGRATION -DT81_BUILD_EXPERIMENTAL_CSI \
-    -c ../csi_integration.cpp -o csi_integration_test.o 2>/dev/null
+    -c ../../experimental/ai/csi/csi_integration.cpp -o csi_integration_test.o 2>/dev/null
 
 if [ $? -eq 0 ]; then
     print_success "CSI integration syntax verified"

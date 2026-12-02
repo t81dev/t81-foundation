@@ -6,7 +6,7 @@
 
 **Balanced ternary · Representation-aware AI/ML · Deterministic execution · Experimental architecture**
 
-[Research Charter](docs/research/RESEARCH_CHARTER.md) · [Research Roadmap](docs/ROADMAP.md) · [Architecture](docs/explanation/ARCHITECTURE.md) · [AI Research Context](docs/ai-context/) · [Determinism Surface Registry](docs/governance/DETERMINISM_SURFACE_REGISTRY.md)
+[Research Charter](docs/research/RESEARCH_CHARTER.md) · [Research Roadmap](docs/ROADMAP.md) · [Architecture](docs/explanation/ARCHITECTURE.md) · [AI Research Context](docs/ai-context/BOOTSTRAP.md) · [Determinism Surface Registry](docs/governance/DETERMINISM_SURFACE_REGISTRY.md)
 
 ---
 
@@ -310,7 +310,7 @@ See [`examples/research/agent-receipt-sidecar/QUICKSTART.md`](examples/research/
 | [`spec/`](spec/) | Instruction-set specifications and RFC directory |
 | [`docs/governance/`](docs/governance/) | Governance surface registers, authority model, and [Determinism Surface Registry](docs/governance/DETERMINISM_SURFACE_REGISTRY.md) |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Contributor roadmap and active research sequencing |
-| [`docs/ai-context/`](docs/ai-context/) | Authoritative continuity documentation and state reviews for AI research collaborators |
+| [AI research context](docs/ai-context/START_HERE.md) | Non-normative continuity index, handoff, and links to primary evidence |
 | [`include/t81/`](include/t81/) | Core public C++ headers and contracts |
 | [`vm/`](vm/) | Hosted virtual-machine implementation (T81VM) |
 | [`kernel/axion/`](kernel/axion/) | Axion policy engine and governance kernel |

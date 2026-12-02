@@ -1,6 +1,7 @@
 - Home: index.md
 - User Guide
   - Getting Started: user-guide/getting-started/
+  - Python SDK Quickstart: user-guide/quickstart/PYTHON_SDK_QUICKSTART.md
   - Tutorials: user-guide/tutorials/
   - How-to Guides: user-guide/how-to/
   - Reference: user-guide/reference/
@@ -12,11 +13,14 @@
 - Process
   - RFCs: process/rfcs/
   - Proposals: process/proposals/
-  - Roadmaps: process/roadmaps/
+  - Research and Engineering Roadmap: ROADMAP.md
+  - Buildable Next Steps: BUILDABLE_NEXT_STEPS.md
+  - Maintainer Handoff: HANDOFF.md
   - Policies: process/policies/
 - Explanation
-  - Architecture Overview: explanation/ARCHITECTURE.md
-  - Whitepaper: explanation/t81-whitepaper.md
+  - Architecture Overview: architecture/OVERVIEW.md
+  - Build and Runtime Architecture: explanation/ARCHITECTURE.md
+  - Whitepaper: explanation/WHITEPAPER.md
 - Reference
   - Changelog: reference/CHANGELOG.md
   - Versioning: reference/VERSIONING.md

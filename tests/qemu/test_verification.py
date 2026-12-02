@@ -91,6 +91,33 @@ class VerificationTests(unittest.TestCase):
                 self.run_case(entry=entry, cwd=Path('/'))
                 self.run_case('exit', entry=entry, expect=None)
 
+    def test_launch_and_monitor_select_explicit_image(self):
+        fake = self.path / 'record-args'
+        fake.write_text('#!/bin/bash\nprintf "%s\\n" "$@"\nexit 17\n')
+        fake.chmod(0o755)
+        for mode, monitor in (
+            ('launch', 'none'),
+            ('monitor', 'telnet:localhost:2468,server,nowait'),
+        ):
+            with self.subTest(mode=mode):
+                entry = ROOT / f'drivers/qemu/scripts/{mode}_production.sh'
+                env = dict(self.env, QEMU_BIN=str(fake), MONITOR_PORT='2468')
+                result = subprocess.run(['bash', str(entry)], env=env, cwd='/',
+                                        text=True, capture_output=True, timeout=8)
+                self.assertEqual(result.returncode, 17, result.stderr)
+                args = result.stdout.splitlines()
+                self.assertIn('-snapshot', args)
+                self.assertEqual(args[args.index('-bios') + 1], str(self.bios))
+                self.assertEqual(args[args.index('-drive') + 1],
+                                 f'file={self.image},format=raw,if=none,id=hd0')
+                self.assertEqual(args[args.index('-monitor') + 1], monitor)
+
+                env['QEMU_IMG'] = str(self.path / 'missing-image')
+                missing = subprocess.run(['bash', str(entry)], env=env, cwd='/',
+                                         text=True, capture_output=True, timeout=8)
+                self.assertEqual(missing.returncode, 1)
+                self.assertIn('image missing or empty', missing.stderr)
+
     def test_output_directory_unset_empty_relative_and_invalid(self):
         for value in (None, '', 'relative-results'):
             config = dict(self.env, TMPDIR=str(self.path))

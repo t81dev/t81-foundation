@@ -14,14 +14,11 @@ specification authority, freeze boundaries, or determinism claim scope.
 
 ## Navigation
 
-- ../spec/
-- ../governance/
-- ../status/
-- ../explanation/T81_FOUNDATION_PROJECT_PROFILE.md
-- STATUS.md
-- system-status.md
-- benchmarks.md
-- T81LANG_STDLIB_REFERENCE.md
+- [Specifications](../../spec/README.md)
+- [Governance](../governance/README.md)
+- [Project Control Center](../status/PROJECT_CONTROL_CENTER.md)
+- [Benchmarks](benchmarks.md)
+- [T81Lang Standard Library](../user-guide/reference/T81LANG_STDLIB_REFERENCE.md)
 
 ## Archived Reference Docs
 

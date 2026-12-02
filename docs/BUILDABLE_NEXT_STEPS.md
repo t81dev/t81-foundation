@@ -80,8 +80,8 @@ Work these in order unless an active regression or CI failure is blocking the
 repo.
 
 1. Tighten CanonFS import denial reasons and add matching negative tests.
-2. (DONE — v2.1.0+) Tighten CanonFS export denial reasons and add matching negative tests (`tests/cpp/canonfs_cli_contract_tests.cpp` now covers `ExportSuccessJSONStructure`, `ExportPolicyFailureJSONStructure`, and `ExportInvalidRefJSONStructure` — 7/7 passing).
-3. (IN PROGRESS — 7/7 baseline landed) Expand RFC-00D1 CLI contract coverage for additional failure cases and JSON error shapes beyond the 7 core import/export contract tests.
+2. Tighten CanonFS export denial before materialization. Existing tests cover JSON failure reporting. The local CLI regression adds byte-for-byte checks for an existing destination under policy-document, `import-only`, and `deny-all` denials.
+3. (DONE) Expand RFC-00D1 CLI contract coverage to 10 cases, including both cross-profile operation denials and policy-profile parsing and preflight errors. See [the contract suite](../tests/cpp/canonfs_cli_contract_tests.cpp).
 4. Keep interchange JSON payloads, schema IDs, and docs aligned.
 5. Add or refresh one golden CanonFS interchange example under `examples/`.
    Current seed example: `examples/storage-and-canonfs/canonfs-interchange/`.
@@ -277,7 +277,7 @@ Key files:
 - [interchange_ops.hpp](../include/t81/canonfs/interchange_ops.hpp)
 - [canonfs_interchange_ops.cpp](../fs/canonfs_interchange_ops.cpp)
 - [examples/storage-and-canonfs/canonfs-interchange/README.md](../examples/storage-and-canonfs/canonfs-interchange/README.md)
-- [driver.cpp](../tools/cli/core/driver.cpp)
+- [CanonFS CLI handler](../tools/cli/core/cmd_axion_canonfs.cpp)
 - [canonfs_interchange_test.cpp](../tests/cpp/canonfs_interchange_test.cpp)
 - [cli_contract_test.cpp](../tests/cpp/cli_contract_test.cpp)
 

@@ -44,6 +44,17 @@ endif()
 # Opt-in research experiment harness; no production arithmetic or decoder changes.
 option(T81_BUILD_EXPERIMENTS "Build isolated research experiments" OFF)
 
+if(T81_BUILD_CSI_SEEDED_SAMPLE)
+  add_library(t81_csi_seeded_sample STATIC experimental/ai/csi/seeded_sample.cpp)
+  target_include_directories(t81_csi_seeded_sample PUBLIC experimental/ai/csi)
+  target_link_libraries(t81_csi_seeded_sample PUBLIC t81_core t81_axion)
+  if(T81_BUILD_TESTS)
+    add_executable(t81_csi_seeded_sample_test tests/cpp/csi_seeded_sample_test.cpp)
+    target_link_libraries(t81_csi_seeded_sample_test PRIVATE t81_csi_seeded_sample)
+    add_test(NAME t81_csi_seeded_sample_test COMMAND t81_csi_seeded_sample_test)
+  endif()
+endif()
+
 if(T81_BUILD_PROVENANCE_EXPERIMENT)
   if(NOT T81_STRICT_DETERMINISTIC_FLOAT)
     message(FATAL_ERROR "Provenance experiment requires T81_STRICT_DETERMINISTIC_FLOAT=ON")
@@ -1414,6 +1425,12 @@ target_link_libraries(axion_policy_segment_event_test PRIVATE t81_isa t81_vm)
   endif()
 
   enable_testing()
+
+  add_executable(t81_vm_quant_tern_test tests/cpp/vm_quant_tern_test.cpp)
+  target_link_libraries(t81_vm_quant_tern_test PRIVATE t81_vm)
+  target_compile_definitions(t81_vm_quant_tern_test PRIVATE
+    T81_QUANT_TERN_ENABLED=$<BOOL:${T81_ENABLE_EXPERIMENTAL_QUANT_TERN}>)
+  add_test(NAME t81_vm_quant_tern_test COMMAND t81_vm_quant_tern_test)
 
   # Controlled backend host authorization; checks remain active in Release tests.
   add_executable(controlled_ai_authorization_test tests/cpp/controlled_ai_authorization_test.cpp)

@@ -153,8 +153,8 @@ The project preserves the exact identities, formal claims, baselines, assumption
 3. **Deterministic Governance:** Establishing bit-exact execution trace replay and pre-side-effect policy denial across heterogeneous OS environments.
 
 ### Failure Criteria (Falsification Thresholds)
-1. **Software CPU Speed Claims:** Software ternary arithmetic or SWAR tryte unpacking on binary ALUs is deemed **FALSIFIED and FROZEN** for CPU execution speed.
-2. **Overhead Overhead Domination:** Any theoretical radix advantage that vanishes after accounting for index decoding, digit packing, or conversion overhead is deemed **NOT SUPPORTED**.
+1. **Software CPU Speed Claims:** The reported scalar tryte addition and cache-resident packed-trit AVX2 comparisons were negative for their tested workloads and controls. Scope any new claim to its own workload, comparator, and full costs.
+2. **Overhead Domination:** An advantage that vanishes after accounting for index decoding, digit packing, or conversion overhead is unsupported in that comparison.
 3. **Unchecked Overclaims:** Asserting that a software prototype or CI green check proves physical silicon superiority is deemed a **SCIENTIFIC VIOLATION**.
 
 ---

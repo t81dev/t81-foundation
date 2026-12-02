@@ -4,7 +4,6 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
-#include <functional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -51,48 +50,6 @@ bool is_exact_ternary_tensor(const t81::T729DynamicTensor& tensor) {
     }
   }
   return true;
-}
-
-TierPromotionResult try_promote_tier(
-    const t81::cog::TierStatus& status,
-    const std::function<t81::axion::Verdict(const t81::axion::SyscallContext&)>& callback) {
-  if (status.current == t81::cog::TierId::Tier5) {
-    return TierPromotionResult(t81::unexpect, TierPromotionError::NotEligible);
-  }
-
-  t81::axion::SyscallContext syscall{{},      "system", "promote", "",
-                                     nullptr, {},       0,         t81::tisc::Opcode::Nop};
-  const auto verdict = callback(syscall);
-  if (verdict.kind == t81::axion::VerdictKind::Deny) {
-    return TierPromotionResult(t81::unexpect, TierPromotionError::AxionDenied);
-  }
-
-  t81::cog::TierStatus next = status;
-  switch (status.current) {
-    case t81::cog::TierId::Tier0:
-      next.current = t81::cog::TierId::Tier1;
-      next.label = "Tier1";
-      break;
-    case t81::cog::TierId::Tier1:
-      next.current = t81::cog::TierId::Tier2;
-      next.label = "Tier2";
-      break;
-    case t81::cog::TierId::Tier2:
-      next.current = t81::cog::TierId::Tier3;
-      next.label = "Tier3";
-      break;
-    case t81::cog::TierId::Tier3:
-      next.current = t81::cog::TierId::Tier4;
-      next.label = "Tier4";
-      break;
-    case t81::cog::TierId::Tier4:
-      next.current = t81::cog::TierId::Tier5;
-      next.label = "Tier5";
-      break;
-    default:
-      return TierPromotionResult(t81::unexpect, TierPromotionError::NotEligible);
-  }
-  return next;
 }
 
 std::unique_ptr<t81::axion::Engine> make_deny_with_reason_engine(std::string reason) {

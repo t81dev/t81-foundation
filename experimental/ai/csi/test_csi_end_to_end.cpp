@@ -9,8 +9,8 @@
 #include <chrono>
 
 #include "t81/vm/vm.hpp"
-#include "csi_integration.hpp"
-#include "../experimental/ai/csi/stochastic_provenance.hpp"
+#include "../../../vm/csi_integration.hpp"
+#include "stochastic_provenance.hpp"
 
 namespace t81::vm::csi::test {
 

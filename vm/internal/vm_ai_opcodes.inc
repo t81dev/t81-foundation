@@ -1255,8 +1255,7 @@
           }
           break;
         }
-        // RFC-00E1 — Controlled Stochastic Inference (CSI) Opcode Extensions
-        // Experimental opcodes for policy-gated stochastic operations
+        // Experimental Controlled Stochastic Inference opcode family.
         case t81::tisc::Opcode::STOCHASTIC_DECODE:
         case t81::tisc::Opcode::STOCHASTIC_SAMPLE:
         case t81::tisc::Opcode::STOCHASTIC_CHAIN_BEGIN:
@@ -1273,8 +1272,26 @@
           trap = t81::vm::csi::execute_csi_opcode_if_enabled(insn, ctx);
           break;
         }
-        // RFC-00E2 — Advanced AI Opcode Extensions (0xE0-0xEF range)
-        // Experimental opcodes for advanced neural network and quantization operations
+#ifdef T81_ENABLE_EXPERIMENTAL_QUANT_TERN
+        case t81::tisc::Opcode::QUANT_TERN: {
+          if (!reg_ok(insn.a) || !reg_ok(insn.b) || insn.c != 0) {
+            trap = Trap::DecodeFault;
+            break;
+          }
+          if (ctx.register_tags[insn.b] != ValueTag::Int) {
+            trap = Trap::TypeFault;
+            break;
+          }
+          // Axion has already evaluated this opcode at the VM step boundary.
+          // Inputs are scaled by 1000 with a dead zone of [-100, 100].
+          constexpr std::int64_t threshold = 100;
+          const auto input = ctx.registers[insn.b];
+          const std::int64_t trit = (input > threshold) - (input < -threshold);
+          set_reg(insn.a, trit, ValueTag::Int);
+          break;
+        }
+#endif
+        // Experimental advanced AI opcode family (0xE0-0xEF).
         case t81::tisc::Opcode::NEURAL_FWD:
         case t81::tisc::Opcode::NEURAL_BACK:
         case t81::tisc::Opcode::NEURAL_OPT:
@@ -1283,7 +1300,9 @@
         case t81::tisc::Opcode::NEURAL_DROP:
         case t81::tisc::Opcode::NEURAL_RES:
         case t81::tisc::Opcode::NEURAL_ATTN:
+#ifndef T81_ENABLE_EXPERIMENTAL_QUANT_TERN
         case t81::tisc::Opcode::QUANT_TERN:
+#endif
         case t81::tisc::Opcode::QUANT_PRUN:
         case t81::tisc::Opcode::QUANT_DIST:
         case t81::tisc::Opcode::QUANT_COMP:

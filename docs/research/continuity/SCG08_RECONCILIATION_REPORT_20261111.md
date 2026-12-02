@@ -6,7 +6,7 @@
 **Investigator:** Jules (T81 Research Continuity Assistant)
 **Parent Charter:** `docs/research/continuity/SCG08_PHASE0_RESEARCH_CHARTER.md` (PR #753, commit `0bd0817e4b9dc879fffce18c59ea9ff781f7acb3`)
 **Evaluated Branch & Evidence Archive:** PR #768 (`docs/scg08-jules-evidence-handoff-20261111`, commit `a7fca2fbc4c5c6dfdb861c37fe434c481ca5737b`)
-**Historical Source Evidence:** [`docs/research/continuity/SCG08_JULES_COMPLETE_EVIDENCE_HANDOFF_2026-11-11.md`](SCG08_JULES_COMPLETE_EVIDENCE_HANDOFF_2026-11-11.md)
+**Historical Source Evidence:** [`docs/research/continuity/SCG08_JULES_COMPLETE_EVIDENCE_HANDOFF_2026-11-11.md`](https://github.com/t81dev/t81-foundation/blob/a7fca2fbc4c5c6dfdb861c37fe434c481ca5737b/docs/research/continuity/SCG08_JULES_COMPLETE_EVIDENCE_HANDOFF_2026-11-11.md)
 **Implementation Baseline:** `experiments/scg08_arithmetic_work/` (PR #760, #763, #765 on `main` at `36b3849aa1e6297e88de2ec1655777793ab0b59e`)
 **Prospective Specification Draft:** [`spec/rfcs/RFC-00E1-balanced-ternary-multi-precision-arithmetic-contract.md`](../../../spec/rfcs/RFC-00E1-balanced-ternary-multi-precision-arithmetic-contract.md)
 

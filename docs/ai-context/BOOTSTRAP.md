@@ -1,14 +1,29 @@
-> **Latest orientation — 2026-11-08:** Begin with [T81_COMPLETE_STATUS_2026-11-08.md](T81_COMPLETE_STATUS_2026-11-08.md) for the current SCG-03/04/05/06 and Issue #717 state. Main `e45c5435aa47d4ccb8f343798214eb917352c871`; #732 and #733 are open. F6 is an unsafe `noexcept` failure-mode change; F2/F3 end-to-end oracle claims and nine-check CI attribution need revision. Codex review on #733 did not complete. The 2026-11-05 CPA/ISA gate below is historical and must not override newer maintainer decisions. No new implementation, merge, or benchmark authorization is implied.
-
-> **Base-81 legacy-claims correction (2026-11-06):** Earlier assistant-generated context claimed 4.32 bits per Base-81 digit and inferred compression, SIMD, AI acceleration and computational superiority from fewer digits. **Do not load those claims as research facts.** See [dated correction / tombstone](BASE81_LEGACY_CLAIMS_CORRECTION_2026-11-06.md). Correct capacity is `log2(81) ≈ 6.33985` bits per four-trit digit; any advantage requires measured matched baselines. The source PDF attribution of the legacy explanation is unverified.
-
-> **Current research gate — 2026-11-05 (supersedes older operational next steps below).** Read [START_HERE.md](START_HERE.md#13-current-research-gate--2026-11-05-after-cpa-006-and-isa-001) and the latest addendum of [ACTIVE_RESEARCH_HANDOFF.md](ACTIVE_RESEARCH_HANDOFF.md) before acting. CPA-006 reports bounded cross-profile correctness (19/19 frozen-oracle cases; 57 hosted and 57 fresh AArch64 QEMU executions; 1,190 state records). This is not full ISA conformance, physical ternary superiority, or independent-person replication. ISA-001 is a read-only semantic reconciliation **ready for maintainer decision**, not an accepted normative change. PR #710 merged into the experimental integration branch, **not main**. The next task is **T81-ISA-002**, a documentation-only, versioned TISC state-transition RFC and decision matrix. Preserve historical CPA binaries and source receipts; do not implement, benchmark, merge, or reinterpret 13-byte instruction records without separate approval. The machine-readable [CURRENT_STATE.json](CURRENT_STATE.json) deliberately retains its dated 2026-11-02 selected operational inventory until a fully evidenced replacement view is collected; do not treat that inventory as current.
-
 # T81 AI Bootstrap — Fast Research Orientation
 
 **Purpose:** Low-context entry point for new ChatGPT, Codex, Jules, and other research sessions.  
-**Snapshot:** 2026-10-29; `main` observed at `5fcc717e92311c4b383b2510223f466baf5a11d3` after PR #638 merged. **Refresh all branch, PR, CI, and authorization state before action.**  
+**Original snapshot:** 2026-10-29; `main` observed at `5fcc717e92311c4b383b2510223f466baf5a11d3` after PR #638 merged. **Refresh all branch, PR, CI, and authorization state before action.**\
 **Authority:** Non-normative navigation only. This file neither replaces the six-document [continuity package](START_HERE.md) nor grants experimental, governance, security, merge, or publication authority.
+
+## Start here
+
+1. Read the [current handoff summary](ACTIVE_RESEARCH_HANDOFF.md#current-handoff-summary)
+   for local work, selected GitHub observations, and the next decision.
+2. Use [START_HERE](START_HERE.md) for source authority and the full reading order.
+3. Check [AGENTS.md](../../AGENTS.md) and the [Research Commons](../research/commons/README.md)
+   for experiment and contribution boundaries.
+4. Use [CURRENT_STATE.json](CURRENT_STATE.json) for its dated partial
+   inventory and the [historical index](START_HERE.md#14-historical-status-overlays)
+   for earlier receipts and overlays.
+
+The [Base-81 correction](BASE81_LEGACY_CLAIMS_CORRECTION_2026-11-06.md)
+records the corrected capacity calculation and the evidence limits of the
+older compactness and acceleration claims. The [published bootstrap at
+`c314f6f6f`](https://github.com/t81dev/t81-foundation/blob/c314f6f6fd9ed1a90414132344a5ed5a5dab3f6f/docs/ai-context/BOOTSTRAP.md)
+retains the previous orientation banners.
+
+The sections below contain background and dated research decisions. Use the
+handoff summary above for operational routing.
+
 
 ## Mission, in 90 seconds
 

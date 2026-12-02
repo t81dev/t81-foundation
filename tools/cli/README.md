@@ -1,22 +1,20 @@
-# `tooling/cli`
+# T81 CLI source layout
 
-Command-line entry points and interactive debugger implementation.
+[The CMake target definitions](../../src/tools/CMakeLists.txt) list the files
+compiled into `t81` and its support library.
 
-## Scope
-- `t81` CLI main program and command dispatch.
-- Compile/run/disasm/debug command orchestration.
-- Interactive debugger loop for VM execution.
+- [Process entry point](core/main.cpp) for top-level dispatch and initialization.
+- [VM, TISC, and IR](core/cmd_vm_tisc_ir.cpp), [policy](core/cmd_policy.cpp),
+  [Axion and CanonFS](core/cmd_axion_canonfs.cpp),
+  [determinism](core/cmd_determinism.cpp), and
+  [weights and models](core/cmd_weights_model.cpp) for command implementations.
+- [Driver](core/driver.cpp) for shared workflow logic and
+  [debugger](core/debugger.cpp) for breakpoint-driven VM execution.
+- [Help text](core/help_text.cpp) and [CLI docs generation](core/cli_docs_gen.cpp)
+  for command documentation.
+- [Standalone CanonFS performance tool](canonfs_tools/canonfs_performance_standalone.cpp)
+  for the separately built diagnostic.
 
-## Key Files
-- `main.cpp`: process entry point and top-level CLI wiring.
-- `driver.cpp`: command handling and workflow logic.
-- `debugger.cpp` / `debugger.hpp`: breakpoint-driven debugger over `IVirtualMachine`.
-
-## Debugger Capabilities
-- Register and memory inspection.
-- Current-instruction display.
-- Breakpoints (address and policy-related sets).
-
-## Notes
-- Keep CLI output stable where scripts/CI parse it.
-- New user-facing flags should be reflected in root `README.md` and docs guides.
+The [CLI manual](../../docs/user-guide/reference/cli-user-manual.md) describes
+user-facing behavior. Earlier variants are in the
+[CLI prototype archive](../../archive/development_tests/cli/README.md).

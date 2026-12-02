@@ -1,11 +1,11 @@
 # TISC ISA Layer
 
 Status: Active  
-Last Verified (UTC): 2026-02-26  
+Last Updated: 2026-11-20\
 Maturity: `Frozen`
 
 > **Architecture File Style Guide**
-> - Terminology mapping: "Opcode set" -> `include/t81/isa/opcodes.hpp`; "Program format" -> `include/t81/isa/program.hpp`; "ISA runtime enforcement" -> `core/vm/vm.cpp`.
+> - Terminology mapping: "Opcode set" -> `include/t81/isa/opcodes.hpp`; "Program format" -> `include/t81/isa/program.hpp`; "ISA runtime enforcement" -> `vm/vm.cpp`.
 > - Link style: repo-relative markdown links to concrete files only.
 > - Diagram conventions: GitHub-renderable Mermaid only.
 > - Maturity labels: `Frozen`, `Stable`, `Experimental`, `Stubbed`.
@@ -21,14 +21,14 @@ Define portable instruction semantics, opcode identity, and program-level operan
 - Program and instruction representation (`Program`, `Insn`, literal kinds)  
   [`include/t81/isa/program.hpp`](../../../include/t81/isa/program.hpp)
 - Binary emitter/encoding/IO implementations  
-  [`core/isa/`](../../../core/isa)
+  [`isa/`](../../../isa)
 
 ## Structural View
 
 ```mermaid
 flowchart LR
     FE[T81Lang frontend/emitter] --> P[Program + Insn]
-    P --> BIN[core/isa encoding/binary IO]
+    P --> BIN[isa encoding/binary IO]
     P --> VM[VM dispatch switch]
     OP[Opcode enum freeze] --> VM
     OP --> FE
@@ -59,7 +59,7 @@ Diagram source: [`../diagrams/tisc-isa-structure.mmd`](../diagrams/tisc-isa-stru
 
 - [`include/t81/isa/opcodes.hpp`](../../../include/t81/isa/opcodes.hpp)
 - [`include/t81/isa/program.hpp`](../../../include/t81/isa/program.hpp)
-- [`core/isa/README.md`](../../../core/isa/README.md)
-- [`core/vm/vm.cpp`](../../../core/vm/vm.cpp)
+- [`isa/README.md`](../../../isa/README.md)
+- [`vm/vm.cpp`](../../../vm/vm.cpp)
 - [`spec/tisc-spec.md`](../../../spec/tisc-spec.md)
 - [`docs/governance/FREEZE_ENFORCEMENT.md`](../../governance/FREEZE_ENFORCEMENT.md)

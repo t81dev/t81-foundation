@@ -1,6 +1,6 @@
 # T81 Foundation Development Roadmap
 
-**Status**: Active
+**Status**: Historical planning snapshot. See the [current roadmap](../../ROADMAP.md).
 **Last Updated**: 2026-03-07
 **Version**: 3.1.0
 **Owner**: @t81dev
@@ -335,8 +335,8 @@ Success requires maintaining the project's core principles of determinism, verif
 **Document Authority**: This roadmap is governed by the T81 Foundation governance model and is subordinate to `/spec` authority. Changes require RFC process and governance council approval.
 
 **Related Documents**:
-- [`spec/README.md`](../../spec/README.md) - Specification authority
-- [`docs/architecture/OVERVIEW.md`](../architecture/OVERVIEW.md) - Architecture overview
-- [`docs/status/PROJECT_CONTROL_CENTER.md`](../status/PROJECT_CONTROL_CENTER.md) - Current status
-- [`docs/governance/DETERMINISM_SURFACE_REGISTRY.md`](../governance/DETERMINISM_SURFACE_REGISTRY.md) - Determinism guarantees
-- [`docs/status/IMPLEMENTATION_MATRIX.md`](../status/IMPLEMENTATION_MATRIX.md) - Implementation status
+- [`spec/README.md`](../../../spec/README.md) - Specification authority
+- [`docs/architecture/OVERVIEW.md`](../../architecture/OVERVIEW.md) - Architecture overview
+- [`docs/status/PROJECT_CONTROL_CENTER.md`](../../status/PROJECT_CONTROL_CENTER.md) - Current status
+- [`docs/governance/DETERMINISM_SURFACE_REGISTRY.md`](../../governance/DETERMINISM_SURFACE_REGISTRY.md) - Determinism guarantees
+- [`docs/status/IMPLEMENTATION_MATRIX.md`](../../status/IMPLEMENTATION_MATRIX.md) - Implementation status

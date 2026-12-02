@@ -1,17 +1,18 @@
 # Project Control Center
 
 Status: Active
-Last Updated: 2026-04-01
+Last Updated: 2026-11-20
 Owner: @t81dev
-Version: 1.10.0
 
-This is the dashboard. One page. If you need detail, follow a cross-reference.
+Engineering control summary. The [research charter](../research/RESEARCH_CHARTER.md) governs the scientific program.
 
 ---
 
-## Phase
+## Current Engineering Focus
 
-**Handoff Hardening / RFC-00D1 Contract Clarification** — core release surface remains active; the highest-value work is currently keeping `main` boring, keeping status and handoff docs trustworthy, and preserving RFC-00D1 as a narrow finishable draft-to-code lane.
+- [RFC-00D1](../../spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md) remains draft. Its implemented JSON interchange seed supports host-file and host-directory import and export, structured errors, and policy-profile recording.
+- The [v2.1.0 release notes](../releases/v2.1.0.md) describe the shipped release. The [November 20 engineering snapshot](../ai-context/T81_RESEARCH_STATUS_2026-11-20_MONOLITH_SPLIT.md) records the CLI and VM source splits at its pinned revision.
+- Current priorities are maintained in [Buildable Next Steps](../BUILDABLE_NEXT_STEPS.md). Use [CI Gate Status](CI_GATE_STATUS.md) for recorded observations and [GitHub Actions](https://github.com/t81dev/t81-foundation/actions) for run results by commit.
 
 ---
 
@@ -23,21 +24,17 @@ This is the dashboard. One page. If you need detail, follow a cross-reference.
 
 ---
 
-## Program Health
+## Governance References
 
-| Dimension | Status |
-| :--- | :--- |
-| Overall | Green / Watch — core posture is healthy, with the main watch items now being portability churn and status/control-surface freshness rather than missing subsystem implementation |
-| Release Readiness | **GO** for the shipped deterministic core profile; newer lanes remain governed by DCP / non-DCP / experimental boundaries and active CI evidence |
-| Current Main | Rolling `main` — see GitHub for exact SHA/run state; this page is the control summary, not the per-commit audit |
-| Open Blockers | No confirmed product blocker on current head; active concern is keeping portability-sensitive lanes and status/control docs boring and current |
-| Frozen Core | Intact — AgentInvoke added as freeze exception (RFC-0015, §5.16) |
-| Determinism Registry | Verified surfaces remain the only source of DCP-strength deterministic claims |
-| Structural Integrity | Green — conformance, freeze, and determinism enforcement remain the governing release criteria |
+Use the [determinism registry](../governance/DETERMINISM_SURFACE_REGISTRY.md)
+for verified surfaces, the [RFC index](../../spec/rfcs/index.md) for RFC
+statuses, and the [research handoff](../ai-context/ACTIVE_RESEARCH_HANDOFF.md)
+for links to current research decisions and their evidence.
 
----
+## Historical Governance Milestones
 
-## Open Governance Gates
+The table records earlier milestone dispositions. Dates and results refer
+to the original records.
 
 | Gate | Date | State |
 | :--- | :--- | :--- |
@@ -91,34 +88,11 @@ Full register: `ACTIVE_RISKS.md`
 
 ---
 
-## Active Hardening Work
-
-| Item | Owner | Target |
-| :--- | :--- | :--- |
-| CI-04 — Windows / ARM64 portability churn closure | @t81dev | 2026-04-15 |
-| DOC-02 — handoff / status control-surface coherence refresh | @t81dev | 2026-04-05 |
-| RFC-00D1-H2 — seed-contract clarification and remaining negative-path review | @t81dev | 2026-04-12 |
-
-Full backlog: `HARDENING_BACKLOG.md`
-
-Recent commit audit: `docs/records/audits/RECENT_COMMIT_AUDIT_2026-03-05.md`
-
----
-
 ## Experimental and Governed Non-DCP (Do Not Overclaim)
 
 Cognitive Tiers · Hanoi VM · Distributed · Trace-JIT · llama.cpp adapter · std.io/sys/async/agent · broad Axion OS runtime claims beyond the current verified registry boundary
 
 Full boundary: `EXTENSION_PROFILE.md`
-
----
-
-## Next Decision Points
-
-1. **Now** — Keep `main` boring on the current workflow set, with particular attention to Windows, ARM64, and required-context stability
-2. **2026-04-05** — Finish refreshing `/docs/status` so the control pages match the current CI and RFC posture
-3. **2026-04-12** — Review any remaining RFC-00D1 negative-path or contract ambiguities without widening source kinds, target kinds, or interchange formats
-4. **Next after RFC-00D1 follow-through** — Narrow RFC-00D0 into a resolver/descriptor prototype before any broader TCP/IP implementation work
 
 ---
 

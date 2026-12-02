@@ -1,5 +1,10 @@
 # Advanced AI VM Integration Status Report
 
+> Historical development notes. The current [opcode probe](run_advanced_ai_tests.sh)
+> checks the live opcode definitions. The opt-in `--integration` check
+> exposes the advanced AI prototype's compilation diagnostics. Full
+> integration remains blocked by obsolete VM, policy, and CanonFS API references.
+
 ## Overview
 
 **Status:** EXPERIMENTAL - NOT FOR PRODUCTION USE  

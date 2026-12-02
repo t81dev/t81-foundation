@@ -11,8 +11,10 @@ If you are new to the project, start here. These documents provide the high-leve
 - **[C++ Quickstart Guide](user-guide/getting-started/cpp-quickstart.md)**
   - A hands-on guide to cloning, building, and running the core tests and demos. The fastest way to get the code working.
 
-- **[System Status Report](reference/system-status.md)**
-  - Stable pointer to current status surfaces under `docs/status/` and `docs/reference/STATUS.md`.
+- **[Maintainer Handoff](HANDOFF.md)**
+  - Current engineering scope and contributor orientation.
+- **[Buildable Next Steps](BUILDABLE_NEXT_STEPS.md)**
+  - Bounded implementation and maintenance tasks.
 
 - **[Architecture Overview](architecture/OVERVIEW.md)**
   - Canonical architecture summary with layer boundaries, maturity labels, and evidence links.
@@ -62,8 +64,8 @@ For contributors looking to modify the codebase, these resources provide detaile
   - A runnable sample that exercises primitive and structural data types inside `examples/data_types.t81`, plus dedicated high-rank tensor and graph demos for exploring multidimensional indexing behaviors.
 - **[Benchmark Report](../benchmarks/results/archive/benchmarks.md)**
   - Auto-generated archive of T81/binary throughput/latency comparisons produced by `./build/t81 internal benchmark`.
-- **[Benchmark Highlights (README)](../README.md#benchmark-highlights)**
-  - Summary badges and table excerpted from the latest `docs/../benchmarks/results/archive/benchmarks.md` results so visitors see at-a-glance which families currently lead.
+- **[Research Findings](../README.md#what-have-we-learned)**
+  - Selected findings with their tested scope and limits.
 
 - **[Guide: VM Opcodes](developer-guide/internals/vm-opcodes.md)**
   - The process for extending the virtual machine with new instructions.
@@ -83,5 +85,5 @@ ______________________________________________________________________
 - **[CONTRIBUTING.md](../CONTRIBUTING.md)**
   - The rules and guidelines for contributing code, including the RFC process for proposing changes.
 
-- **[ROADMAP.md](process/roadmaps-plans/ROADMAP.md)**
-  - The high-level plan and priorities for the project's development.
+- **[Research and Engineering Roadmap](ROADMAP.md)**
+  - Current research priorities and supporting engineering work.

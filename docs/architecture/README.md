@@ -1,7 +1,7 @@
 # Architecture documentation index
 
 Status: Active
-Last Updated: 2026-02-26
+Last Updated: 2026-11-20
 
 ## Purpose
 
@@ -14,25 +14,18 @@ specification authority, freeze boundaries, or determinism claim scope.
 
 ## Navigation
 
-- ARCHITECTURE_DOC_STANDARD.md
-- OVERVIEW.md
-- DEPENDENCY_FIREWALL.md
-- layers/README.md
-- layers/data-types.md
-- layers/tisc-isa.md
-- layers/vm.md
-- layers/axion.md
-- layers/canonfs.md
-- layers/experimental-tiers.md
-- cross-cutting/README.md
-- cross-cutting/determinism.md
-- cross-cutting/governance-axion.md
-- cross-cutting/execution-model.md
-- cross-cutting/capability-boundaries.md
-- diagrams/README.md
-- adr/
+- [Architecture overview](OVERVIEW.md)
+- [Architecture documentation standard](ARCHITECTURE_DOC_STANDARD.md)
+- [Dependency firewall](DEPENDENCY_FIREWALL.md)
+- [Layer documentation](layers/README.md)
+- [Cross-cutting documentation](cross-cutting/README.md)
+- [Diagram sources](diagrams/README.md)
+- [Architecture decision records](adr/)
+- [Architecture and research dashboard guide](visualization/DASHBOARD_GUIDE.md)
 
 ## Historical Records
+
+- [Earlier architecture narrative](T81_ARCHITECTURE_REPORT.md)
 
 Archived under `docs/records/archive/architecture/`:
 

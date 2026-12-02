@@ -18,8 +18,8 @@ This document indexes source-reported benchmark results, mathematical models, ne
 | :--- | :--- | :--- | :--- | :--- |
 | **Hanoi Arithmetic Probes (H02)** | Positional Integer Math | **Tier A** | Addition failed 422/547 cases; multiplication failed 140/201 cases; negation passed 27/27 cases. | **REJECTED** for positional integer claims (CWEB routines use componentwise multiplication). |
 | **TISC Code Compactness Inv 09-E1 (H03)** | ISA Density | **Tier A** | TISC binary: 1,240 bytes vs conforming WebAssembly: 157 bytes (size ratio $7.898$). | **NOT SUPPORTED** for compactness claim versus WASM. |
-| **Packed Ternary MatVec (H03, H06)** | CPU SIMD Inference | **Tier A** | $75\%$ DRAM memory footprint reduction; VPSHUFB SIMD decode tax limits CPU speed to $75.3\%$ of INT8 AVX2 in cache ($12.91$ vs $17.15\text{ GFLOP/s}$). | **FALSIFIED for CPU MatVec speed**; retained for storage compression. |
-| **Radix Addition Comparison (H01, H02)** | ALU Execution Speed | **Tier A** | Software tryte addition ($11.7\text{ ns}$) is $10.6\times$ slower than native 64-bit binary ALU addition ($1.1\text{ ns}$). | **FALSIFIED & FROZEN** for software CPU ternary arithmetic speedup. |
+| **Packed Ternary MatVec (H03, H06)** | CPU SIMD Inference | **Tier A** | $75\%$ reported weight footprint reduction. Cache-resident throughput was $12.91$ vs $17.15\text{ GFLOP/s}$ for INT8 AVX2. | **NEGATIVE for execution speed in the tested comparison**. |
+| **Radix Addition Comparison (H01, H02)** | ALU Execution Speed | **Tier A** | Software tryte addition took $11.7\text{ ns}$ versus $1.1\text{ ns}$ for native 64-bit binary ALU addition, about $10.6\times$ as long. | **NEGATIVE for execution speed in the tested scalar comparison**. |
 | **Adaptive Tiering H04-R01 (H04)** | Radix × Adaptation | **Tier D** | Theoretical $2\times2$ trace model. Counterexample ($M=256$, $C_3/C_2=1.5$) yields higher ternary cost (9 vs 8). | **CONDITIONAL MODEL SUPPORT ONLY**; physical hardware benefit open. |
 | **Adaptive Tiering H04-R02 (H04)** | Four-arm capacity/transition model | **Tier B/C here** | An existing [RESULTS](../../experiments/h04_r02_adaptive_representation/RESULTS.md) and [HANDOFF](../../experiments/h04_r02_adaptive_representation/HANDOFF.md) report completed FB/AB/FT/AT traces across eight workloads; modeled advantage disappears at the binary two-bit-per-trit cost ratio. | **COMPLETED PACKET, NOT INDEPENDENTLY RERUN HERE**; conditional cost-model result, not universal H04 or silicon closure. |
 | **Ternary Hardware Feasibility Inv 07 (H01, H05)** | RTL Synthesis / Area | **Tier B** | Verilog RTL (`rtl/core/t81_top.sv`) synthesizes using two 2-bit binary signals per trit. | **BOUNDED / NOT SUPPORTED** for native 3-state silicon advantage. |
@@ -57,8 +57,8 @@ This document indexes source-reported benchmark results, mathematical models, ne
 - **Measured Results:**
   - **Storage:** Footprint reduced by $75\%$ ($0.25$ bytes/weight vs $1.0$ byte/weight for INT8).
   - **L1/L2 Cache Speed:** Reached $12.91\text{ GFLOP/s}$ vs INT8 AVX2 baseline of $17.15\text{ GFLOP/s}$ ($75.3\%$ speed ratio).
-- **Confounder:** SIMD `VPSHUFB` bit-shuffle decode instruction overhead neutralizes memory bandwidth savings when operating within L1/L2 cache boundaries.
-- **Verdict:** Falsified for CPU MatVec execution speed in cache; retained strictly as a bandwidth-efficient storage and interchange format.
+- **Reported explanation:** The benchmark attributes some of the cache-resident throughput cost to `VPSHUFB` decode overhead.
+- **Verdict:** The tested packed-trit implementation had lower cache-resident throughput and lower weight footprint in this comparison.
 
 ### 2.4 Software Radix Addition Benchmark (`experiments/radix_comparison/`) (H01, H02)
 - **Source Pin:** `experiments/radix_comparison/benchmark.cpp`.
@@ -67,7 +67,7 @@ This document indexes source-reported benchmark results, mathematical models, ne
   - Native 64-bit Binary Addition: $1.1\text{ ns}$ per operation.
   - Software 4-Trit Tryte Addition: $11.7\text{ ns}$ per operation ($10.6\times$ slower).
   - Software Un-Grouped Trit Addition: $105.3\text{ ns}$ per operation ($95.7\times$ slower).
-- **Verdict:** Software CPU ternary arithmetic optimization is formally **FALSIFIED and FROZEN (STOP)**.
+- **Verdict:** The reported software implementations took longer than the native binary comparator for this scalar workload.
 
 ### 2.5 Hardware Feasibility & Storage Evidence Assessment (Inv 07 & Inv 10A) (H01, H05)
 - **Investigation 07 (Hardware Feasibility):** Synthesized Verilog RTL (`rtl/core/t81_top.sv` at `834521d4e6b37cf8c871b1ac64af449ff6493b7d`). Findings confirmed that RTL maps trits to 2-bit binary signals.

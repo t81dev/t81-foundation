@@ -1,5 +1,7 @@
 # Team Onboarding Guide - QEMU TernaryOS Integration
 
+> Historical onboarding notes. Use the [current QEMU tooling guide](README.md) for image selection, launch, and verification.
+
 ## 🎯 Welcome to the QEMU TernaryOS Integration Team!
 
 This guide will help you get started with the production-ready QEMU TernaryOS integration that we've successfully deployed.

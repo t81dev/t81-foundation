@@ -1,5 +1,45 @@
 # Controlled Stochastic Inference (CSI) Subsystem
 
+## Standalone seeded sample
+
+The root CMake option `T81_BUILD_CSI_SEEDED_SAMPLE` enables the local
+`t81_csi_seeded_sample` library and its contract test. The library takes
+an ordered list of unsigned 64-bit weights and an explicit unsigned 64-bit
+seed. It returns the zero-based index of the selected interval. Zero-weight
+entries have empty intervals. Empty lists, all-zero lists, and sums above
+`UINT64_MAX` return distinct errors.
+
+Each draw starts a fresh MT19937-64 stream with the given seed. With total
+weight `W`, discard words below `2^64 mod W`, then take the first accepted
+word modulo `W`. The reduced draw selects the first cumulative weight
+strictly greater than the draw. The contract uses one integer mapping across
+standard-library implementations.
+
+`sample_and_store` snapshots the inputs and asks the supplied Axion policy
+engine for final host authorization before drawing. An active policy and an
+Allow verdict are required. The context carries a CanonHash81 digest of the
+request bytes. On Allow, the helper asks the supplied CanonFS driver to store a
+`RawBlock` containing:
+
+1. The ASCII marker `t81.csi.weighted-sample.v1`.
+2. The seed, weight count, and weights in input order, each a little-endian
+   unsigned 64-bit integer.
+3. The selected index, encoded the same way.
+
+The request digest covers the marker and input fields. The returned CanonFS
+reference identifies the complete record. Timing and authorization metadata
+are outside this record. The caller supplies the policy, owns the storage,
+and serializes access to both. CanonFS applies its own write checks.
+
+```sh
+cmake -S . -B build/csi-sample -DT81_BUILD_CSI_SEEDED_SAMPLE=ON
+cmake --build build/csi-sample --target t81_csi_seeded_sample_test
+ctest --test-dir build/csi-sample --no-tests=error --output-on-failure -R '^t81_csi_seeded_sample_test$'
+```
+
+The remainder of this README describes the historical CSI prototype. Its
+decoder, policy-gated sampling, and VM integration still require a separate port.
+
 ## Overview
 
 **Experimental Frontier → AI → Controlled Stochastic Inference**

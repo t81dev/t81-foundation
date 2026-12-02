@@ -42,6 +42,16 @@ Testing/
 *.dSYM/
 
 # Repo-specific binaries & test outputs
+/tests/cpp/test_T81Graph
+/tests/cpp/test_T81Graph_bfs
+/tests/cpp/test_T81Graph_components
+/tests/cpp/test_T81Graph_large
+/tests/cpp/test_T81Graph_pagerank_convergence
+/tests/cpp/test_T81Graph_shortest_path
+/vm/test_csi_syntax
+/vm/test_advanced_ai_syntax
+/ternaryos/userenv/shell_test_fixed
+/ternaryos/userenv/simple_shell_demo_fixed
 experiments/integrated_system_advantage/work/
 /t81
 /axion_*

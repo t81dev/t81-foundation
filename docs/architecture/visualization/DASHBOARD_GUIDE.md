@@ -30,7 +30,7 @@ It provides an interactive interface to explore:
 │   component_evidence_index  ───┤      │ (Fail-Closed Semantic & Drift Checks)   │
 │   research_programs.json    ───┤      ▼                                         │
 │   pull_requests_snapshot    ───┴──► [Interactive Web Dashboard]                │
-│                                     ├── 3D WebGL / Isometric Canvas Engine     │
+│                                     ├── Isometric Projection / Canvas 2D     │
 │                                     ├── Accessible 2D Structural Grid Fallback  │
 │                                     ├── Multi-Overlay Status Discriminator      │
 │                                     └── Component Detail & Modals               │
@@ -84,7 +84,7 @@ Click the **"Accessible 2D"** toggle in the top header.
 - **Full Parity:** The 2D view presents every component grouped under its architectural layer card.
 - **Keyboard Navigation:** Full keyboard focus management (`Tab`, `Shift+Tab`, `Enter`, `Space` to select).
 - **Substantive Equivalence:** Shows status badges, categories, descriptions, and opens the exact same detailed evidence inspector.
-- **Automatic Fallback:** If WebGL or 2D canvas context initialization fails or is disabled, the dashboard automatically transitions to the 2D structural view.
+- **Automatic Fallback:** If Canvas 2D initialization fails or is disabled, the dashboard automatically transitions to the 2D structural view.
 
 ### 3.3 Layer Visibility & Filtering
 - **Layer Toggles:** Click any layer in the left sidebar to toggle visibility on/off in both 3D and 2D modes.
@@ -166,11 +166,25 @@ When refreshing PR status:
 2. Update `pull_requests_snapshot.json` with new PR numbers, affected subsystem IDs, and timestamps.
 3. Validate schema and referential integrity:
    ```bash
-   python3 scripts/ci/validate_architecture_visualization.py --drift-check
+   python3 scripts/ci/validate_architecture_visualization.py --report-inventory
    pytest tests/ci/test_architecture_dashboard.py
    ```
 
 ---
+
+The validator resolves historical source citations at their recorded Git
+revisions. Validation requires Git 2.46 or later and a local copy of the cited
+commits. The [current source map](current_source_references.json) records
+where relocated CLI, lexer, and VM citations can be read today. The drift check
+verifies the expected text at those locations and flags missing or changed
+lines.
+
+```sh
+python3 scripts/ci/validate_architecture_visualization.py --drift-check
+```
+
+See the [CLI source layout](../../../tools/cli/README.md) and
+[VM layer](../layers/vm.md) for a summary of the current implementation.
 
 ## 7. Known Limitations & Strict Boundaries
 

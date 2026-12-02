@@ -9,10 +9,10 @@ Index of cross-cutting architecture documents (determinism, governance, executio
 
 ## Files
 
-- determinism.md
-- governance-axion.md
-- execution-model.md
-- capability-boundaries.md
+- [determinism.md](determinism.md)
+- [governance-axion.md](governance-axion.md)
+- [execution-model.md](execution-model.md)
+- [capability-boundaries.md](capability-boundaries.md)
 
 ## Notes
 

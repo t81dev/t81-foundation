@@ -1,26 +1,110 @@
-> **Latest post-`v2.1.0` operational status (2026-11-20):** Read [T81_RESEARCH_STATUS_2026-11-20_MONOLITH_SPLIT.md](T81_RESEARCH_STATUS_2026-11-20_MONOLITH_SPLIT.md) first. `main` at `217cc0698` cuts `tools/cli/core/main.cpp` (`11,135 → 4,107` lines into `cmd_*.{hpp,cpp}` + `help_text.{hpp,cpp}`) and `vm/vm.cpp` (`7,762 → 3,133` lines into `vm_support.{hpp,cpp}` + 6 `vm/internal/vm_*_opcodes.inc` groups), exposes `v2.1.0` Python SDK bindings + RFC-00D1 export negative tests (`7/7`), and fixes Windows CI + Intel oneAPI GPG key URL. All `F01`, `SCG-08 Gate 2`, `H01/10A`, and `AXION-AI-001` holds remain intact.
-
-> **Latest `v2.1.0` operational status (2026-11-19):** Read [T81_RESEARCH_STATUS_2026-11-19_V210_CONSOLIDATION.md](T81_RESEARCH_STATUS_2026-11-19_V210_CONSOLIDATION.md) first. `v2.1.0` is tagged at `9ddeeccda` (`main` at `f25387cb7`, `PUBLIC_API_LOCK.json` synced to `2.1.0`, 18/18 governance checks passing under `pipefail`, `AI Experiments CI` green). Hardened 15-tool native MCP server, NEON+AVX2 `T81VM` Dual-Rail/`SBDR1T2D` (`t81_dualrail_sbdr_vm_test` in CTest), real-fixture `BF16`/`SBDR1T2D` Safetensors ingest, and preserved negative findings (`INT4×Ternary` 4-plane compute crossover, KV-cache tie collisions, dense VSA, M2/M5 Harley-Seal CSA-3). All `F01`, `SCG-08 Gate 2`, `H01/10A`, and `AXION-AI-001` holds remain intact.
-
-> **Latest operational status (2026-11-19):** Read [T81_RESEARCH_STATUS_2026-11-19_V201_DUALRAIL_FULLSTACK.md](T81_RESEARCH_STATUS_2026-11-19_V201_DUALRAIL_FULLSTACK.md) first. `v2.0.1` is tagged at `f3b41b583` (`Python Wheels` 6/6 green); `main` (`16d083136`) adds Dual-Rail SIMD/Metal benchmarks (`89.1 GB/s`, `3.32 TOPS`), `+47%` lexer speedup, `t81.verify_subgraph` in `t81 mcp serve`, and full-stack `CanonFS → Axion → TISC → T81VM → DualRail` integration (`24k×–35k×` VM `TMatMul` speedup), while preserving all negative results and active holds (`F01`, `SCG-08 Gate 2`, `H01/10A`, `AXION-AI-001`).
-
-> **Latest operational status (2026-11-13):** Read [T81_RESEARCH_STATUS_2026-11-13.md](T81_RESEARCH_STATUS_2026-11-13.md) first. Supplied Codex reviews accept bounded #779/#780 changes; both remain draft/unmerged. #782 Windows builds and required quality gate now pass at the recorded head; CodeQL and final review remain pending. Five superseded PRs closed without merge; reconcile #778/#779 and preserve dependent work. Older overlays are historical. No scientific gate, release, or merge authority is granted.
-
-> **2026-11-12 holding-pattern overlay:** [T81_RESEARCH_STATUS_2026-11-12.md](T81_RESEARCH_STATUS_2026-11-12.md) supersedes older operational next-action guidance. Await independent review of draft PR #780 (BASE-PERF-00 candidate) and draft PR #779 (SCG-08 corrections). No merges, RFC ratification, or Gate 2 authorization implied.
-
-> **2026-11-10 operational overlay:** [T81_RESEARCH_STATUS_2026-11-10.md](T81_RESEARCH_STATUS_2026-11-10.md) supersedes prior operational next-action guidance. SCG-08 Phase 0 is merged (#753); #745 was closed unmerged. Phase 1 remains a separately gated contract, and current stacked PRs #747/#748/#750/#751/#752 need baseline and evidence review. Preserve all historical research negatives and bounded qualification claims.
-
-> **2026-11-09 operational overlay:** [T81_RESEARCH_STATUS_2026-11-09.md](T81_RESEARCH_STATUS_2026-11-09.md) supersedes the 2026-11-08 SCG-06/07 *next-action* wording below. SCG-07 Phase 6 PR #741 is merged; arithmetic F1–F7 are qualified within explicitly bounded contracts and test coverage. Next proposed work is SCG-08 Phase 0 research design only, pending Jules and independent review. Preserve older CPA/ISA/BASE findings and negative experiments.
-
-> **2026-11-08 operational overlay:** [T81_COMPLETE_STATUS_2026-11-08.md](T81_COMPLETE_STATUS_2026-11-08.md) is the newest verified cross-program handoff. Its SCG-03–06 and PR #732/#733 status supersedes dated 'next action' wording below; preserve CPA/ISA/BASE historical findings. Immediate action is bounded SCG-06 evidence correction and review, not unauthorized arithmetic implementation or benchmarking.
-
 # T81 Research Continuity — ACTIVE_RESEARCH_HANDOFF
 
 **Document ID:** `docs/ai-context/ACTIVE_RESEARCH_HANDOFF.md`
 **Version:** 1.0.1 · **Original Snapshot:** 2026-10-29T07:15:00Z · **Correction reviewed:** 2026-10-29
 **Repository:** `t81dev/t81-foundation`
-**Verified `main` Reference:** `f8ac77159ded2c4b93f4cc83abd48f6f35655468` (2026-10-29; PR heads may change)
+**Original `main` Reference:** `f8ac77159ded2c4b93f4cc83abd48f6f35655468` (2026-10-29; PR heads may change)
 **Status:** Non-normative, dated research handoff; not an experiment authorization or live monitor
+
+---
+
+## Current handoff summary
+
+**Checked 2026-11-21.** GitHub `main` and the local checkout both pointed to
+[`7435c58f`](https://github.com/t81dev/t81-foundation/commit/7435c58f8581da7e4bc33cbd55329271c1677271)
+after merging the SDK handoff. The checkout still has uncommitted housekeeping,
+VM, CI, and CSI changes. GitHub Actions results apply to the committed tree.
+
+| Area | Observed state |
+| :--- | :--- |
+| Published baseline | [#838](https://github.com/t81dev/t81-foundation/pull/838) aligns Windows clang-cl with Visual Studio’s toolset. [#840](https://github.com/t81dev/t81-foundation/pull/840) adds Python-to-native CanonFS reads in place. Gemini independently verified byte-for-byte recovery on the Apple Silicon candidate. [SDK quickstart](../user-guide/quickstart/PYTHON_SDK_QUICKSTART.md) · [Candidate and review evidence](https://github.com/t81dev/t81-foundation/releases/tag/sdk-candidate-pr840-cli-handle-34cab2569) |
+| v2.1.0 distribution | The [GitHub Release](https://github.com/t81dev/t81-foundation/releases/tag/v2.1.0) was published on November 20 from tag `v2.1.0` at `9ddeeccd`, 17 commits before `c314f6f6f`. The [PyPI publish retry](https://github.com/t81dev/t81-foundation/actions/runs/44640516926/job/136997174665) succeeded after the Trusted Publisher environment was corrected on November 21. The [PyPI version endpoint](https://pypi.org/pypi/t81/2.1.0/json) listed 25 wheels and one source distribution. |
+| Local housekeeping | The dependency firewall passed with zero waivers. The architecture drift check reported zero stale citations against the working tree. [Firewall](../architecture/DEPENDENCY_FIREWALL.md) · [Current citation map](../architecture/visualization/current_source_references.json) |
+| Local VM and CSI work | The `QUANT_TERN` default and opt-in CTests and the standalone CSI CTest passed on macOS ARM64 using local builds. The CSI test covers seeded draws, authorization, storage rejection, and replay identity. CSI VM dispatch remains open. [VM instructions](../../vm/README.md#experimental-opcode-checks) · [CSI contract](../../experimental/ai/csi/README.md#standalone-seeded-sample) |
+| Selected GitHub PRs | [#823](https://github.com/t81dev/t81-foundation/pull/823) is closed unmerged at head `52604ee1d4b7d90f69b19651a942f68dd5653183`. [#824](https://github.com/t81dev/t81-foundation/pull/824) was merged at `ab15820a2dd8ebcadde0efecf1fbb0d43b57d3f9`. The earlier [PR receipt](receipts/2026-11-17-pr824-reconciliation.json) retains the state observed on November 17. |
+
+The published PyPI `2.1.0` wheel comes from the original release tag. The
+CanonFS handoff is available in the separate PR candidate. For the SDK audit
+documentation, [#839](https://github.com/t81dev/t81-foundation/pull/839) has
+reviewed content carried forward from `dc01f07b` and fresh checks at the updated
+head `4675f3f5`. The [outside-developer trial](https://github.com/t81dev/t81-foundation/releases/download/sdk-candidate-pr840-cli-handle-34cab2569/outside-developer-trial.md)
+is ready for a volunteer who already uses the native CLI.
+
+The original publish job returned `invalid-publisher` during the token exchange.
+The pending PyPI publisher listed `pipit`, while the GitHub job used `pypi`.
+The tagged job succeeded after the PyPI entry was corrected.
+[Original failed publish job](https://github.com/t81dev/t81-foundation/actions/runs/44640516926/job/136012782012)
+
+### Axion engine interchange review
+
+[Draft PR #837](https://github.com/t81dev/t81-foundation/pull/837) proposes engine
+interchange. The [pinned plan](https://github.com/t81dev/t81-foundation/blob/0463205aa7e2c9e24a24b17abeac06cfcb1be92e/docs/ai-context/AXION_ENGINE_INTERCHANGE_PLAN_2026-11-21.md)
+calls for a source trace first. On `c314f6f6f`, `route-fixed` checks the model
+hash and task marker before inference and stores the result and provenance in
+separate steps. The example shell selects a target and writes it before storing
+the action, record, and bundle. That write has no target-specific authorization
+check in the example. A missing bundle leaves the write outcome unresolved.
+[Inference path](https://github.com/t81dev/t81-foundation/blob/c314f6f6fd9ed1a90414132344a5ed5a5dab3f6f/tools/cli/ai/ai_cli_shared.cpp#L1358-L1465)
+· [Shell example](../../examples/ai-and-inference/model-load-canonfs/run_route_fixed_path_selection.sh)
+
+The deterministic fixture asserts route `A` and matching content references
+across repeats and separate roots. It creates the target files itself. The trace
+was a source review. For the proposed sampled profile, read-only replay would
+return the recorded route without invoking an engine or writing a target. A new
+invocation would require its own effect authorization. Review what durable
+evidence can resolve an uncertain write before permitting a retry. Follow the
+[Axion broker ADR](../architecture/adr/ADR-0007-axion-ai-001-governance-broker.md)
+for the open governance decisions.
+[Composition test source](../../tests/cpp/ai_task_route_fixed_composition_test.cpp)
+
+### Local verification and review queue
+
+Local checks rerun for this handoff, authored by Codex with prior implementation
+context:
+
+```sh
+git rev-parse HEAD
+git status --short --branch
+ctest --test-dir build --no-tests=error --output-on-failure -R '^t81_vm_quant_tern_test$'
+ctest --test-dir build/quant-tern --no-tests=error --output-on-failure -R '^t81_vm_quant_tern_test$'
+ctest --test-dir build/csi-sample --no-tests=error --output-on-failure -R '^t81_csi_seeded_sample_test$'
+python3 scripts/architecture/check_dependency_firewall.py
+python3 scripts/ci/validate_architecture_visualization.py --drift-check
+```
+
+**Review queue:** Review AI-context navigation, repo housekeeping, `QUANT_TERN`,
+and standalone CSI as separate units. The `review/local-maintenance` branch
+preserves those changes as a local commit stack. [Draft #842](https://github.com/t81dev/t81-foundation/pull/842)
+isolates the RFC-00D1 export denial test. On macOS ARM64,
+`t81_cli_contract_test_runner` passed with assertions
+that an existing destination keeps its original bytes under policy-document,
+`import-only`, and `deny-all` export denials.
+[CLI contract test](../../tests/cpp/cli_contract_test.cpp)
+
+[Draft #841](https://github.com/t81dev/t81-foundation/pull/841) corrects the
+CTest JUnit output argument so the workflow can retain `build/ctest-results.xml`.
+The local path probe reproduced the missing artifact and confirmed the fix.
+
+Before proposing CSI VM dispatch,
+identify a caller and define the operand, result, policy, and evidence
+contracts for one operation. A content ID identifies the stored CSI record.
+
+**Research and governance:** Use the applicable decision records for
+authorization. The existing dispositions remain F01 M1–M6 STOP with
+`linux_relock_required=true`, SCG-08 Gate 2 NO-GO, H01/10A BLOCKED, and
+AXION-AI-001 HD01–HD06 open. [F01 review plan](../research/proposals/RFC-00D7-F01-BOLQ-MIGRATION/REVIEW_PLAN.md)
+· [SCG-08 and H01 status](T81_PM_STATUS_2026-11-17.md)
+· [AXION-AI-001 decision record](../architecture/adr/ADR-0007-axion-ai-001-governance-broker.md)
+
+[CURRENT_STATE.json](CURRENT_STATE.json) selects the dated, partial
+`2026-11-17-pr824-reconciled` inventory, as set by [#830](https://github.com/t81dev/t81-foundation/commit/bbe4f4d299259f4dde6fe02aff72a72476f90963).
+Read the explicit observation dates in that view. The
+[continuity index](START_HERE.md#14-historical-status-overlays)
+links the dated overlays, and the [original handoff at `c314f6f6f`](https://github.com/t81dev/t81-foundation/blob/c314f6f6fd9ed1a90414132344a5ed5a5dab3f6f/docs/ai-context/ACTIVE_RESEARCH_HANDOFF.md)
+retains the previous banner summaries.
+
+The numbered sections and dated addenda below retain historical instructions
+and observations at their original scope.
 
 ---
 

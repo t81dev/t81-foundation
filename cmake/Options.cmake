@@ -43,6 +43,8 @@ option(T81_ENABLE_PYTHON_FRONTEND "Enable experimental Python-subset frontend (r
 option(T81_ENABLE_TERNARYOS "Enable TernaryOS HAL, shell, and user environment" ON)
 option(T81_ENABLE_DPE "Enable DPE task graph primitives (RFC-DPE-0002 through RFC-DPE-0009)" ON)
 option(T81_ENABLE_AI_EXPERIMENTS "Build the experimental AI CLI compatibility surface" OFF)
+option(T81_ENABLE_EXPERIMENTAL_QUANT_TERN "Enable the experimental scalar QUANT_TERN VM opcode" OFF)
+option(T81_BUILD_CSI_SEEDED_SAMPLE "Build the standalone CSI seeded sampling slice" OFF)
 option(T81_BUILD_PYTHON_BINDINGS "Build the _t81 pybind11 extension module" OFF)
 
 # Llama reproducibility gate inputs

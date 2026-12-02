@@ -1,63 +1,24 @@
 #!/usr/bin/env bash
+# Scan active source includes for paths removed by the repository restructure.
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$repo_root"
 
-patterns=(
-  'src/data_types'
-  'include/t81/core'
-  'src/tisc'
-  'src/vm'
-  'src/axion'
-  'src/lang'
-  'src/frontend'
-  'src/cli'
-  'src/tools'
-  'src/hash'
-  'src/jit'
-  'src/trace'
-  'src/tiers'
-  'src/hanoi'
-  'src/cog'
-)
+# src/* still contains build assembly and some source, so match only retired
+# include prefixes. Historical research and migration records live elsewhere.
+pattern='^[[:space:]]*#[[:space:]]*include[[:space:]]*[<"]([.][.]/)*(include/t81/core|t81/core|core/(types|isa|vm)|runtime/(jit|tracing)|src/(data_types|tisc|frontend|cli|hash|jit|trace|tiers|hanoi|cog|canonfs))(/|[">])'
+roots=(codec crypto drivers experimental ffi fs include inference isa kernel lang src ternaryos tools vm)
 
-search_roots=(README*.md docs scripts tools examples include core kernel lang runtime tooling tests spec pdf)
-
-globs=(
-  '!docs/records/audits/**'
-  '!docs/records/inventories/**'
-  '!docs/records/archive/architecture/**'
-  '!book/**'
-  '!legacy/**'
-  '!notebooks/**'
-  '!build/**'
-  '!.git/**'
-  '!scripts/restructure/phase1_scan.sh'
-  '!scripts/restructure/verify_restructure_clean.sh'
-  '!scripts/architecture/check_legacy_paths.sh'
-)
-
-rg_args=()
-for glob in "${globs[@]}"; do
-  rg_args+=(--glob "$glob")
-done
-
-status=0
-for p in "${patterns[@]}"; do
-  echo "[check] $p"
-  if rg -n "$p" "${search_roots[@]}" "${rg_args[@]}"; then
-    echo "[fail] deprecated path pattern found: $p"
-    status=1
-  else
-    echo "[ok] no matches"
-  fi
-  echo
- done
-
-if [[ $status -ne 0 ]]; then
-  echo "legacy path scan: FAILED"
+if rg --no-config --no-ignore-vcs -n --glob '*.{c,h,cc,hh,cpp,hpp,cxx,hxx,inc,ipp}' "$pattern" "${roots[@]}"; then
+  echo "legacy path scan: FAILED (deprecated include)" >&2
   exit 1
+else
+  scan_status=$?
+  if [[ $scan_status -ne 1 ]]; then
+    echo "legacy path scan: ERROR (rg exit $scan_status)" >&2
+    exit "$scan_status"
+  fi
 fi
 
 echo "legacy path scan: PASSED"

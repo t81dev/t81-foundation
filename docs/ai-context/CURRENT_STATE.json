@@ -718,5 +718,5 @@
     "performance_measurement": false,
     "production_activation": false
   },
-  "next_gate": "2026-11-17 selected-PR overlay: read T81_RESEARCH_STATUS_2026-11-17_PR824.md and operational_views.2026-11-17-pr824-reconciled with receipts/2026-11-17-pr824-reconciliation.json. PR #824 integrated at ab15820a2dd8ebcadde0efecf1fbb0d43b57d3f9; PR #823 remains independent draft/unmerged. F01-HOST-BOLQ-v1 NOT ADOPTED; residual risks NOT ACCEPTED; M1-M6 STOP; linux_relock_required=true. selected_view intentionally retains historical 2026-11-02-reconciled for existing contract-test compatibility; it is not a live inventory. No new scientific, merge, implementation, host or execution authority; unrelated historical holds remain unchanged. Prior next_gate retained in the new receipt."
+  "next_gate": "Selected view 2026-11-17-pr824-reconciled is a dated partial inventory. Read T81_RESEARCH_STATUS_2026-11-17_PR824.md and receipts/2026-11-17-pr824-reconciliation.json for the PR observations at that date, and ACTIVE_RESEARCH_HANDOFF.md for later checks. F01-HOST-BOLQ-v1 NOT ADOPTED; residual risks NOT ACCEPTED; M1-M6 STOP; linux_relock_required=true. This index grants no scientific, merge, implementation, host or execution authority."
 }

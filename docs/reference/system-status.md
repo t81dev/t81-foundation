@@ -11,7 +11,8 @@ This path is retained for stable links from tutorials/guides.
 - Drift and alignment: [`../status/DRIFT_DECOMPOSITION.md`](../status/DRIFT_DECOMPOSITION.md)
 - Active tasks: [`../status/TASKS.md`](../status/TASKS.md)
 - Release readiness packet (2026-03, archived): [`../records/audits/RELEASE_READINESS_PACKET_2026-03.md`](../records/audits/RELEASE_READINESS_PACKET_2026-03.md)
-- Current reference status summary: [`STATUS.md`](STATUS.md)
+- [CI Gate Status](../status/CI_GATE_STATUS.md)
+- [Implementation Matrix](../status/IMPLEMENTATION_MATRIX.md)
 
 ## Why This File Exists
 

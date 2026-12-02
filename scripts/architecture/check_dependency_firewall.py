@@ -9,18 +9,11 @@ from dataclasses import dataclass
 from pathlib import Path
 
 INCLUDE_RE = re.compile(r'^\s*#\s*include\s*[<\"]([^>\"]+)[>\"]')
-SOURCE_EXTS = {".h", ".hh", ".hpp", ".hxx", ".c", ".cc", ".cpp", ".cxx", ".ipp"}
+SOURCE_EXTS = {".h", ".hh", ".hpp", ".hxx", ".c", ".cc", ".cpp", ".cxx", ".ipp", ".inc"}
 
-SCAN_ROOTS = [
-    "core",
-    "kernel",
-    "runtime",
-    "experimental",
-    "tooling",
-    "tools",
-    "include/t81",
-    "internal",
-]
+CORE_ROOTS = ("isa", "vm", "fs", "codec", "crypto")
+CORE_PREFIXES = tuple(f"{root}/" for root in CORE_ROOTS)
+SCAN_ROOTS = (*CORE_ROOTS, "kernel", "tools", "include/t81")
 
 
 @dataclass
@@ -64,8 +57,8 @@ def iter_files(repo_root: Path) -> list[Path]:
     files: list[Path] = []
     for root in SCAN_ROOTS:
         base = repo_root / root
-        if not base.exists():
-            continue
+        if not base.is_dir():
+            raise FileNotFoundError(f"Missing dependency firewall scan root: {base}")
         for p in base.rglob("*"):
             if p.is_file() and p.suffix in SOURCE_EXTS:
                 files.append(p)
@@ -83,8 +76,9 @@ def check_file(repo_root: Path, path: Path) -> list[Violation]:
         inc = m.group(1)
 
         # Rule 1: core/* must not include experimental/*
-        if rel.startswith("core/") and (
-            inc.startswith("t81/experimental/") or inc.startswith("experimental/")
+        if rel.startswith(CORE_PREFIXES) and (
+            inc.startswith(("t81/experimental/", "experimental/"))
+            or re.match(r"^(?:\.\./)+experimental/", inc)
         ):
             violations.append(
                 Violation(
@@ -124,6 +118,11 @@ def check_file(repo_root: Path, path: Path) -> list[Violation]:
             forbidden_prefixes = (
                 "internal/",
                 "core/",
+                "isa/",
+                "vm/",
+                "fs/",
+                "codec/",
+                "crypto/",
                 "kernel/",
                 "runtime/",
                 "experimental/",

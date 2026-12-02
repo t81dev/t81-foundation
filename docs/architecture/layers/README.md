@@ -9,12 +9,12 @@ Index of per-layer architecture documentation files.
 
 ## Files
 
-- data-types.md
-- tisc-isa.md
-- vm.md
-- axion.md
-- canonfs.md
-- experimental-tiers.md
+- [data-types.md](data-types.md)
+- [tisc-isa.md](tisc-isa.md)
+- [vm.md](vm.md)
+- [axion.md](axion.md)
+- [canonfs.md](canonfs.md)
+- [experimental-tiers.md](experimental-tiers.md)
 
 ## Notes
 
