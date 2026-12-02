@@ -28,6 +28,18 @@ from typing import Any
 import t81
 
 
+def _loads_strict_json(raw: str) -> Any:
+    def _no_dupes(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        obj: dict[str, Any] = {}
+        for k, v in pairs:
+            if k in obj:
+                raise ValueError(f"duplicate JSON key '{k}' in receipt inspector output")
+            obj[k] = v
+        return obj
+
+    return json.loads(raw, object_pairs_hook=_no_dupes)
+
+
 def _resolve_cli(cli_bin: str | Path | None = None) -> Path:
     if cli_bin is not None:
         return Path(cli_bin)
@@ -44,7 +56,7 @@ def _run_inspect_cmd(args: list[str], *, cli_bin: str | Path | None = None) -> d
     )
     stdout = proc.stdout.strip()
     if stdout.startswith("{"):
-        data = json.loads(stdout)
+        data = _loads_strict_json(stdout)
         data.setdefault("exit_code", proc.returncode)
         return data
     return {
@@ -80,6 +92,90 @@ def inspect_bundle(
 ) -> dict[str, Any]:
     """Verify and inspect an exported RFC-00D4 forensic bundle offline."""
     return _run_inspect_cmd(["--bundle", str(bundle_dir)], cli_bin=cli_bin)
+
+
+def _run_resolve_cmd(
+    action: str,
+    args: list[str],
+    *,
+    cli_bin: str | Path | None = None,
+) -> dict[str, Any]:
+    cli = _resolve_cli(cli_bin)
+    proc = subprocess.run(
+        [str(cli), "receipt", action, *args, "--json"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    stdout = proc.stdout.strip()
+    if stdout.startswith("{"):
+        data = _loads_strict_json(stdout)
+        data.setdefault("exit_code", proc.returncode)
+        return data
+    return {
+        "ok": False,
+        "exit_code": proc.returncode,
+        "error": proc.stderr.strip() or stdout or f"t81 receipt {action} exited with {proc.returncode}",
+    }
+
+
+def approve_quarantine(
+    quarantine_ref: str,
+    root_dir: str | Path,
+    *,
+    ledger_dir: str | Path = ".t81_receipt_ledger",
+    key_path: str | Path | None = None,
+    approver: str | None = None,
+    reason: str | None = None,
+    require_distinct_approver: bool = False,
+    cli_bin: str | Path | None = None,
+) -> dict[str, Any]:
+    """Atomically promote a pending trit=0 quarantine (0 -> +1) after CAS drift check."""
+    args = [
+        "--quarantine",
+        str(quarantine_ref),
+        "--root",
+        str(root_dir),
+        "--ledger",
+        str(ledger_dir),
+    ]
+    if key_path is not None:
+        args.extend(["--key", str(key_path)])
+    if approver:
+        args.extend(["--approver", approver])
+    if reason:
+        args.extend(["--reason", reason])
+    if require_distinct_approver:
+        args.append("--require-distinct-approver")
+    return _run_resolve_cmd("approve", args, cli_bin=cli_bin)
+
+
+def reject_quarantine(
+    quarantine_ref: str,
+    *,
+    ledger_dir: str | Path = ".t81_receipt_ledger",
+    key_path: str | Path | None = None,
+    approver: str | None = None,
+    reason: str | None = None,
+    require_distinct_approver: bool = False,
+    cli_bin: str | Path | None = None,
+) -> dict[str, Any]:
+    """Permanently reject a pending trit=0 quarantine (0 -> -1) with zero workspace mutation."""
+    args = [
+        "--quarantine",
+        str(quarantine_ref),
+        "--ledger",
+        str(ledger_dir),
+    ]
+    if key_path is not None:
+        args.extend(["--key", str(key_path)])
+    if approver:
+        args.extend(["--approver", approver])
+    if reason:
+        args.extend(["--reason", reason])
+    if require_distinct_approver:
+        args.append("--require-distinct-approver")
+    return _run_resolve_cmd("reject", args, cli_bin=cli_bin)
 
 
 def _short_hex(val: str | None, keep: int = 16) -> str:
@@ -130,6 +226,18 @@ def render_html_report(report: dict[str, Any]) -> str:
         if qref and qref in quarantines:
             qobj = quarantines[qref]
             qentries = qobj.get("entries", [])
+            qstate = str(qobj.get("resolution_state") or "pending")
+            qchild = str(qobj.get("resolution_receipt_ref") or "")
+            qstate_cls = (
+                "trit-pos"
+                if qstate == "approved"
+                else ("trit-zero" if qstate == "pending" else "trit-neg")
+            )
+            qchild_html = (
+                f" &middot; resolved by <code>{html.escape(_short_hex(qchild))}</code>"
+                if qchild
+                else ""
+            )
             items = "".join(
                 f"<li><code>{html.escape(str(e.get('relative_path', '')))}</code> "
                 f"({int(e.get('size_bytes', 0))} B, blob "
@@ -138,7 +246,9 @@ def render_html_report(report: dict[str, Any]) -> str:
             )
             qdetail = (
                 f'<div class="quarantine-box"><strong>Quarantined (trit=0):</strong> '
-                f'<code>{html.escape(_short_hex(qref))}</code><ul>{items}</ul></div>'
+                f'<code>{html.escape(_short_hex(qref))}</code> '
+                f'<span class="badge {qstate_cls}">{html.escape(qstate.upper())}</span>'
+                f"{qchild_html}<ul>{items}</ul></div>"
             )
         elif qref:
             qdetail = (
@@ -255,7 +365,10 @@ def _format_text_summary(report: dict[str, Any]) -> str:
         f"-1 Deny: {summary.get('deny_count', 0)})",
         f"  Signatures: {summary.get('verified_signatures', 0)} verified, "
         f"{summary.get('failed_signatures', 0)} failed",
-        f"  Quarantine: {summary.get('quarantine_count', 0)} frozen manifest(s)",
+        f"  Quarantine: {summary.get('quarantine_count', 0)} frozen manifest(s) "
+        f"(pending: {summary.get('pending_quarantines', 0)}, "
+        f"approved: {summary.get('approved_quarantines', 0)}, "
+        f"rejected: {summary.get('rejected_quarantines', 0)})",
     ]
     for rec in report.get("receipts", []):
         trit = rec.get("trit", -1)

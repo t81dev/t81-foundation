@@ -7,6 +7,7 @@ on:
       - 'kernel/**'
       - 'runtime/**'
       - 'tools/cli/core/mcp_server.cpp'
+      - 'tools/cli/core/main.cpp'
       - '.github/workflows/tla-verify.yml'
   push:
     branches: [main]
@@ -15,6 +16,7 @@ on:
       - 'kernel/**'
       - 'runtime/**'
       - 'tools/cli/core/mcp_server.cpp'
+      - 'tools/cli/core/main.cpp'
       - '.github/workflows/tla-verify.yml'
   workflow_dispatch:
 
@@ -52,3 +54,12 @@ jobs:
             -cleanup \
             -config spec/formal/TernaryOSTransactions.cfg \
             spec/formal/TernaryOSTransactions.tla
+
+      - name: Run TLC model checker on TernaryOSQuarantineResolution.tla
+        run: |
+          set -euo pipefail
+          java -XX:+UseParallelGC -cp /tmp/tla2tools.jar tlc2.TLC \
+            -workers auto \
+            -cleanup \
+            -config spec/formal/TernaryOSQuarantineResolution.cfg \
+            spec/formal/TernaryOSQuarantineResolution.tla

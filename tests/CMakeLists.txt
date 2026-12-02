@@ -1996,6 +1996,14 @@ if(Python3_Interpreter_FOUND)
     WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
     TIMEOUT 120)
 
+  add_test(NAME t81_trit0_quarantine_resolution_test
+    COMMAND ${Python3_EXECUTABLE}
+      ${CMAKE_SOURCE_DIR}/tests/ci/test_trit0_quarantine_resolution.py)
+  set_tests_properties(t81_trit0_quarantine_resolution_test PROPERTIES
+    ENVIRONMENT "T81_BIN=$<TARGET_FILE:t81>"
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+    TIMEOUT 120)
+
   add_test(NAME t81_three_plane_differential_test
     COMMAND ${Python3_EXECUTABLE}
       ${CMAKE_SOURCE_DIR}/tests/determinism/three_plane_differential_test.py)
