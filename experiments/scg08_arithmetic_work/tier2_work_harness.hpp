@@ -76,6 +76,7 @@ public:
 
 private:
   size_t cumulative_trials_{0};
+  size_t max_ceiling_{GATE1_MAX_CUMULATIVE_TRIALS};
 
 public:
   static TrialBudgetEnforcer& instance() noexcept {
@@ -83,19 +84,30 @@ public:
     return instance_;
   }
 
+  void set_authorized_campaign_ceiling(size_t ceiling) noexcept { max_ceiling_ = ceiling; }
+
+  [[nodiscard]] size_t get_max_ceiling() const noexcept { return max_ceiling_; }
+
   void record_trial() {
     cumulative_trials_++;
-    if (cumulative_trials_ > GATE1_MAX_CUMULATIVE_TRIALS) {
-      std::cerr << "\nFATAL: GATE 1 CUMULATIVE TRIAL BUDGET EXCEEDED (" << cumulative_trials_
-                << " > " << GATE1_MAX_CUMULATIVE_TRIALS
-                << "). Terminating execution fail-closed.\n";
+    if (cumulative_trials_ > max_ceiling_) {
+      if (max_ceiling_ == GATE1_MAX_CUMULATIVE_TRIALS) {
+        std::cerr << "\nFATAL: GATE 1 CUMULATIVE TRIAL BUDGET EXCEEDED (" << cumulative_trials_
+                  << " > " << max_ceiling_ << "). Terminating execution fail-closed.\n";
+      } else {
+        std::cerr << "\nFATAL: AUTHORIZED CAMPAIGN TRIAL BUDGET EXCEEDED (" << cumulative_trials_
+                  << " > " << max_ceiling_ << "). Terminating execution fail-closed.\n";
+      }
       std::exit(1);
     }
   }
 
   [[nodiscard]] size_t get_cumulative_trials() const noexcept { return cumulative_trials_; }
 
-  void reset_for_test(size_t initial = 0) noexcept { cumulative_trials_ = initial; }
+  void reset_for_test(size_t initial = 0) noexcept {
+    cumulative_trials_ = initial;
+    max_ceiling_ = GATE1_MAX_CUMULATIVE_TRIALS;
+  }
 };
 
 struct AccumulatorSpec {
@@ -157,9 +169,9 @@ struct TernaryMultiLimb {
   }
 
   [[nodiscard]] std::vector<int8_t> to_trits() const {
-    enforce_oracle_parity(
-        has_canonical_trytes(),
-        "Non-canonical stored tryte detected in TernaryMultiLimb::to_trits() before TRYTE_TO_TRITS lookup");
+    enforce_oracle_parity(has_canonical_trytes(),
+                          "Non-canonical stored tryte detected in TernaryMultiLimb::to_trits() "
+                          "before TRYTE_TO_TRITS lookup");
     std::vector<int8_t> trits;
     trits.reserve(TRITS);
     std::array<int8_t, t81::core::T81Limb::TRITS> one_buffer{};
@@ -292,9 +304,9 @@ public:
   static TernaryMultiLimb<OutLimbs> add_ternary(const TernaryMultiLimb<InLimbs>& a,
                                                 const TernaryMultiLimb<InLimbs>& b,
                                                 OperationAccounting& acc) {
-    enforce_oracle_parity(
-        a.has_canonical_trytes() && b.has_canonical_trytes(),
-        "Non-canonical stored tryte detected in add_ternary() input operand before ADD_TABLE lookup");
+    enforce_oracle_parity(a.has_canonical_trytes() && b.has_canonical_trytes(),
+                          "Non-canonical stored tryte detected in add_ternary() input operand "
+                          "before ADD_TABLE lookup");
     TrialBudgetEnforcer::instance().record_trial();
 
     TernaryMultiLimb<OutLimbs> res;
@@ -358,9 +370,9 @@ public:
   static TernaryMultiLimb<OutLimbs> mul_ternary(const TernaryMultiLimb<InLimbs>& a,
                                                 const TernaryMultiLimb<InLimbs>& b,
                                                 OperationAccounting& acc) {
-    enforce_oracle_parity(
-        a.has_canonical_trytes() && b.has_canonical_trytes(),
-        "Non-canonical stored tryte detected in mul_ternary() input operand before to_trits() decoding");
+    enforce_oracle_parity(a.has_canonical_trytes() && b.has_canonical_trytes(),
+                          "Non-canonical stored tryte detected in mul_ternary() input operand "
+                          "before to_trits() decoding");
     TrialBudgetEnforcer::instance().record_trial();
 
     acc.mem_loads += InLimbs * 2;
@@ -378,10 +390,10 @@ public:
     auto b_trits = b.to_trits();
     acc.conv_limb_unpacks += InLimbs * 2;
     acc.conv_limb_repacks += 2;  // 1 temporary unit_limb via from_trits_window per to_trits() call
-    acc.conv_tryte_decodes += InLimbs * 2 * (2 * t81::core::T81Limb27::TRYTES +
-                                             t81::core::T81Limb54::TRYTES);
-    acc.conv_tryte_encodes += 2 * t81::core::T81Limb27::TRYTES +
-                              InLimbs * 2 * t81::core::T81Limb54::TRYTES;
+    acc.conv_tryte_decodes +=
+        InLimbs * 2 * (2 * t81::core::T81Limb27::TRYTES + t81::core::T81Limb54::TRYTES);
+    acc.conv_tryte_encodes +=
+        2 * t81::core::T81Limb27::TRYTES + InLimbs * 2 * t81::core::T81Limb54::TRYTES;
 
     acc.diagnostic_convolution_ops++;
 
@@ -612,20 +624,19 @@ inline OracleValidationReport evaluate_oracle_validation_report(
 
   // Dimension 1: Exact numerical equality across converted inputs and computed outputs
   rep.numerical_equality =
-      all_trytes_canonical && trit_sizes_valid &&
-      (ta_oracle == oa) && (tb_oracle == ob) && (ba_oracle == oa) && (bb_oracle == ob) &&
-      (computed_t_sum_oracle == expected_oa_sum) && (computed_t_prod_oracle == expected_oa_prod) &&
-      (computed_b_sum_oracle == expected_oa_sum) && (computed_b_prod_oracle == expected_oa_prod);
+      all_trytes_canonical && trit_sizes_valid && (ta_oracle == oa) && (tb_oracle == ob) &&
+      (ba_oracle == oa) && (bb_oracle == ob) && (computed_t_sum_oracle == expected_oa_sum) &&
+      (computed_t_prod_oracle == expected_oa_prod) && (computed_b_sum_oracle == expected_oa_sum) &&
+      (computed_b_prod_oracle == expected_oa_prod);
 
   // Dimension 2: Two-sided signed overflow classification against [-2^(B-1), 2^(B-1)-1]
   // for both input operands and computed addition/multiplication results, plus exact
-  // accumulator bounds: [-2^B, 2^B - 2] for addition and [-2^(B-1)*(2^(B-1)-1), 2^(2B-2)] for multiplication
-  bool inputs_in_domain = is_in_signed_b_domain(oa, bit_width) &&
-                          is_in_signed_b_domain(ob, bit_width) &&
-                          is_in_signed_b_domain(ta_oracle, bit_width) &&
-                          is_in_signed_b_domain(tb_oracle, bit_width) &&
-                          is_in_signed_b_domain(ba_oracle, bit_width) &&
-                          is_in_signed_b_domain(bb_oracle, bit_width);
+  // accumulator bounds: [-2^B, 2^B - 2] for addition and [-2^(B-1)*(2^(B-1)-1), 2^(2B-2)] for
+  // multiplication
+  bool inputs_in_domain =
+      is_in_signed_b_domain(oa, bit_width) && is_in_signed_b_domain(ob, bit_width) &&
+      is_in_signed_b_domain(ta_oracle, bit_width) && is_in_signed_b_domain(tb_oracle, bit_width) &&
+      is_in_signed_b_domain(ba_oracle, bit_width) && is_in_signed_b_domain(bb_oracle, bit_width);
 
   bool oracle_sum_overflow = !is_in_signed_b_domain(expected_oa_sum, bit_width);
   bool oracle_prod_overflow = !is_in_signed_b_domain(expected_oa_prod, bit_width);
@@ -654,23 +665,20 @@ inline OracleValidationReport evaluate_oracle_validation_report(
       (computed_t_prod_oracle >= min_prod_bound && computed_t_prod_oracle <= max_prod_bound) &&
       (computed_b_prod_oracle >= min_prod_bound && computed_b_prod_oracle <= max_prod_bound);
 
-  rep.overflow_classification = inputs_in_domain &&
-                                (oracle_sum_overflow == expected_sum_overflow) &&
-                                (t_sum_overflow == expected_sum_overflow) &&
-                                (b_sum_overflow == expected_sum_overflow) &&
-                                (oracle_prod_overflow == expected_prod_overflow) &&
-                                (t_prod_overflow == expected_prod_overflow) &&
-                                (b_prod_overflow == expected_prod_overflow) &&
-                                sum_in_accum_bounds && prod_in_accum_bounds;
+  rep.overflow_classification =
+      inputs_in_domain && (oracle_sum_overflow == expected_sum_overflow) &&
+      (t_sum_overflow == expected_sum_overflow) && (b_sum_overflow == expected_sum_overflow) &&
+      (oracle_prod_overflow == expected_prod_overflow) &&
+      (t_prod_overflow == expected_prod_overflow) && (b_prod_overflow == expected_prod_overflow) &&
+      sum_in_accum_bounds && prod_in_accum_bounds;
 
   // Dimension 3: Canonical balanced-ternary digits and stored trytes on inputs and outputs
-  rep.canonical_digits =
-      ta.has_canonical_trytes() && tb.has_canonical_trytes() &&
-      t_sum.has_canonical_trytes() && t_prod.has_canonical_trytes() &&
-      are_trits_canonical_for_oracle<T_In * 27>(ta_trits, oa) &&
-      are_trits_canonical_for_oracle<T_In * 27>(tb_trits, ob) &&
-      are_trits_canonical_for_oracle<T_Add * 27>(t_sum_trits, expected_oa_sum) &&
-      are_trits_canonical_for_oracle<T_Mul * 27>(t_prod_trits, expected_oa_prod);
+  rep.canonical_digits = ta.has_canonical_trytes() && tb.has_canonical_trytes() &&
+                         t_sum.has_canonical_trytes() && t_prod.has_canonical_trytes() &&
+                         are_trits_canonical_for_oracle<T_In * 27>(ta_trits, oa) &&
+                         are_trits_canonical_for_oracle<T_In * 27>(tb_trits, ob) &&
+                         are_trits_canonical_for_oracle<T_Add * 27>(t_sum_trits, expected_oa_sum) &&
+                         are_trits_canonical_for_oracle<T_Mul * 27>(t_prod_trits, expected_oa_prod);
 
   // Dimension 4: Sign correctness across oracle, ternary leading non-zero trits, and binary limbs
   bool oracle_signs_valid =
@@ -680,14 +688,14 @@ inline OracleValidationReport evaluate_oracle_validation_report(
       (oa.negative ? (oa < ExactBigIntOracle(0)) : (oa >= ExactBigIntOracle(0))) &&
       (ob.negative ? (ob < ExactBigIntOracle(0)) : (ob >= ExactBigIntOracle(0)));
 
-  rep.sign_handling =
-      oracle_signs_valid && verify_ternary_sign(ta_trits, oa) &&
-      verify_ternary_sign(tb_trits, ob) && verify_ternary_sign(t_sum_trits, expected_oa_sum) &&
-      verify_ternary_sign(t_prod_trits, expected_oa_prod) &&
-      verify_binary_sign(ba.limbs, ba.is_negative, oa) &&
-      verify_binary_sign(bb.limbs, bb.is_negative, ob) &&
-      verify_binary_sign(b_sum.limbs, b_sum.is_negative, expected_oa_sum) &&
-      verify_binary_sign(b_prod.limbs, b_prod.is_negative, expected_oa_prod);
+  rep.sign_handling = oracle_signs_valid && verify_ternary_sign(ta_trits, oa) &&
+                      verify_ternary_sign(tb_trits, ob) &&
+                      verify_ternary_sign(t_sum_trits, expected_oa_sum) &&
+                      verify_ternary_sign(t_prod_trits, expected_oa_prod) &&
+                      verify_binary_sign(ba.limbs, ba.is_negative, oa) &&
+                      verify_binary_sign(bb.limbs, bb.is_negative, ob) &&
+                      verify_binary_sign(b_sum.limbs, b_sum.is_negative, expected_oa_sum) &&
+                      verify_binary_sign(b_prod.limbs, b_prod.is_negative, expected_oa_prod);
 
   // Dimension 5: Absence of truncation (accumulator capacity sufficiency, zero high-order
   // residual, and exact preservation of high-order extension trits and binary limbs)
@@ -707,8 +715,8 @@ inline OracleValidationReport evaluate_oracle_validation_report(
   auto expected_t_sum_trits = oracle_to_canonical_trits<T_Add * 27>(expected_oa_sum);
   auto expected_t_prod_trits = oracle_to_canonical_trits<T_Mul * 27>(expected_oa_prod);
 
-  bool high_trits_preserved = (t_sum_trits.size() == T_Add * 27) &&
-                              (t_prod_trits.size() == T_Mul * 27);
+  bool high_trits_preserved =
+      (t_sum_trits.size() == T_Add * 27) && (t_prod_trits.size() == T_Mul * 27);
   if (high_trits_preserved) {
     for (size_t i = spec.operand_trits; i < T_Add * 27; ++i) {
       if (t_sum_trits[i] != expected_t_sum_trits[i]) high_trits_preserved = false;
