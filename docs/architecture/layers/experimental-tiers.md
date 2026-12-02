@@ -37,7 +37,7 @@ Diagram source: [`../diagrams/experimental-tiers-structure.mmd`](../diagrams/exp
 ## Key Invariants / Guarantees
 
 1. These surfaces are not part of DCP by default.
-2. Core/frozen semantics must remain unaffected by experimental-tier evolution (on the unmerged `cursor/self-hosting-ternary-ai` branch, `Tier5 -> Tier6` runtime promotion in `vm/vm_support.cpp` raises only the VM-internal tensor shape ceiling to `72,171` without modifying `include/t81/experimental/cog/tier.hpp` or frozen `include/` headers).
+2. Core/frozen semantics must remain unaffected by experimental-tier evolution (as merged via #925 at `fc1c8800b`, `Tier5 -> Tier6` runtime promotion in `vm/vm_support.cpp` raises only the VM-internal tensor shape ceiling to `72,171` without modifying `include/t81/experimental/cog/tier.hpp` or frozen `include/` headers).
 3. Promotions/enforcement interactions occur through explicit VM/Axion integration points.
 4. Historical Hanoi spec/docs are archived/non-normative for current core behavior.
 

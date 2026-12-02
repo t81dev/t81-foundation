@@ -19,7 +19,7 @@ Summarize product/governance capability boundaries so architectural claims stay 
 | :--- | :--- | :--- |
 | Core types + ISA + VM interpreter (`canonical_fixed_authoritative()`) | DCP-included | Verified/Freeze-governed deterministic claims |
 | Canonical serialization, `CanonFS` hash checks, and CI determinism gates | DCP-included | Verified/bounded by registry status |
-| Trace-JIT (`vm/jit/`), non-canonical host-float transformer fast paths (unmerged branch), experimental tiers, hanoi, distributed | Non-DCP default | Experimental/reserved; no production deterministic guarantee |
+| Trace-JIT (`vm/jit/`), non-canonical host-float transformer fast paths (merged via #925), experimental tiers, hanoi, distributed | Non-DCP default | Experimental/reserved; no production deterministic guarantee |
 | Broader runtime/perf/network timing | Out of determinism scope | Explicitly non-guaranteed |
 
 ## Capability Graph

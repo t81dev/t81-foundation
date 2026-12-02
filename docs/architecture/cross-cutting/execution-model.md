@@ -33,9 +33,9 @@ Diagram source: [`../diagrams/execution-model-flow.mmd`](../diagrams/execution-m
 
 ## Current Maturity
 
-- Interpreter path: `Stable`, DCP-covered (including `canonical_fixed_authoritative()` scalar checks and `t81 vm run --canonfs-root --verify-determinism --json` repeat-digest verification on the unmerged `cursor/self-hosting-ternary-ai` branch).
-- Trace/JIT path: `Experimental`, non-DCP until equivalence promotion (on the unmerged branch, `vm/jit/jit_compiler.cpp` guards comparison opcodes on `Int` register tags and deopts tagged float/fraction operands back to the interpreter).
-- Non-canonical host-float transformer fast paths & `Tier5 -> Tier6` (`72,171` shape ceiling, unmerged branch): bounded runtime inference paths (`SBDR1T2D` Dual-Rail + `t81.verify_subgraph` repair loop in `ffi/python/t81/tisc_codegen.py` + `examples/self-hosting-loop/bootstrap_loop.py`), kept explicitly distinct from DCP scalar guarantees.
+- Interpreter path: `Stable`, DCP-covered (including `canonical_fixed_authoritative()` scalar checks and `t81 vm run --canonfs-root --verify-determinism --json` repeat-digest verification, merged via #925 from `cursor/self-hosting-ternary-ai`).
+- Trace/JIT path: `Experimental`, non-DCP until equivalence promotion (added via #925, `vm/jit/jit_compiler.cpp` guards comparison opcodes on `Int` register tags and deopts tagged float/fraction operands back to the interpreter).
+- Non-canonical host-float transformer fast paths & `Tier5 -> Tier6` (`72,171` shape ceiling, merged via #925): bounded runtime inference paths (`SBDR1T2D` Dual-Rail + `t81.verify_subgraph` repair loop in `ffi/python/t81/tisc_codegen.py` + `examples/self-hosting-loop/bootstrap_loop.py`), kept explicitly distinct from DCP scalar guarantees.
 - Future native ternary execution profile: planned in spec/governance references, not current default runtime profile.
 
 ## Key Invariants
