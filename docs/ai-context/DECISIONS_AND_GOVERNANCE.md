@@ -202,12 +202,14 @@ To prevent architectural drift as T81 explores Horizon D (Stratified Neural-Symb
 
 ---
 
-## 12. Holds Reevaluation (`#913`), Freeze Pins (`v2.3.1`) & Unmerged Self-Hosting Branch Boundary — 2026-11-30
+## 12. Holds Reevaluation (`#913`), Freeze Pins (`v2.3.1`) & Self-Hosting Branch Boundary (Merged via `#925`) — 2026-11-30
 
-**Status:** Non-normative governance observation addendum at `origin/main@356a3678c` (`#921`) and unmerged local branch `cursor/self-hosting-ternary-ai@4aa043730` + working tree. Grants no merge, release, RFC acceptance, or experiment-activation authority.
+**Status:** Non-normative governance observation addendum originally recorded at `origin/main@356a3678c` (`#921`) and `cursor/self-hosting-ternary-ai@4aa043730` + working tree (pre-merge pin). Grants no merge, release, RFC acceptance, or experiment-activation authority.
 
-1. **Freeze & Packaging Pins (`#913` / `#917`):** `TISC v1.9.0` (`209` opcodes, `54` KernelCall ordinals) and `docs/governance/PUBLIC_API_LOCK.json` `v2.3.1` remain intact (`git diff include/` empty on the unmerged branch). `pyproject.toml` specifies `2.3.1`; because the `v2.3.1` git tag has not been pushed, PyPI still serves `t81==2.3.0`.
+**Correction (post-`#925`):** The branch above was merged to `main` via [#925](https://github.com/t81dev/t81-foundation/pull/925) (merge commit `fc1c8800b`, branch deleted). Historical references to that pre-merge pin are superseded by `fc1c8800b`. Merge does not change this addendum's authority boundaries: no hold, freeze, or activation status changes.
+
+1. **Freeze & Packaging Pins (`#913` / `#917` / `#925`):** `TISC v1.9.0` (`209` opcodes, `54` KernelCall ordinals) and `docs/governance/PUBLIC_API_LOCK.json` `v2.3.1` remain intact (`git diff include/` empty across `#925`). `pyproject.toml` specifies `2.3.1`; because the `v2.3.1` git tag has not been pushed, PyPI still serves `t81==2.3.0`.
 2. **RFC Status Boundaries (`docs/rfcs/README.md`, `spec/rfcs/index.md`):** Accepted `RFC-00D4` remains distinct from its draft two-agent companion profile [`docs/rfcs/RFC-00D4-agent-receipt-handoff.md`](../rfcs/RFC-00D4-agent-receipt-handoff.md); the compact MCP envelope [`RFC-00D8`](../research/proposals/RFC-00D8-mcp-compact-envelope.md) remains a draft proposal with no accepted `spec/rfcs` entry.
 3. **Hold Reevaluation Preserved Intact (`docs/records/audits/2026-11-29-hold-reevaluation/`):** All five holds remain active and unchanged: `F01-HOST-BOLQ-v1` (`M1–M6 STOP`), `SCG-08 Gate 2` (`NO-GO`), `H01` / Investigation 10A (`BLOCKED`), `AXION-AI-001` (`HD01–HD06`), and `T81-AIOPT-001 M2` (`EXECUTION_BLOCKED`).
-4. **Self-Hosting Loop Governance Guardrail (Unmerged `cursor/self-hosting-ternary-ai`):** The Sprint 1–3 self-hosting prototype executes purely inside ephemeral/staged verification (`t81.verify_subgraph` + `t81.tx_commit` enforcing `require-prog-sha3-512:`, `sbdr_path` `K* = 0`, and immutable `axion_root.apl` protection). It cannot modify frozen `include/` headers, `axion_root.apl`, or governance state, and unmerged branch commits/tests require maintainer review and CI qualification before any integration.
+4. **Self-Hosting Loop Governance Guardrail (`cursor/self-hosting-ternary-ai`, merged via `#925`):** The Sprint 1–3 self-hosting prototype executes purely inside ephemeral/staged verification (`t81.verify_subgraph` + `t81.tx_commit` enforcing `require-prog-sha3-512:`, `sbdr_path` `K* = 0`, and immutable `axion_root.apl` protection). It cannot modify frozen `include/` headers, `axion_root.apl`, or governance state, and any follow-on changes continue to require maintainer review and CI qualification before integration.
 

@@ -22,18 +22,14 @@ If those answers are unclear, narrow the work before starting it.
 
 ### Now
 
-- RFC-00D1 symlink errors:
-  a directory import names a rejected symlink by its lexical path, such as
-  `nested/link.txt`. Symlink support stays deferred. Do not add a symlink
-  interchange format.
-- RFC-00D1 policy-profile depth:
-  keep built-in profile denial before host materialization. A fully denied
-  directory export must not create its destination, a denied file export must
-  leave existing bytes unchanged, and a partial export writes only admitted
-  entries. Do not add profile names or interchange formats.
 - CI and portability boringness:
   remove concrete toolchain/setup footguns, especially in build, demo, and
-  smoke-test paths contributors are likely to try early
+  smoke-test paths contributors are likely to try early.
+- Keep RFC-00D1 v1 boring:
+  symlink imports remain reported as `symlink_not_supported` (naming the
+  rejected lexical path, such as `nested/link.txt`) and built-in profile denial
+  stays before host materialization. Do not add a symlink interchange format,
+  profile names, or interchange formats.
 
 ### Next
 
@@ -96,7 +92,7 @@ kept each execution block in place:
 Work these in order unless an active regression or CI failure is blocking the
 repo.
 
-1. Tighten CanonFS import denial reasons and add matching negative tests.
+1. (DONE — PR `#912` `8c49c6b8` & PR `#914` `bea04fd6`) Tighten CanonFS import denial reasons and add matching negative tests (including lexical nested symlink path reporting).
 2. (DONE — v2.1.0+) Tighten CanonFS export denial reasons and add matching negative tests (`tests/cpp/canonfs_cli_contract_tests.cpp` now covers `ExportSuccessJSONStructure`, `ExportPolicyFailureJSONStructure`, and `ExportInvalidRefJSONStructure` — 7/7 passing).
 3. (DONE — PR `#857`, `156084623`) Expand RFC-00D1 contract coverage for failure cases beyond the original import/export JSON shapes. Directory export defers destination creation until an admitted entry is written, export writes flush explicitly before status emission, and `canonfs_interchange_test` checks `unsafe_target_path` (host-absolute, leading `..`, later `..`), `target_directory_create_failed`, and `target_write_failed` without widening the v1 seed contract.
 4. Keep interchange JSON payloads, schema IDs, and docs aligned.

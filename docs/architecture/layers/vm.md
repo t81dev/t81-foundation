@@ -113,8 +113,8 @@ Diagram source: [`../diagrams/vm-dispatch-flow.mmd`](../diagrams/vm-dispatch-flo
 ## Determinism Boundary Notes
 
 - Interpreter path is in DCP scope (see profile/registry docs).
-- JIT components exist in the runtime (`vm/jit/jit_compiler.cpp`, including `Int` register-tag deopt guards on comparison opcodes added on the unmerged `cursor/self-hosting-ternary-ai` branch) and must be treated as `Experimental` / non-DCP until equivalence status is explicitly upgraded.
-- On the unmerged `cursor/self-hosting-ternary-ai` branch, `Tier5 -> Tier6` promotion (`72,171` shape ceiling in `vm/vm_support.cpp`) and non-canonical host-float transformer fast paths (`vm/internal/vm_ai_opcodes.inc`, `vm/tensor_helpers.cpp`) co-exist with `canonical_fixed_authoritative()`; only the canonical scalar path carries DCP equivalence authority.
+- JIT components exist in the runtime (`vm/jit/jit_compiler.cpp`, including `Int` register-tag deopt guards on comparison opcodes added on `cursor/self-hosting-ternary-ai`, merged via #925 at `fc1c8800b`) and must be treated as `Experimental` / non-DCP until equivalence status is explicitly upgraded.
+- Merged via #925 (`fc1c8800b`), `Tier5 -> Tier6` promotion (`72,171` shape ceiling in `vm/vm_support.cpp`) and non-canonical host-float transformer fast paths (`vm/internal/vm_ai_opcodes.inc`, `vm/tensor_helpers.cpp`) co-exist with `canonical_fixed_authoritative()`; only the canonical scalar path carries DCP equivalence authority.
 - Floating-point transcendentals/division remain bounded-exception surfaces per VM spec.
 
 ## Indeterminate
