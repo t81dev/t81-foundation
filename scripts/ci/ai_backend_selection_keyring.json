@@ -1,6 +1,6 @@
 {
   "schema": "t81.ai.backend-selection-keyring.v1",
-  "active_key_id": "ai-backend-selection-2026q1",
+  "active_key_id": "ai-backend-selection-2026q2",
   "rotation_policy": {
     "max_active_days": 120,
     "require_next_key": true
@@ -9,7 +9,7 @@
     {
       "key_id": "ai-backend-selection-2026q1",
       "algorithm": "hmac-sha256",
-      "status": "active",
+      "status": "expired",
       "not_before": "2026-01-01",
       "not_after": "2026-03-31",
       "material_env": "T81_AI_BACKEND_SELECTION_KEY_2026Q1",
@@ -18,11 +18,20 @@
     {
       "key_id": "ai-backend-selection-2026q2",
       "algorithm": "hmac-sha256",
-      "status": "next",
+      "status": "active",
       "not_before": "2026-03-15",
       "not_after": "2026-06-30",
       "material_env": "T81_AI_BACKEND_SELECTION_KEY_2026Q2",
       "kms_key_ref": "kms://t81-foundation/ai/backend-selection/2026q2"
+    },
+    {
+      "key_id": "ai-backend-selection-2026q3",
+      "algorithm": "hmac-sha256",
+      "status": "next",
+      "not_before": "2026-06-15",
+      "not_after": "2026-09-30",
+      "material_env": "T81_AI_BACKEND_SELECTION_KEY_2026Q3",
+      "kms_key_ref": "kms://t81-foundation/ai/backend-selection/2026q3"
     }
   ]
 }
