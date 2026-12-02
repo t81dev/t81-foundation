@@ -1,5 +1,15 @@
 #!/usr/bin/env python3
-"""Apply T81 CI optimizations to .github/workflows/ci.yml (idempotent)."""
+"""Apply T81 CI optimizations to .github/workflows/ci.yml (idempotent).
+
+Optimizations:
+  1. concurrency cancel-in-progress for PRs
+  2. stable content-hash ccache keys
+  3. changes job (dorny/paths-filter)
+  4. gate sanitizers, fuzzing, benchmarks on heavy path changes for PRs
+
+Usage:
+  python3 scripts/ci/apply_ci_optimizations.py [.github/workflows/ci.yml]
+"""
 from pathlib import Path
 import sys
 
@@ -34,7 +44,10 @@ jobs:"""
 
 # 2. ccache key
 old_cc = "key: ccache-${{ runner.os }}-${{ matrix.compiler }}-${{ github.ref }}"
-new_cc = "key: ccache-${{ runner.os }}-${{ matrix.compiler }}-${{ hashFiles('CMakeLists.txt', 'cmake/**', 'include/**', 'src/**', 'vm/**', 'core/**', 'isa/**') }}"
+new_cc = (
+    "key: ccache-${{ runner.os }}-${{ matrix.compiler }}-"
+    "${{ hashFiles('CMakeLists.txt', 'cmake/**', 'include/**', 'src/**', 'vm/**', 'core/**', 'isa/**') }}"
+)
 if old_cc in text:
     text = text.replace(old_cc, new_cc, 1)
     print("+ stable ccache key")
@@ -116,13 +129,13 @@ if 'name: " detect / changed paths "' not in text:
     print("+ changes job")
 
 # 4. Gate heavy jobs
-def gate(job_key, name_line):
+def gate(job_key: str, name_line: str) -> bool:
     global text
     old = f"""  {job_key}:
-    name: \"{name_line}\"
+    name: "{name_line}"
     needs: spec-and-docs"""
     new = f"""  {job_key}:
-    name: \"{name_line}\"
+    name: "{name_line}"
     if: >
       github.event_name != 'pull_request' ||
       needs.changes.outputs.heavy == 'true'
