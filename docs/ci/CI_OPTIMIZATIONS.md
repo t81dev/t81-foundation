@@ -1,25 +1,19 @@
 # CI Optimizations
 
-## One-command apply (recommended)
+## Apply (one command)
 
 ```bash
-bash scripts/ci/install_optimized_ci.sh
+git apply scripts/ci/ci_optimizations.patch
 git add .github/workflows/ci.yml
 git commit -m "ci: apply concurrency, path filters, and stable ccache keys"
 git push
 ```
 
-This reconstructs the full optimized `.github/workflows/ci.yml` from the compressed payloads in `scripts/ci/`.
+## What this changes
 
-Alternatives:
-- `git apply scripts/ci/ci_optimizations.patch`
-- `python3 scripts/ci/apply_ci_optimizations.py .github/workflows/ci.yml`
+1. **Concurrency cancel** — superseding PR runs cancelled
+2. **Stable ccache keys** — content hashes instead of `github.ref`
+3. **`changes` job** — path filter via dorny/paths-filter (pinned)
+4. **Heavy-lane gating** — sanitizers/fuzzing/benchmarks skip on docs-only PRs
 
-## What changes
-
-1. Concurrency cancel for superseded PR runs
-2. Stable content-hash ccache keys
-3. Path-filter `changes` job (dorny/paths-filter, pinned)
-4. PR gating for sanitizers, fuzzing, benchmarks on heavy path changes only
-
-Primary matrix, spec-and-docs, and determinism gates remain always-on.
+Primary matrix, spec-and-docs, and determinism gates stay always-on.
