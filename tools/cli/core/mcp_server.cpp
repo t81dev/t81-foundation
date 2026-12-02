@@ -1558,21 +1558,122 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
     }
   };
 
+  auto extract_top_level_rpc_id = [](std::string_view src) -> std::optional<std::string> {
+    size_t pos = 0;
+    while (pos < src.size() &&
+           (src[pos] == ' ' || src[pos] == '\t' || src[pos] == '\r' || src[pos] == '\n')) {
+      ++pos;
+    }
+    if (pos >= src.size() || src[pos] != '{') return std::nullopt;
+    ++pos;
+    int depth = 1;
+    bool expecting_key = true;
+    std::optional<std::string> found_id;
+    while (pos < src.size() && depth > 0) {
+      while (pos < src.size() &&
+             (src[pos] == ' ' || src[pos] == '\t' || src[pos] == '\r' || src[pos] == '\n')) {
+        ++pos;
+      }
+      if (pos >= src.size()) break;
+      const char ch = src[pos];
+      if (depth == 1 && expecting_key && ch == '"') {
+        const size_t key_start = pos++;
+        while (pos < src.size()) {
+          const char kc = src[pos++];
+          if (kc == '\\') {
+            if (pos < src.size()) ++pos;
+          } else if (kc == '"') {
+            break;
+          }
+        }
+        const std::string_view raw_key = src.substr(key_start, pos - key_start);
+        expecting_key = false;
+        while (pos < src.size() &&
+               (src[pos] == ' ' || src[pos] == '\t' || src[pos] == '\r' || src[pos] == '\n')) {
+          ++pos;
+        }
+        if (pos >= src.size() || src[pos] != ':') return std::nullopt;
+        ++pos;
+        while (pos < src.size() &&
+               (src[pos] == ' ' || src[pos] == '\t' || src[pos] == '\r' || src[pos] == '\n')) {
+          ++pos;
+        }
+        if (raw_key == "\"id\"" && pos < src.size()) {
+          if (found_id.has_value()) return std::nullopt;
+          if (src[pos] == '"') {
+            const size_t id_start = pos++;
+            while (pos < src.size()) {
+              const char ic = src[pos++];
+              if (static_cast<unsigned char>(ic) < 0x20U) return std::nullopt;
+              if (ic == '\\') {
+                if (pos >= src.size()) return std::nullopt;
+                ++pos;
+              } else if (ic == '"') {
+                const std::string_view id_slice = src.substr(id_start, pos - id_start);
+                JsonNode id_node;
+                ScopedJsonParser id_parser(id_slice);
+                if (!id_parser.parse(id_node) || id_node.kind != JsonNode::Kind::String) {
+                  return std::nullopt;
+                }
+                found_id = id_node.raw;
+                break;
+              }
+            }
+            if (!found_id.has_value()) return std::nullopt;
+          } else if (src[pos] == '-' || (src[pos] >= '0' && src[pos] <= '9')) {
+            const size_t id_start = pos;
+            if (src[pos] == '-') ++pos;
+            if (pos >= src.size() || src[pos] < '0' || src[pos] > '9') return std::nullopt;
+            while (pos < src.size() && src[pos] >= '0' && src[pos] <= '9') ++pos;
+            found_id = std::string(src.substr(id_start, pos - id_start));
+          } else {
+            return std::nullopt;
+          }
+        }
+        continue;
+      }
+      if (ch == '"') {
+        ++pos;
+        while (pos < src.size()) {
+          const char sc = src[pos++];
+          if (sc == '\\') {
+            if (pos < src.size()) ++pos;
+          } else if (sc == '"') {
+            break;
+          }
+        }
+      } else if (ch == '{' || ch == '[') {
+        ++depth;
+        ++pos;
+      } else if (ch == '}' || ch == ']') {
+        --depth;
+        ++pos;
+      } else if (ch == ',' && depth == 1) {
+        expecting_key = true;
+        ++pos;
+      } else {
+        ++pos;
+      }
+    }
+    return depth == 0 ? found_id : std::nullopt;
+  };
+
   std::string line;
   while (std::getline(std::cin, line)) {
     if (line.find_first_not_of(" \t\r\n") == std::string::npos) continue;
     JsonNode req;
     ScopedJsonParser parser(line);
     if (!parser.parse(req)) {
-      std::cout << "{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{\"code\":-32700,\"message\":"
-                   "\"Parse error: invalid RFC 8259 JSON or duplicate object key\"}}\n"
-                << std::flush;
+      const auto fallback_id = extract_top_level_rpc_id(line);
+      if (fallback_id.has_value()) {
+        std::cout << "{\"jsonrpc\":\"2.0\",\"id\":" << *fallback_id
+                  << ",\"error\":{\"code\":-32700,\"message\":\"Parse error: invalid RFC 8259 JSON "
+                     "or duplicate object key\"}}\n"
+                  << std::flush;
+      }
       continue;
     }
     if (req.kind != JsonNode::Kind::Object) {
-      std::cout << "{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{\"code\":-32600,\"message\":"
-                   "\"Invalid Request: JSON-RPC envelope must be an object\"}}\n"
-                << std::flush;
       continue;
     }
     const auto id_it = req.obj.find("id");
