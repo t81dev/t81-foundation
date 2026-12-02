@@ -337,7 +337,7 @@ Architecture blueprint: [`docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md`](arch
 | **`T81-AIOPT-001` M1 / M2** | **M1 FALSIFIED · M2 FROZEN** | M1 4-trit catalog filtering reduces to $O(1)$ scalar lookup; M2 execution remains frozen (`7` P1 blockers in PR `#673`). |
 | **`H01` / Investigation 10A (Physical Silicon)** | **PHYSICAL EVALUATION BLOCKED** | No matched 3-state semiconductor cell characterization data available; no physical ternary silicon exists in-repo. |
 | **`F01-HOST-BOLQ-v1`** | **NOT ADOPTED (`M1–M6 STOP`)** | Residual physical-overrun risks not accepted; `linux_relock_required=true`; PR `#812` `UNSUPPORTED` retained. |
-| **`SCG-08` Gate 2 & `AXION-AI-001`** | **HELD (`NO-GO` / `HD01–HD06` open)** | Gate 2 empirical benchmarking strictly withheld (`#859` Gate 1 warning fix merged at `e14244b72` without altering Gate 2 `NO-GO`); `#789`–`#791` remain held. |
+| **`SCG-08` (`EXP-SCG08-01` Campaign Option A) & `AXION-AI-001`** | **Option A CLOSED (`H02-A SUPPORTED` · `H02 Software Limbs FALSIFIED`) · Option B UNAUTHORIZED · `HD01–HD06` open** | `RFC-00E1` ratified (`#938`); over $10^7$ contiguous carry steps (`c_0=0`), Tier 1 Markov carry reduction is `SUPPORTED` (`f_occ=0.25003` vs `0.50058`), while Tier 2 software limb `W_ops` is `FALSIFIED` under the `> 2.0×` stopping rule (`12.9×–17.8×` add, `176.8×–203.7×` mul); `#789`–`#791` remain held. |
 
 ## Near-term execution sequence
 
@@ -346,8 +346,8 @@ Observed 2026-12-02 against `origin/main` at `f6a90d760` (`#925`, `#931`, `#935`
 | Order | Work | Completion condition |
 |---|---|---|
 | 1 | RFC-00D1 policy-profile depth on the current seed | **DONE** in the current baseline (`#857`, `#912`, `#914`): denial stays before host materialization; a fully denied directory export does not create its destination, a denied file export preserves existing bytes, and a partial export writes only admitted entries. No new profile names or interchange formats were added. |
-| 2 | Independent review of SCG-08 Phase 1 Gate 1 harness | Still open for non-author scientific sign-off. All `8/8` `^t81_exp_scg08_01` CTest targets (`-DT81_BUILD_EXPERIMENTS=ON`, `179/1000` smoke ceiling, negative rejection & schema suites) pass locally; AI-assisted CTest verification is not independent scientific review and does not authorize Gate 2. |
-| 3 | Record Gate 2 authorization criteria for SCG-08 | Unsigned criteria are in the 2026-11-29 packet (`SCG08_GATE2_AUTHORIZATION_CRITERIA.md`). A formal maintainer decision (including `RFC-00E1` status and Option A vs Option B campaign selection) is still required before any large-scale run. |
+| 2 | Independent review & Gate 1 acceptance of SCG-08 Phase 1 harness | **DONE (`#938`, 2026-12-02):** `RFC-00E1` ratified, Phase 0 charter path reconciled, and Gate 1 formally accepted by `@t81dev` (`9/9` `^t81_exp_scg08_01` CTest suites passing). |
+| 3 | Gate 2 authorization & execution for SCG-08 (Option A) | **DONE (`#938`, 2026-12-02):** Campaign Option A ($10^7$ contiguous steps + 5-band Tier 2 `ExactBigIntOracle` check) executed under pre-execution authorization `24c8022a3`: Tier 1 `H02-A` `SUPPORTED` (`5/5` intervals), Tier 2 `H02` software limb work `FALSIFIED` (`> 2.0×` stopping rule). Option B remains unauthorized. |
 | 4 | Investigate one subsystem-specific ternary effect | One falsifiable bounded result, with the matched control named in advance. |
 | 5 | Revisit physical feasibility where matched evidence becomes available | Supported physical disposition or a documented block. |
 | Ongoing | Runtime, CanonFS, CI, and contributor maintenance | Existing contracts remain reliable. Push CI on `c08b321f8` (`T81 Foundation CI` `#46685114956`) completed success after `#931` registered `index.html` in the root freeze, and `#935` (`f6a90d760`) repaired the `ai-kms-rotation.yml` action SHA pin (`120/120` pinned workflow actions). |

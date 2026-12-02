@@ -74,7 +74,7 @@ These are not buildable tasks. The
 kept each execution block in place:
 
 - `F01` M1–M6 remain STOP. `linux_relock_required=true`.
-- `SCG-08` Gate 2 remains NO-GO. The written criteria are unsigned.
+- `SCG-08` Campaign Option A closed on 2026-12-02 (`RFC-00E1` ratified, Tier 1 `H02-A` `SUPPORTED`, Tier 2 `H02` software limb work `FALSIFIED`; [`GATE2_OPTION_A_RESULTS.md`](../experiments/scg08_arithmetic_work/GATE2_OPTION_A_RESULTS.md)). Campaign Option B (radix-$3^k$ packed tryte array) remains unauthorized without a fresh preregistered contract.
 - `H01` / Investigation 10A remains blocked on matched device data.
 - `AXION-AI-001` HD01–HD06 remain open. Do not treat a draft merge as adoption.
 - `T81-AIOPT-001` M2 execution remains blocked. Candidate C is not authorized.
