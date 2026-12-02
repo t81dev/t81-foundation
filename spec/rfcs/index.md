@@ -123,7 +123,7 @@ Auxiliary note:
 | RFC-00D4 | Accountable Decision Bundle & Detached Evidence Verification | accepted | Accepted / Normative (Governed non-DCP): verified by native C++ RFC 8032 Ed25519 & `verify_dag` (`t81_ed25519_bundle_test`, `< 0.5 ms` warm verify), `M1` `ProviderGovernor` (`AT-01..AT-10`), and `M2` persistent MCP receipt ledger (`23/23` `ai_usability_eval.py`). |
 | RFC-00D5 | Checked Floating-Point Conversion | draft | [Proposed numerical contract](RFC-00D5-checked-floating-point-conversion.md): checked binary64 bridges, finite representation, exact/rounded/error outcomes and migration decisions. No production or ISA changes; maintainer approval pending. |
 | RFC-00D6 | Versioned TISC State-Transition Contract | accepted | Accepted / Normative (Governed non-DCP): [state-transition contract and profile matrix](RFC-00D6-versioned-tisc-state-transition-contract.md) preserving frozen `0–173` core and `tisc-cpa-v1.0` historical profile. |
-| RFC-00E1 | Balanced-Ternary Multi-Precision Arithmetic Evaluation Contract & Accounting Model | draft | [Prospective arithmetic evaluation contract](RFC-00E1-balanced-ternary-multi-precision-arithmetic-contract.md). Header status: draft. |
+| RFC-00E1 | Balanced-Ternary Multi-Precision Arithmetic Evaluation Contract & Accounting Model | accepted | Accepted (Governed research evaluation contract, ratified 2026-12-02): [multi-precision arithmetic evaluation contract](RFC-00E1-balanced-ternary-multi-precision-arithmetic-contract.md) for `EXP-SCG08-01` (`W_ops` proxy, signed `[-2^(B-1), 2^(B-1)-1]` bands, 5-dimensional `ExactBigIntOracle` validation, and Gate 1/2 separation). |
 
 ## Series Planning
 

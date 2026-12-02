@@ -537,10 +537,10 @@ This charter operates under explicit, non-negotiable boundaries:
 In accordance with T81 research continuity governance:
 - **Phase 0 Status:** RESEARCH DESIGN, HISTORICAL EVIDENCE RECONCILIATION, AND EXPERIMENT PREREGISTRATION ONLY.
 - **Two-Gate Sequential Authorization Contract:** Progression beyond Phase 0 requires strictly sequential maintainer authorization under two independent, non-fungible gates:
-  - **Gate 1 (Harness Implementation Authorization):** Formal maintainer approval required prior to implementing the isolated test harness (`t81_exp_scg08_01_test` in `tests/cpp/test_scg08_01_carry_work.cpp` and `CMakeLists.txt`). Status: **NOT GRANTED**.
-  - **Gate 2 (Experimental Execution Authorization):** Formal maintainer approval required prior to executing experimental trials, microbenchmarks, or campaign data collection. Status: **NOT GRANTED**.
+  - **Gate 1 (Harness Implementation Authorization):** Formal maintainer approval required prior to implementing the isolated test harness (`t81_exp_scg08_01_test`; implemented in `experiments/scg08_arithmetic_work/test_exp_scg08_01.cpp` and `experiments/scg08_arithmetic_work/CMakeLists.txt`, reconciling the earlier Phase 0 placeholder path `tests/cpp/test_scg08_01_carry_work.cpp`). Historical Phase 0 Status (2026-11-10): **NOT GRANTED**. **Maintainer Decision Addendum (2026-12-02):** **ACCEPTED** by `@t81dev` (`docs/records/audits/2026-12-02-scg08-gate2-option-a/AUTHORIZATION_DECISION.md`) following `RFC-00E1` ratification and `8/8` `^t81_exp_scg08_01` CTest verification (`179 / 1,000` smoke ceiling).
+  - **Gate 2 (Experimental Execution Authorization):** Formal maintainer approval required prior to executing experimental trials, microbenchmarks, or campaign data collection. Historical Phase 0 Status (2026-11-10): **NOT GRANTED**. **Maintainer Decision Addendum (2026-12-02):** **AUTHORIZED FOR CAMPAIGN OPTION A ONLY** by `@t81dev` (`10^7` contiguous elementary digit steps with initial `c_0 = 0`, seed `0x5C608001ULL`, plus 5-band Tier 2 evaluation under frozen §10.5 thresholds and `> 2.0×` falsification closure rule; see `docs/records/audits/2026-12-02-scg08-gate2-option-a/AUTHORIZATION_DECISION.md`).
 - **Production Code Modifications:** **STRICTLY PROHIBITED**.
-- **Normative Policy Changes:** **STRICTLY PROHIBITED**.
-- **Automatic Merge:** **STRICTLY PROHIBITED**.
+- **Normative Policy Changes:** **STRICTLY PROHIBITED** (outside explicitly ratified `RFC-00E1` evaluation accounting).
+- **Automatic Merge:** **STRICTLY PROHIBITED** without explicit maintainer authorization.
 
-Any progression to implementation (Gate 1) or benchmarking (Gate 2) of EXP-SCG08-01 requires explicit, dated maintainer review and approval of this charter document.
+Any progression to implementation (Gate 1) or benchmarking (Gate 2) of EXP-SCG08-01 requires explicit, dated maintainer review and approval of this charter document (recorded for Option A on 2026-12-02 in `docs/records/audits/2026-12-02-scg08-gate2-option-a/AUTHORIZATION_DECISION.md`).

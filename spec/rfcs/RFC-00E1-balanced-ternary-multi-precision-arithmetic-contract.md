@@ -1,12 +1,12 @@
 # RFC-00E1: Balanced-Ternary Multi-Precision Arithmetic Evaluation Contract & Accounting Model
 
-**Status:** draft
+**Status:** accepted
 **Type:** standards-track
 **Applies-To:** `experiments/scg08_arithmetic_work/`, multi-precision evaluation harnesses
 **Created:** 2026-11-11
-**Updated:** 2026-11-11
-**Author:** Jules (T81 Research Continuity Assistant)
-**Supersedes:** none; prospective specification for existing arithmetic implementation
+**Updated:** 2026-12-02
+**Author:** Jules (T81 Research Continuity Assistant); ratified by `@t81dev` (2026-12-02)
+**Supersedes:** none; ratified specification for SCG-08 multi-precision arithmetic evaluation
 
 ---
 
@@ -17,8 +17,8 @@ This specification defines the multi-precision arithmetic representation, operan
 ### Governance Notice & Boundary
 1. **Prospective Specification Only:** This document prospectively standardizes the requirements implemented in `experiments/scg08_arithmetic_work/` (PR #760, #763, #765). It does **not** assert or backdate historical maintainer approval for `T81-SCG-08-PHASE1-PROP-001-R3-ADDENDUM-06`.
 2. **Historical Status Classified as NOT VERIFIED:** As documented in repository continuity audits, the physical frozen document text for `T81-SCG-08-PHASE1-PROP-001-R3-ADDENDUM-06` and dated maintainer Gate 1 implementation authorization are classified as **`NOT VERIFIED`**.
-3. **Gate 1 Acceptance Status:** Formal Gate 1 implementation acceptance remains pending independent review and maintainer signature.
-4. **Gate 2 Execution Status:** Benchmark execution, large-scale statistical campaigns, and hardware timing remain **`STRICTLY WITHHELD / STRICT NO-GO`**.
+3. **Gate 1 Acceptance Status:** Formally accepted by maintainer `@t81dev` on 2026-12-02 (`docs/records/audits/2026-12-02-scg08-gate2-option-a/AUTHORIZATION_DECISION.md`) following `8/8` `^t81_exp_scg08_01` CTest verification (`179/1000` smoke ceiling, negative oracle rejection & schema suites). Historical pre-2026-12-02 Gate 1 authorization remains classified as `NOT VERIFIED`.
+4. **Gate 2 Execution Status:** Campaign **Option A** ($M = 10^7$ contiguous elementary digit steps with initial $c_0 = 0$, seed `0x5C608001ULL`, plus Tier 2 signed multi-precision evaluation across $B \in \{64, 128, 256, 512, 1024\}$ under frozen `W_ops` and `> 2.0×` closure rule) formally authorized by maintainer `@t81dev` on 2026-12-02 (`AUTHORIZATION_DECISION.md`). Option B ($136{,}500$ clustered sequences) and unpreregistered campaigns remain unauthorized.
 5. **Emulated Substrate Notice:** All algorithmic evaluations operate on binary host processors (x86_64 / AArch64). Operation counts reflect software emulation on binary ALUs, not native ternary semiconductor hardware.
 
 ---
@@ -182,6 +182,6 @@ INVALID EXPERIMENT (CORRECTNESS DEFECT: ORACLE MISMATCH)
    - Standalone smoke testing and deterministic test suites SHALL enforce a hard ceiling of **$\le 1,000$ cumulative trials** via `TrialBudgetEnforcer`.
    - The ceiling is classified as `IMPLEMENTED / HISTORICAL — PREREGISTRATION NOT VERIFIED`.
    - Exceeding 1,000 recorded trials aborts execution fail-closed.
-2. **Gate 2 Pre-requisite:**
+2. **Gate 2 Authorization Boundary (Updated 2026-12-02):**
    - Progression to Gate 2 benchmarking requires a separate, dated maintainer authorization record.
-   - Gate 2 execution remains **STRICTLY WITHHELD / STRICT NO-GO**.
+   - Maintainer `@t81dev` issued formal Gate 2 authorization on 2026-12-02 (`docs/records/audits/2026-12-02-scg08-gate2-option-a/AUTHORIZATION_DECISION.md`) strictly bounded to **Campaign Option A** ($10^7$ contiguous Markov digit steps + Tier 2 5-band `ExactBigIntOracle`-verified evaluation under a dedicated `6,000`-trial campaign budget, writing to a separate `gate2_option_a/` directory while keeping `gate1_evidence_record.json`, `evidence_schema.json`, `W_ops`, and `include/t81/**` unmodified). Any campaign outside Option A requires separate authorization.
