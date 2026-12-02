@@ -1696,6 +1696,14 @@ target_link_libraries(axion_policy_segment_event_test PRIVATE t81_isa t81_vm)
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
   )
   add_test(
+    NAME t81_packed_ternary_device_probe_test
+    COMMAND python3 ${CMAKE_SOURCE_DIR}/tests/python/test_packed_ternary_device_probe.py
+  )
+  set_tests_properties(t81_packed_ternary_device_probe_test PROPERTIES
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+    TIMEOUT 180
+  )
+  add_test(
     NAME t81_architecture_coherence_dispatch_test
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/ci/check_architecture_coherence_test.py
   )
