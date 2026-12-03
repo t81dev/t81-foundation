@@ -2,8 +2,8 @@
 
 > **Source of Truth:** This document defines the **current operational state** of the project (what is true today). For future plans, see [../process/roadmaps-plans/ROADMAP.md](../process/roadmaps-plans/ROADMAP.md). For version history, see [CHANGELOG.md](CHANGELOG.md).
 
-**Last Updated:** 2026-11-29
-**Status:** Active development (governance-controlled core with mixed maturity; `v2.3.1` packages the `#905` outsider proof into the Python wheel, `v2.3.0` remains the prior PyPI release, `H07` closed as `PARTIALLY SUPPORTED (REGIME-BOUNDED)` in `#906`, and `RFC-00D4` offline + MCP-to-MCP two-agent handoff verified in `#908`/`#910`)
+**Last Updated:** 2026-11-30
+**Status:** Active development (governance-controlled core with mixed maturity; `v2.3.1` packages the `#905` outsider proof into the Python wheel and adds the MCP airlock hardening and Receipt & Airlock Inspector (PR `#927`), `v2.3.0` remains the prior PyPI release, `H07` closed as `PARTIALLY SUPPORTED (REGIME-BOUNDED)` in `#906`, and `RFC-00D4` offline + MCP-to-MCP two-agent handoff verified in `#908`/`#910`)
 
 ## 1. Snapshot
 
@@ -23,9 +23,9 @@
 | **T81Lang** | Stable (Governed non-DCP) | `spec/t81lang-spec.md` | High | Matches `MATURITY_CANONICAL_STATUS.json`; fixture-based bytecode reproducibility verified via `t81lang_repro_gate.py`. |
 | **Axion Governance** | Stable (Bounded, Governed non-DCP) | `spec/axion-kernel.md` | High | Fail-closed `AxionVerdict::Deny` default; immutable `axion_root.apl` enforcement; wired into `AgentInvoke`, `TLoadHash`, `WeightsLoad`, and MCP commit paths. |
 | **CanonFS** | Stable (Bounded, Governed non-DCP) | `RFC-0054` (accepted) / `RFC-00D1` (v1 seed) | High | Content-addressed `h1-` hex persistent store + `t81 canonfs import/export` with v1 JSON schemas and negative-path fail-closed export guarantees. Content identity does not establish provenance truth. |
-| **Native C++ MCP Server** | Stable (Bounded, Governed non-DCP) | `RFC-00D8` / `TERNARYOS_ARCHITECTURE_v0.2.md` | High | `15` JSON-RPC 2.0 tools, `ScopedJsonParser`, `--root` filesystem jail, `tx_begin`/`tx_commit`/`tx_abort` isolation (`23/23` `ai_usability_eval.py` trials; TLC `14,227,489` states / `0` errors). |
+| **Native C++ MCP Server** | Stable (Bounded, Governed non-DCP) | `RFC-00D8` / `TERNARYOS_ARCHITECTURE_v0.2.md` | High | `15` JSON-RPC 2.0 tools, `ScopedJsonParser`, `--root` filesystem jail, `tx_begin`/`tx_commit`/`tx_abort` isolation with single-file and multi-file (`target_paths`) groups, path-scoped `.apl` capability rules, `trit = 0` CanonFS quarantine, and signed `-1`/`0`/`+1` receipts (`ai_usability_eval.py` trials; TLC `14,227,489` states / `0` errors). |
 | **Python SDK (`t81`)** | Stable (Bounded) | `v2.3.1` (`pyproject.toml`) | High | M3 `PyProviderGovernor` bindings + `t81.examples.stranger_proof` and the bundled CLI (`CPython 3.9–3.14` wheels); tested via `test_installed_sdk.py`. |
-| **CLI** | Stable (Bounded) | `v2.3.1` | High | Grouped `--help` (`24` documented topics verified by `check_cli_docs_parity.py`), including `t81 receipt export` and experimental `t81 enclave run`. |
+| **CLI** | Stable (Bounded) | `v2.3.1` | High | Grouped `--help` (`24` documented topics verified by `check_cli_docs_parity.py`), including `t81 receipt export`, `t81 receipt inspect` (offline ledger and bundle verification), and experimental `t81 enclave run`. |
 | **JIT** | Experimental (Non-DCP) | `RFC-0028` / `RFC-0047` | Low | **Threaded Interpreter** only (not machine-code JIT); full equivalence not yet DCP Verified. |
 | **TernaryOS / Cognitive Tiers** | Experimental (Non-DCP) | `RFC-00B0..00CE` / `spec/cognitive-tiers.md` | Mixed | Headless AArch64 QEMU enclave (`qemu-verification.yml`) and `T1–T5` cognitive tiers; explicitly excluded from DCP and general-purpose OS claims. |
 

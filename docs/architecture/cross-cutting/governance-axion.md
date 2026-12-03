@@ -36,9 +36,9 @@ Diagram source: [`../diagrams/governance-axion-sequence.mmd`](../diagrams/govern
 
 - Pre-dispatch instruction checks (`kStep`)
 - Privileged/meta operation checks (`AxRead/AxSet/AxVerify`, meta events)
-- JIT trace enter/exit/deopt checks (`Int`-tag comparison deopt guards added on unmerged branch)
+- JIT trace enter/exit/deopt checks (`Int`-tag comparison deopt guards added via #925)
 - CanonFS hook integration for read/write/publish/revoke paths (and conditional CanonFS auto-attach in `tools/cli/core/driver.cpp` so `.t81_canonfs` is opened only when `T81_CANONFS_ROOT` is set or `TLoadHash`/`WLOAD`/`WeightsLoad`/`AxRead`/`AxSet` appears)
-- Native C++ MCP pre-commit airlock (`tools/cli/core/mcp_server.cpp`): immutable `axion_root.apl` protection (`ERR_IMMUTABLE_POLICY_ROOT`), KEV/advisory fail-closed gating, plus unmerged `cursor/self-hosting-ternary-ai` `require-prog-sha3-512:` program pinning, `sbdr_path` `SBDR1T2D` `K* = 0` weight mounting, `.tisc` `Program` archive validation (`ERR_QUALITY_GATE_FAILED` / `ERR_POLICY_HASH_DENIED`), and offline Ed25519 receipt bundles via `t81 receipt export`
+- Native C++ MCP pre-commit airlock (`tools/cli/core/mcp_server.cpp`): immutable `axion_root.apl` protection (`ERR_IMMUTABLE_POLICY_ROOT`), KEV/advisory fail-closed gating, plus `cursor/self-hosting-ternary-ai` (merged via #925) `require-prog-sha3-512:` program pinning, `sbdr_path` `SBDR1T2D` `K* = 0` weight mounting, `.tisc` `Program` archive validation (`ERR_QUALITY_GATE_FAILED` / `ERR_POLICY_HASH_DENIED`), and offline Ed25519 receipt bundles via `t81 receipt export`
 
 ## Auditability Mechanisms
 

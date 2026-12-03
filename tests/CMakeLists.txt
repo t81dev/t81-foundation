@@ -1696,6 +1696,14 @@ target_link_libraries(axion_policy_segment_event_test PRIVATE t81_isa t81_vm)
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
   )
   add_test(
+    NAME t81_packed_ternary_device_probe_test
+    COMMAND python3 ${CMAKE_SOURCE_DIR}/tests/python/test_packed_ternary_device_probe.py
+  )
+  set_tests_properties(t81_packed_ternary_device_probe_test PROPERTIES
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+    TIMEOUT 180
+  )
+  add_test(
     NAME t81_architecture_coherence_dispatch_test
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/ci/check_architecture_coherence_test.py
   )
@@ -1976,6 +1984,30 @@ if(Python3_Interpreter_FOUND)
     COMMAND ${Python3_EXECUTABLE}
       ${CMAKE_SOURCE_DIR}/tests/ci/test_kev_and_receipt_bundle.py)
   set_tests_properties(t81_kev_and_receipt_bundle_test PROPERTIES
+    ENVIRONMENT "T81_BIN=$<TARGET_FILE:t81>"
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+    TIMEOUT 120)
+
+  add_test(NAME t81_mcp_tx_commit_prog_pin_and_sbdr_mount_test
+    COMMAND ${Python3_EXECUTABLE}
+      ${CMAKE_SOURCE_DIR}/tests/ci/test_mcp_tx_commit_prog_pin_and_sbdr_mount.py)
+  set_tests_properties(t81_mcp_tx_commit_prog_pin_and_sbdr_mount_test PROPERTIES
+    ENVIRONMENT "T81_BIN=$<TARGET_FILE:t81>"
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+    TIMEOUT 120)
+
+  add_test(NAME t81_mcp_airlock_hardening_and_inspector_test
+    COMMAND ${Python3_EXECUTABLE}
+      ${CMAKE_SOURCE_DIR}/tests/ci/test_mcp_airlock_hardening_and_inspector.py)
+  set_tests_properties(t81_mcp_airlock_hardening_and_inspector_test PROPERTIES
+    ENVIRONMENT "T81_BIN=$<TARGET_FILE:t81>"
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+    TIMEOUT 120)
+
+  add_test(NAME t81_trit0_quarantine_resolution_test
+    COMMAND ${Python3_EXECUTABLE}
+      ${CMAKE_SOURCE_DIR}/tests/ci/test_trit0_quarantine_resolution.py)
+  set_tests_properties(t81_trit0_quarantine_resolution_test PROPERTIES
     ENVIRONMENT "T81_BIN=$<TARGET_FILE:t81>"
     WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
     TIMEOUT 120)

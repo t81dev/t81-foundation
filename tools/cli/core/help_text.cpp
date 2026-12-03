@@ -1282,7 +1282,8 @@ Native MCP tools exposed by `t81 mcp serve`:
 
   Atomic Transactions:
     t81.tx_begin / t81.tx_commit / t81.tx_abort
-                                        SHA3-512 verified backup, policy-gated commit, exact rollback
+                                        Single/multi-file SHA3-512 backup, path/hash policy gate,
+                                        trit=0 CanonFS quarantine, signed -1/0/+1 Ed25519 receipts
 
   Subgraphs & Dual-Rail Ternary AI:
     t81.verify_subgraph                 Static verifier for narrowed TISC tensor+policy subgraphs

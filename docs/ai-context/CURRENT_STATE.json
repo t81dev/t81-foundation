@@ -1,8 +1,8 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-11-30",
+  "generated_at": "2026-12-02",
   "purpose": "Non-normative operational index; never grants authorization",
-  "selected_view": "2026-11-30-post-921-self-hosting-branch",
+  "selected_view": "2026-12-02-v231-release-train",
   "operational_views": {
     "2026-11-02": {
       "view_date": "2026-11-02",
@@ -2069,6 +2069,483 @@
           "next": "Maintain F01 M1-M6 STOP, SCG-08 Gate 2 NO-GO, H01/10A BLOCKED, AXION-AI-001 HD01-HD06 (#789-#791), and T81-AIOPT-001 M2 EXECUTION_BLOCKED holds."
         }
       ]
+    },
+    "2026-12-02-post-925-931-935-sync": {
+      "view_date": "2026-12-02",
+      "freshness": "Dated operational view for origin/main at f6a90d760 after #925 (fc1c8800b merging cursor/self-hosting-ternary-ai Sprints 1-3), #931 (c08b321f8 root Pages freeze registration), and #935 (f6a90d760 ai-kms-rotation.yml action SHA pin). Preserves all prior views, frozen TISC v1.9.0 / PUBLIC_API_LOCK.json v2.3.1, and all five active research holds.",
+      "coverage": {
+        "inventory_scope": "origin_main_925_931_935_post_self_hosting_and_ci_governance_sync",
+        "coverage_state": "local_and_github_api_observation_of_origin_main",
+        "open_pr_count": 12
+      },
+      "repository_observation": {
+        "envelope": {
+          "subject": "t81dev/t81-foundation origin/main after #925, #931, and #935",
+          "observed_at": "2026-12-02T06:40:00-05:00",
+          "source_revision": {
+            "commit_sha": "f6a90d760dd55063d6f7f1c7364afc4e77c5e3de"
+          },
+          "collector": "local_git_and_github_cli_inspection",
+          "retained_receipt": "origin/main commit f6a90d760dd55063d6f7f1c7364afc4e77c5e3de; PR #925 fc1c8800b7a78cbc88171f79f9f91ecad763e9f2; PR #931 c08b321f813f3d714c80d0573cc60e0eba828a7b; PR #935 f6a90d760dd55063d6f7f1c7364afc4e77c5e3de"
+        },
+        "name": "t81dev/t81-foundation",
+        "base_branch": "main",
+        "observed_head": "f6a90d760dd55063d6f7f1c7364afc4e77c5e3de"
+      },
+      "scientific_observations": [
+        {
+          "envelope": {
+            "subject": "Active research holds preserved intact at f6a90d760 (including local 8/8 ^t81_exp_scg08_01 Gate 1 CTest verification)",
+            "observed_at": "2026-12-02T06:38:00-05:00",
+            "source_revision": {
+              "inherit_from": "repository_observation"
+            },
+            "collector": "local_git_and_ctest_inspection",
+            "retained_receipt": "docs/records/audits/2026-11-29-hold-reevaluation/README.md"
+          },
+          "id": "ACTIVE-HOLDS-2026-12-02",
+          "status": "holds_intact",
+          "verification": "source_reported",
+          "claims_boundary": "F01-HOST-BOLQ-v1 NOT ADOPTED (M1-M6 STOP); SCG-08 Gate 2 NO-GO (8/8 Gate 1 ^t81_exp_scg08_01 CTest targets pass within 179/1000 smoke budget, which is not independent non-author review and does not authorize Gate 2); H01/Investigation 10A BLOCKED; AXION-AI-001 HD01-HD06 (#789-#791) open; T81-AIOPT-001 M2 EXECUTION_BLOCKED. Frozen TISC v1.9.0 and PUBLIC_API_LOCK.json v2.3.1 remain untouched."
+        },
+        {
+          "envelope": {
+            "subject": "T81-AIOPT-001 M1 fixed-catalog pattern filtering (preserved negative finding)",
+            "observed_at": "2026-11-02T00:00:00Z",
+            "source_revision": {
+              "commit_sha": "b2b9d3c73df96d6b4227ee0061c56bc2ee04a8fe"
+            },
+            "collector": "Jules_AI_assisted_source_assessment_not_independent_experimental_replication",
+            "retained_receipt": "docs/research/aiopt/T81-AIOPT-001-SCIENTIFIC-REVIEW.md"
+          },
+          "id": "AIOPT-001-M1",
+          "status": "redesign_required",
+          "verification": "falsified",
+          "claims_boundary": "Preserved negative mathematical critique of C40 equality filtering: scalar lookup/index controls invalidate an optimization claim. No ternary speedup is accepted."
+        },
+        {
+          "envelope": {
+            "subject": "Merged PR #925 Sprints 1-3 bounded self-hosting ternary AI verification boundary",
+            "observed_at": "2026-12-01T01:57:23Z",
+            "source_revision": {
+              "commit_sha": "fc1c8800b7a78cbc88171f79f9f91ecad763e9f2"
+            },
+            "collector": "github_pr_merge_and_local_targeted_verification_record",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/925"
+          },
+          "id": "SELF-HOSTING-SPRINTS-1-3-MERGED",
+          "status": "merged_to_main_bounded_synthetic_scope",
+          "verification": "source_reported",
+          "claims_boundary": "Merged via #925 (fc1c8800b) with zero include/ diffs: Tier6 SBDR1T2D inference, TiscGraphCompiler verify-and-repair, auto_quantize_gate, require-prog-sha3-512 + sbdr_path tx_commit, and bootstrap_loop.py verified on synthetic BitNet fixtures (macOS arm64). Synthetic tooling proof does not claim production readiness or physical ternary silicon superiority."
+        }
+      ],
+      "pr_observations": [
+        {
+          "envelope": {
+            "subject": "PR #925 Merge cursor/self-hosting-ternary-ai Sprints 1-3",
+            "observed_at": "2026-12-01T01:57:23Z",
+            "source_revision": {
+              "commit_sha": "d34eef7d71e8e520b8bee919bf2ae69a88530fbe"
+            },
+            "collector": "github_api_pr_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/925"
+          },
+          "pr_number": 925,
+          "title": "Cursor/self hosting ternary ai",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/925",
+          "state": "merged",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "356a3678cfff42b75dc580986f4a168f9ed6249c",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "d34eef7d71e8e520b8bee919bf2ae69a88530fbe",
+          "merge_sha": {
+            "commit_sha": "fc1c8800b7a78cbc88171f79f9f91ecad763e9f2"
+          },
+          "scientific_acceptance": "Bounded Sprints 1-3 self-hosting ternary inference, TiscGraphCompiler, auto_quantize_gate, and pinned tx_commit with empty git diff include/.",
+          "integration_readiness": "Merged into main.",
+          "authorization_status": "maintainer_merged"
+        },
+        {
+          "envelope": {
+            "subject": "PR #931 Register Pages index.html in the root freeze",
+            "observed_at": "2026-12-01T15:56:17Z",
+            "source_revision": {
+              "commit_sha": "5a0e0d3d422022e543e96571130c1b8d747ec4cc"
+            },
+            "collector": "github_api_pr_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/931"
+          },
+          "pr_number": 931,
+          "title": "fix(governance): register Pages index.html in the root freeze",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/931",
+          "state": "merged",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "f361e4ce5b68f372ae5f709f3a804932cd314598",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "5a0e0d3d422022e543e96571130c1b8d747ec4cc",
+          "merge_sha": {
+            "commit_sha": "c08b321f813f3d714c80d0573cc60e0eba828a7b"
+          },
+          "scientific_acceptance": "Governance root-structure alignment restoring green check_root_structure.py and T81 Foundation CI (#46685114956) on main.",
+          "integration_readiness": "Merged into main.",
+          "authorization_status": "maintainer_merged"
+        },
+        {
+          "envelope": {
+            "subject": "PR #935 Pin valid create-pull-request v8 SHA in ai-kms-rotation",
+            "observed_at": "2026-12-01T22:09:34Z",
+            "source_revision": {
+              "commit_sha": "dbdc85d6ede3d7f3a94c3fb16927abe20e3c5c30"
+            },
+            "collector": "github_api_pr_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/935"
+          },
+          "pr_number": 935,
+          "title": "fix(ci): pin valid create-pull-request v8 SHA in ai-kms-rotation",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/935",
+          "state": "merged",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "c08b321f813f3d714c80d0573cc60e0eba828a7b",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "dbdc85d6ede3d7f3a94c3fb16927abe20e3c5c30",
+          "merge_sha": {
+            "commit_sha": "f6a90d760dd55063d6f7f1c7364afc4e77c5e3de"
+          },
+          "scientific_acceptance": "Repairs quarterly AI KMS keyring rotation workflow action pin (120/120 pinned SHAs); rotated branch staged in Draft PR #936 pending secret injection.",
+          "integration_readiness": "Merged into main.",
+          "authorization_status": "maintainer_merged"
+        }
+      ],
+      "ci_observations": [
+        {
+          "envelope": {
+            "subject": "T81 Foundation CI Run #46685114956 on main (c08b321f8) and #935 required gates on f6a90d760",
+            "observed_at": "2026-12-01T22:10:00Z",
+            "source_revision": {
+              "commit_sha": "c08b321f813f3d714c80d0573cc60e0eba828a7b"
+            },
+            "collector": "github_actions_run_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/actions/runs/46685114956"
+          },
+          "suite_name": "t81_foundation_ci_main",
+          "status": "passing",
+          "known_baseline_failures": []
+        }
+      ],
+      "workstreams": [
+        {
+          "id": "mcp_airlock_and_quarantine_hardening",
+          "priority": "P0",
+          "state": "in_progress_pr_927_and_stacked_pr_937",
+          "source": "docs/contracts/TRIT0_QUARANTINE_RESOLUTION_V1_CONTRACT.md",
+          "next": "Complete CI qualification and sequential merge of #927 (airlock hardening + receipt inspector), #937 (trit=0 approve/reject + TLC), #923, #915, and #926 before rebasing #922 v2.3.1 release records."
+        },
+        {
+          "id": "canonfs_rfc00d1_interchange_hardening",
+          "priority": "P0",
+          "state": "active_maintenance_lane",
+          "source": "docs/BUILDABLE_NEXT_STEPS.md",
+          "next": "Keep RFC-00D1 v1 boring: denial stays before host materialization and lexical symlink paths remain explicitly reported without adding new interchange formats."
+        },
+        {
+          "id": "F01-HOST-BOLQ-v1",
+          "priority": "P0",
+          "state": "NOT ADOPTED; residual risks NOT ACCEPTED; M1-M6 STOP; linux_relock_required=true",
+          "source": "docs/research/proposals/RFC-00D7-F01-BOLQ-MIGRATION/REVIEW_PLAN.md",
+          "next": "Maintain F01 M1-M6 STOP, SCG-08 Gate 2 NO-GO, H01/10A BLOCKED, AXION-AI-001 HD01-HD06 (#789-#791), and T81-AIOPT-001 M2 EXECUTION_BLOCKED holds."
+        }
+      ]
+    },
+    "2026-12-02-v231-release-train": {
+      "view_date": "2026-12-02",
+      "freshness": "Dated operational view for the unified v2.3.1 release train on origin/main at 57fbb04c5 (#934 b6994753a, #933 57fbb04c5 on top of #925/#931/#935), integrating #927 (62f9919f7), #937 (bb70ccb10), #926 (72a185957), #936 (a3c4c813b), #923 (0907daeea), #915 (3acfd549e), #938 (fe65bd2e6 on pre-execution authorization 24c8022a3), and #922 (390a6556b). Preserves all prior views, frozen TISC v1.9.0 / PUBLIC_API_LOCK.json v2.3.1, and active research holds.",
+      "coverage": {
+        "inventory_scope": "v231_release_train_and_scg08_option_a_scientific_closure",
+        "coverage_state": "local_and_github_api_observation_of_origin_main_and_release_train",
+        "open_pr_count": 11
+      },
+      "repository_observation": {
+        "envelope": {
+          "subject": "t81dev/t81-foundation origin/main at 57fbb04c5 prior to unified v2.3.1 release-train merge",
+          "observed_at": "2026-12-02T18:25:00-05:00",
+          "source_revision": {
+            "commit_sha": "57fbb04c52cfa5878640ebd34a109d6abd76f236"
+          },
+          "collector": "local_git_and_github_cli_inspection",
+          "retained_receipt": "origin/main commit 57fbb04c52cfa5878640ebd34a109d6abd76f236; PR #934 b6994753ab3d3ea42e4fece5a505686322cf902f; PR #933 57fbb04c52cfa5878640ebd34a109d6abd76f236"
+        },
+        "name": "t81dev/t81-foundation",
+        "base_branch": "main",
+        "observed_head": "57fbb04c52cfa5878640ebd34a109d6abd76f236"
+      },
+      "scientific_observations": [
+        {
+          "envelope": {
+            "subject": "EXP-SCG08-01 Gate 2 Campaign Option A execution and scientific closure (RFC-00E1 accepted)",
+            "observed_at": "2026-12-02T17:45:00-05:00",
+            "source_revision": {
+              "commit_sha": "fe65bd2e6b6235ec0e18bfc3a44731de8f7ee68c"
+            },
+            "collector": "preregistered_gate2_option_a_runner_and_ci_validator",
+            "retained_receipt": "experiments/scg08_arithmetic_work/GATE2_OPTION_A_RESULTS.md"
+          },
+          "id": "H02-SCG08-OPTION-A",
+          "status": "tier1_h02a_supported_tier2_software_limbs_falsified",
+          "verification": "source_reported",
+          "claims_boundary": "Pre-execution authorization committed at 24c8022a389e1911391fdc5f274f2b8bc5e83ee2 before executing run_gate2_option_a.cpp (seed 0x5C608001ULL, bit-identical replay SHA-256 7d166233a79791f682625b6e15daa90acfb144c60afa4b2fafae3a7d21863ae1). Tier 1 H02-A mathematical 3-state Markov carry chain (10^7 contiguous steps, c_0=0) is SUPPORTED across all 5/5 preregistered intervals (f_occ=0.25003 vs binary 0.50058; mean run length 1.4998 trits vs binary 4.0022 bits). Tier 2 H02 software multi-precision limb work (1,285 operand pairs across 64-1024 bits, 5,142/6,000 trials, 100% ExactBigIntOracle 5-D verified) is FALSIFIED under the >2.0x universal stopping rule (12.92x-17.83x add and 176.83x-203.66x mul W_ops ratio). Software limb counts do not falsify physical 3-state silicon; Campaign Option B remains unauthorized."
+        },
+        {
+          "envelope": {
+            "subject": "Active research holds and frozen contracts at v2.3.1 release-train assembly",
+            "observed_at": "2026-12-02T18:25:00-05:00",
+            "source_revision": {
+              "inherit_from": "repository_observation"
+            },
+            "collector": "local_git_and_governance_validator_inspection",
+            "retained_receipt": "docs/releases/v2.3.1.md"
+          },
+          "id": "ACTIVE-HOLDS-2026-12-02-V231",
+          "status": "holds_intact",
+          "verification": "source_reported",
+          "claims_boundary": "F01-HOST-BOLQ-v1 NOT ADOPTED (M1-M6 STOP, linux_relock_required=true); SCG-08 Option B unauthorized; H01/Investigation 10A PHYSICAL EVALUATION BLOCKED; AXION-AI-001 HD01-HD06 (#789-#791) open; T81-AIOPT-001 M2 EXECUTION_BLOCKED; DEC-004 Plane 2 neural helpers remain Planned/Design Target. Frozen TISC v1.9.0 and PUBLIC_API_LOCK.json v2.3.1 (empty git diff include/) remain untouched."
+        },
+        {
+          "envelope": {
+            "subject": "T81-AIOPT-001 M1 fixed-catalog pattern filtering (preserved negative finding)",
+            "observed_at": "2026-11-02T00:00:00Z",
+            "source_revision": {
+              "commit_sha": "b2b9d3c73df96d6b4227ee0061c56bc2ee04a8fe"
+            },
+            "collector": "Jules_AI_assisted_source_assessment_not_independent_experimental_replication",
+            "retained_receipt": "docs/research/aiopt/T81-AIOPT-001-SCIENTIFIC-REVIEW.md"
+          },
+          "id": "AIOPT-001-M1",
+          "status": "redesign_required",
+          "verification": "falsified",
+          "claims_boundary": "Preserved negative mathematical critique of C40 equality filtering: scalar lookup/index controls invalidate an optimization claim. No ternary speedup is accepted."
+        }
+      ],
+      "pr_observations": [
+        {
+          "envelope": {
+            "subject": "PR #934 Bump anchore/sbom-action from 0.24.3 to 0.24.4",
+            "observed_at": "2026-12-02T18:25:00-05:00",
+            "source_revision": {
+              "commit_sha": "3e55b24706ae7eb3e8726a5b979618d45b97a283"
+            },
+            "collector": "github_api_pr_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/934"
+          },
+          "pr_number": 934,
+          "title": "chore(deps): bump anchore/sbom-action from 0.24.3 to 0.24.4",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/934",
+          "state": "merged",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "f6a90d760dd55063d6f7f1c7364afc4e77c5e3de",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "3e55b24706ae7eb3e8726a5b979618d45b97a283",
+          "merge_sha": {
+            "commit_sha": "b6994753ab3d3ea42e4fece5a505686322cf902f"
+          },
+          "scientific_acceptance": "Dependabot release SBOM workflow action update with SHA pinning.",
+          "integration_readiness": "Merged into main.",
+          "authorization_status": "maintainer_merged"
+        },
+        {
+          "envelope": {
+            "subject": "PR #933 Bump codeql-action group across 1 directory with 3 updates",
+            "observed_at": "2026-12-02T18:25:00-05:00",
+            "source_revision": {
+              "commit_sha": "018e8d47c05b3dfc590406c0db092abf4bfeb483"
+            },
+            "collector": "github_api_pr_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/933"
+          },
+          "pr_number": 933,
+          "title": "chore(deps): bump the codeql-action group across 1 directory with 3 updates",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/933",
+          "state": "merged",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "b6994753ab3d3ea42e4fece5a505686322cf902f",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "018e8d47c05b3dfc590406c0db092abf4bfeb483",
+          "merge_sha": {
+            "commit_sha": "57fbb04c52cfa5878640ebd34a109d6abd76f236"
+          },
+          "scientific_acceptance": "Dependabot CodeQL action group update with SHA pinning.",
+          "integration_readiness": "Merged into main.",
+          "authorization_status": "maintainer_merged"
+        },
+        {
+          "envelope": {
+            "subject": "PR #927 MCP airlock policy hardening, trit=0 quarantine, and receipt inspector",
+            "observed_at": "2026-12-02T18:25:00-05:00",
+            "source_revision": {
+              "commit_sha": "62f9919f7ccaac2d2a20f181a196f7d4266d00b6"
+            },
+            "collector": "github_api_pr_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/927"
+          },
+          "pr_number": 927,
+          "title": "feat(mcp,receipt): harden airlock policies, trit=0 quarantine, and receipt inspector (v2.3.1 prep)",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/927",
+          "state": "open",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "57fbb04c52cfa5878640ebd34a109d6abd76f236",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "62f9919f7ccaac2d2a20f181a196f7d4266d00b6",
+          "merge_sha": {
+            "value": null,
+            "reason": "queued_in_unified_v231_release_train"
+          },
+          "scientific_acceptance": "Adds .apl path capabilities, domain-separated quarantine_blobs/, multi-file atomic target_paths, top-level JSON-RPC -32700 parse-error recovery, and t81 receipt inspect / t81.inspector.",
+          "integration_readiness": "Included via --no-ff merge in release/v2.3.1-train.",
+          "authorization_status": "maintainer_authorized_for_v231_train"
+        },
+        {
+          "envelope": {
+            "subject": "PR #937 Closed-loop trit=0 quarantine resolution (approve/reject + TLC)",
+            "observed_at": "2026-12-02T18:25:00-05:00",
+            "source_revision": {
+              "commit_sha": "bb70ccb10dce3d7ac81fc1c040fddd3f09883fe9"
+            },
+            "collector": "github_api_pr_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/937"
+          },
+          "pr_number": 937,
+          "title": "feat(receipt,formal): add closed-loop trit=0 quarantine resolution (approve/reject + TLC)",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/937",
+          "state": "open",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "62f9919f7ccaac2d2a20f181a196f7d4266d00b6",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "bb70ccb10dce3d7ac81fc1c040fddd3f09883fe9",
+          "merge_sha": {
+            "value": null,
+            "reason": "queued_in_unified_v231_release_train"
+          },
+          "scientific_acceptance": "Adds t81 receipt approve/reject with CAS before_sha3_512 drift check, --require-distinct-approver Ed25519 custody, and TLA+ TernaryOSQuarantineResolution.tla TLC verification.",
+          "integration_readiness": "Included via --no-ff merge in release/v2.3.1-train.",
+          "authorization_status": "maintainer_authorized_for_v231_train"
+        },
+        {
+          "envelope": {
+            "subject": "PR #938 Ratify RFC-00E1, accept SCG-08 Gate 1, and record Gate 2 Option A closure",
+            "observed_at": "2026-12-02T18:25:00-05:00",
+            "source_revision": {
+              "commit_sha": "fe65bd2e6b6235ec0e18bfc3a44731de8f7ee68c"
+            },
+            "collector": "github_api_pr_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/938"
+          },
+          "pr_number": 938,
+          "title": "feat(research,rfc): ratify RFC-00E1, accept SCG-08 Gate 1, and record Gate 2 Option A closure",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/938",
+          "state": "open",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "f6a90d760dd55063d6f7f1c7364afc4e77c5e3de",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "fe65bd2e6b6235ec0e18bfc3a44731de8f7ee68c",
+          "merge_sha": {
+            "value": null,
+            "reason": "queued_in_unified_v231_release_train"
+          },
+          "scientific_acceptance": "Ratifies RFC-00E1 and closes SCG-08 Campaign Option A (Tier 1 H02-A SUPPORTED, Tier 2 H02 software limb work FALSIFIED; 46/49 CI checks green, 0 failed).",
+          "integration_readiness": "Included via --no-ff merge in release/v2.3.1-train preserving pre-execution commit 24c8022a3.",
+          "authorization_status": "maintainer_authorized_for_v231_train"
+        },
+        {
+          "envelope": {
+            "subject": "PR #936 Quarterly AI KMS Keyring Rotation (active=2026q2, next=2026q3)",
+            "observed_at": "2026-12-02T18:25:00-05:00",
+            "source_revision": {
+              "commit_sha": "a3c4c813b9276ee983dd3d5e701c26103c32939e"
+            },
+            "collector": "github_api_pr_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/936"
+          },
+          "pr_number": 936,
+          "title": "chore(sec): Routine AI KMS Keyring Rotation",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/936",
+          "state": "open",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "f6a90d760dd55063d6f7f1c7364afc4e77c5e3de",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "a3c4c813b9276ee983dd3d5e701c26103c32939e",
+          "merge_sha": {
+            "value": null,
+            "reason": "queued_in_unified_v231_release_train"
+          },
+          "scientific_acceptance": "Rotates all 9 AI cryptographic keyrings to active=2026q2/next=2026q3 with 18 repository secrets provisioned.",
+          "integration_readiness": "Included via --no-ff merge in release/v2.3.1-train.",
+          "authorization_status": "maintainer_authorized_for_v231_train"
+        },
+        {
+          "envelope": {
+            "subject": "PR #922 v2.3.1 release records and packet",
+            "observed_at": "2026-12-02T18:25:00-05:00",
+            "source_revision": {
+              "commit_sha": "390a6556bcab77b0a2af544487133abdb045d7ec"
+            },
+            "collector": "github_api_pr_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/922"
+          },
+          "pr_number": 922,
+          "title": "docs: v2.3.1 release records, no tag",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/922",
+          "state": "open",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "e41e98c0de5bf307e2a64f95d218c1fc847ccd64",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "390a6556bcab77b0a2af544487133abdb045d7ec",
+          "merge_sha": {
+            "value": null,
+            "reason": "queued_in_unified_v231_release_train"
+          },
+          "scientific_acceptance": "Records v2.3.1 release notes and release verification packet.",
+          "integration_readiness": "Included via --no-ff merge in release/v2.3.1-train.",
+          "authorization_status": "maintainer_authorized_for_v231_train"
+        }
+      ],
+      "ci_observations": [
+        {
+          "envelope": {
+            "subject": "T81 Foundation CI Run #46685114956 on main and PR #938/#936/#933/#934 CI runs",
+            "observed_at": "2026-12-02T18:25:00-05:00",
+            "source_revision": {
+              "commit_sha": "57fbb04c52cfa5878640ebd34a109d6abd76f236"
+            },
+            "collector": "github_actions_run_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/actions/runs/46685114956"
+          },
+          "suite_name": "t81_foundation_ci_main",
+          "status": "passing",
+          "known_baseline_failures": []
+        }
+      ],
+      "workstreams": [
+        {
+          "id": "v231_release_train_and_tag",
+          "priority": "P0",
+          "state": "in_progress_release_v231_train",
+          "source": "docs/releases/v2.3.1.md",
+          "next": "Complete CI on release/v2.3.1-train, merge with --merge to close #927/#937/#926/#936/#923/#915/#938/#922 atomically, verify green main CI, and push annotated tag v2.3.1."
+        },
+        {
+          "id": "canonfs_rfc00d1_interchange_hardening",
+          "priority": "P0",
+          "state": "active_maintenance_lane",
+          "source": "docs/BUILDABLE_NEXT_STEPS.md",
+          "next": "Keep RFC-00D1 v1 boring: denial stays before host materialization and lexical symlink paths remain explicitly reported without adding new interchange formats."
+        },
+        {
+          "id": "F01-HOST-BOLQ-v1",
+          "priority": "P0",
+          "state": "NOT ADOPTED; residual risks NOT ACCEPTED; M1-M6 STOP; linux_relock_required=true",
+          "source": "docs/research/proposals/RFC-00D7-F01-BOLQ-MIGRATION/REVIEW_PLAN.md",
+          "next": "Maintain F01 M1-M6 STOP, SCG-08 Option B unauthorized, H01/10A BLOCKED, AXION-AI-001 HD01-HD06 (#789-#791), and T81-AIOPT-001 M2 EXECUTION_BLOCKED holds."
+        }
+      ]
     }
   },
   "historical_snapshots": {
@@ -2157,5 +2634,5 @@
     "performance_measurement": false,
     "production_activation": false
   },
-  "next_gate": "2026-11-30 post-#921 + unmerged branch overlay: origin/main is at 356a3678c (#914, #913, #920, #917, #921 merged; PUBLIC_API_LOCK.json and pyproject.toml at 2.3.1 with v2.3.1 tag unpushed so PyPI remains 2.3.0). Unmerged local branch cursor/self-hosting-ternary-ai (HEAD 4aa043730 + working tree) adds verified Sprints 1-3 (Tier6 SBDR1T2D inference, tisc_codegen, auto_quantize_gate, require-prog-sha3-512 + sbdr_path tx_commit, and bounded peephole+guard-fusion bootstrap loop) with empty git diff include/. All five holds (F01 M1-M6 STOP, SCG-08 Gate 2 NO-GO, H01/10A BLOCKED, AXION-AI-001 HD01-HD06, T81-AIOPT-001 M2 EXECUTION_BLOCKED) and frozen TISC v1.9.0 remain intact. This index grants no execution, merge, or protocol-amendment authority."
+  "next_gate": "2026-12-02 unified v2.3.1 release train: origin/main reached 57fbb04c5 (#925 fc1c8800b, #931 c08b321f8, #935 f6a90d760, #934 b6994753a, #933 57fbb04c5), and release/v2.3.1-train integrates #927 (62f9919f7), #937 (bb70ccb10), #926 (72a185957), #936 (a3c4c813b quarterly AI KMS rotation 2026q2/2026q3), #923 (0907daeea), #915 (3acfd549e), #938 (fe65bd2e6 on pre-execution authorization 24c8022a3: RFC-00E1 accepted, SCG-08 Option A Tier 1 H02-A SUPPORTED and Tier 2 H02 software limb work FALSIFIED), and #922 (390a6556b v2.3.1 release records). Active holds (F01 M1-M6 STOP, SCG-08 Option B unauthorized, H01/10A BLOCKED, AXION-AI-001 HD01-HD06, T81-AIOPT-001 M2 EXECUTION_BLOCKED) and frozen TISC v1.9.0 / PUBLIC_API_LOCK.json v2.3.1 remain intact. This index grants no execution, merge, or protocol-amendment authority."
 }

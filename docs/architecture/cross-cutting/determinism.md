@@ -29,9 +29,9 @@ Diagram source: [`../diagrams/determinism-boundary.mmd`](../diagrams/determinism
 
 ## Verified/Bounded Surfaces
 
-- Verified core examples: `TISC v1.9.0` semantics, VM interpreter dispatch (`canonical_fixed_authoritative()` scalar path), canonical encoding, soft-float deterministic math, and `t81 vm run --canonfs-root --verify-determinism --json` repeat-digest checks (unmerged `cursor/self-hosting-ternary-ai` branch).
+- Verified core examples: `TISC v1.9.0` semantics, VM interpreter dispatch (`canonical_fixed_authoritative()` scalar path), canonical encoding, soft-float deterministic math, and `t81 vm run --canonfs-root --verify-determinism --json` repeat-digest checks (merged via #925, `fc1c8800b`).
 - Partial surface example: compiler bytecode emission fixtures (`TiscGraphCompiler` / `t81.verify_subgraph`).
-- Excluded by default: trace JIT equivalence (`vm/jit/jit_compiler.cpp`), non-canonical host-float transformer fast paths (`vm/internal/vm_ai_opcodes.inc`, unmerged branch), experimental tiers/distributed/hanoi.
+- Excluded by default: trace JIT equivalence (`vm/jit/jit_compiler.cpp`), non-canonical host-float transformer fast paths (`vm/internal/vm_ai_opcodes.inc`, added via #925), experimental tiers/distributed/hanoi.
 
 ## Determinism Gates
 
@@ -47,7 +47,7 @@ Diagram source: [`../diagrams/determinism-boundary.mmd`](../diagrams/determinism
 - Runtime performance/timing determinism
 - Network ordering/latency determinism
 - Full JIT equivalence (until promoted/verified)
-- Non-canonical host-float transformer fast paths (`vm/internal/vm_ai_opcodes.inc` / `vm/tensor_helpers.cpp`, unmerged branch; keep `canonical_fixed_authoritative()` as the DCP scalar oracle)
+- Non-canonical host-float transformer fast paths (`vm/internal/vm_ai_opcodes.inc` / `vm/tensor_helpers.cpp`, added via #925; keep `canonical_fixed_authoritative()` as the DCP scalar oracle)
 - Experimental cognitive/hanoi/distributed surfaces
 
 ## Indeterminate

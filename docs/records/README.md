@@ -1,7 +1,7 @@
 # Records index
 
 Status: Active
-Last Updated: 2026-02-25
+Last Updated: 2026-11-30
 
 ## Purpose
 
@@ -17,6 +17,7 @@ specification authority, freeze boundaries, or determinism claim scope.
 - audits/
 - archive/
 - inventories/
+- releases/
 - status-history/
 
 ## Versioning Statement

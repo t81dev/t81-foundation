@@ -1,8 +1,10 @@
-# T81 Engineering & Research Status Overlay — `origin/main` `#921` & Unmerged `cursor/self-hosting-ternary-ai` Sprints 1–3 (`2026-11-30`)
+# T81 Engineering & Research Status Overlay — `origin/main` `#921` & `cursor/self-hosting-ternary-ai` Sprints 1–3 (`2026-11-30`)
+
+> **Correction (post-`#925`):** `cursor/self-hosting-ternary-ai` was merged to `main` via [#925](https://github.com/t81dev/t81-foundation/pull/925) as merge commit `fc1c8800b`, and the branch has been deleted locally and on `origin`. Every "unmerged" statement below describes the pre-merge pin `4aa043730` and is preserved as historical record. Current `main` is `fc1c8800b`; this snapshot's observations were not re-run against it.
 
 **Status:** Non-normative dated operational snapshot (supersedes the `a4df968a` overlay for `origin/main` status and adds branch-scoped documentation for `cursor/self-hosting-ternary-ai`; preserves all historical overlays, frozen contracts, negative results, and active research holds).  
 **Pinned `origin/main`:** `356a3678cfff42b75dc580986f4a168f9ed6249c` (`#921`)  
-**Pinned Local Branch (`cursor/self-hosting-ternary-ai`, unmerged):** `4aa0437300d411fe1e85c213f3ed21f32e9f8ede` + local Sprint 1–3 working tree increments  
+**Pinned Local Branch (`cursor/self-hosting-ternary-ai`, pre-merge pin; merged via #925):** `4aa0437300d411fe1e85c213f3ed21f32e9f8ede` + local Sprint 1–3 working tree increments  
 **Frozen Contracts:** `TISC v1.9.0` (`209` opcodes, `54` KernelCall ordinals) · `docs/governance/PUBLIC_API_LOCK.json` `v2.3.1` (`git diff include/` empty)
 
 ---
@@ -21,7 +23,7 @@ Between `8c49c6b8` (`#912`) and `356a3678c` (`#921`), five pull requests merged 
 
 ---
 
-## 2. Unmerged `cursor/self-hosting-ternary-ai` Branch Summary (Not Yet on `main`)
+## 2. `cursor/self-hosting-ternary-ai` Branch Summary (Pre-#925; Now Merged to `main`)
 
 ### 2.1 P1–P3 `tx_commit` Hardening & Packaging (`3d4d095b8`)
 - **`require-prog-sha3-512:` Policy Pinning:** `tools/cli/core/mcp_server.cpp` enforces program hash pinning against `axion_root.apl` inside `t81.tx_commit`, rejecting unpinned or mismatched programs with `ERR_POLICY_HASH_DENIED` (`trit: -1`).

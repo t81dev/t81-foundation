@@ -1,6 +1,8 @@
 # SCG-08 Gate 2 authorization criteria
 
-**Status: UNSIGNED PROPOSAL. Gate 2 remains STRICT NO-GO. This file is not a signature and not a GO.**
+> **Superseding Maintainer Decision Notice (2026-12-02):** The historical 2026-11-29 unsigned criteria below are preserved intact as audit history. On `2026-12-02T07:08:41-05:00`, maintainer `@t81dev` ratified `RFC-00E1`, formally accepted Gate 1 (reconciling the Phase 0 charter harness path), and signed bounded Gate 2 authorization for **Campaign Option A** ($10^7$ contiguous carry-chain steps + 5-band Tier 2 evaluation under frozen falsifiers) in [`../2026-12-02-scg08-gate2-option-a/AUTHORIZATION_DECISION.md`](../2026-12-02-scg08-gate2-option-a/AUTHORIZATION_DECISION.md).
+
+**Status (at 2026-11-29 snapshot): UNSIGNED PROPOSAL. Gate 2 was STRICT NO-GO at this snapshot. This file itself is not a signature.**
 
 A later maintainer decision is the only thing that can move Gate 2. The decision has to name the campaign, the budget, and the exact source revision. Until that decision exists, no statistical campaign, latency distribution, or hardware timing run is authorized.
 

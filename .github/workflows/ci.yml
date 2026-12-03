@@ -95,6 +95,10 @@ jobs:
           python3 tests/python/test_lychee_link_check.py
           python3 tests/python/test_apt_retry.py
 
+      - name: Test packed ternary device probe oracle
+        shell: bash
+        run: python3 tests/python/test_packed_ternary_device_probe.py -v
+
       - name: Retain SCG-08 validator execution log
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -606,6 +610,8 @@ jobs:
             /docs/status/BOUNDED_AI_OS_OBJECT_FAMILY_STATUS.md
             /docs/research/proposals/provider-capabilities-v1.schema.json
             /docs/research/proposals/provider-evidence-v1.schema.json
+            /docs/records/status-history/PACKED_TERNARY_APPLE_M2_DEVICE_PROBE_RECEIPT_TEMPLATE.md
+            /experiments/packed_ternary_matvec/matvec_experiment.hpp
             /README.md
             /LICENSE
           sparse-checkout-cone-mode: false

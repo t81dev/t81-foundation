@@ -798,6 +798,10 @@ t81 mcp help
 
 Starts the zero-dependency native C++ JSON-RPC 2.0 stdio MCP server exposing 15 tools (governance/policy gating, CanonFS fsck, atomic `SHA3-512` transactions, narrowed TISC subgraph verification/execution, and Dual-Rail `t81.diff_check` / `t81.memory_search` / `t81.adapter_apply`). Each file path is confined to a `--root` directory (the working directory when `--root` is omitted) after `..` and symlink resolution. Percent-encoded dots and slashes are literal name characters, and an embedded NUL is rejected. `t81.run_subgraph` and `t81.tx_commit` require a policy file. See [MCP serve and WeightsLoad migration](../../migration/mcp-serve-weightsload-fail-closed.md).
 
+`t81.tx_begin` accepts either `target_path` (one file) or `target_paths` (an all-or-nothing group). `t81.tx_commit` evaluates path rules (`allow-path:`, `defer-path:`, `deny-path:`) before falling back to hash allowlists. Its verdicts are `+1` (publish), `0` (quarantine in CanonFS under `quarantine_canonfs_ref`), and `-1` (deny). Every verdict seals a signed RFC-00D4 receipt.
+
+To inspect the evidence offline, run `t81 receipt inspect --ledger <dir>` or `t81 receipt inspect --bundle <dir>`. Add `--json` for the `t81.receipt-inspect.v1` schema. Add `--dump-out <dir>` to extract quarantined blobs, which are checked against their recorded SHA3-512 values. The Python entry point `t81-inspect` renders the same data as HTML.
+
 ## 5. Help Contract
 
 Supported help forms. Help text is written to `stdout`, so piping works as expected:

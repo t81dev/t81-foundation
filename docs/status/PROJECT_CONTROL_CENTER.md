@@ -1,7 +1,7 @@
 # Project Control Center
 
 Status: Active
-Last Updated: 2026-11-24
+Last Updated: 2026-11-30
 Owner: @t81dev
 Version: 1.10.0
 
@@ -95,9 +95,10 @@ Full register: `ACTIVE_RISKS.md`
 
 | Item | Owner | Target |
 | :--- | :--- | :--- |
-| CI-04 — Windows / ARM64 portability churn closure | @t81dev | 2026-04-15 |
-| DOC-02 — handoff / status control-surface coherence refresh | @t81dev | 2026-04-05 |
-| RFC-00D1-H2 — seed-contract clarification and remaining negative-path review | @t81dev | 2026-04-12 |
+| CI-04 — Windows / ARM64 portability churn closure | @t81dev | 2026-04-15 (past due; not re-verified in the 2026-11-30 refresh) |
+| DOC-02 — handoff / status control-surface coherence refresh | @t81dev | 2026-04-05 (past due; partially addressed by the 2026-11-30 refresh of this page, STATUS, CHANGELOG, and the CLI manual MCP section) |
+| RFC-00D1-H2 — seed-contract clarification and remaining negative-path review | @t81dev | 2026-04-12 (past due; not re-verified in the 2026-11-30 refresh) |
+| MCP airlock hardening + Receipt & Airlock Inspector | @t81dev | PR `#927` open; merge and `v2.3.1` tag await maintainer approval |
 
 Full backlog: `HARDENING_BACKLOG.md`
 
@@ -115,10 +116,11 @@ Full boundary: `EXTENSION_PROFILE.md`
 
 ## Next Decision Points
 
-1. **Now** — Keep `main` boring on the current workflow set, with particular attention to Windows, ARM64, and required-context stability
-2. **2026-04-05** — Finish refreshing `/docs/status` so the control pages match the current CI and RFC posture
-3. **2026-04-12** — Review any remaining RFC-00D1 negative-path or contract ambiguities without widening source kinds, target kinds, or interchange formats
-4. **Next after RFC-00D1 follow-through** — Narrow RFC-00D0 into a resolver/descriptor prototype before any broader TCP/IP implementation work
+1. **Now** — Merge PR `#927` once required checks are green (maintainer action; auto-merge is off)
+2. **After merge** — Maintainer approval to push the annotated `v2.3.1` tag, which triggers `python-wheels.yml` and PyPI publication. PyPI still serves `t81==2.3.0` until then.
+3. **Now** — Keep `main` boring on the current workflow set, with particular attention to Windows, ARM64, and required-context stability
+4. **Next** — Re-verify the past-due April items (CI-04, RFC-00D1-H2) against current CI before reusing their targets
+5. **Next after RFC-00D1 follow-through** — Narrow RFC-00D0 into a resolver/descriptor prototype before any broader TCP/IP implementation work
 
 ---
 

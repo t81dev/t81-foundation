@@ -8,9 +8,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [2.3.1] - 2026-11-29
+## [2.3.1] - 2026-11-30
 
 See full release notes in [`docs/releases/v2.3.1.md`](../releases/v2.3.1.md).
+
+### Added
+
+- **Receipt & Airlock Inspector.** `t81 receipt inspect` verifies CanonFS ledgers and exported bundles offline, and extracts quarantined blobs safely with `--dump-out`. The Python entry point `t81-inspect` (`t81.inspector`) renders the same data as an offline HTML report.
+- **Path-scoped MCP capability rules.** `.apl` policies accept `allow-path:`, `defer-path:`, and `deny-path:` glob rules, with deny taking precedence over defer and allow.
+- **Multi-file atomic transactions.** `t81.tx_begin` accepts `target_paths` for all-or-nothing commit and rollback groups. The single-file `target_path` form still works.
+- **Signed `-1`, `0`, and `+1` receipts.** `t81.tx_commit` seals an Ed25519 RFC-00D4 receipt for every verdict.
+
+### Changed
+
+- **`trit = 0` quarantine.** A deferred commit (`trit = 0`) stores its entries in CanonFS under `quarantine_canonfs_ref` and does not publish them. Previously a deferred advisory collapsed to `-1`.
 
 ### Fixed
 
