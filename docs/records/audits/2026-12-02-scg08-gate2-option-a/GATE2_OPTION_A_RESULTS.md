@@ -1,5 +1,19 @@
 # EXP-SCG08-01 Gate 2 Campaign Option A — Execution Receipt & Scientific Closure (`2026-12-02`)
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [EXP-SCG08-01 Gate 2 Campaign Option A — Execution Receipt & Scientific Closure (`2026-12-02`)](#exp-scg08-01-gate-2-campaign-option-a-—-execution-receipt-&-scientific-closure-`2026-12-02`)
+  - [1. Executive Dispositions](#1-executive-dispositions)
+  - [2. Tier 1 Results — $10^7$ Contiguous Carry-Chain Steps (`c_0 = 0`, `M_eff = 8,000,000`)](#2-tier-1-results-—-$10^7$-contiguous-carry-chain-steps-`c_0-=-0`-`m_eff-=-8000000`)
+  - [3. Tier 2 Results — 5-Band Multi-Precision Work (`257` Pairs/Band = `1,285` Pairs, `5,142 / 6,000` Trials)](#3-tier-2-results-—-5-band-multi-precision-work-`257`-pairsband-=-`1285`-pairs-`5142--6000`-trials)
+    - [Mechanistic Explanation & Boundary Preservation](#mechanistic-explanation-&-boundary-preservation)
+  - [4. Exact Reproduction Commands](#4-exact-reproduction-commands)
+
+<!-- T81-TOC:END -->
+
+
 **Document ID:** `T81-SCG-08-GATE2-OPTION-A-RESULTS-20261202`  
 **Experiment:** `EXP-SCG08-01` (Campaign Option A: $10^7$ Contiguous Carry-Chain Steps + 5-Band Multi-Precision Work)  
 **Authorizing Record:** [`AUTHORIZATION_DECISION.md`](AUTHORIZATION_DECISION.md) (`24c8022a389e1911391fdc5f274f2b8bc5e83ee2`, signed by `@t81dev`)  

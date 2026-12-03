@@ -1,5 +1,14 @@
 # H01 / Investigation 10A reevaluation, 2026-11-29
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [H01 / Investigation 10A reevaluation, 2026-11-29](#h01--investigation-10a-reevaluation-2026-11-29)
+
+<!-- T81-TOC:END -->
+
+
 **Disposition kept: PHYSICAL EVALUATION BLOCKED — MATCHED CHARACTERIZATION DATA UNAVAILABLE.**
 
 Source read: `docs/research/INVESTIGATION_10A_PHYSICAL_STORAGE_EVIDENCE_ASSESSMENT.md`. This packet adds no paper, no device measurement, and no new ratio.

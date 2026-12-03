@@ -1,5 +1,17 @@
 # F01 M1–M6 read, 2026-11-29
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [F01 M1–M6 read, 2026-11-29](#f01-m1–m6-read-2026-11-29)
+  - [Reviewer return](#reviewer-return)
+  - [Answers available from this tree](#answers-available-from-this-tree)
+  - [What was not done](#what-was-not-done)
+
+<!-- T81-TOC:END -->
+
+
 **Label: read of the local review plan only. Not host work. Not adoption.**
 
 Source read: `docs/research/proposals/RFC-00D7-F01-BOLQ-MIGRATION/REVIEW_PLAN.md`. It is the only file under that proposal directory in this tree. The operative protocol bytes are not in the tree, so the cited SHA-256 `d48aeedc924cf505cab8a7fed316fc84d8f2c259dd502fd1d0a7fe8432f05de3` was **not re-hashed** here.

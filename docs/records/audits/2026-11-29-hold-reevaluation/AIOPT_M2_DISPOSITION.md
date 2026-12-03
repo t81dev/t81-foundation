@@ -1,5 +1,14 @@
 # T81-AIOPT-001 M2 disposition, 2026-11-29
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [T81-AIOPT-001 M2 disposition, 2026-11-29](#t81-aiopt-001-m2-disposition-2026-11-29)
+
+<!-- T81-TOC:END -->
+
+
 **Disposition kept: M2 execution remains blocked. Candidate C is not authorized.**
 
 Source read: `docs/research/aiopt/T81-AIOPT-001-M2-ADVERSARIAL-DESIGN-ASSESSMENT.md` (2026-11-01). That assessment already rejected the drafted wildcard-matching premise. On a binary CPU, a wildcard over `{-1, 0, +1, *}` has a bit-sliced binary comparator, and the M1 catalog had already collapsed to an O(1) range check. Running that grid again would repeat a known category error.

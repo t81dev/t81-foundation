@@ -1,5 +1,17 @@
 # SCG-08 Gate 2 authorization criteria
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [SCG-08 Gate 2 authorization criteria](#scg-08-gate-2-authorization-criteria)
+  - [Criteria that are still unmet](#criteria-that-are-still-unmet)
+  - [What a future signature would still have to forbid](#what-a-future-signature-would-still-have-to-forbid)
+  - [Present decision](#present-decision)
+
+<!-- T81-TOC:END -->
+
+
 > **Superseding Maintainer Decision Notice (2026-12-02):** The historical 2026-11-29 unsigned criteria below are preserved intact as audit history. On `2026-12-02T07:08:41-05:00`, maintainer `@t81dev` ratified `RFC-00E1`, formally accepted Gate 1 (reconciling the Phase 0 charter harness path), and signed bounded Gate 2 authorization for **Campaign Option A** ($10^7$ contiguous carry-chain steps + 5-band Tier 2 evaluation under frozen falsifiers) in [`../2026-12-02-scg08-gate2-option-a/AUTHORIZATION_DECISION.md`](../2026-12-02-scg08-gate2-option-a/AUTHORIZATION_DECISION.md).
 
 **Status (at 2026-11-29 snapshot): UNSIGNED PROPOSAL. Gate 2 was STRICT NO-GO at this snapshot. This file itself is not a signature.**

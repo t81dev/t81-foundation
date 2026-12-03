@@ -1,5 +1,18 @@
 # Apple M2 Packed-Ternary Device Probe Receipt Template
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [Apple M2 Packed-Ternary Device Probe Receipt Template](#apple-m2-packed-ternary-device-probe-receipt-template)
+  - [0. Commands the owner runs on the Apple M2 Mac](#0-commands-the-owner-runs-on-the-apple-m2-mac)
+  - [1. CPU oracle comparison (`64×256`, tolerance `<= 2e-2`)](#1-cpu-oracle-comparison-`64×256`-tolerance-`<=-2e-2`)
+  - [2. Core ML planner assignments](#2-core-ml-planner-assignments)
+  - [3. Preserved negative controls](#3-preserved-negative-controls)
+
+<!-- T81-TOC:END -->
+
+
 **Date:** `<YYYY-MM-DD of the M2 run>`  
 **Status:** Non-normative scoped software measurement template for the **Apple M2 device probe** (`examples/research/packed-ternary-devices/`). This is **not** T81-AIOPT-001 M2. T81-AIOPT-001 M2 stays **`EXECUTION_BLOCKED`**. This template does **not** establish universal ternary hardware superiority or production readiness. It preserves the active holds `F01 M1–M6 STOP`, `SCG-08 Gate 2 NO-GO`, `H01`/10A `BLOCKED`, `AXION-AI-001 HD01–HD06`, and `T81-AIOPT-001 M2` `EXECUTION_BLOCKED`.  
 **Host:** `<host.description from the stack JSON. Do not write "on this M2" unless that string is the chip the probe recorded.>`  

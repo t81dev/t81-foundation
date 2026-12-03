@@ -1,5 +1,16 @@
 # SCG-08 Gate 1 Acceptance, RFC-00E1 Ratification & Gate 2 Option A Authorization
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [SCG-08 Gate 1 Acceptance, RFC-00E1 Ratification & Gate 2 Option A Authorization](#scg-08-gate-1-acceptance-rfc-00e1-ratification-&-gate-2-option-a-authorization)
+  - [1. Five Satisfaction Conditions (`SCG08_GATE2_AUTHORIZATION_CRITERIA.md`)](#1-five-satisfaction-conditions-`scg08_gate2_authorization_criteriamd`)
+  - [2. Attributable Authorization Record](#2-attributable-authorization-record)
+
+<!-- T81-TOC:END -->
+
+
 **Document ID:** `T81-SCG-08-GATE2-AUTH-20261202-01`  
 **Status:** SIGNED & ACTIVE (Bounded to `EXP-SCG08-01` Campaign Option A)  
 **Decision Timestamp:** `2026-12-02T07:08:41-05:00`  

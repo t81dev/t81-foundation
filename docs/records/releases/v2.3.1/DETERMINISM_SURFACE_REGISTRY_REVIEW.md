@@ -1,5 +1,22 @@
 # Determinism Surface Registry review for v2.3.1
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [Determinism Surface Registry review for v2.3.1](#determinism-surface-registry-review-for-v231)
+  - [Registry rows as read](#registry-rows-as-read)
+  - [Surfaces touched since `v2.3.0`](#surfaces-touched-since-`v230`)
+    - [DCP-certified (registry Verified, and the diff touches the implementation)](#dcp-certified-registry-verified-and-the-diff-touches-the-implementation)
+    - [Governed non-DCP](#governed-non-dcp)
+    - [Experimental (ambiguity default from `docs/product/RELEASE_DISCIPLINE.md` §3A)](#experimental-ambiguity-default-from-`docsproductrelease_disciplinemd`-§3a)
+  - [Citation gaps found while reading the registry](#citation-gaps-found-while-reading-the-registry)
+  - [Hashes produced on this host](#hashes-produced-on-this-host)
+  - [CI on the evidence SHA (not a local cross-arch run)](#ci-on-the-evidence-sha-not-a-local-cross-arch-run)
+
+<!-- T81-TOC:END -->
+
+
 Status: Review recorded. Registry file not edited.
 Evidence base: `e41e98c0de5bf307e2a64f95d218c1fc847ccd64`
 Reviewed: 2026-11-30T19:26:37Z

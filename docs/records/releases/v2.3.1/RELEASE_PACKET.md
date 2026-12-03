@@ -1,5 +1,24 @@
 # Release packet for v2.3.1
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [Release packet for v2.3.1](#release-packet-for-v231)
+  - [DCP Compliance Summary](#dcp-compliance-summary)
+  - [Determinism Hash Summary](#determinism-hash-summary)
+  - [Structural Integrity Status](#structural-integrity-status)
+  - [Required-Context Verification](#required-context-verification)
+  - [Release Decision Gate](#release-decision-gate)
+  - [Experimental Changes Summary](#experimental-changes-summary)
+  - [Surface Boundary Classification](#surface-boundary-classification)
+  - [Governance scripts (all exit 0 on the evidence SHA)](#governance-scripts-all-exit-0-on-the-evidence-sha)
+  - [Tag](#tag)
+  - [Cross-References](#cross-references)
+
+<!-- T81-TOC:END -->
+
+
 > **Release-Train Addendum (2026-12-02, `@t81dev`):** Subsequent to the initial `e41e98c0` evidence read below, `main` integrated `#921`, `#925` (`fc1c8800b`), `#931` (`c08b321f8`), `#935` (`f6a90d760`), `#934` (`b6994753a`), `#933` (`57fbb04c5`), and the `v2.3.1` release train (`#927`, `#937`, `#926`, `#936`, `#923`, `#915`, `#938`, `#922`) with `git diff v2.3.0..HEAD -- include/` restricted strictly to the `2.3.1` version macro (`PUBLIC_API_LOCK.json` digest `3258c72a23445b7d80729d8e2e3cf9b50e3ab6812fb050a12f936284fd9aa888`). Maintainer `@t81dev` authorized tagging `v2.3.1` once post-merge `main` CI completes green. Historical `e41e98c0` observations below are preserved unaltered.
 
 Status: Evidence packet. Decision not stamped in original `e41e98c0` read (see 2026-12-02 addendum above).

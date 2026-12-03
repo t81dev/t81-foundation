@@ -1,5 +1,20 @@
 # Implementation Matrix
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [Implementation Matrix](#implementation-matrix)
+  - [Matrix](#matrix)
+  - [Subsystem Gap Review (2026-11-30)](#subsystem-gap-review-2026-11-30)
+  - [Governed AGI Surface Taxonomy](#governed-agi-surface-taxonomy)
+  - [Update Rules](#update-rules)
+  - [Cross-References](#cross-references)
+  - [Versioning Statement](#versioning-statement)
+
+<!-- T81-TOC:END -->
+
+
 Status: Active
 Last Updated: 2026-11-30
 Owner: @t81dev

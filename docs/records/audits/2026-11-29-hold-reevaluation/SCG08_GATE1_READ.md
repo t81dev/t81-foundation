@@ -1,5 +1,17 @@
 # SCG-08 Gate 1 read, 2026-11-29
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [SCG-08 Gate 1 read, 2026-11-29](#scg-08-gate-1-read-2026-11-29)
+  - [What ran](#what-ran)
+  - [Source boundaries that this read confirms](#source-boundaries-that-this-read-confirms)
+  - [What this does not do](#what-this-does-not-do)
+
+<!-- T81-TOC:END -->
+
+
 **Label: AI-assisted local read. Not an independent review. Not formal Gate 1 acceptance.**
 
 Checked against `experiments/scg08_arithmetic_work/` at `8c49c6b867db74aaec6d438cf8817b3070c6a8e0`. The earlier packet `docs/records/audits/2026-11-23-scg08-gate1-reproduction/` remains the Linux GCC reproduction. This read does not replace it and does not authorize Gate 2.

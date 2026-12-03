@@ -1,5 +1,14 @@
 # AXION-AI-001 HD01–HD06 reevaluation, 2026-11-29
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [AXION-AI-001 HD01–HD06 reevaluation, 2026-11-29](#axion-ai-001-hd01–hd06-reevaluation-2026-11-29)
+
+<!-- T81-TOC:END -->
+
+
 **Disposition kept: no authority model selected or adopted. HD01–HD06 stay open.**
 
 Sources read: `docs/research/proposals/AXION-AI-001-HD01/MEMORANDUM.md` and `PREPARATION.md`. This packet does not merge a draft, populate a trust root, or change ADR-0007.

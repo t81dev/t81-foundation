@@ -1,5 +1,18 @@
 # Severity 2/3 incident and freeze-exception check for v2.3.1
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [Severity 2/3 incident and freeze-exception check for v2.3.1](#severity-23-incident-and-freeze-exception-check-for-v231)
+  - [Repository search](#repository-search)
+  - [GitHub search (read-only)](#github-search-read-only)
+  - [Scheduled ledger failure (not classified as Severity 2 here)](#scheduled-ledger-failure-not-classified-as-severity-2-here)
+  - [Other non-success check runs on the same SHA](#other-non-success-check-runs-on-the-same-sha)
+
+<!-- T81-TOC:END -->
+
+
 Status: Search recorded. Not a closure of an incident.
 Evidence base: `e41e98c0de5bf307e2a64f95d218c1fc847ccd64`
 Searched: 2026-11-30

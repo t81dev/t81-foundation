@@ -1,5 +1,20 @@
 # Structural integrity and verified-surface rerun for v2.3.1
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [Structural integrity and verified-surface rerun for v2.3.1](#structural-integrity-and-verified-surface-rerun-for-v231)
+  - [Checklist paths that are not in the tree](#checklist-paths-that-are-not-in-the-tree)
+  - [Dependency firewall (re-run)](#dependency-firewall-re-run)
+  - [Legacy path script (re-run, not a clean confirmation)](#legacy-path-script-re-run-not-a-clean-confirmation)
+  - [Configure and targeted build (re-run)](#configure-and-targeted-build-re-run)
+  - [Verified-surface tests that were executed](#verified-surface-tests-that-were-executed)
+  - [What this rerun does not do](#what-this-rerun-does-not-do)
+
+<!-- T81-TOC:END -->
+
+
 Status: Partial rerun. The 2026-02-25 audits were not redated.
 Evidence base: `e41e98c0de5bf307e2a64f95d218c1fc847ccd64`
 Run: 2026-11-30T19:26:37Z

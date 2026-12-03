@@ -1,5 +1,21 @@
 # T81 Engineering & Research Status Overlay — `origin/main` `#921` & `cursor/self-hosting-ternary-ai` Sprints 1–3 (`2026-11-30`)
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [T81 Engineering & Research Status Overlay — `origin/main` `#921` & `cursor/self-hosting-ternary-ai` Sprints 1–3 (`2026-11-30`)](#t81-engineering-&-research-status-overlay-—-`originmain`-`#921`-&-`cursorself-hosting-ternary-ai`-sprints-1–3-`2026-11-30`)
+  - [1. Advances Merged on `origin/main` Since `8c49c6b8`](#1-advances-merged-on-`originmain`-since-`8c49c6b8`)
+  - [2. `cursor/self-hosting-ternary-ai` Branch Summary (Pre-#925; Now Merged to `main`)](#2-`cursorself-hosting-ternary-ai`-branch-summary-pre-#925-now-merged-to-`main`)
+    - [2.1 P1–P3 `tx_commit` Hardening & Packaging (`3d4d095b8`)](#21-p1–p3-`tx_commit`-hardening-&-packaging-`3d4d095b8`)
+    - [2.2 Sprint 1 — End-to-End Native Ternary Inference (`Tier6` + `SBDR1T2D`)](#22-sprint-1-—-end-to-end-native-ternary-inference-`tier6`-+-`sbdr1t2d`)
+    - [2.3 Sprint 2 — AI TISC Codegen, Quality Gate & Governed `tx_commit`](#23-sprint-2-—-ai-tisc-codegen-quality-gate-&-governed-`tx_commit`)
+    - [2.4 Sprint 3 — Bounded Self-Hosting Compiler Loop & Offline Ed25519 Verification](#24-sprint-3-—-bounded-self-hosting-compiler-loop-&-offline-ed25519-verification)
+  - [3. Preserved Scientific Boundaries, Freeze Rules & Research Holds](#3-preserved-scientific-boundaries-freeze-rules-&-research-holds)
+
+<!-- T81-TOC:END -->
+
+
 > **Correction (post-`#925`):** `cursor/self-hosting-ternary-ai` was merged to `main` via [#925](https://github.com/t81dev/t81-foundation/pull/925) as merge commit `fc1c8800b`, and the branch has been deleted locally and on `origin`. Every "unmerged" statement below describes the pre-merge pin `4aa043730` and is preserved as historical record. Current `main` is `fc1c8800b`; this snapshot's observations were not re-run against it.
 
 **Status:** Non-normative dated operational snapshot (supersedes the `a4df968a` overlay for `origin/main` status and adds branch-scoped documentation for `cursor/self-hosting-ternary-ai`; preserves all historical overlays, frozen contracts, negative results, and active research holds).  

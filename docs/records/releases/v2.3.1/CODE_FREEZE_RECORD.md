@@ -1,5 +1,17 @@
 # Code-freeze record for v2.3.1
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [Code-freeze record for v2.3.1](#code-freeze-record-for-v231)
+  - [What was on main](#what-was-on-main)
+  - [Scope that would be frozen](#scope-that-would-be-frozen)
+  - [Declaration](#declaration)
+
+<!-- T81-TOC:END -->
+
+
 Status: Record prepared. Freeze is not declared.
 Evidence base: `e41e98c0de5bf307e2a64f95d218c1fc847ccd64`
 Observed: 2026-11-30T19:26:37Z
