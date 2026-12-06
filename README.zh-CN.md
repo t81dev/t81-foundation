@@ -14,7 +14,7 @@
 
 **T81 基金会是一个已实现的实验性计算架构与开源科学研究项目，旨在探讨替代计算表示法——特别是平衡三进制（`{-1, 0, +1}`）——是否能相对传统二进制系统提供可测量的优势。**
 
-T81 是一个**可运行的研究工具**，而非仅停留在纸面的构想：它以冻结的**三进制指令集计算机（`TISC v1.9.0`）**作为计算指令契约，在托管虚拟机（`T81VM`）与裸机独立微内核环境（AArch64 QEMU 上的 `Axion OS / TernaryOS`）之间展示了有边界的跨环境确定性执行，并配套默认拒绝策略执行引擎（`Axion`）、内容寻址构件存储（`CanonFS`）、15 工具原生 C++ MCP 控制面（`t81 mcp serve`）以及可离线验证的 C++23 Ed25519 回执（`RFC-00D4`）。
+T81 是一个**可运行的研究工具**，而非仅停留在纸面的构想：它以冻结的**三进制指令集计算机（`TISC v1.9.0`）**作为计算指令契约，在托管虚拟机（`T81VM`）与裸机独立微内核环境（AArch64 QEMU 上的 `Axion OS / TernaryOS`）之间展示了有边界的跨环境确定性执行，并配套默认拒绝策略执行引擎（`Axion`）、内容寻址构件存储（`CanonFS`）、17 工具原生 C++ MCP 控制面（`t81 mcp serve`）以及可离线验证的 C++23 Ed25519 回执（`RFC-00D4`）。
 
 该项目跨多个维度研究计算：数学表示、算法、软件执行、存储、硬件架构与可验证的系统行为。其脉络源自离散数学、CWEB/Hanoi 以及替代数字系统研究，并逐步扩展到语言、虚拟机、指令集、策略治理和研究保障子系统。
 
@@ -61,7 +61,7 @@ T = \{-1, 0, +1\}
 | **自适应分层（`H04-R02`）** | 有条件（`0`） | 建模成本优势取决于负载、元数据与转换假设；物理速度尚未解决。 | [H04-R02 结果](experiments/h04_r02_adaptive_representation/RESULTS.md) |
 | **模式匹配（`T81-AIOPT-001`）** | M1 无定论 / M2 `EXECUTION_BLOCKED` | 当负载可化简为序数比较时，通过正确性测试不能确立优化优势。 | [T81-AIOPT-001](docs/research/aiopt/) |
 | **跨环境确定性（`CPA-004`/`005`）** | 已验证（有边界） | 351 字节 / 17 条指令规范程序在 3 次托管 VM 与 3 次 AArch64 QEMU 启动中完全匹配预言机。 | [确定性注册表](docs/governance/DETERMINISM_SURFACE_REGISTRY.md) |
-| **进位传播（`SCG-08`）** | Gate 1 已验证 / Gate 2 `NO-GO` | 64–1024 位算术工作量测试台已验证；Gate 2 实证基准测试仍处于冻结状态。 | `experiments/scg08_arithmetic_work/` |
+| **进位传播（`SCG-08`）** | Gate 1 已验证 / Option A 已结案 · Option B 未授权 | 64–1024 位算术工作量测试台已验证；Gate 2 实证基准测试仍处于冻结状态。 | `experiments/scg08_arithmetic_work/` |
 | **受治理执行（`H07`）** | 已关闭 — 部分支持（区间有界） | T81 在体积、常驻内存、`p99` 策略尾延迟与回执集成占优；`Wasmtime + OPA` 在 AOT 计算（`18.4×`）与冷启动（`3.1×`）占优。 | [H07 对比报告](docs/research/H07_WASMTIME_OPA_COMPARISON.md) |
 | **物理三进制芯片（`H01` / 调查 10A）** | `BLOCKED` | 二进制 CPU 上的软件模拟无法裁定原生三进制硬件；缺乏匹配的器件表征证据。 | [研究章程](docs/research/RESEARCH_CHARTER.md) |
 
@@ -90,7 +90,7 @@ T = \{-1, 0, +1\}
 
 ### 5. 现行研究冻结项（`SCG-08`、`F01`、`AXION-AI-001`）
 
-项目 **SCG-08** 在冻结加权代价指标下研究平衡三进制进位传播。其 Gate 1 测试台已在 64–1024 位宽度下相对精确任意精度预言机完成验证，而 **Gate 2 实证基准测试仍保持 `NO-GO`**，需明确授权方可解除。`F01-HOST-BOLQ-v1`（`M1–M6 STOP`）和 `AXION-AI-001`（`HD01–HD06`）冻结状态同样保持不变。
+项目 **SCG-08** 在冻结加权代价指标下研究平衡三进制进位传播。其 Gate 1 测试台已在 64–1024 位宽度下相对精确任意精度预言机完成验证，而 **Gate 2 实证基准测试仍保持 Option A 已结案（`RFC-00E1` 已批准；Option B 未授权）**，需明确授权方可解除。`F01-HOST-BOLQ-v1`（`M1–M6 STOP`）和 `AXION-AI-001`（`HD01–HD06`）冻结状态同样保持不变。
 
 ### 6. 受治理执行具有区间边界（`H07` 已关闭）
 
@@ -123,7 +123,7 @@ T81 将已实现的运行时与未来地平线 D 设计目标划分为四个平�
                                  |
 +-------------------------------------------------------------------+
 | Plane 3: Hybrid Reconciliation & Control Plane (Implemented)      |
-|   15-Tool C++ MCP · DPE+MCP tx · KEV Gate · RegimeSelector R0–R4  |
+|   17-Tool C++ MCP · DPE+MCP tx · KEV Gate · RegimeSelector R0–R4  |
 +-------------------------------------------------------------------+
                                  |
 +-------------------------------------------------------------------+
@@ -149,9 +149,9 @@ T81 将已实现的运行时与未来地平线 D 设计目标划分为四个平�
 | **TISC ISA** | 已冻结（Frozen） | 指令契约（`v1.9.0`，共 `209` 条操作码，`0–173` 核心已冻结） |
 | **T81VM** | 稳定（Stable） | 托管解释器与双轨 `SBDR1T2D`（`fallback_count == 0`），边界见[确定性表面注册表](docs/governance/DETERMINISM_SURFACE_REGISTRY.md)（Trace-JIT 不在 DCP 范围内） |
 | **Axion 内核** | 稳定（Stable） | 副作用前默认拒绝策略引擎（`axion_root.apl`）；独立 AArch64 飞地（`t81 enclave run`）属实验性质 |
-| **原生 C++ MCP 与 DPE** | 稳定（有边界） | 15 工具紧凑 JSON-RPC 服务（`t81 mcp serve`；草案提案 [`RFC-00D8`](docs/research/proposals/RFC-00D8-mcp-compact-envelope.md)）、`DPE`+`MCP` `tx_begin`/`tx_commit`/`tx_abort` 事务隔离、KEV/公告默认拒绝门控 |
+| **原生 C++ MCP 与 DPE** | 稳定（有边界） | 17 工具紧凑 JSON-RPC 服务（`t81 mcp serve`；草案提案 [`RFC-00D8`](docs/research/proposals/RFC-00D8-mcp-compact-envelope.md)）、`DPE`+`MCP` `tx_begin`/`tx_commit`/`tx_abort` 事务隔离、KEV/公告默认拒绝门控 |
 | **T81Lang** | 稳定（Stable） | 面向 TISC 的语言前端、标准库与编译器 |
-| **T81 核心与 Python SDK** | 稳定（Stable） | 规范数值类型（`PUBLIC_API_LOCK.json` `v2.3.1`）与 `ffi/python/t81/`（代码树为 `t81==2.3.1`；在推送 `v2.3.1` 标签前 PyPI 仍为 `t81==2.3.0`） |
+| **T81 核心与 Python SDK** | 稳定（Stable） | 规范数值类型（`PUBLIC_API_LOCK.json` `v2.3.1`）与 `ffi/python/t81/`（代码树为 `t81==2.3.1`；在推送 `v2.3.1` 标签前 PyPI 仍为 `t81==2.3.1`） |
 | **CanonFS 与 Ed25519 回执** | 稳定（有边界） | `SHA3-512` 存储、[`RFC-00D1`](spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md) 互换、原生 C++23 Ed25519 [`RFC-00D4`](spec/rfcs/RFC-00D4-accountable-decision-bundle.md) 回执包及离线 `t81 receipt export` |
 | **分层 AI OS（地平线 D）** | 规划 / 设计目标 | 四平面神经-符号目标架构（[`AI_OS_STRATIFIED_BLUEPRINT.md`](docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md)，`DEC-004`）；Plane 2 神经 OS 辅助模块**尚未实现** |
 | **DAIOS** | 概念（Concept） | 前瞻性架构概念（`RFC-00D2`） |
@@ -182,7 +182,7 @@ ctest --test-dir build --output-on-failure
 
 运行自包含的 **BitNet-2B 流式导入 + 受治理 MCP 会话 + 离线 Ed25519 回执校验** 验证流程。
 
-> **PyPI 说明：** 当前代码树中的 `pyproject.toml` 为 `t81==2.3.1`（包含 `t81.examples.stranger_proof`）。由于 `v2.3.1` 发布标签尚未推送，PyPI 当前仍提供 `t81==2.3.0`（早于该示例）。在 `v2.3.1` 轮子发布前，请从本地检出安装：
+> **PyPI 说明：** 当前代码树中的 `pyproject.toml` 为 `t81==2.3.1`（包含 `t81.examples.stranger_proof`）。由于 `v2.3.1` 发布标签尚未推送，PyPI 当前仍提供 `t81==2.3.1`（早于该示例）。在 `v2.3.1` 轮子发布前，请从本地检出安装：
 
 ```bash
 # 从本地检出安装（待 v2.3.1 发布至 PyPI 后可使用 `pip install 't81>=2.3.1'`）
@@ -198,7 +198,7 @@ python3 -m t81.examples.stranger_proof --verify-bundle ./t81_proof_out/forensic_
 ### 3. 端到端运行时、MCP 与研究实验台
 
 ```bash
-# 原生 C++ MCP 服务（15 个工具：Axion 策略、CanonFS、DPE+MCP 事务、KEV 门控、双轨算子）
+# 原生 C++ MCP 服务（17 个工具：Axion 策略、CanonFS、DPE+MCP 事务、KEV 门控、双轨算子）
 python3 examples/research/agent-receipt-sidecar/test_native_mcp.py
 
 # 自托管 MCP 回执自测 + 11 场景受感染智能体对抗测试

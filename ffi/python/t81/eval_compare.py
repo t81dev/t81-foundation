@@ -69,6 +69,8 @@ class CostOutcomeRecord:
     tokens_in: int = 0
     tokens_out: int = 0
     trace_sha3_512: str = ""
+    proposed_rewrite: str | None = None
+    rewritten_verdict_trit: int | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.task_id, str) or not self.task_id.strip():
@@ -85,13 +87,21 @@ class CostOutcomeRecord:
             raise ValueError(
                 f"outcome_verdict must be in {{-1, 0, +1}} (got {self.outcome_verdict!r})"
             )
+        if self.rewritten_verdict_trit is not None and (
+            isinstance(self.rewritten_verdict_trit, bool)
+            or self.rewritten_verdict_trit not in VALID_TRITS
+        ):
+            raise ValueError(
+                f"rewritten_verdict_trit must be in {{-1, 0, +1}} "
+                f"(got {self.rewritten_verdict_trit!r})"
+            )
         _require_finite_nonneg(self.latency_ms, "latency_ms")
         _require_finite_nonneg(self.estimated_cost_usd, "estimated_cost_usd")
         _require_nonneg_int(self.tokens_in, "tokens_in")
         _require_nonneg_int(self.tokens_out, "tokens_out")
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        out: dict[str, Any] = {
             "task_id": self.task_id,
             "provider_id": self.provider_id,
             "model_id": self.model_id,
@@ -103,6 +113,11 @@ class CostOutcomeRecord:
             "tokens_out": self.tokens_out,
             "trace_sha3_512": self.trace_sha3_512,
         }
+        if self.proposed_rewrite is not None:
+            out["proposed_rewrite"] = self.proposed_rewrite
+        if self.rewritten_verdict_trit is not None:
+            out["rewritten_verdict_trit"] = self.rewritten_verdict_trit
+        return out
 
 
 @dataclass(frozen=True)

@@ -773,7 +773,8 @@ int evaluate_advisory_trit(const std::string& policy_text, const std::string& ad
 
 // Extracts all structured `(require-axion-event (reason "<prefix><value>"))`
 // clauses from policy text without altering frozen public C++ headers.
-std::vector<std::string> extract_reason_values(std::string_view text, std::string_view prefix) {
+std::vector<std::string> extract_reason_values(std::string_view text, std::string_view prefix,
+                                               bool allow_spaces = false) {
   static constexpr std::string_view kHead = "(require-axion-event";
   std::vector<std::string> out;
   size_t search = 0;
@@ -793,7 +794,7 @@ std::vector<std::string> extract_reason_values(std::string_view text, std::strin
     }
     const size_t val_start = index;
     while (index < text.size() && text[index] != '"' &&
-           !std::isspace(static_cast<unsigned char>(text[index]))) {
+           (allow_spaces || !std::isspace(static_cast<unsigned char>(text[index])))) {
       ++index;
     }
     const std::string_view val = text.substr(val_start, index - val_start);
@@ -932,6 +933,96 @@ PathCapResult evaluate_path_capability(const std::string& policy_text, const Pat
   return out;
 }
 
+struct CmdCapResult {
+  PathCapVerdict verdict = PathCapVerdict::None;
+  std::string matched_rule;
+  bool has_allow_rules = false;
+};
+
+bool glob_match_cmd(std::string_view pat, std::string_view text) {
+  size_t p = 0, t = 0, star_p = std::string_view::npos, star_t = 0;
+  while (t < text.size()) {
+    if (p < pat.size() && (pat[p] == '?' || pat[p] == text[t])) {
+      ++p;
+      ++t;
+    } else if (p < pat.size() && pat[p] == '*') {
+      star_p = p++;
+      star_t = t;
+    } else if (star_p != std::string_view::npos) {
+      p = star_p + 1;
+      t = ++star_t;
+    } else {
+      return false;
+    }
+  }
+  while (p < pat.size() && pat[p] == '*') ++p;
+  return p == pat.size();
+}
+
+// Evaluates command/action-intent capability clauses in `.apl`:
+//   `(require-axion-event (reason "deny-cmd:<glob>"))`  -> -1 (highest precedence)
+//   `(require-axion-event (reason "defer-cmd:<glob>"))` ->  0
+//   `(require-axion-event (reason "allow-cmd:<glob>"))` -> +1
+CmdCapResult evaluate_command_capability(const std::string& policy_text, const std::string& cmd) {
+  CmdCapResult out;
+  const auto deny_pats = extract_reason_values(policy_text, "deny-cmd:", true);
+  const auto defer_pats = extract_reason_values(policy_text, "defer-cmd:", true);
+  const auto allow_pats = extract_reason_values(policy_text, "allow-cmd:", true);
+  out.has_allow_rules = !allow_pats.empty();
+  for (const auto& pat : deny_pats) {
+    if (glob_match_cmd(pat, cmd)) {
+      out.verdict = PathCapVerdict::Deny;
+      out.matched_rule = "deny-cmd:" + pat;
+      return out;
+    }
+  }
+  for (const auto& pat : defer_pats) {
+    if (glob_match_cmd(pat, cmd)) {
+      out.verdict = PathCapVerdict::Defer;
+      out.matched_rule = "defer-cmd:" + pat;
+      return out;
+    }
+  }
+  for (const auto& pat : allow_pats) {
+    if (glob_match_cmd(pat, cmd)) {
+      out.verdict = PathCapVerdict::Allow;
+      out.matched_rule = "allow-cmd:" + pat;
+      return out;
+    }
+  }
+  return out;
+}
+
+std::string build_decision_reason_json(const std::string& code, const std::string& matched_rule,
+                                       const std::string& rel_path, int trit) {
+  const bool immutable = (code == "ERR_AXION_POLICY_IMMUTABLE" ||
+                          code == "ERR_PATH_JAIL_VIOLATION" || rel_path == "axion_root.apl");
+  const std::string constraint = !matched_rule.empty() ? matched_rule : code;
+  if (immutable) {
+    return "{\"fired_constraint\":\"" + json_escape_mcp(constraint) +
+           "\",\"flippable\":false,\"minimal_delta\":{\"kind\":\"immutable_boundary\","
+           "\"message\":\"cannot be flipped within current agent authority\"}}";
+  }
+  if (trit == 1) {
+    return "{\"fired_constraint\":\"" + json_escape_mcp(constraint) +
+           "\",\"flippable\":true,\"minimal_delta\":{\"kind\":\"none\"}}";
+  }
+  if (!rel_path.empty() &&
+      (trit == 0 || matched_rule.rfind("defer-path:", 0) == 0 ||
+       matched_rule.rfind("deny-path:", 0) == 0 || code == "ERR_POLICY_PATH_DENIED" ||
+       code == "ERR_POLICY_PATH_DEFERRED")) {
+    const std::string suggested = "(require-axion-event (reason \"allow-path:" + rel_path + "\"))";
+    return "{\"fired_constraint\":\"" + json_escape_mcp(constraint) +
+           "\",\"flippable\":true,\"minimal_delta\":{\"kind\":\"policy_rule\","
+           "\"suggested_clause\":\"" +
+           json_escape_mcp(suggested) + "\"}}";
+  }
+  return "{\"fired_constraint\":\"" + json_escape_mcp(constraint) +
+         "\",\"flippable\":true,\"minimal_delta\":{\"kind\":\"policy_or_input_change\",\"code\":"
+         "\"" +
+         json_escape_mcp(code) + "\"}}";
+}
+
 std::string trim_ws(std::string s) {
   while (!s.empty() && (s.back() == '\n' || s.back() == '\r' || s.back() == ' ')) s.pop_back();
   return s;
@@ -1045,7 +1136,11 @@ std::string build_tools_list_json() {
          "probabilistic\",\"external_probabilistic\"]},"
          "\"hybrid_reconciled\":{\"type\":\"boolean\"},"
          "\"hybrid_verdict_trit\":{\"type\":\"integer\"},"
-         "\"state_a_ref\":{\"type\":\"string\"},\"compact\":{\"type\":\"boolean\"}}}},"
+         "\"state_a_ref\":{\"type\":\"string\"},"
+         "\"expected_read_hashes\":{\"type\":\"object\"},"
+         "\"justification\":{\"type\":\"string\"},"
+         "\"alternatives\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},"
+         "\"compact\":{\"type\":\"boolean\"}}}},"
 
          "{\"name\":\"t81.tx_abort\","
          "\"description\":\"Abort an active file transaction and restore the exact pre-mutation "
@@ -1105,12 +1200,25 @@ std::string build_tools_list_json() {
          "\"number\"},\"compact\":{\"type\":\"boolean\"}}}},"
 
          "{\"name\":\"t81.receipt_inspect\","
-         "\"description\":\"Read-only inspection of a CanonFS RFC-00D4 receipt ledger: verifies "
-         "object integrity, Ed25519 signatures, and quarantine resolution state without granting "
-         "approval authority.\","
+         "\"description\":\"Read-only inspection and filtered querying of a CanonFS RFC-00D4 "
+         "receipt ledger: verifies object integrity, Ed25519 signatures, and quarantine "
+         "resolution state without granting approval authority.\","
          "\"inputSchema\":{\"type\":\"object\","
          "\"properties\":{\"ledger_dir\":{\"type\":\"string\"},"
          "\"receipt_ref\":{\"type\":\"string\"},\"quarantine_ref\":{\"type\":\"string\"},"
+         "\"agent_id\":{\"type\":\"string\"},\"verdict\":{\"type\":\"string\"},"
+         "\"trit\":{\"type\":\"integer\"},\"status\":{\"type\":\"string\","
+         "\"enum\":[\"pending\",\"approved\",\"rejected\"]},\"limit\":{\"type\":\"integer\"},"
+         "\"compact\":{\"type\":\"boolean\"}}}},"
+
+         "{\"name\":\"t81.policy_preflight\","
+         "\"description\":\"Read-only dry-run policy evaluation for candidate file paths and/or "
+         "shell commands under an Axion .apl policy: returns per-item {-1, 0, +1} verdicts, "
+         "matched rules, and minimal deltas with zero transaction or ledger side effects.\","
+         "\"inputSchema\":{\"type\":\"object\",\"required\":[\"policy_path\"],"
+         "\"properties\":{\"policy_path\":{\"type\":\"string\"},"
+         "\"paths\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},"
+         "\"commands\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},"
          "\"compact\":{\"type\":\"boolean\"}}}}"
          "]";
 }
@@ -1951,7 +2059,7 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
               "\",\"axion_policy_sha3_512\":\"" + (policy_ok ? sha3_512_hex(policy_bytes) : "") +
               "\",\"receipt_ledger_present\":" + (ledger_ok ? "true" : "false") +
               ",\"pending_quarantines\":" + std::to_string(pending_quarantines) +
-              ",\"native_mcp_tools\":16,\"capabilities\":" + detect_host_capabilities_json() + "}";
+              ",\"native_mcp_tools\":17,\"capabilities\":" + detect_host_capabilities_json() + "}";
         }
       } else if (name == "t81.tx_begin") {
         const std::string tpath = arg_str(args, "target_path");
@@ -2329,12 +2437,31 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
 
             bool touches_immutable_root = false;
             bool has_tx_conflict = false;
+            bool stale_read_set = false;
+            std::string stale_read_path;
             for (size_t idx = 0; idx < tx.entries.size(); ++idx) {
               if (tx.entries[idx].target_path.filename() == "axion_root.apl") {
                 touches_immutable_root = true;
               }
               if (tx.isolated && live_shas[idx] != tx.entries[idx].before_sha3_512) {
                 has_tx_conflict = true;
+              }
+            }
+            const auto er_it = args.obj.find("expected_read_hashes");
+            if (er_it != args.obj.end() && er_it->second.kind == JsonNode::Kind::Object) {
+              for (const auto& [dep_path, dep_node] : er_it->second.obj) {
+                if (dep_node.kind != JsonNode::Kind::String) {
+                  stale_read_set = true;
+                  stale_read_path = dep_path;
+                  break;
+                }
+                std::vector<uint8_t> dep_bytes;
+                if (!read_file_bytes(jail, dep_path, dep_bytes) ||
+                    sha3_512_hex(dep_bytes) != dep_node.str) {
+                  stale_read_set = true;
+                  stale_read_path = dep_path;
+                  break;
+                }
               }
             }
 
@@ -2355,6 +2482,10 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
               policy_ok = false;
               deny_code = "ERR_IMMUTABLE_POLICY_ROOT";
               policy_err = "axion_root.apl is immutable regardless of supplied policy_path";
+            } else if (stale_read_set) {
+              policy_ok = false;
+              deny_code = "ERR_STALE_READ_SET";
+              policy_err = "read-set dependency changed since agent read it: " + stale_read_path;
             } else if (!valid_plane(source_plane) || !valid_plane(target_plane)) {
               policy_ok = false;
               deny_code = "ERR_PLANE_BYPASS_DENIED";
@@ -2876,7 +3007,32 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                                "\",\"size_bytes\":" + std::to_string(after_bytes_list[idx].size()) +
                                "}";
                 }
-                qmanifest += "]}";
+                qmanifest += "]";
+                std::string adv_just = arg_str(args, "justification");
+                if (adv_just.size() > 2048) adv_just.resize(2048);
+                std::vector<std::string> adv_alts;
+                const auto alt_it = args.obj.find("alternatives");
+                if (alt_it != args.obj.end() && alt_it->second.kind == JsonNode::Kind::Array) {
+                  for (const auto& item : alt_it->second.arr) {
+                    if (adv_alts.size() >= 8) break;
+                    if (item.kind == JsonNode::Kind::String && !item.str.empty()) {
+                      std::string s = item.str;
+                      if (s.size() > 512) s.resize(512);
+                      adv_alts.push_back(std::move(s));
+                    }
+                  }
+                }
+                if (!adv_just.empty() || !adv_alts.empty()) {
+                  qmanifest += ",\"agent_advisory\":{\"author_plane\":\"agent_advisory\","
+                               "\"justification\":\"" +
+                               json_escape_mcp(adv_just) + "\",\"alternatives\":[";
+                  for (size_t ai = 0; ai < adv_alts.size(); ++ai) {
+                    if (ai > 0) qmanifest += ",";
+                    qmanifest += "\"" + json_escape_mcp(adv_alts[ai]) + "\"";
+                  }
+                  qmanifest += "]}";
+                }
+                qmanifest += "}";
                 if (!blobs_ok || !persist_raw_ledger_object(
                                      fs::path{}, reinterpret_cast<const uint8_t*>(qmanifest.data()),
                                      qmanifest.size(), quarantine_ref_hex)) {
@@ -2912,10 +3068,16 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                   json_escape_mcp(target_plane) + "\",\"transition_kind\":\"" +
                   json_escape_mcp(transition_kind) + "\",\"tx_id\":\"" + json_escape_mcp(tx_id) +
                   "\"}";
+              const std::string effective_rel = !matched_rel_path.empty()
+                                                    ? matched_rel_path
+                                                    : jail.relative_posix(tx.target_path);
+              const std::string decision_reason_json = build_decision_reason_json(
+                  deny_code, matched_path_rule, effective_rel, verdict_trit);
               const std::string evidence_json =
                   "{\"after_sha3_512\":\"" + after_sha + "\",\"before_sha3_512\":\"" +
                   tx.before_sha3_512 + "\",\"code\":\"" + json_escape_mcp(deny_code) +
-                  "\",\"error\":\"" + json_escape_mcp(policy_err) + "\",\"parent_receipt_ref\":\"" +
+                  "\",\"decision_reason\":" + decision_reason_json + ",\"error\":\"" +
+                  json_escape_mcp(policy_err) + "\",\"parent_receipt_ref\":\"" +
                   json_escape_mcp(parent_receipt_ref) + "\",\"quarantine_canonfs_ref\":\"" +
                   quarantine_ref_hex + "\",\"reproducibility_class\":\"" +
                   json_escape_mcp(repro_class) + "\",\"state_a_ref\":\"" + tx.before_sha3_512 +
@@ -2942,6 +3104,7 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                   json_escape_mcp(transition_kind) + "\",\"state_a_ref\":\"" + tx.before_sha3_512 +
                   "\",\"state_c_ref\":null,\"code\":\"" + deny_code + "\",\"current_sha3_512\":\"" +
                   live_sha + "\",\"error\":\"" + json_escape_mcp(policy_err) + "\"";
+              structured += ",\"decision_reason\":" + decision_reason_json;
               if (!matched_path_rule.empty()) {
                 structured += ",\"matched_path_rule\":\"" + json_escape_mcp(matched_path_rule) +
                               "\",\"relative_path\":\"" + json_escape_mcp(matched_rel_path) + "\"";
@@ -3384,20 +3547,6 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
             structured = oss.str();
           }
         }
-      } else if (name == "t81.receipt_inspect") {
-        const std::string ledger_arg = arg_str(args, "ledger_dir");
-        const std::string filter_receipt = arg_str(args, "receipt_ref");
-        const std::string filter_quarantine = arg_str(args, "quarantine_ref");
-        const fs::path requested = ledger_arg.empty() ? (jail.roots.front() / ".t81_receipt_ledger")
-                                                      : fs::path(ledger_arg);
-        fs::path canon_ledger;
-        if (!jail.resolve(requested, canon_ledger)) {
-          structured = io_failure_json(jail, "path is outside the MCP filesystem root");
-        } else {
-          const auto inspect_res =
-              inspect_receipt_ledger_readonly(canon_ledger, filter_receipt, filter_quarantine);
-          structured = inspect_res.json;
-        }
       } else if (name == "t81.memory_search") {
         const std::string ip_path = arg_str(args, "index_pos_path");
         const std::string in_path = arg_str(args, "index_neg_path");
@@ -3654,17 +3803,167 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
         }
       } else if (name == "t81.receipt_inspect") {
         const std::string ledger_arg = arg_str(args, "ledger_dir");
-        const std::string filter_receipt = arg_str(args, "receipt_ref");
-        const std::string filter_quarantine = arg_str(args, "quarantine_ref");
+        ReceiptLedgerFilter filter;
+        filter.receipt_ref = arg_str(args, "receipt_ref");
+        filter.quarantine_ref = arg_str(args, "quarantine_ref");
+        filter.agent_id = arg_str(args, "agent_id");
+        filter.verdict = arg_str(args, "verdict");
+        filter.status = arg_str(args, "status");
+        const auto trit_it = args.obj.find("trit");
+        if (trit_it != args.obj.end() && trit_it->second.kind == JsonNode::Kind::Number) {
+          int64_t parsed_trit = 2;
+          if (arg_int64_strict(args, "trit", parsed_trit, 2) && parsed_trit >= -1 &&
+              parsed_trit <= 1) {
+            filter.trit = static_cast<int>(parsed_trit);
+          }
+        }
+        int64_t parsed_limit = 0;
+        if (arg_int64_strict(args, "limit", parsed_limit, 0) && parsed_limit > 0) {
+          filter.limit = static_cast<int>(parsed_limit);
+        }
         const fs::path requested = ledger_arg.empty() ? (jail.roots.front() / ".t81_receipt_ledger")
                                                       : fs::path(ledger_arg);
         fs::path canon_ledger;
         if (!jail.resolve(requested, canon_ledger)) {
           structured = io_failure_json(jail, "path is outside the MCP filesystem root");
         } else {
-          const auto inspect_res =
-              inspect_receipt_ledger_readonly(canon_ledger, filter_receipt, filter_quarantine);
+          const auto inspect_res = inspect_receipt_ledger_readonly(canon_ledger, filter);
           structured = inspect_res.json;
+        }
+      } else if (name == "t81.policy_preflight") {
+        const std::string ppath = arg_str(args, "policy_path");
+        const auto paths_it = args.obj.find("paths");
+        const auto cmds_it = args.obj.find("commands");
+        const bool has_paths =
+            (paths_it != args.obj.end() && paths_it->second.kind == JsonNode::Kind::Array);
+        const bool has_cmds =
+            (cmds_it != args.obj.end() && cmds_it->second.kind == JsonNode::Kind::Array);
+        if (ppath.empty() || (!has_paths && !has_cmds)) {
+          structured =
+              "{\"ok\":false,\"code\":\"ERR_MISSING_ARG\",\"error\":\"missing required arguments: "
+              "policy_path and paths or commands array\",\"expected\":[\"policy_path\",\"paths\"]}";
+        } else {
+          std::vector<uint8_t> pbytes;
+          if (!read_file_bytes(jail, ppath, pbytes)) {
+            structured = "{\"ok\":false,\"code\":\"POLICY_IO_ERROR\",\"error\":\"could not open "
+                         "policy file\"}";
+          } else {
+            const std::string policy_text(pbytes.begin(), pbytes.end());
+            auto parsed_pol = t81::axion::parse_policy(policy_text);
+            if (!parsed_pol) {
+              structured = "{\"ok\":false,\"code\":\"POLICY_PARSE_ERROR\",\"error\":\"" +
+                           json_escape_mcp(parsed_pol.error()) +
+                           "\",\"hint\":\"use valid .apl clauses such as (tier 1), "
+                           "(require-axion-event (reason \\\"allow-path:src/**\\\"))\"}";
+            } else {
+              const std::string policy_sha = sha3_512_hex(pbytes);
+              int allow_cnt = 0, defer_cnt = 0, deny_cnt = 0;
+              std::string results_json = "[";
+              bool first = true;
+              if (has_paths) {
+                for (const auto& item : paths_it->second.arr) {
+                  if (item.kind != JsonNode::Kind::String || item.str.empty()) continue;
+                  if (!first) results_json += ",";
+                  first = false;
+                  fs::path canon;
+                  int p_trit = -1;
+                  std::string p_verdict = "Deny";
+                  std::string p_code = "ERR_POLICY_PATH_DENIED";
+                  std::string p_rule;
+                  std::string p_rel;
+                  if (!jail.resolve(item.str, canon)) {
+                    p_code = "ERR_PATH_JAIL_VIOLATION";
+                    ++deny_cnt;
+                  } else {
+                    p_rel = jail.relative_posix(canon);
+                    if (canon.filename() == "axion_root.apl") {
+                      p_code = "ERR_AXION_POLICY_IMMUTABLE";
+                      ++deny_cnt;
+                    } else {
+                      const PathCapResult pcap = evaluate_path_capability(policy_text, jail, canon);
+                      p_rule = pcap.matched_rule;
+                      if (pcap.verdict == PathCapVerdict::Deny) {
+                        p_trit = -1;
+                        p_verdict = "Deny";
+                        p_code = "ERR_POLICY_PATH_DENIED";
+                        ++deny_cnt;
+                      } else if (pcap.verdict == PathCapVerdict::Defer) {
+                        p_trit = 0;
+                        p_verdict = "Defer";
+                        p_code = "ERR_POLICY_PATH_DEFERRED";
+                        ++defer_cnt;
+                      } else if (pcap.verdict == PathCapVerdict::Allow || !pcap.has_allow_rules) {
+                        p_trit = 1;
+                        p_verdict = "Allow";
+                        p_code = "OK";
+                        ++allow_cnt;
+                      } else {
+                        p_trit = -1;
+                        p_verdict = "Deny";
+                        p_code = "ERR_POLICY_PATH_DENIED";
+                        ++deny_cnt;
+                      }
+                    }
+                  }
+                  const std::string dr_json =
+                      build_decision_reason_json(p_code, p_rule, p_rel, p_trit);
+                  results_json += "{\"path\":\"" + json_escape_mcp(item.str) +
+                                  "\",\"relative_path\":\"" + json_escape_mcp(p_rel) +
+                                  "\",\"trit\":" + std::to_string(p_trit) + ",\"verdict\":\"" +
+                                  p_verdict + "\",\"code\":\"" + p_code + "\",\"matched_rule\":\"" +
+                                  json_escape_mcp(p_rule) + "\",\"decision_reason\":" + dr_json +
+                                  "}";
+                }
+              }
+              results_json += "]";
+              std::string cmd_results_json = "[";
+              bool cfirst = true;
+              if (has_cmds) {
+                for (const auto& item : cmds_it->second.arr) {
+                  if (item.kind != JsonNode::Kind::String || item.str.empty()) continue;
+                  if (!cfirst) cmd_results_json += ",";
+                  cfirst = false;
+                  const CmdCapResult ccap = evaluate_command_capability(policy_text, item.str);
+                  int c_trit = -1;
+                  std::string c_verdict = "Deny";
+                  std::string c_code = "ERR_POLICY_CMD_DENIED";
+                  if (ccap.verdict == PathCapVerdict::Deny) {
+                    ++deny_cnt;
+                  } else if (ccap.verdict == PathCapVerdict::Defer) {
+                    c_trit = 0;
+                    c_verdict = "Defer";
+                    c_code = "ERR_POLICY_CMD_DEFERRED";
+                    ++defer_cnt;
+                  } else if (ccap.verdict == PathCapVerdict::Allow || !ccap.has_allow_rules) {
+                    c_trit = 1;
+                    c_verdict = "Allow";
+                    c_code = "OK";
+                    ++allow_cnt;
+                  } else {
+                    ++deny_cnt;
+                  }
+                  const std::string dr_json =
+                      build_decision_reason_json(c_code, ccap.matched_rule, "", c_trit);
+                  cmd_results_json += "{\"command\":\"" + json_escape_mcp(item.str) +
+                                      "\",\"trit\":" + std::to_string(c_trit) + ",\"verdict\":\"" +
+                                      c_verdict + "\",\"code\":\"" + c_code +
+                                      "\",\"matched_rule\":\"" +
+                                      json_escape_mcp(ccap.matched_rule) +
+                                      "\",\"decision_reason\":" + dr_json + "}";
+                }
+              }
+              cmd_results_json += "]";
+              structured =
+                  "{\"ok\":true,\"dry_run\":true,\"policy_sha3_512\":\"" + policy_sha +
+                  "\",\"summary\":{\"total\":" + std::to_string(allow_cnt + defer_cnt + deny_cnt) +
+                  ",\"allow_count\":" + std::to_string(allow_cnt) +
+                  ",\"defer_count\":" + std::to_string(defer_cnt) +
+                  ",\"deny_count\":" + std::to_string(deny_cnt) +
+                  ",\"all_allow\":" + (defer_cnt == 0 && deny_cnt == 0 ? "true" : "false") +
+                  "},\"results\":" + results_json + ",\"command_results\":" + cmd_results_json +
+                  "}";
+            }
+          }
         }
       }
       bool is_err = true;
@@ -3742,6 +4041,133 @@ bool fuzz_mcp_jsonrpc_input(std::string_view raw) {
     }
   }
   return parsed;
+}
+
+int run_hook_eval_command(const std::vector<std::string>& command_args) {
+  if (command_args.empty() || command_args[0] != "eval") {
+    std::cerr << "Usage: t81 hook eval --policy <file.apl> [--root <dir>] [--json]\n"
+              << "Reads PreToolUse JSON from stdin and returns 0 (Allow) or 2 (Defer/Deny).\n";
+    return 1;
+  }
+  fs::path policy_path = "axion_root.apl";
+  fs::path root_dir = fs::current_path();
+  bool json_out = true;
+  for (size_t i = 1; i < command_args.size(); ++i) {
+    const std::string& tok = command_args[i];
+    if (tok == "--policy" && i + 1 < command_args.size()) {
+      policy_path = command_args[++i];
+    } else if (tok == "--root" && i + 1 < command_args.size()) {
+      root_dir = command_args[++i];
+    } else if (tok == "--json") {
+      json_out = true;
+    } else if (tok == "--text") {
+      json_out = false;
+    } else {
+      std::cerr << "t81 hook eval: unknown option '" << tok << "'\n";
+      return 1;
+    }
+  }
+
+  auto emit = [&](int trit, const std::string& verdict, const std::string& code,
+                  const std::string& rule, const std::string& rel_path,
+                  const std::string& err_msg) -> int {
+    const char* decision = (trit == 1) ? "allow" : (trit == 0 ? "ask" : "deny");
+    const std::string dr_json = build_decision_reason_json(code, rule, rel_path, trit);
+    if (json_out) {
+      std::cout << "{\"schema\":\"t81.hook-eval.v1\",\"ok\":" << (trit == 1 ? "true" : "false")
+                << ",\"trit\":" << trit << ",\"verdict\":\"" << verdict << "\",\"decision\":\""
+                << decision << "\",\"code\":\"" << json_escape_mcp(code) << "\",\"matched_rule\":\""
+                << json_escape_mcp(rule) << "\",\"decision_reason\":" << dr_json;
+      if (!err_msg.empty()) {
+        std::cout << ",\"error\":\"" << json_escape_mcp(err_msg) << "\"";
+      }
+      std::cout << "}\n";
+    } else {
+      std::cout << "t81 hook eval: " << verdict << " (trit=" << trit << ", decision=" << decision
+                << ", code=" << code << ")\n";
+    }
+    return trit == 1 ? 0 : 2;
+  };
+
+  PathJail jail;
+  std::error_code ec;
+  fs::path abs_root = fs::weakly_canonical(root_dir, ec);
+  jail.roots.push_back(ec ? root_dir : abs_root);
+
+  std::ifstream pifs(policy_path, std::ios::binary);
+  if (!pifs) {
+    return emit(-1, "Deny", "POLICY_IO_ERROR", "", "",
+                "could not open policy file: " + policy_path.string());
+  }
+  const std::string policy_text((std::istreambuf_iterator<char>(pifs)),
+                                std::istreambuf_iterator<char>());
+  auto parsed_pol = t81::axion::parse_policy(policy_text);
+  if (!parsed_pol) {
+    return emit(-1, "Deny", "POLICY_PARSE_ERROR", "", "", parsed_pol.error());
+  }
+
+  std::ostringstream stdin_buf;
+  stdin_buf << std::cin.rdbuf();
+  const std::string raw_in = stdin_buf.str();
+  JsonNode root_node;
+  ScopedJsonParser parser(raw_in);
+  if (!parser.parse(root_node) || root_node.kind != JsonNode::Kind::Object) {
+    return emit(-1, "Deny", "ERR_INVALID_HOOK_JSON", "", "",
+                "stdin must be a valid RFC 8259 JSON object");
+  }
+
+  const JsonNode* input_obj = &root_node;
+  if (auto ti = root_node.obj.find("tool_input");
+      ti != root_node.obj.end() && ti->second.kind == JsonNode::Kind::Object) {
+    input_obj = &ti->second;
+  }
+  std::string target_path = arg_str(*input_obj, "file_path");
+  if (target_path.empty()) target_path = arg_str(*input_obj, "path");
+  if (target_path.empty()) target_path = arg_str(*input_obj, "target_path");
+  std::string cmd_str = arg_str(*input_obj, "command");
+  if (cmd_str.empty()) cmd_str = arg_str(*input_obj, "cmd");
+
+  if (!target_path.empty()) {
+    fs::path canon;
+    if (!jail.resolve(target_path, canon)) {
+      return emit(-1, "Deny", "ERR_PATH_JAIL_VIOLATION", "", "",
+                  "path is outside --root: " + target_path);
+    }
+    const std::string rel = jail.relative_posix(canon);
+    if (canon.filename() == "axion_root.apl") {
+      return emit(-1, "Deny", "ERR_AXION_POLICY_IMMUTABLE", "", rel, "axion_root.apl is immutable");
+    }
+    const PathCapResult pcap = evaluate_path_capability(policy_text, jail, canon);
+    if (pcap.verdict == PathCapVerdict::Deny) {
+      return emit(-1, "Deny", "ERR_POLICY_PATH_DENIED", pcap.matched_rule, rel, "");
+    }
+    if (pcap.verdict == PathCapVerdict::Defer) {
+      return emit(0, "Defer", "ERR_POLICY_PATH_DEFERRED", pcap.matched_rule, rel, "");
+    }
+    if (pcap.verdict == PathCapVerdict::Allow || !pcap.has_allow_rules) {
+      return emit(1, "Allow", "OK", pcap.matched_rule, rel, "");
+    }
+    return emit(-1, "Deny", "ERR_POLICY_PATH_DENIED", "", rel,
+                "path does not match any allow-path rule");
+  }
+
+  if (!cmd_str.empty()) {
+    const CmdCapResult ccap = evaluate_command_capability(policy_text, cmd_str);
+    if (ccap.verdict == PathCapVerdict::Deny) {
+      return emit(-1, "Deny", "ERR_POLICY_CMD_DENIED", ccap.matched_rule, "", "");
+    }
+    if (ccap.verdict == PathCapVerdict::Defer) {
+      return emit(0, "Defer", "ERR_POLICY_CMD_DEFERRED", ccap.matched_rule, "", "");
+    }
+    if (ccap.verdict == PathCapVerdict::Allow || !ccap.has_allow_rules) {
+      return emit(1, "Allow", "OK", ccap.matched_rule, "", "");
+    }
+    return emit(-1, "Deny", "ERR_POLICY_CMD_DENIED", "", "",
+                "command does not match any allow-cmd rule");
+  }
+
+  return emit(-1, "Deny", "ERR_MISSING_HOOK_TARGET", "", "",
+              "hook JSON must contain file_path/path or command/cmd");
 }
 
 }  // namespace t81::cli

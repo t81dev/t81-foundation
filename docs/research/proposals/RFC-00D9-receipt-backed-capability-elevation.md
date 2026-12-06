@@ -1,0 +1,28 @@
+# RFC-00D9: Receipt-Backed Capability Elevation (Draft / Design-Led)
+
+- **Status:** Draft Proposal (Non-Blocking; Target `v2.5.0`)
+- **Date:** 2026-12-06
+- **Related:** `RFC-00D4` (Ed25519 Receipts), `DEC-004` (Advisory-Only Agent Boundary)
+
+## 1. Problem Statement
+
+Autonomous agents operating under `Axion` `.apl` policies start in a default-deny posture (`allow-path:src/**`, `defer-path:config/**`). Over time, an agent may accumulate a verifiable history of clean `+1` receipts and human-approved `trit=0` quarantines in a narrow subtree. Teams want a disciplined path to grant **time-bounded, subtree-bounded** capability elevation without permanently weakening `axion_root.apl`.
+
+## 2. Non-Negotiable Security Invariants
+
+1. **Zero Self-Minting:** An agent may *propose* an elevation request citing prior `receipt_canonfs_ref` evidence, but may **never** self-authorize or auto-escalate based on accumulated `+1` counts (prevents "boiling-the-frog" trust escalation).
+2. **Offline Human Co-Signature:** Every active elevation grant MUST be a signed `RFC-00D4` receipt (`schema: "t81.capability-elevation.v1"`) co-signed by a distinct human operator key (`--require-distinct-approver`).
+3. **Strict Bounding & Expiry:** Every elevation grant MUST specify:
+   - `agent_id`
+   - `scope_glob` (strictly narrower than `--root`, never matching `axion_root.apl`)
+   - `max_uses` and/or `expires_utc`
+   - `parent_policy_sha3_512` (automatically invalidated if `axion_root.apl` changes)
+   - `supporting_receipt_refs` (verified Ed25519 receipts justifying the request)
+4. **Immediate Revocation:** A signed `t81.capability-revocation.v1` receipt referencing the grant's `receipt_canonfs_ref` immediately invalidates the elevation fail-closed.
+
+## 3. Proposed Workflow (Target `v2.5.0`)
+
+1. Agent calls read-only `t81.policy_preflight` and `t81.receipt_inspect` to assemble a bounded elevation proposal referencing verified `receipt_canonfs_ref`s.
+2. Human operator reviews and signs offline via `t81 receipt grant-elevation ... --key operator.pem --require-distinct-approver`.
+3. `Axion` evaluates the grant only when its `parent_policy_sha3_512` matches the active `axion_root.apl`, the expiry/use budget is unexpired, and no revocation receipt exists in the CanonFS ledger.
+4. Formal verification: add a TLA+ safety invariant (`NoSelfMintedElevation`, `RevocationMonotonicity`) alongside `TernaryOSQuarantineResolution.tla` prior to runtime implementation.
