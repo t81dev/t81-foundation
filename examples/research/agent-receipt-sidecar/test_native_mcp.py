@@ -361,7 +361,7 @@ def main() -> int:
             pong_sp = json.loads(proc.stdout.readline())
             assert pong_sp["id"] == "req 1" and pong_sp["result"] == {}
             tools = rpc("tools/list")["result"]["tools"]
-            assert len(tools) == 16
+            assert len(tools) == 17
             assert all("inputSchema" in t for t in tools)
 
             # 0. session_bootstrap (1-call verified wake-up packet + standard MCP content envelope)
@@ -453,7 +453,7 @@ def main() -> int:
 
             # 8. session_bootstrap capabilities + t81.run_subgraph (fail-closed + verified VM execution)
             boot = rpc("tools/call", {"name": "t81.session_bootstrap", "arguments": {"repo_root": str(Path(__file__).resolve().parents[3])}})["result"]["structured"]
-            assert boot["ok"] and boot["native_mcp_tools"] == 16
+            assert boot["ok"] and boot["native_mcp_tools"] == 17
             assert boot["capabilities"]["bit_exact_cross_device_sha3_512"] is True
             assert boot["capabilities"]["bytes_per_trit"] == 0.25
 
