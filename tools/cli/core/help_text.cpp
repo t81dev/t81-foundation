@@ -102,6 +102,9 @@ Actions:
   export  --receipt <hex_ref> --out <dir> [--ledger <dir>] [--json]
           Export a self-contained offline forensic receipt bundle (manifest.sha3-512)
 
+  diff    --quarantine <hex_ref> --root <dir> [--ledger <dir>] [--json]
+          Show unified diff (live vs quarantined) plus agent justification & alternatives
+
   approve --quarantine <hex_ref> --root <dir> [--ledger <dir>]
           [--key <priv.pem>] [--approver <id>] [--reason <text>]
           [--require-distinct-approver] [--json]
@@ -116,6 +119,21 @@ Examples:
   t81 receipt inspect --ledger .t81_receipt_ledger --json
   t81 receipt inspect --bundle ./forensic_bundle --json
   t81 receipt export --receipt <64-hex> --out ./forensic_bundle --json
+)";
+}
+
+void print_help_hook() {
+  std::cerr << R"(
+Usage: t81 hook eval --policy <file.apl> [--root <dir>] [--json|--text]
+
+Drop-in PreToolUse hook bridge for coding agents (Claude Code, Cursor, custom harnesses).
+Reads PreToolUse JSON on stdin (file_path/path or command/cmd), evaluates Axion .apl
+path/command rules (allow/defer/deny-path and allow/defer/deny-cmd), emits `t81.hook-eval.v1`,
+and exits 0 (Allow) or 2 (Defer/Deny, fail-closed).
+
+Example:
+  echo '{"tool_input":{"command":"git push origin main"}}' | \
+    t81 hook eval --policy axion_root.apl --root . --json
 )";
 }
 
@@ -1367,6 +1385,7 @@ AI, Tensors & Ternary Weights:
 
 Agent, MCP & Interactive:
   mcp     <action> [args]               Native C++ MCP server (`t81 mcp serve`, 17 tools)
+  hook    eval --policy <apl> [args]    PreToolUse agent hook bridge (path & command gating)
   repl                                  Start interactive REPL
   studio                                Human Operator TUI
   agent   [--resume <f>] [--session <f>] AI-Native / Agentic TUI
@@ -1482,6 +1501,10 @@ bool print_help_topic(std::string_view topic, const char* prog) {
   }
   if (topic == "receipt") {
     print_help_receipt();
+    return true;
+  }
+  if (topic == "hook") {
+    print_help_hook();
     return true;
   }
   if (topic == "trace") {

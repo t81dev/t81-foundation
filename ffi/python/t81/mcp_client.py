@@ -69,6 +69,10 @@ class McpClient:
             except subprocess.TimeoutExpired:
                 proc.kill()
                 proc.wait(timeout=5)
+            if proc.stdout is not None:
+                proc.stdout.close()
+            if proc.stderr is not None:
+                proc.stderr.close()
 
     def __enter__(self) -> "McpClient":
         return self.start()
@@ -128,12 +132,16 @@ class McpClient:
     def policy_preflight(
         self,
         policy_path: str | Path,
-        paths: Sequence[str | Path],
+        paths: Sequence[str | Path] = (),
+        *,
+        commands: Sequence[str] = (),
     ) -> dict[str, Any]:
-        return self.call(
-            "t81.policy_preflight",
-            {"policy_path": str(policy_path), "paths": [str(p) for p in paths]},
-        )
+        args: dict[str, Any] = {"policy_path": str(policy_path)}
+        if paths:
+            args["paths"] = [str(p) for p in paths]
+        if commands:
+            args["commands"] = list(commands)
+        return self.call("t81.policy_preflight", args)
 
     def tx_begin(
         self,
@@ -161,6 +169,7 @@ class McpClient:
         tx_id: str,
         policy_path: str | Path,
         agent_id: str = "python-sdk",
+        expected_read_hashes: Mapping[str, str] | None = None,
         justification: str | None = None,
         alternatives: Sequence[str] | None = None,
         **extra: Any,
@@ -171,6 +180,8 @@ class McpClient:
             "agent_id": agent_id,
             **extra,
         }
+        if expected_read_hashes is not None:
+            args["expected_read_hashes"] = dict(expected_read_hashes)
         if justification is not None:
             args["justification"] = justification
         if alternatives is not None:

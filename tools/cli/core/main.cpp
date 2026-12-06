@@ -455,7 +455,7 @@ Args parse_args(int argc, char* argv[]) {
                  a.command == "tier" || a.command == "profile" || a.command == "c" ||
                  a.command == "rust" || a.command == "python" || a.command == "llvm" ||
                  a.command == "mlir" || a.command == "mcp" || a.command == "enclave" ||
-                 a.command == "receipt") {
+                 a.command == "receipt" || a.command == "hook") {
         a.command_args.emplace_back(argv[i]);
       } else {
         throw_usage_error("Unknown option: " + std::string(arg));
@@ -476,7 +476,8 @@ Args parse_args(int argc, char* argv[]) {
                  a.command == "canonize-file" || a.command == "memory-stats" ||
                  a.command == "tier" || a.command == "c" || a.command == "rust" ||
                  a.command == "python" || a.command == "llvm" || a.command == "mlir" ||
-                 a.command == "mcp" || a.command == "enclave" || a.command == "receipt") {
+                 a.command == "mcp" || a.command == "enclave" || a.command == "receipt" ||
+                 a.command == "hook") {
         a.command_args.emplace_back(argv[i]);
       } else {
         if (!a.input.empty()) {
@@ -3816,6 +3817,14 @@ int main(int argc, char* argv[]) {
 
     } else if (args.command == "receipt") {
       return run_receipt_command(args);
+
+    } else if (args.command == "hook") {
+      std::vector<std::string> hook_args = args.command_args;
+      if (args.policy.has_value()) {
+        hook_args.emplace_back("--policy");
+        hook_args.emplace_back(args.policy->string());
+      }
+      return t81::cli::run_hook_eval_command(hook_args);
 
     } else if (args.command == "artifact") {
       return run_artifact_command(args);

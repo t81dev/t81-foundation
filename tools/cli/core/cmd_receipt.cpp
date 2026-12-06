@@ -449,11 +449,14 @@ InspectedReceipt parse_and_verify_receipt(const std::string& ref_hex, const std:
 int run_receipt_command(const Args& args) {
   if (args.command_args.empty() ||
       (args.command_args[0] != "export" && args.command_args[0] != "inspect" &&
-       args.command_args[0] != "approve" && args.command_args[0] != "reject")) {
+       args.command_args[0] != "diff" && args.command_args[0] != "approve" &&
+       args.command_args[0] != "reject")) {
     std::cerr << "Usage:\n"
               << "  t81 receipt export --receipt <hex_ref> --out <dir> [--ledger <dir>] [--json]\n"
               << "  t81 receipt inspect [--ledger <dir>] [--bundle <dir>] [--receipt <hex_ref>]\n"
               << "                      [--quarantine <hex_ref>] [--dump-out <dir>] [--json]\n"
+              << "  t81 receipt diff    --quarantine <hex_ref> --root <dir> [--ledger <dir>] "
+                 "[--json]\n"
               << "  t81 receipt approve --quarantine <hex_ref> --root <dir> [--ledger <dir>]\n"
               << "                      [--key <priv.pem>] [--approver <id>] [--reason <text>]\n"
               << "                      [--require-distinct-approver] [--json]\n"
@@ -489,6 +492,178 @@ int run_receipt_command(const Args& args) {
     }
     return true;
   };
+
+  if (args.command_args[0] == "diff") {
+    fs::path ledger_dir = ".t81_receipt_ledger";
+    fs::path root_dir = fs::current_path();
+    std::string quarantine_hex;
+    bool json_out = false;
+    for (size_t i = 1; i < args.command_args.size(); ++i) {
+      const std::string& tok = args.command_args[i];
+      if (tok == "--quarantine" && i + 1 < args.command_args.size()) {
+        quarantine_hex = args.command_args[++i];
+      } else if (tok == "--root" && i + 1 < args.command_args.size()) {
+        root_dir = args.command_args[++i];
+      } else if (tok == "--ledger" && i + 1 < args.command_args.size()) {
+        ledger_dir = args.command_args[++i];
+      } else if (tok == "--json") {
+        json_out = true;
+      } else {
+        std::cerr << "t81 receipt diff: unknown argument '" << tok << "'\n";
+        return 1;
+      }
+    }
+    t81::canonfs::CanonRef qref{};
+    if (!parse_hex_ref(quarantine_hex, qref)) {
+      if (json_out) {
+        std::cout << "{\"schema\":\"t81.receipt-diff.v1\",\"ok\":false,\"error\":\"invalid or "
+                     "missing --quarantine 64-hex ref\"}\n";
+      } else {
+        std::cerr << "t81 receipt diff: --quarantine <64-hex> is required\n";
+      }
+      return 1;
+    }
+    auto ledger_drv = t81::canonfs::make_persistent_driver(ledger_dir);
+    auto qobj = ledger_drv->read_object_bytes(qref);
+    if (!qobj.has_value()) {
+      if (json_out) {
+        std::cout << "{\"schema\":\"t81.receipt-diff.v1\",\"ok\":false,\"error\":\"quarantine "
+                     "manifest not found in ledger\"}\n";
+      } else {
+        std::cerr << "t81 receipt diff: quarantine manifest not found: " << quarantine_hex << "\n";
+      }
+      return 1;
+    }
+    std::string qraw(reinterpret_cast<const char*>(qobj->data()), qobj->size());
+    ReceiptJsonNode qnode;
+    StrictReceiptJsonParser qparser(qraw);
+    if (!qparser.parse(qnode) || qnode.kind != ReceiptJsonNode::Kind::Object ||
+        rjson_str(qnode, "schema") != "t81.quarantine.v1" || !qnode.obj.contains("entries") ||
+        qnode.obj.at("entries").kind != ReceiptJsonNode::Kind::Array) {
+      if (json_out) {
+        std::cout << "{\"schema\":\"t81.receipt-diff.v1\",\"ok\":false,\"error\":\"invalid "
+                     "quarantine manifest\"}\n";
+      } else {
+        std::cerr << "t81 receipt diff: invalid quarantine manifest\n";
+      }
+      return 1;
+    }
+    auto split_lines = [](const std::string& s) {
+      std::vector<std::string> lines;
+      std::istringstream iss(s);
+      std::string ln;
+      while (std::getline(iss, ln)) {
+        if (!ln.empty() && ln.back() == '\r') ln.pop_back();
+        lines.push_back(std::move(ln));
+      }
+      return lines;
+    };
+    auto blob_drv = t81::canonfs::make_persistent_driver(ledger_dir / "quarantine_blobs");
+    std::string justification;
+    std::vector<std::string> alternatives;
+    if (auto adv_it = qnode.obj.find("agent_advisory");
+        adv_it != qnode.obj.end() && adv_it->second.kind == ReceiptJsonNode::Kind::Object) {
+      justification = rjson_str(adv_it->second, "justification");
+      if (auto alt_it = adv_it->second.obj.find("alternatives");
+          alt_it != adv_it->second.obj.end() &&
+          alt_it->second.kind == ReceiptJsonNode::Kind::Array) {
+        for (const auto& item : alt_it->second.arr) {
+          if (item.kind == ReceiptJsonNode::Kind::String) alternatives.push_back(item.str);
+        }
+      }
+    }
+    struct DiffFileEntry {
+      std::string rel_path;
+      std::vector<std::string> diff_lines;
+    };
+    std::vector<DiffFileEntry> diffs;
+    for (const auto& entry : qnode.obj.at("entries").arr) {
+      if (entry.kind != ReceiptJsonNode::Kind::Object) continue;
+      const std::string rel = rjson_str(entry, "relative_path");
+      const std::string blob_hex = rjson_str(entry, "blob_canonfs_ref");
+      t81::canonfs::CanonRef bref{};
+      if (rel.empty() || !parse_hex_ref(blob_hex, bref)) continue;
+      auto bobj = blob_drv->read_object_bytes(bref);
+      if (!bobj.has_value()) continue;
+      std::string cand_text(reinterpret_cast<const char*>(bobj->data()), bobj->size());
+      std::string live_text;
+      std::error_code rc_ec;
+      const fs::path root_canon = fs::weakly_canonical(root_dir, rc_ec);
+      const fs::path cand_canon = fs::weakly_canonical(root_dir / rel, rc_ec);
+      if (!rc_ec && path_strictly_within_root(root_canon, cand_canon)) {
+        std::ifstream ifs(cand_canon, std::ios::binary);
+        if (ifs) {
+          std::ostringstream ss;
+          ss << ifs.rdbuf();
+          live_text = ss.str();
+        }
+      }
+      const auto live_lines = split_lines(live_text);
+      const auto cand_lines = split_lines(cand_text);
+      DiffFileEntry dfe;
+      dfe.rel_path = rel;
+      dfe.diff_lines.push_back("--- a/" + rel + " (live)");
+      dfe.diff_lines.push_back("+++ b/" + rel + " (quarantined)");
+      const size_t n = std::max(live_lines.size(), cand_lines.size());
+      for (size_t li = 0; li < n; ++li) {
+        const bool has_l = li < live_lines.size();
+        const bool has_c = li < cand_lines.size();
+        if (has_l && has_c && live_lines[li] == cand_lines[li]) {
+          dfe.diff_lines.push_back(" " + live_lines[li]);
+        } else {
+          if (has_l) dfe.diff_lines.push_back("-" + live_lines[li]);
+          if (has_c) dfe.diff_lines.push_back("+" + cand_lines[li]);
+        }
+      }
+      diffs.push_back(std::move(dfe));
+    }
+    if (json_out) {
+      std::cout << "{\"schema\":\"t81.receipt-diff.v1\",\"ok\":true,\"quarantine_canonfs_ref\":\""
+                << json_escape(quarantine_hex) << "\",\"tx_id\":\""
+                << json_escape(rjson_str(qnode, "tx_id")) << "\",\"agent_id\":\""
+                << json_escape(rjson_str(qnode, "agent_id")) << "\"";
+      if (!justification.empty() || !alternatives.empty()) {
+        std::cout << ",\"agent_advisory\":{\"justification\":\"" << json_escape(justification)
+                  << "\",\"alternatives\":[";
+        for (size_t i = 0; i < alternatives.size(); ++i) {
+          if (i > 0) std::cout << ",";
+          std::cout << "\"" << json_escape(alternatives[i]) << "\"";
+        }
+        std::cout << "]}";
+      }
+      std::cout << ",\"files\":[";
+      for (size_t i = 0; i < diffs.size(); ++i) {
+        if (i > 0) std::cout << ",";
+        std::cout << "{\"relative_path\":\"" << json_escape(diffs[i].rel_path)
+                  << "\",\"diff_lines\":[";
+        for (size_t j = 0; j < diffs[i].diff_lines.size(); ++j) {
+          if (j > 0) std::cout << ",";
+          std::cout << "\"" << json_escape(diffs[i].diff_lines[j]) << "\"";
+        }
+        std::cout << "]}";
+      }
+      std::cout << "]}\n";
+    } else {
+      std::cout << "T81 Quarantine Diff (" << quarantine_hex.substr(0, 16) << "...)\n";
+      std::cout << "  tx=" << rjson_str(qnode, "tx_id") << " agent=" << rjson_str(qnode, "agent_id")
+                << "\n";
+      if (!justification.empty()) {
+        std::cout << "  Agent justification: " << justification << "\n";
+      }
+      for (size_t i = 0; i < alternatives.size(); ++i) {
+        std::cout << "  Alternative[" << i << "]: " << alternatives[i] << "\n";
+      }
+      for (const auto& d : diffs) {
+        for (const auto& ln : d.diff_lines) std::cout << ln << "\n";
+      }
+      std::cout << "\nNext step:\n"
+                << "  Approve: t81 receipt approve --quarantine " << quarantine_hex << " --root "
+                << root_dir.string() << " --ledger " << ledger_dir.string() << "\n"
+                << "  Reject:  t81 receipt reject  --quarantine " << quarantine_hex << " --ledger "
+                << ledger_dir.string() << "\n";
+    }
+    return 0;
+  }
 
   if (args.command_args[0] == "approve" || args.command_args[0] == "reject") {
     const bool is_approve = (args.command_args[0] == "approve");

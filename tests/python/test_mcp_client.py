@@ -171,6 +171,119 @@ class TestMcpClientAndExports(unittest.TestCase):
             self.assertTrue(vjson["ok"])
             self.assertEqual(vjson["summary"]["verified_signatures"], 1)
 
+            # 1. t81 receipt diff --quarantine (JSON + text)
+            diff_res = subprocess.run(
+                [
+                    str(bin_path),
+                    "receipt",
+                    "diff",
+                    "--quarantine",
+                    commit["quarantine_canonfs_ref"],
+                    "--root",
+                    str(ws),
+                    "--ledger",
+                    str(ws / ".t81_receipt_ledger"),
+                    "--json",
+                ],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            djson = json.loads(diff_res.stdout)
+            self.assertEqual(djson["schema"], "t81.receipt-diff.v1")
+            self.assertTrue(djson["ok"])
+            self.assertIn("burst load", djson["agent_advisory"]["justification"])
+            diff_lines = djson["files"][0]["diff_lines"]
+            self.assertIn('-{"limit":10}', diff_lines)
+            self.assertIn('+{"limit":42}', diff_lines)
+
+            # 2. Action-intent command gating + t81 hook eval + expected_read_hashes
+            cmd_policy = ws / "cmd_policy.apl"
+            cmd_policy.write_text(
+                "(policy\n"
+                "  (tier 1)\n"
+                '  (require-axion-event (reason "allow-path:src/**"))\n'
+                '  (require-axion-event (reason "defer-path:config/**"))\n'
+                '  (require-axion-event (reason "allow-cmd:pytest *"))\n'
+                '  (require-axion-event (reason "defer-cmd:git push *"))\n'
+                '  (require-axion-event (reason "deny-cmd:rm -rf *")))\n',
+                encoding="utf-8",
+            )
+
+            def eval_hook(payload: dict) -> tuple[int, dict]:
+                r = subprocess.run(
+                    [
+                        str(bin_path),
+                        "hook",
+                        "eval",
+                        "--policy",
+                        str(cmd_policy),
+                        "--root",
+                        str(ws),
+                        "--json",
+                    ],
+                    input=json.dumps(payload),
+                    capture_output=True,
+                    text=True,
+                )
+                return r.returncode, json.loads(r.stdout)
+
+            rc_ok, h_ok = eval_hook({"tool_input": {"file_path": str(ws / "src" / "app.py")}})
+            self.assertEqual(rc_ok, 0)
+            self.assertEqual(h_ok["decision"], "allow")
+            rc_def, h_def = eval_hook({"tool_input": {"file_path": str(target)}})
+            self.assertEqual(rc_def, 2)
+            self.assertEqual(h_def["trit"], 0)
+            self.assertEqual(h_def["decision"], "ask")
+            rc_imm, h_imm = eval_hook({"tool_input": {"file_path": str(policy_path)}})
+            self.assertEqual(rc_imm, 2)
+            self.assertFalse(h_imm["decision_reason"]["flippable"])
+
+            rc_c1, h_c1 = eval_hook({"tool_input": {"command": "pytest tests/"}})
+            self.assertEqual(rc_c1, 0)
+            self.assertEqual(h_c1["trit"], 1)
+            rc_c2, h_c2 = eval_hook({"tool_input": {"command": "git push origin main"}})
+            self.assertEqual(rc_c2, 2)
+            self.assertEqual(h_c2["trit"], 0)
+            self.assertEqual(h_c2["decision"], "ask")
+            rc_c3, h_c3 = eval_hook({"tool_input": {"command": "rm -rf /tmp/foo"}})
+            self.assertEqual(rc_c3, 2)
+            self.assertEqual(h_c3["trit"], -1)
+            self.assertEqual(h_c3["decision"], "deny")
+
+            # 3. Preflight commands + expected_read_hashes stale dependency check
+            dep_file = ws / "src" / "schema.h"
+            dep_file.write_text("#define VER 1\n", encoding="utf-8")
+            with t81.McpClient(ws, binary=bin_path) as client:
+                pf_cmd = client.policy_preflight(
+                    cmd_policy,
+                    commands=["pytest -q", "git push origin main", "rm -rf /"],
+                )
+                self.assertTrue(pf_cmd["ok"])
+                self.assertEqual(pf_cmd["summary"]["allow_count"], 1)
+                self.assertEqual(pf_cmd["summary"]["defer_count"], 1)
+                self.assertEqual(pf_cmd["summary"]["deny_count"], 1)
+
+                dep_hash = client.call("t81.determinism_hash", {"path": str(dep_file)})["sha3_512"]
+                tx2 = client.tx_begin(
+                    target_path=ws / "src" / "app.py",
+                    backup_dir=ws / ".bk2",
+                    agent_id="sdk-test",
+                    isolated=True,
+                )
+                Path(tx2["staging_path"]).write_text("x = 2\n", encoding="utf-8")
+                # Mutate read-set dependency before commit -> must fail closed!
+                dep_file.write_text("#define VER 2\n", encoding="utf-8")
+                stale = client.tx_commit(
+                    tx_id=tx2["tx_id"],
+                    policy_path=cmd_policy,
+                    agent_id="sdk-test",
+                    expected_read_hashes={str(dep_file): dep_hash},
+                )
+                self.assertFalse(stale["ok"])
+                self.assertEqual(stale["trit"], -1)
+                self.assertEqual(stale["code"], "ERR_STALE_READ_SET")
+
 
 if __name__ == "__main__":
     unittest.main()

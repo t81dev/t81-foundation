@@ -18,4 +18,9 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
 // Returns true iff `raw` parsed as a valid JSON value.
 bool fuzz_mcp_jsonrpc_input(std::string_view raw);
 
+// PreToolUse hook evaluator (`t81 hook eval --policy <apl> [--root <dir>] [--json]`).
+// Reads JSON from stdin, evaluates file path and/or command against Axion .apl rules,
+// emits `t81.hook-eval.v1`, and returns 0 (Allow) or 2 (Defer/Deny, fail-closed).
+int run_hook_eval_command(const std::vector<std::string>& command_args);
+
 }  // namespace t81::cli
