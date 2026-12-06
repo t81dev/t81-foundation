@@ -2,107 +2,124 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md)
 
-### Researching alternative representations, adaptive execution, and verifiable computing.
+### Deterministic, three-valued (`{-1, 0, +1}`) control plane for AI agents — built on an open balanced-ternary systems research platform.
 
-**Balanced ternary · Representation-aware AI/ML · Deterministic execution · Experimental architecture**
+**Balanced ternary · Fail-closed `Axion` airlock · Offline Ed25519 receipts · `TISC v1.9.0` & `CanonFS`**
 
-[Research Charter](docs/research/RESEARCH_CHARTER.md) · [Architecture Overview](docs/architecture/OVERVIEW.md) · [OS-Independent Control Plane](docs/architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md) · [5-Min Agent Sidecar Quickstart](docs/user-guide/quickstart/AGENT_SIDECAR_QUICKSTART.md) · [Stratified AI OS Blueprint (Horizon D)](docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md) · [Research Roadmap](docs/ROADMAP.md) · [AI Research Context](docs/ai-context/) · [Determinism Surface Registry](docs/governance/DETERMINISM_SURFACE_REGISTRY.md)
+[5-Min Agent Sidecar Quickstart](docs/guides/AGENT_SIDECAR_QUICKSTART.md) · [OS-Independent Control Plane](docs/architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md) · [Architecture Overview](docs/architecture/OVERVIEW.md) · [Research Charter](docs/research/RESEARCH_CHARTER.md) · [Stratified AI OS Blueprint (Horizon D)](docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md) · [Research Roadmap](docs/ROADMAP.md) · [AI Research Context](docs/ai-context/) · [Determinism Surface Registry](docs/governance/DETERMINISM_SURFACE_REGISTRY.md)
 
 ---
 
-## What is T81?
+## What Is T81?
 
-**T81 Foundation is an implemented experimental computing architecture and open-source scientific research program investigating whether alternative computational representations—particularly balanced ternary (`{-1, 0, +1}`)—can provide measurable advantages over conventional binary systems.**
+**T81 Foundation** is an experimental computing architecture and open-source systems research platform investigating alternative representations—specifically balanced ternary (`{-1, 0, +1}`)—paired with deterministic execution, content-addressed artifact storage (`CanonFS`), fail-closed pre-side-effect policy gating (`Axion`), and offline-verifiable Ed25519 receipts (`RFC-00D4`).
 
-T81 is a **functioning research instrument**, not a paper-only concept: it defines the **Ternary Instruction Set Computer (`TISC v1.9.0`)** as its frozen instruction contract, with bounded cross-profile execution demonstrated across both a hosted virtual machine (`T81VM`) and a bare-metal freestanding microkernel environment (`Axion OS / TernaryOS` on AArch64 QEMU), paired with fail-closed policy enforcement (`Axion`), content-addressed artifact storage (`CanonFS`, `RFC-00D1` v1 JSON interchange accepted), a 15-tool native C++ MCP control plane (`t81 mcp serve`), and offline-verifiable C++23 Ed25519 receipts (`RFC-00D4`).
+T81 is a **functioning research instrument**, not a paper-only concept. Today it ships two tightly linked surfaces:
 
-The project studies computation across mathematical representation, algorithms, software execution, storage, hardware architecture, and verifiable system behavior. Its lineage originates in discrete mathematics, CWEB/Hanoi, and alternative numerical systems before expanding into language, VM, instruction, policy, and research-assurance subsystems.
+1. **An OS-Independent 3-Valued AI Agent Control Plane (Ready to Try in 2 Minutes):**
+   - **Three-valued gating (`+1 / 0 / -1`):** Routine actions commit atomically (`+1 Allow`), high-risk paths or commands freeze into content-addressed `CanonFS` quarantine without mutating the workspace (`0 Defer`), and forbidden actions fail closed before any side effect (`-1 Deny`).
+   - **17-tool native C++ MCP server (`t81 mcp serve`) & `PreToolUse` hook bridge (`t81 hook eval`):** Zero Python runtime dependency, `~5.48 MB` binary, `~3.38 MiB` RSS, `~298 µs` `p99` policy latency (`H07`), `PathJail` confinement, isolated multi-file transactions (`t81.tx_begin`/`tx_commit`/`tx_abort`), dry-run `t81.policy_preflight`, read-set grounding (`expected_read_hashes`), structured `decision_reason` + `minimal_delta`, and read-only `t81.receipt_inspect`.
+   - **5-second human review & offline verification:** `t81 receipt diff --quarantine <ref>`, `t81 receipt approve`/`reject` (with `before_sha3_512` CAS drift checks), `t81 receipt export`, and offline `t81 receipt inspect --bundle`.
+   - **Pure-Python control-plane SDK (`pip install t81==2.3.1`):** `t81.McpClient`, `DEC-004` Plane 2 `t81.AdvisoryProposer` (preflight short-circuit + mandatory deterministic fallback), and Second-Frontier `t81.DifficultyRouter` / `t81.compare_providers`.
 
-A secondary, explicitly experimental direction is **representation-aware adaptive execution**: selecting data representations, algorithms, and execution paths for specific workloads—especially AI/ML—while measuring the full costs of selection, conversion, computation, and accuracy. This is an architectural hypothesis, **not** an established T81 performance advantage.
+2. **A Hypothesis-Driven Scientific Research Platform (`H01`–`H08`):**
+   - Frozen **Ternary Instruction Set Computer (`TISC v1.9.0`)**, hosted `T81VM` (plus Dual-Rail `(P, N)` `SBDR1T2D` kernels), experimental bare-metal freestanding `Axion OS / TernaryOS` on AArch64 QEMU (`t81 enclave run`), accepted `RFC-00D1` `CanonFS` v1 JSON interchange, and reproducible comparative benchmarks against competent binary baselines.
 
-Its central question is:
+**This is an experimental research platform, not a claim of production readiness or universal ternary superiority.** Where binary baselines outperform ternary software implementations, those negative results are published prominently below.
 
-> Under what conditions can ternary computation outperform, simplify, or otherwise improve upon an equivalent binary approach?
+---
 
-The answer is not assumed. Some experiments show useful mathematical, representational, or systems-integration properties; others show that conventional binary implementations remain faster or more efficient; several fundamental questions remain blocked or unresolved.
+## Try It in 2 Minutes (Agent Airlock & Offline Receipt)
 
-**This is an experimental research platform, not a claim of production readiness or that a superior ternary computer has already been built.**
+### 1. Install or Build
+
+```bash
+# Python SDK (PyPI)
+pip install t81==2.3.1
+
+# Or build the native C++23 CLI (`t81`) from source (CMake 3.24+, C++23, Ninja)
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build --target t81 -j4
+```
+
+*(On `8 GB` unified-memory hosts such as Apple Silicon M2, prefer targeted builds `cmake --build build --target <target> -j4` and filtered `ctest --test-dir build -R <regex>`.)*
+
+### 2. Bootstrap an Airlock Workspace (`t81 mcp init`)
+
+```bash
+# Scaffolds axion_root.apl (allow src/**, defer config/** & .github/**) and prints mcpServers JSON
+t81 mcp init --root .
+```
+
+### 3. Drive It from Python (`t81.McpClient` & `t81.AdvisoryProposer`) or a `PreToolUse` Hook
+
+```python
+from pathlib import Path
+import t81
+
+with t81.McpClient(".") as client:
+    # Dry-run preflight with zero side effects (< 1 ms)
+    pf = client.policy_preflight("axion_root.apl", ["src/app.py", "config/prod.json"])
+
+    # Isolated transaction -> trit=0 Defer freezes candidate in CanonFS quarantine
+    tx = client.tx_begin(target_path="config/prod.json", backup_dir=".bk", isolated=True)
+    Path(tx["staging_path"]).write_text('{"limit": 42}\n')
+    commit = client.tx_commit(
+        tx_id=tx["tx_id"],
+        policy_path="axion_root.apl",
+        justification="Raise limit for burst traffic",
+        alternatives=["Keep limit=10 and scale horizontally"],
+    )
+    # commit["trit"] == 0, commit["quarantine_canonfs_ref"], commit["receipt_canonfs_ref"]
+```
+
+```bash
+# 5-second human review + approval + offline forensic bundle verification
+t81 receipt diff    --quarantine <64-hex-qref> --root . --ledger .t81_receipt_ledger
+t81 receipt approve --quarantine <64-hex-qref> --root . --ledger .t81_receipt_ledger --json
+t81 receipt export  --receipt    <64-hex-rref> --out ./forensic_bundle --ledger .t81_receipt_ledger --json
+t81 receipt inspect --bundle ./forensic_bundle --json
+
+# Or wire into Claude Code / Cursor PreToolUse hooks (files + shell commands)
+echo '{"tool_input":{"command":"git push origin main"}}' | \
+  t81 hook eval --policy axion_root.apl --root . --json
+```
+
+> **Security distinction:** `Axion` policy rules (`axion_root.apl`) govern **authorization** (`{-1, 0, +1}`). `RFC-00D4` Ed25519 receipts and `CanonFS` `SHA3-512` digests establish **cryptographic authenticity and tamper-evident integrity** of what was evaluated—they do not by themselves grant authorization or prove the truth of external inputs.
+
+See [docs/guides/AGENT_SIDECAR_QUICKSTART.md](docs/guides/AGENT_SIDECAR_QUICKSTART.md), [examples/agent-airlock-ci/](examples/agent-airlock-ci/), and [examples/cost-to-outcome-frontier/](examples/cost-to-outcome-frontier/) for complete runnable scripts.
 
 ---
 
 ## Why Balanced Ternary?
 
-Modern computing overwhelmingly uses binary states (`0` and `1`). Balanced ternary uses three symmetric states:
+Balanced ternary uses three symmetric states:
 
-\[
+$$
 T = \{-1, 0, +1\}
-\]
+$$
 
-This symmetry creates distinct properties for signed arithmetic, rounding, numerical representation, epistemic/policy logic (`-1` Deny, `0` Defer/Abstain, `+1` Allow/Commit), and grouped base-81 encoding:
+This symmetry maps cleanly to signed arithmetic, unbiased rounding, Base-81 tryte grouping ($3^4 = 81$ states per Base-81 digit, $3^6 = 729$ states per tryte, $\log_2 3 \approx 1.585$ bits/trit), and three-valued epistemic/policy logic (`-1` Deny, `0` Defer/Quarantine/Escalate, `+1` Allow/Commit).
 
-| Property | Mathematical relationship |
-| :--- | :--- |
-| One trit | Three possible states (`-1, 0, +1`) |
-| Four trits (one Base-81 digit) | \(3^4 = 81\) states |
-| Six trits (one tryte) | \(3^6 = 729\) states |
-| Information per trit | \(\log_2 3 \approx 1.585\) bits |
-
-These relationships are mathematical facts. They do **not** establish that ternary processors are faster, that ternary memory is physically denser, or that ternary algorithms consume less energy. Those are engineering questions requiring matched comparisons against competent binary baselines.
+These are mathematical properties—not proof that ternary software is faster on binary CPUs or that physical ternary silicon is superior. Those are empirical questions tested below.
 
 ---
 
-## What We Have Learned
+## What We Have Learned (Positive, Negative & Blocked Evidence)
 
 Research is only useful when unfavorable, negative, and blocked outcomes are published as prominently as positive ones.
 
 | Area | Status / Outcome | Bounded Takeaway | Reference |
 | :--- | :--- | :--- | :--- |
-| **AVX2 Packed Ternary vs INT8** | Negative (`-1`) | Native INT8 (`17.15 GFLOP/s`) beat packed 2-bit ternary (`12.91 GFLOP/s`) by ~`32.8%`. | [Packed Ternary Report](docs/research/PACKED_TERNARY_MATVEC_PERFORMANCE_REPORT.md) |
-| **Adaptive Tiering (`H04-R02`)** | Conditional (`0`) | Modeled cost advantages depend on workload, metadata, and conversion assumptions; physical speed unresolved. | [H04-R02 Results](experiments/h04_r02_adaptive_representation/RESULTS.md) |
-| **Pattern Matching (`T81-AIOPT-001`)** | M1 inconclusive / M2 `EXECUTION_BLOCKED` | Passing correctness checks does not establish optimization when a workload collapses to ordinal comparison. | [T81-AIOPT-001](docs/research/aiopt/) |
-| **Cross-Profile Determinism (`CPA-004`/`005`)** | Verified (bounded) | 351-byte / 17-opcode canonical program matched oracle across 3 hosted VM runs and 3 AArch64 QEMU boots. | [Determinism Registry](docs/governance/DETERMINISM_SURFACE_REGISTRY.md) |
-| **Carry Propagation (`SCG-08`)** | Option A Closed (`H02-A` Supported / `H02` Limbs Falsified) · Option B Unauthorized | `RFC-00E1` ratified; Markov carry reduction supported over $10^7$ steps while software multi-precision limb `W_ops` failed the `>2.0×` stopping rule (`12.9×–17.8×` add, `176.8×–203.7×` mul). | [`gate2_option_a/README.md`](experiments/scg08_arithmetic_work/gate2_option_a/README.md) |
-| **Governed Execution (`H07`)** | Closed — Partially Supported (Regime-Bounded) | T81 won binary footprint, RSS, `p99` policy tail, and receipt integration; `Wasmtime + OPA` won AOT compute (`18.4×`) and cold-start (`3.1×`). | [H07 Comparison](docs/research/H07_WASMTIME_OPA_COMPARISON.md) |
+| **AVX2 Packed Ternary vs INT8** | Negative (`-1`) | Native INT8 (`17.15 GFLOP/s`) beat packed 2-bit ternary (`12.91 GFLOP/s`) by ~`32.8%` due to SIMD decode overhead. | [Packed Ternary Report](docs/research/PACKED_TERNARY_MATVEC_PERFORMANCE_REPORT.md) |
+| **Carry Propagation (`SCG-08`)** | Option A Closed (`H02-A` Supported / `H02` Limbs Falsified) · Option B Unauthorized | `RFC-00E1` ratified; Markov carry reduction supported over $10^7$ steps, while software multi-precision limb `W_ops` failed the `>2.0×` stopping rule (`12.9×–17.8×` add, `176.8×–203.7×` mul). | [`gate2_option_a/README.md`](experiments/scg08_arithmetic_work/gate2_option_a/README.md) |
+| **Governed Execution (`H07`)** | Closed — Partially Supported (Regime-Bounded) | On Apple M2 vs `Wasmtime 51.0.0 + OPA 1.23.0 + OpenSSL 3.6.2`, T81 won binary footprint (`5.48 MB` vs `83.36 MB`), RSS (`3.38 MiB` vs `40.14 MiB`), `p99` policy tail (`298 µs` vs `446 µs`), and receipt integration; `Wasmtime + OPA` won AOT compute (`18.4×`) and cold-start (`3.1×`). Advantage comes from C++23 single-binary integration, not ternary math. | [H07 Comparison](docs/research/H07_WASMTIME_OPA_COMPARISON.md) |
+| **Cross-Profile Determinism (`CPA-004`/`005`)** | Verified (bounded) | Frozen 351-byte / 17-opcode TISC program matched oracle at all 25 observation boundaries across 3 hosted VM runs and 3 bare-metal AArch64 QEMU boots. | [Determinism Registry](docs/governance/DETERMINISM_SURFACE_REGISTRY.md) |
+| **Adaptive Tiering (`H04-R02`)** | Conditional (`0`) | Modeled cost advantages depend sensitively on workload, metadata, and conversion assumptions; physical speed unresolved. | [H04-R02 Results](experiments/h04_r02_adaptive_representation/RESULTS.md) |
+| **Pattern Matching (`T81-AIOPT-001`)** | M1 inconclusive / M2 retired-blocked | Passing correctness checks does not establish optimization when a workload collapses to ordinal comparison. | [T81-AIOPT-001](docs/research/aiopt/) |
 | **Physical Ternary Silicon (`H01` / Inv 10A)** | `BLOCKED` | Software emulation on binary CPUs does not settle native ternary hardware; matched device characterization is unavailable. | [Research Charter](docs/research/RESEARCH_CHARTER.md) |
 
-### 1. AVX2 negative result: representation density is not execution speed
-
-Packed ternary data can reduce storage footprint, but software on binary CPUs must still unpack, decode, and execute it. In T81's historical AVX2 matrix-vector experiment:
-
-| Implementation | Reported throughput |
-| :--- | ---: |
-| Native INT8 AVX2 | 17.15 GFLOP/s |
-| Packed 2-bit ternary AVX2 | 12.91 GFLOP/s |
-
-Native INT8 outperformed packed 2-bit ternary by approximately **32.8%** on that workload. This is a workload-specific empirical finding—neither a universal radix ranking nor a defect to conceal.
-
-### 2. Adaptive representations have conditional advantages (`H04-R02`)
-
-Investigations into adaptive representation tiering found modeled configurations where a ternary representation has lower cost than a matched binary alternative. Those advantages depend sensitively on workload assumptions, metadata overhead, conversion costs, and representation boundaries, and leave physical hardware performance unresolved.
-
-### 3. Correctness does not establish optimization (`T81-AIOPT-001`)
-
-Investigation `T81-AIOPT-001` evaluated representations of four-trit pattern matching. Although M1 passed exhaustive local correctness checks, the workload reduced to a simple ordinal comparison—demonstrating that passing correctness tests cannot substitute for a discriminating comparative benchmark. M2 remains `EXECUTION_BLOCKED`.
-
-### 4. Bounded cross-profile execution (`CPA-004`/`CPA-005`)
-
-**Classification: bounded determinism and portability, not comparative performance.** Across three hosted `T81VM` processes and three fresh bare-metal AArch64 QEMU boots (after UEFI `ExitBootServices`), a frozen 351-byte canonical program (17 TISC instructions) matched an independent mathematical oracle at all **25 observation boundaries** across all 81 registers, 1,563 logical memory words, flags, and system registers (`R75–R80`).
-
-### 5. Active research holds (`SCG-08`, `F01`, `AXION-AI-001`)
-
-Program **SCG-08** studies balanced-ternary carry propagation under a frozen weighted cost metric. Its Gate 1 harness is verified across 64–1024 bits against an exact arbitrary-precision oracle, while **Gate 2 empirical benchmarking remains `NO-GO`** pending explicit authorization. Active holds on `F01-HOST-BOLQ-v1` (`M1–M6 STOP`) and `AXION-AI-001` (`HD01–HD06`) remain strictly intact.
-
-### 6. Governed execution is regime-bounded (`H07` closed)
-
-In a reproducible Apple Silicon M2 head-to-head comparison against `Wasmtime 51.0.0` (precompiled `.cwasm`) + `OPA 1.23.0` + `OpenSSL 3.6.2` (`#906`), hypothesis **`H07`** closed as **`PARTIALLY SUPPORTED (REGIME-BOUNDED)`**:
-
-- **Where T81 won:** Binary footprint (`5.48 MB` vs `83.36 MB`, `15.2×` smaller), daemon RSS (`3.38 MiB` vs `40.14 MiB` for OPA alone, `11.9×` lower), `p99` policy tail latency (`298 µs` vs `446 µs`, `N=1,000`), CLI-glued governed commit + Ed25519 (`2.75 ms` vs `10.64 ms`), offline receipt verification (`9.12 ms` vs `10.12 ms`), and built-in policy-pinning + Ed25519 receipt integration without external glue.
-- **Where `Wasmtime + OPA` won:** Pure AOT compute (`8.52 ms` vs `157.11 ms` `.tisc` interpreter, `18.4×` faster), end-to-end cold-start (`54.23 ms` vs `168.22 ms`, `3.1×` faster), and median warm policy-only `p50` (`152.1 µs` vs `166.1 µs`).
-- **Attribution:** Observed T81 advantages stem from single-binary C++23 systems integration rather than ternary arithmetic superiority.
-
-### 7. Physical ternary computing remains open (`H01` / Investigation 10A)
-
-Software-emulated ternary computation on binary CPUs is not equivalent to native ternary silicon. Evaluating physical devices requires matched evidence for area, energy, latency, reliability, sensing, encoding, and peripheral circuitry. Where adequate device characterization is unavailable, evaluation remains `BLOCKED`—neither claiming physical advantage nor claiming impossibility.
+Active retired/parked holds (`F01-HOST-BOLQ-v1` `M1–M6 STOP`, `SCG-08` Option B unauthorized, `T81-AIOPT-001` M2, `H01`/10A `BLOCKED`, archived `AXION-AI-001` drafts) remain strictly intact.
 
 ---
 
@@ -117,13 +134,14 @@ T81 organizes its implemented runtime and future Horizon D design target into fo
 +-------------------------------------------------------------------+
                                  |
 +-------------------------------------------------------------------+
-| Plane 2: Stochastic / Neural Helpers (Planned — Horizon D)        |
-|   Advisory Only · Zero direct write authority · < 100 MB RSS cap  |
+| Plane 2: Stochastic / Neural Advisory (SDK Bridge; OS Planned)    |
+|   Advisory Only · Zero direct write authority · Fallback required |
+|   (Python AdvisoryProposer / DifficultyRouter; OS helpers = HD)   |
 +-------------------------------------------------------------------+
                                  |
 +-------------------------------------------------------------------+
 | Plane 3: Hybrid Reconciliation & Control Plane (Implemented)      |
-|   15-Tool C++ MCP · DPE+MCP tx · KEV Gate · RegimeSelector R0–R4  |
+|   17-Tool C++ MCP · t81 hook eval · DPE+MCP tx · KEV Gate · R0–R4 |
 +-------------------------------------------------------------------+
                                  |
 +-------------------------------------------------------------------+
@@ -132,117 +150,62 @@ T81 organizes its implemented runtime and future Horizon D design target into fo
 +-------------------------------------------------------------------+
 ```
 
-### Core Execution Profiles
-
-- **TISC (`v1.9.0`):** Central computational instruction contract defining opcode semantics, 64-bit state vectors, and deterministic transitions.
-- **Hosted `T81VM`:** User-space deterministic interpreter, Dual-Rail `SBDR1T2D` kernels, and replay profile on Linux, macOS, and Windows.
-- **Freestanding `Axion OS / TernaryOS`:** Experimental bare-metal execution profile (`t81 enclave run`, AArch64 QEMU) without host OS dependencies.
-- **`CanonFS`:** Content-addressed object identity (`SHA3-512`), immutable artifact storage, `RFC-00D1` foreign-filesystem interchange, and Ed25519 `RFC-00D4` receipt bundles. Note: content identity verifies byte integrity, not external provenance truth.
-- **`DAIOS` (`RFC-00D2`):** Independent, non-normative concept for deterministic AI operating systems, distinct from the implemented TISC runtime.
-
-### Subsystem Maturity
-
-A working implementation or draft specification does not imply equal maturity or validated advantage:
-
 | Component | Maturity | Role & Boundaries |
 | :--- | :--- | :--- |
 | **TISC ISA** | Frozen | Instruction contract (`v1.9.0`, `209` opcodes, `0–173` frozen core) |
 | **T81VM** | Stable | Hosted interpreter, Dual-Rail `SBDR1T2D` (`fallback_count == 0`), bounded by the [Determinism Surface Registry](docs/governance/DETERMINISM_SURFACE_REGISTRY.md) (Trace-JIT excluded from DCP) |
-| **Axion Kernel** | Stable | Fail-closed pre-side-effect policy engine (`axion_root.apl`); freestanding AArch64 enclave (`t81 enclave run`) is experimental |
-| **Native C++ MCP & DPE** | Stable (bounded) | 15-tool compact JSON-RPC server (`t81 mcp serve`; draft proposal [`RFC-00D8`](docs/research/proposals/RFC-00D8-mcp-compact-envelope.md)), `DPE`+`MCP` `tx_begin`/`tx_commit`/`tx_abort` isolation, KEV/advisory fail-closed gating |
+| **Axion Policy Engine** | Stable | Fail-closed pre-side-effect policy engine (`axion_root.apl`, path + command gating); freestanding AArch64 enclave (`t81 enclave run`) is experimental |
+| **Native C++ MCP, Hook & DPE** | Stable (bounded) | 17-tool compact JSON-RPC server (`t81 mcp init`/`serve`), `t81 hook eval`, `DPE`+`MCP` `tx_begin`/`tx_commit`/`tx_abort` isolation (TLA+ `DpeBatchCommit`), KEV/advisory fail-closed gating |
+| **CanonFS & Ed25519 Receipts** | Stable (bounded) | `SHA3-512` storage, **accepted** [`RFC-00D1`](spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md) v1 JSON interchange, native C++23 Ed25519 [`RFC-00D4`](spec/rfcs/RFC-00D4-accountable-decision-bundle.md) bundles, `t81 receipt inspect`/`diff`/`approve`/`reject`/`export` |
+| **T81 Core & Python SDK** | Stable | Frozen C++ headers (`PUBLIC_API_LOCK.json` `v2.3.1`) and `ffi/python/t81/` (`t81==2.3.1` on PyPI; pure-Python `McpClient`, `AdvisoryProposer`, `DifficultyRouter`, `eval_compare`) |
 | **T81Lang** | Stable | Language frontend, standard library, and compiler targeting TISC |
-| **T81 Core & Python SDK** | Stable | Canonical numeric types (`PUBLIC_API_LOCK.json` `v2.3.1`) and `ffi/python/t81/` (`t81==2.3.1` in-tree; PyPI currently serves `t81==2.3.0` until `v2.3.1` is tagged) |
-| **CanonFS & Ed25519 Receipts** | Stable (bounded) | `SHA3-512` storage, [`RFC-00D1`](spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md) interchange, native C++23 Ed25519 [`RFC-00D4`](spec/rfcs/RFC-00D4-accountable-decision-bundle.md) bundles, and offline `t81 receipt export` |
-| **Stratified AI OS (Horizon D)** | Planned / Design Target | Four-plane neural-symbolic target ([`AI_OS_STRATIFIED_BLUEPRINT.md`](docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md), `DEC-004`); Plane 2 neural OS helpers are **not implemented** |
-| **DAIOS** | Concept | Forward-looking architectural concept (`RFC-00D2`) |
-| **Research Experiments** | Experimental | Hypothesis testing, harnesses, and comparative benchmarks |
+| **Stratified AI OS (Horizon D)** | Planned / Design Target | Four-plane neural-symbolic target ([`AI_OS_STRATIFIED_BLUEPRINT.md`](docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md), `DEC-004`); Plane 2 neural OS subsystems are **not implemented** |
+| **Draft Proposals** | Draft (Non-Blocking) | [`RFC-00D4-PQC`](docs/research/proposals/RFC-00D4-PQC-crypto-agility-addendum.md) (crypto agility targeting OpenSSL 3.5+ / `liboqs` `ML-DSA-65` for `v2.5.0`), [`RFC-00D9`](docs/research/proposals/RFC-00D9-receipt-backed-capability-elevation.md) (human-co-signed capability elevation), [`RFC-00D2`](spec/rfcs/RFC-00D2-daios-target-architecture-and-sequencing.md) (DAIOS concept) |
 
 ---
 
-## Getting Started & Verification
-
-### Prerequisites
-
-- **CMake** 3.24+
-- **C++23 compiler** (GCC 14+, Clang 18+, or MSVC 2022; C++20 compatibility lane supported)
-- **Python** 3.10+ (governance, validation, and e2e test scripts)
-- *Optional:* Ninja, QEMU AArch64 (bare-metal targets)
-
-### 1. Build from Source & Run Core Tests
+## Verification & Research Labs
 
 ```bash
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build build --target t81 -j4
+# Run core CTest verification
 ctest --test-dir build --output-on-failure
-```
 
-*(On `8 GB` unified-memory hosts such as Apple Silicon M2, prefer targeted builds `cmake --build build --target <target> -j4` and filtered `ctest --test-dir build -R <regex>`.)*
+# End-to-end 3-valued airlock + offline CI receipt bundle verification
+python3 examples/agent-airlock-ci/run_agent_airlock.py
 
-### 2. 60-Second Proof (`stranger_proof`, `v2.3.1` in-tree)
+# Real 25-workflow Second-Frontier cost-to-outcome triage trace
+python3 examples/cost-to-outcome-frontier/run_workflow_hygiene_triage.py
 
-Runs a self-contained **BitNet-2B streaming ingest + governed MCP session + offline Ed25519 receipt verification** proof.
-
-> **PyPI note:** `pyproject.toml` in this tree is at `t81==2.3.1`, which includes `t81.examples.stranger_proof`. Because the `v2.3.1` release tag is not yet pushed, PyPI currently serves `t81==2.3.0` (which predates this proof). Until `v2.3.1` wheels are published, install from a local checkout:
-
-```bash
-# From a local checkout (or `pip install 't81>=2.3.1'` once v2.3.1 wheels are published)
-pip install -e .
+# 60-second stranger proof (BitNet-2B streaming + governed MCP + offline Ed25519 verify)
 python3 -m t81.examples.stranger_proof --keep-dir ./t81_proof_out
-
-# Re-verify the exported forensic bundle 100% offline (no server running)
 python3 -m t81.examples.stranger_proof --verify-bundle ./t81_proof_out/forensic_bundle
-```
 
-See [examples/stranger-proof/README.md](examples/stranger-proof/README.md) for expected pinned `SHA3-512` and Ed25519 outputs.
-
-### 3. End-to-End Runtime, MCP & Research Labs
-
-```bash
-# Native C++ MCP server (15 tools: Axion policy, CanonFS, DPE+MCP tx, KEV gate, Dual-Rail)
+# Native MCP suite + 11-scenario compromised-agent gauntlet
 python3 examples/research/agent-receipt-sidecar/test_native_mcp.py
-
-# Self-hosted MCP receipt dogfooding + 11-scenario compromised-agent gauntlet
 bash scripts/ci/run_agent_receipt_dogfood_smoke.sh
-
-# Full-stack CanonFS -> Axion -> TISC -> T81VM -> Dual-Rail TMatMul (bit-exact SHA3-512 receipt)
-./examples/research/full-stack-t81-pipeline/run_pipeline.sh
-
-# Heterogeneous CPU NEON <-> Apple Silicon Metal Dual-Rail decode (CPU fallback on Linux)
-./examples/research/heterogeneous-dualrail/run_demo.sh --layers=8
-
-# Ternary AI primitives, exact-rational lab, replay consensus, and deterministic risk triage
-./examples/research/ternary-ai-primitives/run_primitives.sh
-bash examples/research/exact-rational-lab/run_lab.sh
-bash examples/research/replay-consensus/run_consensus.sh
-bash examples/research/deterministic-risk-triage/run_triage_demo.sh
 ```
 
-See [DUAL_RAIL_HETEROGENEOUS_TISC_NOTE.md](docs/research/DUAL_RAIL_HETEROGENEOUS_TISC_NOTE.md), [QUICKSTART.md](examples/research/agent-receipt-sidecar/QUICKSTART.md), and [THREAT_MODEL.md](examples/research/agent-receipt-sidecar/THREAT_MODEL.md) for pinned measurements, controls, and security boundaries.
-
-### 4. Opt-In Experimental Harnesses (`SCG-08` Gate 1)
-
-```bash
-cmake -S . -B build -DT81_BUILD_EXPERIMENTS=ON -DCMAKE_BUILD_TYPE=Release
-cmake --build build --target t81_exp_scg08_01_test -j4
-ctest --test-dir build -R scg08 --output-on-failure
-python3 scripts/ci/validate_scg08_gate1_evidence.py
-```
+See [examples/stranger-proof/README.md](examples/stranger-proof/README.md), [DUAL_RAIL_HETEROGENEOUS_TISC_NOTE.md](docs/research/DUAL_RAIL_HETEROGENEOUS_TISC_NOTE.md), and [THREAT_MODEL.md](examples/research/agent-receipt-sidecar/THREAT_MODEL.md) for pinned measurements, controls, and security boundaries.
 
 ---
 
-## Research Methodology
+## Research Methodology & Evidentiary Ladder
 
-Every comparative experiment in T81 must answer five questions:
+Every comparative experiment in T81 must define a falsifiable hypothesis, a functionally equivalent optimized baseline, explicit cost/overhead accounting (selection, conversion, compute, accuracy), host/workload limitations, and an explicit conclusion classification.
 
-1. **What is the hypothesis?** Define a falsifiable proposition.
-2. **What is the baseline?** Compare against a functionally equivalent, competently optimized conventional alternative.
-3. **What is measured?** Separate correctness, storage, latency, throughput, energy, and memory traffic.
-4. **What are the limitations?** State assumptions, host hardware, workload scope, and unresolved dependencies.
-5. **What conclusion is justified?** Distinguish supported, unsupported, inconclusive, blocked, and untested outcomes.
-
-T81 enforces a strict evidentiary ladder—these labels are not interchangeable:
+T81 enforces a strict evidentiary ladder—these labels are never interchangeable:
 
 **Implemented → Tested → Measured → Comparatively established**
+
+### What T81 Does Not Claim
+
+T81 does **not** claim:
+- Universal superiority of ternary computation over binary computation, or that ternary weights inherently accelerate CPU inference.
+- Demonstrated superiority or commercial feasibility of native ternary silicon.
+- Production readiness or a general performance advantage over optimized conventional runtimes.
+- That deterministic execution or policy enforcement requires a ternary virtual machine.
+- That content identity or Ed25519 signatures establish the semantic truth of external inputs.
+- That AI-authored summaries or self-authored passing tests constitute independent scientific validation.
 
 ---
 
@@ -250,43 +213,19 @@ T81 enforces a strict evidentiary ladder—these labels are not interchangeable:
 
 | Directory / File | Description |
 | :--- | :--- |
+| [`docs/guides/AGENT_SIDECAR_QUICKSTART.md`](docs/guides/AGENT_SIDECAR_QUICKSTART.md) | 5-to-15 minute agent airlock, `McpClient`, and offline receipt quickstart |
 | [`docs/HANDOFF.md`](docs/HANDOFF.md) | Newcomer & contributor operational handoff |
-| [`docs/architecture/OVERVIEW.md`](docs/architecture/OVERVIEW.md) | Canonical architecture snapshot, layer boundaries, and four-plane alignment |
+| [`docs/architecture/OVERVIEW.md`](docs/architecture/OVERVIEW.md) | Canonical architecture snapshot and layer boundaries |
+| [`docs/architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md`](docs/architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md) | Control-plane substrate posture across Linux, macOS, and Windows |
 | [`docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md`](docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md) | Stratified Neural-Symbolic AI OS Blueprint (*Planned / Design Target — Horizon D*, `DEC-004`) |
 | [`docs/research/`](docs/research/) | Primary scientific investigations, benchmarks, and continuity records |
 | [`experiments/`](experiments/) | Bounded experimental harnesses and evidence records |
-| [`spec/`](spec/) | Frozen ISA specifications and accepted RFCs |
-| [`docs/governance/`](docs/governance/) | Freeze boundaries, authority model, and [Determinism Surface Registry](docs/governance/DETERMINISM_SURFACE_REGISTRY.md) |
+| [`spec/`](spec/) | Frozen ISA specifications and accepted RFCs (`RFC-00D1`, `RFC-00E1`, `RFC-0030`) |
+| [`docs/governance/`](docs/governance/) | Freeze boundaries, `PUBLIC_API_LOCK.json`, and [Determinism Surface Registry](docs/governance/DETERMINISM_SURFACE_REGISTRY.md) |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Maintenance lanes and active research sequencing |
 | [`docs/ai-context/START_HERE.md`](docs/ai-context/START_HERE.md) | Continuity context and live state reviews for AI collaborators |
-| [`include/t81/`](include/t81/) | Frozen public C++ headers and API contracts |
-| [`vm/`](vm/), [`kernel/axion/`](kernel/axion/), [`fs/`](fs/) | Core runtime implementations (`T81VM`, `Axion`, `CanonFS`) |
 | [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md) | Repository directory layout |
 | [`SUPPORT_TAXONOMY.md`](SUPPORT_TAXONOMY.md) | Support tiers, platform boundaries, and profiles |
-
----
-
-## What T81 Does Not Claim
-
-T81 does **not** claim:
-
-- Universal superiority of ternary computation over binary computation.
-- Demonstrated superiority or commercial feasibility of native ternary silicon.
-- Production readiness or a general performance advantage over optimized conventional runtimes.
-- A validated adaptive AI optimizer that outperforms strong fixed-policy or algorithm-selection baselines.
-- That historical PDF case-study figures constitute independently reproduced measurements.
-- That ternary model weights inherently accelerate AI inference.
-- That deterministic execution or policy enforcement requires a ternary virtual machine.
-- That an AI-generated experiment is independently validated merely because its local tests pass.
-- That merged harness code or Gate 1 qualification authorizes Phase 2 benchmarking without explicit governance approval.
-
----
-
-## The Question Remains Open
-
-Binary computing dominates modern infrastructure for compelling engineering reasons. That dominance does not eliminate the value of systematically testing where alternative representations, deterministic execution models, and future hardware substrates help—and where they do not.
-
-**We are not building a conclusion and searching for evidence to support it. We are building the experimental foundation needed to discover the conclusion.**
 
 ---
 
