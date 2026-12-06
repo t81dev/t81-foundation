@@ -27,11 +27,24 @@ jobs:
         run: bash scripts/ci/build_benchmark_runner.sh
 
       - name: Run benchmarks
+        shell: bash
+        env:
+          T81_BENCHMARK_WRITE_REPORTS: "0"
         run: |
+          set -euo pipefail
+          filter='^BM_Kernel_TAnd_(SWAR|AVX2|NEON)/'
           ./build/benchmarks/benchmark_runner \
-            --benchmark_filter="BM_Kernel_T.*" \
+            --benchmark_list_tests=true \
+            --benchmark_filter="$filter" \
+            | grep '^BM_Kernel_TAnd_' > build/benchmarks/simd-regression-inventory.txt
+          ./build/benchmarks/benchmark_runner \
+            --benchmark_filter="$filter" \
             --benchmark_format=json \
             --benchmark_out=bench.json
 
       - name: Check for regression
-        run: python3 scripts/ci/check_simd_regression.py bench.json
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/ci/check_simd_regression.py bench.json \
+            --inventory build/benchmarks/simd-regression-inventory.txt

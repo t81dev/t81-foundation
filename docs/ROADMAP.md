@@ -2,7 +2,7 @@
 
 **Engineering Maintenance, Experimental Validation, and Research Priorities**
 
-**Updated:** 2026-12-02. Observed against `origin/main` at `f6a90d760dd55063d6f7f1c7364afc4e77c5e3de` (`#925` `fc1c8800b` Sprints 1–3 self-hosting ternary AI loop, `#931` `c08b321f8` root Pages `index.html` freeze registration, `#935` `f6a90d760` `ai-kms-rotation.yml` action SHA pin, on top of `#913`–`#921`). `pyproject.toml` and `PUBLIC_API_LOCK.json` remain `2.3.1` (`v2.3.1` tag unpushed, so PyPI still serves `t81==2.3.0`). This refresh does not authorize `SCG-08` Gate 2, close `H01`/10A, adopt `F01`, or redefine `H01–H08`.
+**Updated:** 2026-12-05. Observed against `origin/main` at `d2047845e` (`v2.3.1` release train `#939`, including `#925` self-hosting ternary AI loop, `#931` root Pages freeze registration, `#935` action SHA pin, `SCG-08` Gate 2 Option A closure, `trit=0` quarantine resolution + TLA+, MCP airlock hardening & inspector, and pre-commit gate demo). `pyproject.toml` and `PUBLIC_API_LOCK.json` are `2.3.1` (`v2.3.1` tagged and published to PyPI on 2026-12-03). This refresh does not authorize `SCG-08` Campaign Option B, close `H01`/10A, adopt `F01`, or redefine `H01–H08`.
 
 This roadmap connects the engineering maintenance program to T81's active scientific research.
 
@@ -41,7 +41,7 @@ Current evidence includes:
 - **Hardware Investigation 07:** The reported area ratio did not meet the preregistered advantage threshold; ternary dot-product hardware feasibility is currently classified as NOT SUPPORTED.
 - **Investigation 08:** Conventional comparator demonstrates bounded computational parity across declared valid scenarios, with assurance supported and ternary-specific computational advantages not supported.
 - **Cross-Profile Execution (CPA-004/005):** Demonstrated bit-exact execution across hosted T81VM and bare-metal AArch64 QEMU profiles on a frozen 351-byte canonical program, establishing execution correctness without asserting performance advantage.
-- **SCG-08 Carry Propagation & Arithmetic Work:** Phase 1 Gate 1 harness is implemented and verified against an arbitrary-precision exact oracle, but Gate 2 empirical benchmarking remains **strictly withheld**.
+- **SCG-08 Carry Propagation & Arithmetic Work:** Phase 1 Gate 1 harness is accepted and Gate 2 Campaign Option A is closed (`RFC-00E1` ratified, Tier 1 `H02-A` `SUPPORTED`, Tier 2 `H02` software limb work `FALSIFIED`); Campaign Option B remains **strictly withheld** without a fresh preregistered contract.
 - **Physical Evaluation (Investigation 10A):** Physical evaluation is blocked because matched device-characterization data are unavailable. This does not establish a universal physical disadvantage or close H01.
 - **Governed Execution Comparison (`H07` — Closed 2026-11-27):** Classified **`PARTIALLY SUPPORTED (REGIME-BOUNDED)`** via reproducible head-to-head benchmark (`T81 v2.3.0` vs `Wasmtime 51.0.0 + OPA 1.23.0 + OpenSSL 3.6.2`, [H07_WASMTIME_OPA_COMPARISON.md](research/H07_WASMTIME_OPA_COMPARISON.md)). Both stacks achieved `100%` (`3/3`) fail-closed fault rejection; T81 won on footprint (`5.48 MB` vs `83.36 MB`), daemon RSS (`3.38 MiB` vs `40.14 MiB`), `p99` policy tail latency (`298 µs` vs `446 µs`), and integrated in-binary receipts, while `Wasmtime + OPA` won decisively on raw compute (`8.52 ms` vs `157.11 ms`, `18.4×`), cold-start (`54.23 ms` vs `168.22 ms`, `3.1×`), and `p50` policy-only latency (`152.1 µs` vs `166.1 µs`).
 
@@ -341,7 +341,7 @@ Architecture blueprint: [`docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md`](arch
 
 ## Near-term execution sequence
 
-Observed 2026-12-02 against `origin/main` at `f6a90d760` (`#925`, `#931`, `#935`). `pyproject.toml` and `PUBLIC_API_LOCK.json` are `2.3.1`; the `v2.3.1` tag remains unpushed until maintainer release sign-off, so PyPI still serves `t81==2.3.0`. Rows are ordered for the next maintenance slice. Scientific holds stay in force: `SCG-08` Gate 2 remains withheld, `H01`/10A remains blocked, `AXION-AI-001` `HD01–HD06` remain open, and `F01` M1–M6 remain stopped. The packet [2026-11-29-hold-reevaluation](records/audits/2026-11-29-hold-reevaluation/README.md) re-reads those holds and leaves every execution block in place.
+Observed 2026-12-05 against `origin/main` at `d2047845e` (`v2.3.1`, PR `#939`). `pyproject.toml` and `PUBLIC_API_LOCK.json` are `2.3.1`, and `v2.3.1` is tagged and published to PyPI. Rows are ordered for the next maintenance slice. Scientific holds stay in force: `SCG-08` Campaign Option B remains unauthorized, `H01`/10A remains blocked, `AXION-AI-001` `HD01–HD06` remain open, and `F01` M1–M6 remain stopped. The packet [2026-11-29-hold-reevaluation](records/audits/2026-11-29-hold-reevaluation/README.md) re-reads those holds and leaves every execution block in place.
 
 | Order | Work | Completion condition |
 |---|---|---|

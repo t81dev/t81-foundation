@@ -3,9 +3,8 @@
 # Reproducible Inference Benchmark — T81 ternary vs FP32/FP16/Int8/NEON
 #
 # Runs BM_InferenceComparison on a scheduled/manual cadence and on release
-# tags. Parses JSON output and opens/updates a PR with inference_comparison.md
-# so the published comparison stays fresh without pushing directly to main or
-# acting as a second push-sensitive benchmark lane.
+# tags. Parses JSON output, publishes inference_comparison.md to the workflow
+# step summary, and uploads the markdown report plus raw JSON as artifacts.
 #
 # Trigger:
 #   - weekly schedule
@@ -23,8 +22,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 concurrency:
   group: inference-bench
@@ -270,26 +268,19 @@ jobs:
           print("wrote benchmarks/results/inference_comparison.md")
           PY
 
-      - name: Upload raw JSON artifacts
+      - name: Publish markdown summary
+        if: always()
+        run: |
+          if [ -f benchmarks/results/inference_comparison.md ]; then
+            cat benchmarks/results/inference_comparison.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload raw JSON and markdown report artifacts
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: inference-bench-json
-          path: bench-*.json
+          name: inference-bench-results
+          path: |
+            bench-*.json
+            benchmarks/results/inference_comparison.md
           retention-days: 30
-
-      - name: Create pull request with benchmark results
-        id: cpr
-        uses: peter-evans/create-pull-request@c0f553fe549906ede9cf27b5156039d195d2ece0 # v8
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          base: main
-          branch: chore/inference-benchmark-results
-          delete-branch: true
-          add-paths: benchmarks/results/inference_comparison.md
-          commit-message: "chore(bench): refresh inference comparison results [ci skip]"
-          title: "chore(bench): refresh inference comparison results"
-          body: |
-            Automated update of `benchmarks/results/inference_comparison.md` from the
-            `Inference Benchmark` workflow (`${{ github.event_name }}` on `${{ github.ref_name }}`).
-          labels: benchmarks,automated
