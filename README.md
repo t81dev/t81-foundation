@@ -6,7 +6,7 @@
 
 **Balanced ternary · Representation-aware AI/ML · Deterministic execution · Experimental architecture**
 
-[Research Charter](docs/research/RESEARCH_CHARTER.md) · [Architecture Overview](docs/architecture/OVERVIEW.md) · [OS-Independent Control Plane](docs/architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md) · [5-Min Agent Sidecar Quickstart](docs/guides/AGENT_SIDECAR_QUICKSTART.md) · [Stratified AI OS Blueprint (Horizon D)](docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md) · [Research Roadmap](docs/ROADMAP.md) · [AI Research Context](docs/ai-context/) · [Determinism Surface Registry](docs/governance/DETERMINISM_SURFACE_REGISTRY.md)
+[Research Charter](docs/research/RESEARCH_CHARTER.md) · [Architecture Overview](docs/architecture/OVERVIEW.md) · [OS-Independent Control Plane](docs/architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md) · [5-Min Agent Sidecar Quickstart](docs/user-guide/quickstart/AGENT_SIDECAR_QUICKSTART.md) · [Stratified AI OS Blueprint (Horizon D)](docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md) · [Research Roadmap](docs/ROADMAP.md) · [AI Research Context](docs/ai-context/) · [Determinism Surface Registry](docs/governance/DETERMINISM_SURFACE_REGISTRY.md)
 
 ---
 

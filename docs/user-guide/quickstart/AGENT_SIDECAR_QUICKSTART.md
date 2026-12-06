@@ -57,7 +57,7 @@ t81 receipt export --receipt <64-hex-receipt-ref> --out ./forensic_bundle --ledg
 t81 receipt inspect --bundle ./forensic_bundle --json
 ```
 
-See [examples/agent-airlock-ci/](../../examples/agent-airlock-ci/) for a runnable end-to-end script and copy-paste GitHub Actions receipt-verification workflow.
+See [examples/agent-airlock-ci/](../../../examples/agent-airlock-ci/) for a runnable end-to-end script and copy-paste GitHub Actions receipt-verification workflow.
 
 ## 4. Run the Second-Frontier Substitution & Crypto-Agility Checks
 
@@ -82,6 +82,6 @@ assert verdict.verdict_trit == 0
 
 ## Further Reading
 
-- [OS-Independent Control-Plane Substrate](../architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md)
-- [RFC-00D4-PQC Crypto-Agility Addendum](../research/proposals/RFC-00D4-PQC-crypto-agility-addendum.md)
-- [T81 Handoff](../HANDOFF.md)
+- [OS-Independent Control-Plane Substrate](../../architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md)
+- [RFC-00D4-PQC Crypto-Agility Addendum](../../research/proposals/RFC-00D4-PQC-crypto-agility-addendum.md)
+- [T81 Handoff](../../HANDOFF.md)

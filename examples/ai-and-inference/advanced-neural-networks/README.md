@@ -1,7 +1,7 @@
 # Advanced Neural Networks in T81Lang
 
 > [!WARNING]
-> **Aspirational Design Sketches (Not Compilable Today):** The `.t81` files in this directory are RFC-00E2 design sketches that use unimplemented annotations such as `@extern` and do **not** currently compile with `t81 code run`. For runnable, CI-verified examples today, see [examples/research/agent-receipt-sidecar/](../../research/agent-receipt-sidecar/), [examples/cost-to-outcome-frontier/](../../cost-to-outcome-frontier/), and [docs/guides/AGENT_SIDECAR_QUICKSTART.md](../../../docs/guides/AGENT_SIDECAR_QUICKSTART.md).
+> **Aspirational Design Sketches (Not Compilable Today):** The `.t81` files in this directory are RFC-00E2 design sketches that use unimplemented annotations such as `@extern` and do **not** currently compile with `t81 code run`. For runnable, CI-verified examples today, see [examples/research/agent-receipt-sidecar/](../../research/agent-receipt-sidecar/), [examples/cost-to-outcome-frontier/](../../cost-to-outcome-frontier/), and [docs/user-guide/quickstart/AGENT_SIDECAR_QUICKSTART.md](../../../docs/user-guide/quickstart/AGENT_SIDECAR_QUICKSTART.md).
 
 **Status:** ASPIRATIONAL / EXPERIMENTAL - NOT FOR PRODUCTION USE  
 **Date:** April 4, 2026  

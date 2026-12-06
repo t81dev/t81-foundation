@@ -76,7 +76,7 @@ These are not buildable tasks. Updated 2026-12-06 following maintainer governanc
 - `AXION-AI-001` (`HD01–HD06`): inactive governance drafts `#789`–`#791` closed & archived on 2026-12-06 (branch history preserved; reopen only if a concrete external multi-approver requirement materializes).
 
 **External-trigger / fresh-contract blocks (parked):**
-- `SCG-08` Campaign Option B (radix-$3^k$ packed tryte array): unauthorized without a fresh preregistered contract (Campaign Option A closed 2026-12-02: `RFC-00E1` ratified, Tier 1 `H02-A` `SUPPORTED`, Tier 2 `H02` software limb work `FALSIFIED` in [`GATE2_OPTION_A_RESULTS.md`](../experiments/scg08_arithmetic_work/GATE2_OPTION_A_RESULTS.md)).
+- `SCG-08` Campaign Option B (radix-$3^k$ packed tryte array): unauthorized without a fresh preregistered contract (Campaign Option A closed 2026-12-02: `RFC-00E1` ratified, Tier 1 `H02-A` `SUPPORTED`, Tier 2 `H02` software limb work `FALSIFIED` in [`gate2_option_a/README.md`](../experiments/scg08_arithmetic_work/gate2_option_a/README.md)).
 - `H01` / Investigation 10A: `PHYSICAL EVALUATION BLOCKED` pending external matched 3-state device characterization data.
 
 ### Later
