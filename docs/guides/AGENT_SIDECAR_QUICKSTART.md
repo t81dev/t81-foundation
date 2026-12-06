@@ -1,6 +1,11 @@
-# T81 Agent Sidecar Quickstart (5-Minute Setup)
+# T81 Agent Sidecar Quickstart (5-to-15 Minute Setup)
 
-Use T81 as a compact (`~5.5 MB`), deterministic, fail-closed control plane in front of coding or enterprise AI agents on macOS, Linux, or Windows.
+Use T81 as a compact (`5.48 MB` binary, `3.38 MiB` daemon RSS, `298 µs` `p99` policy latency per `H07`), deterministic, fail-closed control plane in front of coding or enterprise AI agents on macOS, Linux, or Windows.
+
+> **Important Security Distinction:**
+> - **`Axion` policy authorization (`{-1, 0, +1}`)** decides *whether* an action is permitted (`+1`), quarantined for human/operator review (`0`), or denied before side effects (`-1`).
+> - **`RFC-00D4` Ed25519 receipts & `CanonFS` `SHA3-512` hashes** establish **cryptographic authenticity and tamper-evident integrity** of what was evaluated and recorded—they do *not* by themselves grant policy authorization or prove the semantic truth of external inputs.
+> - T81's proven strengths on binary hosts are fail-closed pre-side-effect gating, deterministic replay/receipts, and compact footprint—not general CPU ternary arithmetic speed (where negative benchmarks are documented in `docs/ROADMAP.md`).
 
 ## 1. Install the Python SDK
 
