@@ -27,9 +27,15 @@ True
 
 from __future__ import annotations
 
-import os
-from pathlib import Path
-import shutil
+import importlib.metadata as _importlib_metadata
+import os as _os
+from pathlib import Path as _Path
+import shutil as _shutil
+
+try:
+    __version__ = _importlib_metadata.version("t81")
+except _importlib_metadata.PackageNotFoundError:
+    __version__ = "2.3.1"
 
 try:
     from ._t81 import (  # noqa: F401  (re-exported as public API)
@@ -83,7 +89,7 @@ except ModuleNotFoundError as exc:  # pragma: no cover - pure-Python CLI/dev tre
     _HAS_NATIVE_EXT = False
 
 
-def cli_path() -> Path:
+def cli_path() -> _Path:
     """Return the path to the bundled native ``t81`` CLI binary.
 
     Resolution order:
@@ -92,30 +98,49 @@ def cli_path() -> Path:
       3. Repository developer build ``<repo>/build/t81`` (if present)
       4. ``t81`` on ``PATH``
     """
-    env_bin = os.environ.get("T81_BIN")
+    env_bin = _os.environ.get("T81_BIN")
     if env_bin:
-        candidate = Path(env_bin)
+        candidate = _Path(env_bin)
         if candidate.is_file():
             return candidate
-    exe_name = "t81.exe" if os.name == "nt" else "t81"
-    bundled = Path(__file__).resolve().parent / "bin" / exe_name
+    exe_name = "t81.exe" if _os.name == "nt" else "t81"
+    bundled = _Path(__file__).resolve().parent / "bin" / exe_name
     if bundled.is_file():
         return bundled
-    dev_build = Path(__file__).resolve().parents[3] / "build" / exe_name
+    dev_build = _Path(__file__).resolve().parents[3] / "build" / exe_name
     if dev_build.is_file():
         return dev_build
-    found = shutil.which("t81")
+    found = _shutil.which("t81")
     if found:
-        return Path(found)
+        return _Path(found)
     raise FileNotFoundError(
         f"Native t81 CLI binary not found at {bundled}, {dev_build}, or on PATH. "
         "Reinstall the t81 wheel or set T81_BIN=/path/to/t81."
     )
 
 
+from . import eval_compare  # noqa: E402
+from .eval_compare import (  # noqa: E402,F401
+    CostOutcomeRecord,
+    DifficultyRouter,
+    compare_providers,
+)
+from .mcp_client import McpClient, McpRpcError  # noqa: E402,F401
+
+_COMMON_EXPORTS = [
+    "__version__",
+    "cli_path",
+    "McpClient",
+    "McpRpcError",
+    "eval_compare",
+    "CostOutcomeRecord",
+    "DifficultyRouter",
+    "compare_providers",
+]
+
 if _HAS_NATIVE_EXT:
     __all__ = [
-        "cli_path",
+        *_COMMON_EXPORTS,
         # Numeric types
         "T81Int",
         "BigInt",
@@ -159,4 +184,4 @@ if _HAS_NATIVE_EXT:
         "verify_dag",
     ]
 else:
-    __all__ = ["cli_path"]
+    __all__ = list(_COMMON_EXPORTS)

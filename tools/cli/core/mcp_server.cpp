@@ -2951,6 +2951,7 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
               }
               if (sealed_ok) {
                 structured += ",\"evidence_canonfs_ref\":\"" + evidence_ref_hex +
+                              "\",\"receipt_canonfs_ref\":\"" + evidence_ref_hex +
                               "\",\"ed25519_signature_b64\":\"" + sig_b64 + "\"";
               }
               if (tx.is_group) {
@@ -3056,6 +3057,7 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                                json_escape_mcp(parent_receipt_ref) + "\",\"policy_sha3_512\":\"" +
                                policy_sha + "\",\"reproducibility_class\":\"" +
                                json_escape_mcp(repro_class) + "\",\"evidence_canonfs_ref\":\"" +
+                               evidence_ref_hex + "\",\"receipt_canonfs_ref\":\"" +
                                evidence_ref_hex + "\",\"ed25519_signature_b64\":\"" + sig_b64 +
                                "\",\"dualrail_sparse128_blocks_skipped\":" +
                                std::to_string(vm_skipped_blocks) +
@@ -3313,8 +3315,9 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                       ",\"program_sha3_512\":\"" + prog_sha + "\",\"policy_sha3_512\":\"" +
                       policy_sha +
                       "\",\"reproducibility_class\":\"deterministic\",\"evidence_canonfs_ref\":\"" +
-                      evidence_ref_hex + "\",\"ed25519_signature_b64\":\"" + sig_b64 +
-                      "\",\"execution_receipt\":\"" + exec_rec + "\"}";
+                      evidence_ref_hex + "\",\"receipt_canonfs_ref\":\"" + evidence_ref_hex +
+                      "\",\"ed25519_signature_b64\":\"" + sig_b64 + "\",\"execution_receipt\":\"" +
+                      exec_rec + "\"}";
                 }
               }
             }

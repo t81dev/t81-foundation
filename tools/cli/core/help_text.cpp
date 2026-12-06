@@ -1297,7 +1297,9 @@ void print_help_mcp() {
 Native C++ JSON-RPC 2.0 MCP server (zero Python runtime dependency).
 
 Actions:
-  serve [--root PATH]...                Start stdio JSON-RPC 2.0 MCP server (15 native tools)
+  init  [--root PATH] [--force] [--json]
+                                        Scaffold axion_root.apl and print MCP client config
+  serve [--root PATH]...                Start stdio JSON-RPC 2.0 MCP server (16 native tools)
 
 File tools accept paths only inside a --root directory after symlink and ".." resolution.
 Percent-encoded dots and slashes stay literal name characters. Embedded NUL is rejected.
@@ -1312,6 +1314,7 @@ Native MCP tools exposed by `t81 mcp serve`:
     t81.gate_check                      Fail-closed anti-downgrade artifact gate with SHA3-512
     t81.canonfs_fsck                    Verify CanonFS object hashes and snapshots in-process
     t81.determinism_hash                Compute canonical SHA3-512 digest of a file
+    t81.receipt_inspect                 Read-only verification of CanonFS Ed25519 receipt ledger
 
   Atomic Transactions:
     t81.tx_begin / t81.tx_commit / t81.tx_abort
