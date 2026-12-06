@@ -670,17 +670,21 @@ jobs:
           cmake --install .ci-deps/googletest-build
 
       - name: Configure ccache
+        shell: bash
         run: |
+          mkdir -p "${{ github.workspace }}/.ccache"
+          echo "CCACHE_DIR=${{ github.workspace }}/.ccache" >> "$GITHUB_ENV"
+          export CCACHE_DIR="${{ github.workspace }}/.ccache"
           ccache -z
-          ccache --set-config=max_size=500M
+          ccache --set-config=max_size=2G
 
       - name: Cache ccache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ${{ runner.os == 'Linux' && '~/.ccache' || runner.os == 'macOS' && '~/Library/Caches/ccache' || 'C:/Users/runneradmin/AppData/Local/ccache' }}
-          key: ccache-${{ runner.os }}-${{ matrix.compiler }}-${{ github.ref }}
+          path: ${{ github.workspace }}/.ccache
+          key: ccache-${{ runner.os }}-${{ matrix.platform }}-${{ matrix.compiler }}-${{ github.sha }}
           restore-keys: |
-            ccache-${{ runner.os }}-${{ matrix.compiler }}-
+            ccache-${{ runner.os }}-${{ matrix.platform }}-${{ matrix.compiler }}-
 
       - name: Cache CMake build directory
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
