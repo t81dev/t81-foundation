@@ -1,8 +1,5 @@
+#include "test_cli_capture.hpp"
 #include "test_runtime_check.hpp"
-
-#include <signal.h>
-#include <sys/wait.h>
-#include <unistd.h>
 
 #include <chrono>
 #include <filesystem>
@@ -38,64 +35,8 @@ fs::path make_temp_path(const std::string& prefix, const std::string& extension)
 
 CommandResult run_cli(const fs::path& bin_path, const std::vector<std::string>& args,
                       std::chrono::seconds timeout = std::chrono::seconds(20)) {
-  const fs::path out_path = make_temp_path("t81-artifact-validate", ".out");
-  const fs::path err_path = make_temp_path("t81-artifact-validate", ".err");
-
-  std::vector<std::string> argv_storage;
-  argv_storage.push_back(fs::absolute(bin_path).string());
-  argv_storage.insert(argv_storage.end(), args.begin(), args.end());
-
-  std::vector<char*> argv_ptrs;
-  argv_ptrs.reserve(argv_storage.size() + 1);
-  for (auto& item : argv_storage) {
-    argv_ptrs.push_back(item.data());
-  }
-  argv_ptrs.push_back(nullptr);
-
-  pid_t pid = fork();
-  T81_TEST_CHECK(pid >= 0);
-  if (pid == 0) {
-    FILE* out = std::fopen(out_path.c_str(), "wb");
-    FILE* err = std::fopen(err_path.c_str(), "wb");
-    if (!out || !err) {
-      _exit(127);
-    }
-    if (dup2(fileno(out), STDOUT_FILENO) == -1 || dup2(fileno(err), STDERR_FILENO) == -1) {
-      _exit(127);
-    }
-    std::fclose(out);
-    std::fclose(err);
-    execv(argv_ptrs[0], argv_ptrs.data());
-    _exit(127);
-  }
-
-  const auto deadline = std::chrono::steady_clock::now() + timeout;
-  int status = 0;
-  while (true) {
-    pid_t wait_rc = waitpid(pid, &status, WNOHANG);
-    T81_TEST_CHECK(wait_rc != -1);
-    if (wait_rc == pid) {
-      break;
-    }
-    if (std::chrono::steady_clock::now() >= deadline) {
-      kill(pid, SIGKILL);
-      waitpid(pid, &status, 0);
-      T81_TEST_CHECK(false && "CLI invocation timed out");
-    }
-    std::this_thread::sleep_for(std::chrono::milliseconds(25));
-  }
-
-  CommandResult result;
-  result.stdout_text = read_file(out_path);
-  result.stderr_text = read_file(err_path);
-  if (WIFEXITED(status)) {
-    result.exit_code = WEXITSTATUS(status);
-  } else if (WIFSIGNALED(status)) {
-    result.exit_code = 128 + WTERMSIG(status);
-  } else {
-    result.exit_code = status;
-  }
-  return result;
+  const auto captured = t81::test_cli::run_cli(bin_path, args, timeout);
+  return CommandResult{captured.stdout_text, captured.stderr_text, captured.exit_code};
 }
 
 bool contains(std::string_view text, std::string_view pattern) {
@@ -443,13 +384,13 @@ int main(int argc, char* argv[]) {
   T81_TEST_CHECK(route_bundle_read.stdout_text == route_record_ref + "\n");
 
   const auto classify_write_store = run_cli(
-      t81_bin, {"artifact", "write-store-record", "--schema",
-                "t81.ai.task.classify-fixed.rule-selection-record.v1", "--field",
-                "source_result_ref=" + result_ref_value, "--field",
-                "source_provenance_ref=" + provenance_ref_value, "--field", "label=POSITIVE",
-                "--field", "termination_reason=single_step_max_score", "--field",
-                "selected_rule_set=positive-default", "--field",
-                "rule_set_ref=" + action_ref_value, "--canonfs-root", canonfs_root.string()});
+      t81_bin,
+      {"artifact", "write-store-record", "--schema",
+       "t81.ai.task.classify-fixed.rule-selection-record.v1", "--field",
+       "source_result_ref=" + result_ref_value, "--field",
+       "source_provenance_ref=" + provenance_ref_value, "--field", "label=POSITIVE", "--field",
+       "termination_reason=single_step_max_score", "--field", "selected_rule_set=positive-default",
+       "--field", "rule_set_ref=" + action_ref_value, "--canonfs-root", canonfs_root.string()});
   T81_TEST_CHECK(classify_write_store.exit_code == 0);
   const std::string classify_record_ref = extract_record_ref(classify_write_store.stdout_text);
   T81_TEST_CHECK(!classify_record_ref.empty());

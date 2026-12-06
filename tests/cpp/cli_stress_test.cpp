@@ -20,10 +20,6 @@
 //   man / feedback (help topic smoke)
 //   Error boundaries: missing files, wrong extension, corrupt binary, empty input
 
-#include <fcntl.h>
-#include <signal.h>
-#include <sys/wait.h>
-#include <unistd.h>
 #include <algorithm>
 #include <chrono>
 #include <cstdlib>
@@ -36,6 +32,7 @@
 #include <thread>
 #include <vector>
 
+#include "test_cli_capture.hpp"
 #include "test_runtime_check.hpp"
 
 namespace fs = std::filesystem;
@@ -58,87 +55,13 @@ static fs::path make_temp_path(std::string_view prefix, std::string_view ext) {
          (std::string(prefix) + "-" + std::to_string(dist(s_rng)) + std::string(ext));
 }
 
-static std::string read_file(const fs::path& path) {
-  std::ifstream in(path, std::ios::binary);
-  if (!in) return {};
-  return {std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
-}
-
 static bool contains(std::string_view text, std::string_view pat) {
   return text.find(pat) != std::string_view::npos;
 }
 
 static CommandResult run_cli(const fs::path& bin, const std::vector<std::string>& args) {
-  const fs::path out_path = make_temp_path("t81-stress", ".out");
-  const fs::path err_path = make_temp_path("t81-stress", ".err");
-
-  std::vector<std::string> argv_storage;
-  argv_storage.push_back(fs::absolute(bin).string());
-  argv_storage.insert(argv_storage.end(), args.begin(), args.end());
-
-  std::ostringstream cmd_str;
-  for (std::size_t i = 0; i < argv_storage.size(); ++i) {
-    if (i) cmd_str << ' ';
-    cmd_str << argv_storage[i];
-  }
-  std::cerr << "[stress] " << cmd_str.str() << "\n";
-
-  std::vector<char*> argv_ptrs;
-  argv_ptrs.reserve(argv_storage.size() + 1);
-  for (auto& s : argv_storage) argv_ptrs.push_back(s.data());
-  argv_ptrs.push_back(nullptr);
-
-  pid_t pid = fork();
-  T81_TEST_CHECK(pid >= 0);
-  if (pid == 0) {
-    // Redirect stdin from /dev/null so interactive commands (vm debug, lang debug, repl)
-    // see EOF immediately and exit cleanly rather than blocking forever.
-    int devnull = ::open("/dev/null", O_RDONLY);
-    if (devnull != -1) {
-      dup2(devnull, STDIN_FILENO);
-      ::close(devnull);
-    }
-    FILE* out = std::fopen(out_path.c_str(), "wb");
-    FILE* err = std::fopen(err_path.c_str(), "wb");
-    if (!out || !err) _exit(127);
-    if (dup2(fileno(out), STDOUT_FILENO) == -1 || dup2(fileno(err), STDERR_FILENO) == -1)
-      _exit(127);
-    std::fclose(out);
-    std::fclose(err);
-    execv(argv_ptrs[0], argv_ptrs.data());
-    _exit(127);
-  }
-
-  constexpr auto kTimeout = std::chrono::seconds(30);
-  const auto deadline = std::chrono::steady_clock::now() + kTimeout;
-  int status = 0;
-  while (true) {
-    pid_t rc = waitpid(pid, &status, WNOHANG);
-    T81_TEST_CHECK(rc != -1);
-    if (rc == pid) break;
-    if (std::chrono::steady_clock::now() >= deadline) {
-      kill(pid, SIGKILL);
-      waitpid(pid, &status, 0);
-      std::cerr << "[stress-timeout] " << cmd_str.str() << "\n";
-      T81_TEST_CHECK(false && "CLI invocation timed out");
-    }
-    std::this_thread::sleep_for(std::chrono::milliseconds(25));
-  }
-
-  CommandResult r;
-  r.stdout_text = read_file(out_path);
-  r.stderr_text = read_file(err_path);
-  if (WIFEXITED(status))
-    r.exit_code = WEXITSTATUS(status);
-  else if (WIFSIGNALED(status))
-    r.exit_code = 128 + WTERMSIG(status);
-  else
-    r.exit_code = status;
-
-  std::error_code ec;
-  fs::remove(out_path, ec);
-  fs::remove(err_path, ec);
-  return r;
+  const auto captured = t81::test_cli::run_cli(bin, args, std::chrono::seconds(30));
+  return CommandResult{captured.stdout_text, captured.stderr_text, captured.exit_code};
 }
 
 // ---------------------------------------------------------------------------
@@ -572,7 +495,9 @@ int main(int argc, char* argv[]) {
     // §16e  Empty TISC file — must produce a clean error
     {
       const fs::path empty_tisc = make_temp_path("t81-stress-empty", ".tisc");
-      { std::ofstream o(empty_tisc); }  // zero bytes
+      {
+        std::ofstream o(empty_tisc);
+      }  // zero bytes
 
       const auto r = run_cli(t81_bin, {"vm", "run", empty_tisc.string()});
       T81_TEST_CHECK(r.exit_code != 0);
@@ -585,7 +510,9 @@ int main(int argc, char* argv[]) {
     // §16f  Empty T81 source — compile must reject cleanly (not crash)
     {
       const fs::path empty_src = make_temp_path("t81-stress-empty", ".t81");
-      { std::ofstream o(empty_src); }
+      {
+        std::ofstream o(empty_src);
+      }
 
       const auto r = run_cli(t81_bin, {"code", "build", empty_src.string()});
       T81_TEST_CHECK(r.exit_code < 128);

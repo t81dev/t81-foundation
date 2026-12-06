@@ -1,10 +1,8 @@
 #include "t81/canonfs/storage_key.hpp"
 #include "t81/weights.hpp"
+#include "test_cli_capture.hpp"
 #include "test_runtime_check.hpp"
 
-#include <signal.h>
-#include <sys/wait.h>
-#include <unistd.h>
 #include <cctype>
 #include <chrono>
 #include <cstdint>
@@ -105,77 +103,8 @@ CommandResult run_cli_with_timeout(const fs::path& bin_path, const std::vector<s
 
 CommandResult run_cli_in_dir(const fs::path& bin_path, const std::vector<std::string>& args,
                              const std::optional<fs::path>& workdir, std::chrono::seconds timeout) {
-  const fs::path out_path = make_temp_path("t81-cli-contract", ".out");
-  const fs::path err_path = make_temp_path("t81-cli-contract", ".err");
-  std::vector<std::string> argv_storage;
-  argv_storage.push_back(fs::absolute(bin_path).string());
-  argv_storage.insert(argv_storage.end(), args.begin(), args.end());
-
-  std::ostringstream step;
-  for (std::size_t i = 0; i < argv_storage.size(); ++i) {
-    if (i != 0) {
-      step << " ";
-    }
-    step << argv_storage[i];
-  }
-  std::cerr << "[cli] " << step.str() << "\n";
-
-  std::vector<char*> argv_ptrs;
-  argv_ptrs.reserve(argv_storage.size() + 1);
-  for (auto& item : argv_storage) {
-    argv_ptrs.push_back(item.data());
-  }
-  argv_ptrs.push_back(nullptr);
-
-  pid_t pid = fork();
-  T81_TEST_CHECK(pid >= 0);
-  if (pid == 0) {
-    if (workdir && chdir(workdir->c_str()) != 0) {
-      _exit(127);
-    }
-    FILE* out = std::fopen(out_path.c_str(), "wb");
-    FILE* err = std::fopen(err_path.c_str(), "wb");
-    if (!out || !err) {
-      _exit(127);
-    }
-    if (dup2(fileno(out), STDOUT_FILENO) == -1 || dup2(fileno(err), STDERR_FILENO) == -1) {
-      _exit(127);
-    }
-    std::fclose(out);
-    std::fclose(err);
-    execv(argv_ptrs[0], argv_ptrs.data());
-    _exit(127);
-  }
-
-  const auto deadline = std::chrono::steady_clock::now() + timeout;
-  int status = 0;
-  while (true) {
-    pid_t wait_rc = waitpid(pid, &status, WNOHANG);
-    T81_TEST_CHECK(wait_rc != -1);
-    if (wait_rc == pid) {
-      break;
-    }
-    if (std::chrono::steady_clock::now() >= deadline) {
-      kill(pid, SIGKILL);
-      waitpid(pid, &status, 0);
-      std::cerr << "[cli-timeout] " << step.str() << "\n";
-      T81_TEST_CHECK(false && "CLI invocation timed out");
-    }
-    std::this_thread::sleep_for(std::chrono::milliseconds(25));
-  }
-
-  CommandResult result;
-  result.stdout_text = read_file(out_path);
-  result.stderr_text = read_file(err_path);
-  if (WIFEXITED(status)) {
-    result.exit_code = WEXITSTATUS(status);
-  } else if (WIFSIGNALED(status)) {
-    result.exit_code = 128 + WTERMSIG(status);
-  } else {
-    result.exit_code = status;
-  }
-
-  return result;
+  const auto captured = t81::test_cli::run_cli_in_dir(bin_path, args, workdir, timeout);
+  return CommandResult{captured.stdout_text, captured.stderr_text, captured.exit_code};
 }
 
 bool contains(std::string_view text, std::string_view pattern) {

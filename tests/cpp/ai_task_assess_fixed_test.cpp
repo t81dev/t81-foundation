@@ -1,9 +1,6 @@
 #include "t81/weights.hpp"
+#include "test_cli_capture.hpp"
 #include "test_runtime_check.hpp"
-
-#include <signal.h>
-#include <sys/wait.h>
-#include <unistd.h>
 
 #include <chrono>
 #include <filesystem>
@@ -25,14 +22,6 @@ struct CommandResult {
   int exit_code = 0;
 };
 
-std::string read_file(const fs::path& path) {
-  std::ifstream in(path, std::ios::binary);
-  if (!in) {
-    return {};
-  }
-  return std::string((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
-}
-
 fs::path make_temp_path(const std::string& prefix, const std::string& extension) {
   static std::mt19937_64 rng{std::random_device{}()};
   std::uniform_int_distribution<uint64_t> dist;
@@ -41,64 +30,8 @@ fs::path make_temp_path(const std::string& prefix, const std::string& extension)
 
 CommandResult run_cli(const fs::path& bin_path, const std::vector<std::string>& args,
                       std::chrono::seconds timeout = std::chrono::seconds(20)) {
-  const fs::path out_path = make_temp_path("t81-assess-fixed-test", ".out");
-  const fs::path err_path = make_temp_path("t81-assess-fixed-test", ".err");
-
-  std::vector<std::string> argv_storage;
-  argv_storage.push_back(fs::absolute(bin_path).string());
-  argv_storage.insert(argv_storage.end(), args.begin(), args.end());
-
-  std::vector<char*> argv_ptrs;
-  argv_ptrs.reserve(argv_storage.size() + 1);
-  for (auto& item : argv_storage) {
-    argv_ptrs.push_back(item.data());
-  }
-  argv_ptrs.push_back(nullptr);
-
-  pid_t pid = fork();
-  T81_TEST_CHECK(pid >= 0);
-  if (pid == 0) {
-    FILE* out = std::fopen(out_path.c_str(), "wb");
-    FILE* err = std::fopen(err_path.c_str(), "wb");
-    if (!out || !err) {
-      _exit(127);
-    }
-    if (dup2(fileno(out), STDOUT_FILENO) == -1 || dup2(fileno(err), STDERR_FILENO) == -1) {
-      _exit(127);
-    }
-    std::fclose(out);
-    std::fclose(err);
-    execv(argv_ptrs[0], argv_ptrs.data());
-    _exit(127);
-  }
-
-  const auto deadline = std::chrono::steady_clock::now() + timeout;
-  int status = 0;
-  while (true) {
-    pid_t wait_rc = waitpid(pid, &status, WNOHANG);
-    T81_TEST_CHECK(wait_rc != -1);
-    if (wait_rc == pid) {
-      break;
-    }
-    if (std::chrono::steady_clock::now() >= deadline) {
-      kill(pid, SIGKILL);
-      waitpid(pid, &status, 0);
-      T81_TEST_CHECK(false && "CLI invocation timed out");
-    }
-    std::this_thread::sleep_for(std::chrono::milliseconds(25));
-  }
-
-  CommandResult result;
-  result.stdout_text = read_file(out_path);
-  result.stderr_text = read_file(err_path);
-  if (WIFEXITED(status)) {
-    result.exit_code = WEXITSTATUS(status);
-  } else if (WIFSIGNALED(status)) {
-    result.exit_code = 128 + WTERMSIG(status);
-  } else {
-    result.exit_code = status;
-  }
-  return result;
+  const auto captured = t81::test_cli::run_cli(bin_path, args, timeout);
+  return CommandResult{captured.stdout_text, captured.stderr_text, captured.exit_code};
 }
 
 bool contains(std::string_view text, std::string_view pattern) {
@@ -203,7 +136,9 @@ int main(int argc, char* argv[]) {
     std::ofstream out(allow_policy);
     out << "(policy\n"
            "  (tier 1)\n"
-           "  (allowed-ternary-model-hashes [\"sha3-512:" << raw_model_hash << "\"])\n"
+           "  (allowed-ternary-model-hashes [\"sha3-512:"
+        << raw_model_hash
+        << "\"])\n"
            "  (require-axion-event (reason \"task:assess_fixed.v1\")))\n";
   }
 
@@ -221,7 +156,8 @@ int main(int argc, char* argv[]) {
     std::ofstream out(missing_marker_policy);
     out << "(policy\n"
            "  (tier 1)\n"
-           "  (allowed-ternary-model-hashes [\"sha3-512:" << raw_model_hash << "\"]))\n";
+           "  (allowed-ternary-model-hashes [\"sha3-512:"
+        << raw_model_hash << "\"]))\n";
   }
 
   const fs::path unsupported_model_path = make_temp_path("t81-assess-fixed-unsupported", ".t81w");
@@ -252,22 +188,32 @@ int main(int argc, char* argv[]) {
     std::ofstream out(unsupported_policy);
     out << "(policy\n"
            "  (tier 1)\n"
-           "  (allowed-ternary-model-hashes [\"sha3-512:" << unsupported_model_hash << "\"])\n"
+           "  (allowed-ternary-model-hashes [\"sha3-512:"
+        << unsupported_model_hash
+        << "\"])\n"
            "  (require-axion-event (reason \"task:assess_fixed.v1\")))\n";
   }
 
-  const std::vector<std::string> base_args = {
-      "ai",          "task",        "assess-fixed", "--model",      "assess-fixed-demo",
-      "--model-file", model_path.string(), "--policy", allow_policy.string(), "--canonfs-root",
-      canonfs_root.string(), "--mode", "strict_deterministic"};
+  const std::vector<std::string> base_args = {"ai",
+                                              "task",
+                                              "assess-fixed",
+                                              "--model",
+                                              "assess-fixed-demo",
+                                              "--model-file",
+                                              model_path.string(),
+                                              "--policy",
+                                              allow_policy.string(),
+                                              "--canonfs-root",
+                                              canonfs_root.string(),
+                                              "--mode",
+                                              "strict_deterministic"};
 
-  const auto missing_policy_result =
-      run_cli(t81_bin, {"ai", "task", "assess-fixed", "--model", "assess-fixed-demo",
-                        "--model-file", model_path.string(), "--mode",
-                        "strict_deterministic", "--input", "greet hello"});
+  const auto missing_policy_result = run_cli(
+      t81_bin, {"ai", "task", "assess-fixed", "--model", "assess-fixed-demo", "--model-file",
+                model_path.string(), "--mode", "strict_deterministic", "--input", "greet hello"});
   T81_TEST_CHECK(missing_policy_result.exit_code != 0);
-  T81_TEST_CHECK(contains(missing_policy_result.stderr_text,
-                          "error: assess-fixed requires --policy <file>"));
+  T81_TEST_CHECK(
+      contains(missing_policy_result.stderr_text, "error: assess-fixed requires --policy <file>"));
 
   const auto non_strict_result =
       run_cli(t81_bin, {"ai", "task", "assess-fixed", "--model", "assess-fixed-demo",
@@ -279,14 +225,13 @@ int main(int argc, char* argv[]) {
                           "error: assess-fixed requires --mode strict_deterministic"));
 
   const auto unsupported_result =
-      run_cli(t81_bin, {"ai", "task", "assess-fixed", "--model", "unsupported-demo",
-                        "--model-file", unsupported_model_path.string(), "--policy",
-                        unsupported_policy.string(), "--canonfs-root", canonfs_root.string(),
-                        "--mode", "strict_deterministic", "--input", "greet hello"});
+      run_cli(t81_bin, {"ai", "task", "assess-fixed", "--model", "unsupported-demo", "--model-file",
+                        unsupported_model_path.string(), "--policy", unsupported_policy.string(),
+                        "--canonfs-root", canonfs_root.string(), "--mode", "strict_deterministic",
+                        "--input", "greet hello"});
   T81_TEST_CHECK(unsupported_result.exit_code != 0);
-  T81_TEST_CHECK(contains(
-      unsupported_result.stderr_text,
-      "error: assess-fixed supports only llama-dense-v1 narrow greedy decode"));
+  T81_TEST_CHECK(contains(unsupported_result.stderr_text,
+                          "error: assess-fixed supports only llama-dense-v1 narrow greedy decode"));
 
   auto allow_args = base_args;
   allow_args.push_back("--input");
@@ -296,8 +241,8 @@ int main(int argc, char* argv[]) {
   const auto second = run_cli(t81_bin, allow_args);
   T81_TEST_CHECK(first.exit_code == 0);
   T81_TEST_CHECK(second.exit_code == 0);
-  T81_TEST_CHECK(contains(first.stdout_text,
-                          "\"next_step_hint\": \"next (progress): t81 canonfs get "));
+  T81_TEST_CHECK(
+      contains(first.stdout_text, "\"next_step_hint\": \"next (progress): t81 canonfs get "));
   T81_TEST_CHECK(contains(first.stdout_text, "\"decision\": \"ALLOW\""));
   T81_TEST_CHECK(contains(first.stdout_text, "\"reason_code\": \"GREETING_PAIR\""));
   T81_TEST_CHECK(contains(first.stdout_text, "\"decision_token_ids\": [42]"));
@@ -313,15 +258,15 @@ int main(int argc, char* argv[]) {
   T81_TEST_CHECK(*first_result_ref == *second_result_ref);
   T81_TEST_CHECK(*first_provenance_ref == *second_provenance_ref);
 
-  const auto first_result_artifact =
-      run_cli(t81_bin, {"canonfs", "get", *first_result_ref, "--canonfs-root", canonfs_root.string()});
-  const auto second_result_artifact =
-      run_cli(t81_bin, {"canonfs", "get", *second_result_ref, "--canonfs-root", canonfs_root.string()});
+  const auto first_result_artifact = run_cli(
+      t81_bin, {"canonfs", "get", *first_result_ref, "--canonfs-root", canonfs_root.string()});
+  const auto second_result_artifact = run_cli(
+      t81_bin, {"canonfs", "get", *second_result_ref, "--canonfs-root", canonfs_root.string()});
   T81_TEST_CHECK(first_result_artifact.exit_code == 0);
   T81_TEST_CHECK(second_result_artifact.exit_code == 0);
   T81_TEST_CHECK(first_result_artifact.stdout_text == second_result_artifact.stdout_text);
-  T81_TEST_CHECK(contains(first_result_artifact.stdout_text,
-                          "\"schema\": \"t81.ai.task.assess-fixed.v1\""));
+  T81_TEST_CHECK(
+      contains(first_result_artifact.stdout_text, "\"schema\": \"t81.ai.task.assess-fixed.v1\""));
   T81_TEST_CHECK(contains(first_result_artifact.stdout_text, "\"decision\": \"ALLOW\""));
   T81_TEST_CHECK(contains(first_result_artifact.stdout_text, "\"reason_code\": \"GREETING_PAIR\""));
   T81_TEST_CHECK(contains(first_result_artifact.stdout_text, "\"decision_token_ids\": [42]"));
@@ -344,25 +289,23 @@ int main(int argc, char* argv[]) {
   T81_TEST_CHECK(contains(review_result.stdout_text, "\"reason_code\": \"PREFIX_ONLY\""));
   T81_TEST_CHECK(contains(review_result.stdout_text, "\"decision_token_ids\": [7]"));
 
-  const auto denied_result =
-      run_cli(t81_bin, {"ai", "task", "assess-fixed", "--model", "assess-fixed-demo",
-                        "--model-file", model_path.string(), "--policy", deny_policy.string(),
-                        "--canonfs-root", canonfs_root.string(), "--mode",
-                        "strict_deterministic", "--input", "greet hello"});
+  const auto denied_result = run_cli(
+      t81_bin, {"ai", "task", "assess-fixed", "--model", "assess-fixed-demo", "--model-file",
+                model_path.string(), "--policy", deny_policy.string(), "--canonfs-root",
+                canonfs_root.string(), "--mode", "strict_deterministic", "--input", "greet hello"});
   T81_TEST_CHECK(denied_result.exit_code == 13);
   T81_TEST_CHECK(contains(denied_result.stderr_text, "SecurityFault"));
   T81_TEST_CHECK(contains(denied_result.stderr_text,
                           "allowed-ternary-model-hashes entry matching model checksum"));
 
-  const auto missing_marker_result =
-      run_cli(t81_bin, {"ai", "task", "assess-fixed", "--model", "assess-fixed-demo",
-                        "--model-file", model_path.string(), "--policy",
-                        missing_marker_policy.string(), "--canonfs-root", canonfs_root.string(),
-                        "--mode", "strict_deterministic", "--input", "greet hello"});
+  const auto missing_marker_result = run_cli(
+      t81_bin, {"ai", "task", "assess-fixed", "--model", "assess-fixed-demo", "--model-file",
+                model_path.string(), "--policy", missing_marker_policy.string(), "--canonfs-root",
+                canonfs_root.string(), "--mode", "strict_deterministic", "--input", "greet hello"});
   T81_TEST_CHECK(missing_marker_result.exit_code == 13);
   T81_TEST_CHECK(contains(missing_marker_result.stderr_text, "SecurityFault"));
-  T81_TEST_CHECK(contains(missing_marker_result.stderr_text,
-                          "policy is missing require-axion-event reason"));
+  T81_TEST_CHECK(
+      contains(missing_marker_result.stderr_text, "policy is missing require-axion-event reason"));
 
   std::error_code ignore_ec;
   fs::remove(allow_policy, ignore_ec);
