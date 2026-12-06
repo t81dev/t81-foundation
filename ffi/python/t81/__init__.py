@@ -125,6 +125,11 @@ from .eval_compare import (  # noqa: E402,F401
     DifficultyRouter,
     compare_providers,
 )
+from .advisory import (  # noqa: E402,F401
+    AdvisoryOutcome,
+    AdvisoryProposal,
+    AdvisoryProposer,
+)
 from .mcp_client import McpClient, McpRpcError  # noqa: E402,F401
 
 _COMMON_EXPORTS = [
@@ -132,6 +137,9 @@ _COMMON_EXPORTS = [
     "cli_path",
     "McpClient",
     "McpRpcError",
+    "AdvisoryProposer",
+    "AdvisoryProposal",
+    "AdvisoryOutcome",
     "eval_compare",
     "CostOutcomeRecord",
     "DifficultyRouter",
