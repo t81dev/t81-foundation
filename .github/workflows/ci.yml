@@ -275,10 +275,9 @@ jobs:
   # JOB: deterministic-core-profile-check (informational)
   ############################################################################
   deterministic-core-profile-check:
-    name: " product / dcp integrity (informational) "
+    name: " product / dcp integrity "
     needs: spec-and-docs
     runs-on: ubuntu-latest
-    continue-on-error: true
     timeout-minutes: 10
     steps:
       - name: Checkout repository
@@ -1723,7 +1722,11 @@ jobs:
     timeout-minutes: 5
     needs:
       - spec-and-docs
+      - deterministic-core-profile-check
+      - deterministic-profile-enforcement
+      - benchmark-workload-gate
       - determinism-slice
+      - axion-epoch-determinism
       - determinism-repeatability
       - build-and-test
       - t3k-cross-arch-bit-identity
@@ -1741,7 +1744,11 @@ jobs:
         shell: bash
         run: |
           if [[ "${{ needs.spec-and-docs.result }}" != "success" ]]; then exit 1; fi
+          if [[ "${{ needs.deterministic-core-profile-check.result }}" != "success" ]]; then exit 1; fi
+          if [[ "${{ needs.deterministic-profile-enforcement.result }}" != "success" ]]; then exit 1; fi
+          if [[ "${{ needs.benchmark-workload-gate.result }}" != "success" ]]; then exit 1; fi
           if [[ "${{ needs.determinism-slice.result }}" != "success" ]]; then exit 1; fi
+          if [[ "${{ needs.axion-epoch-determinism.result }}" != "success" ]]; then exit 1; fi
           if [[ "${{ needs.determinism-repeatability.result }}" != "success" ]]; then exit 1; fi
           if [[ "${{ needs.build-and-test.result }}" != "success" ]]; then exit 1; fi
           if [[ "${{ needs.t3k-cross-arch-bit-identity.result }}" != "success" ]]; then exit 1; fi

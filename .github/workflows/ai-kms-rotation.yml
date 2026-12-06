@@ -5,8 +5,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
   rotate:
@@ -34,15 +33,19 @@ jobs:
             --keyring scripts/ci/ai_quantization_profile_approval_keyring.json \
             --keyring scripts/ci/ai_opcode_baseline_approval_keyring.json
 
-      - name: Create Pull Request
-        uses: peter-evans/create-pull-request@c0f553fe549906ede9cf27b5156039d195d2ece0 # v8
-        with:
-          commit-message: "chore(sec): rotate AI KMS signing keyrings"
-          title: "chore(sec): Routine AI KMS Keyring Rotation"
-          body: |
-            This PR automatically rotates the active and next KMS keys for all AI cryptographic keyrings, advancing the 120-day schema windows.
+      - name: Publish rotated keyring summary
+        run: |
+          {
+            echo "### Routine AI KMS Keyring Rotation"
+            echo "Rotated keyrings are attached in the \`ai-kms-rotated-keyrings\` artifact."
+            echo "Infrastructure owner must generate new KMS-backed keys for newly created \`next\` \`material_env\` targets before committing."
+            echo ""
+            git diff --stat -- scripts/ci/*_keyring.json || true
+          } >> "$GITHUB_STEP_SUMMARY"
 
-            **ACTION REQUIRED PRIOR TO MERGE**: 
-            The infrastructure owner MUST generate new KMS-backed keys for the newly created `next` `material_env` targets and inject them into the CI secrets pane.
-          branch: "chore/ai-kms-rotation"
-          delete-branch: true
+      - name: Upload rotated keyrings artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ai-kms-rotated-keyrings
+          path: scripts/ci/*_keyring.json
+          retention-days: 30
