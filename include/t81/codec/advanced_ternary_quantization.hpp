@@ -97,7 +97,8 @@ private:
         float centroid;
         std::vector<float> points;
     };
-    std::vector<KMeansCluster> kmeans_cluster(const std::vector<float>& data, int k);
+    std::vector<KMeansCluster> kmeans_cluster(const std::vector<float>& data, int k,
+                                              uint64_t seed = 0x5438315F4B4D4541ULL);
     
     // Adaptive threshold calculation
     void calculate_adaptive_thresholds(const std::vector<float>& data);

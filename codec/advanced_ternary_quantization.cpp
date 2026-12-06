@@ -308,15 +308,14 @@ std::vector<int8_t> AdvancedT3KQuantizer::quantize_entropy_min(const std::vector
 }
 
 std::vector<AdvancedT3KQuantizer::KMeansCluster> AdvancedT3KQuantizer::kmeans_cluster(
-    const std::vector<float>& data, int k) {
-  // Initialize centroids using k-means++ algorithm
+    const std::vector<float>& data, int k, uint64_t seed) {
+  // Initialize centroids using deterministic seeded k-means++ algorithm
   std::vector<KMeansCluster> clusters(k);
   std::vector<float> centroids(k);
 
-  // Choose first centroid randomly
-  std::random_device rd;
-  std::mt19937 gen(rd());
-  std::uniform_int_distribution<> dis(0, data.size() - 1);
+  // Choose first centroid deterministically from explicit seed
+  std::mt19937_64 gen(seed);
+  std::uniform_int_distribution<size_t> dis(0, data.size() - 1);
   centroids[0] = data[dis(gen)];
 
   // Choose remaining centroids

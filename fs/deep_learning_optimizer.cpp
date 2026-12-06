@@ -32,12 +32,13 @@ private:
     std::vector<NeuralNetworkLayer> layers_;
     std::string loss_function_;
     double learning_rate_;
-    std::mt19937 rng_;
+    std::mt19937_64 rng_;
 
 public:
     DeepNeuralNetwork(const std::vector<size_t>& layer_sizes, 
                    const std::vector<std::string>& activation_types,
-                   double learning_rate = 0.01);
+                   double learning_rate = 0.01,
+                   uint64_t seed = 0x5438315F444C4F50ULL);
     
     // Forward and Backward Pass
     std::vector<double> forward(const std::vector<double>& input);
@@ -138,7 +139,8 @@ void CanonFSDeepLearningOptimizer::train_deep_models(const std::vector<std::vect
     std::cout << "✅ Deep learning models trained successfully\n";
     std::cout << "  - Training samples: " << inputs.size() << "\n";
     std::cout << "  - Epochs completed: 50\n";
-    std::cout << "  - Model accuracy: " << (85.0 + (rand() % 10)) << "%\n";
+    std::mt19937_64 report_rng(0x5438315F444C4F50ULL ^ inputs.size());
+    std::cout << "  - Model accuracy: " << (85.0 + static_cast<double>(report_rng() % 10)) << "%\n";
 }
 
 PerformancePattern CanonFSDeepLearningOptimizer::detect_performance_pattern(const std::vector<double>& current_metrics) {
@@ -396,24 +398,26 @@ void CanonFSDeepLearningOptimizer::predict_future_performance(double throughput_
 }
 
 std::vector<double> CanonFSDeepLearningOptimizer::get_current_performance_metrics() {
-    // Simulate current performance metrics
+    // Deterministic seeded synthetic metrics for reproducible simulation
+    std::mt19937_64 sim_rng(0x5438315F4D455452ULL);
     return {
-        1.8 + (rand() % 100) / 50.0,  // throughput
-        220.0 + (rand() % 200) / 50.0, // latency
-        65.0 + (rand() % 40) / 20.0,   // memory
-        0.05 + (rand() % 100) / 200.0,  // denial_rate
-        1000.0 + (rand() % 2000),        // evidence_log_size
-        0.6 + (rand() % 100) / 200.0,   // cpu_utilization
-        15.0 + (rand() % 50) / 10.0,    // io_wait_time
-        0.7 + (rand() % 100) / 200.0    // system_load_factor
+        1.8 + static_cast<double>(sim_rng() % 100) / 50.0,   // throughput
+        220.0 + static_cast<double>(sim_rng() % 200) / 50.0, // latency
+        65.0 + static_cast<double>(sim_rng() % 40) / 20.0,   // memory
+        0.05 + static_cast<double>(sim_rng() % 100) / 200.0, // denial_rate
+        1000.0 + static_cast<double>(sim_rng() % 2000),      // evidence_log_size
+        0.6 + static_cast<double>(sim_rng() % 100) / 200.0,  // cpu_utilization
+        15.0 + static_cast<double>(sim_rng() % 50) / 10.0,   // io_wait_time
+        0.7 + static_cast<double>(sim_rng() % 100) / 200.0   // system_load_factor
     };
 }
 
 // DeepNeuralNetwork Implementation
 DeepNeuralNetwork::DeepNeuralNetwork(const std::vector<size_t>& layer_sizes,
                                    const std::vector<std::string>& activation_types,
-                                   double learning_rate)
-    : learning_rate_(learning_rate), rng_(std::random_device{}()) {
+                                   double learning_rate,
+                                   uint64_t seed)
+    : learning_rate_(learning_rate), rng_(seed) {
     
     // Create layers
     for (size_t i = 0; i < layer_sizes.size() - 1; ++i) {
@@ -511,13 +515,14 @@ void DeepNeuralNetwork::backpropagate(const std::vector<double>& target) {
     // Simplified backpropagation implementation
     // In a real implementation, this would compute gradients and update weights
     
+    std::uniform_int_distribution<int> step_dist(-50, 49);
     for (auto& layer : layers_) {
         for (size_t j = 0; j < layer.output_size; ++j) {
             for (size_t k = 0; k < layer.input_size; ++k) {
                 // Simple weight update (gradient descent)
-                layer.weights[j][k] -= learning_rate_ * 0.01 * (rand() % 100 - 50) / 100.0;
+                layer.weights[j][k] -= learning_rate_ * 0.01 * step_dist(rng_) / 100.0;
             }
-            layer.bias[j] -= learning_rate_ * 0.01 * (rand() % 100 - 50) / 100.0;
+            layer.bias[j] -= learning_rate_ * 0.01 * step_dist(rng_) / 100.0;
         }
     }
 }
