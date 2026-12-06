@@ -223,7 +223,7 @@ def run_evaluation() -> dict[str, Any]:
 
                 list_resp, _ = mcp.rpc("tools/list")
                 tools = list_resp["result"]["tools"]
-                tools_ok = len(tools) == 15
+                tools_ok = len(tools) == 16
                 record(
                     1,
                     "discover_15_tools",
