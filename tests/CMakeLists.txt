@@ -1732,6 +1732,12 @@ target_link_libraries(axion_policy_segment_event_test PRIVATE t81_isa t81_vm)
   )
   add_test(NAME t81_stable_baseline_checker_test
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/ci/test_stable_baseline_compliance.py)
+  add_test(NAME t81_eval_compare_test
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/python/test_eval_compare.py)
+  add_test(NAME t81_crypto_agility_test
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/python/test_crypto_agility.py)
+  add_test(NAME t81_status_anchor_sync_test
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/ci/test_status_anchor_sync.py)
 
 # --- Post-conformance unit tests ---
   add_executable(t81_graph_test ${CMAKE_SOURCE_DIR}/tests/cpp/test_T81Graph.cpp)
