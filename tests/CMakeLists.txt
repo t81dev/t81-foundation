@@ -1024,14 +1024,24 @@ target_link_libraries(axion_policy_segment_event_test PRIVATE t81_isa t81_vm)
     add_executable(fuzz_vm ${CMAKE_SOURCE_DIR}/tests/fuzz/fuzz_vm.cpp)
     target_link_libraries(fuzz_vm PRIVATE t81_vm t81_core t81_isa)
 
+    add_executable(fuzz_mcp_jsonrpc ${CMAKE_SOURCE_DIR}/tests/fuzz/fuzz_mcp_jsonrpc.cpp)
+    target_link_libraries(fuzz_mcp_jsonrpc PRIVATE t81_tool_cli t81_core)
+    target_include_directories(fuzz_mcp_jsonrpc PRIVATE ${CMAKE_SOURCE_DIR})
+
     if(T81_ENABLE_LIBFUZZER)
-      foreach(_fuzz_target fuzz_parser fuzz_vm)
+      foreach(_fuzz_target fuzz_parser fuzz_vm fuzz_mcp_jsonrpc)
         target_compile_options(${_fuzz_target} PRIVATE -fsanitize=fuzzer -DT81_FUZZ_TARGET)
         target_link_options(${_fuzz_target} PRIVATE -fsanitize=fuzzer)
       endforeach()
     endif()
 
   endif()
+
+  add_executable(t81_mcp_jsonrpc_fuzz_smoke_test
+                 ${CMAKE_SOURCE_DIR}/tests/cpp/mcp_jsonrpc_fuzz_smoke_test.cpp)
+  target_link_libraries(t81_mcp_jsonrpc_fuzz_smoke_test PRIVATE t81_tool_cli t81_core)
+  target_include_directories(t81_mcp_jsonrpc_fuzz_smoke_test PRIVATE ${CMAKE_SOURCE_DIR})
+  add_test(NAME t81_mcp_jsonrpc_fuzz_smoke_test COMMAND t81_mcp_jsonrpc_fuzz_smoke_test)
 
   add_executable(t81_t81int_test ${CMAKE_SOURCE_DIR}/tests/cpp/test_t81int.cpp)
   target_link_libraries(t81_t81int_test PRIVATE t81_core)
