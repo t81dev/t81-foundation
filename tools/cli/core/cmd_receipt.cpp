@@ -1774,8 +1774,9 @@ int run_receipt_command(const Args& args) {
 }
 
 ReceiptLedgerInspectResult inspect_receipt_ledger_readonly(const std::filesystem::path& ledger_dir,
-                                                           const std::string& filter_receipt,
-                                                           const std::string& filter_quarantine) {
+                                                           const ReceiptLedgerFilter& filter) {
+  const std::string& filter_receipt = filter.receipt_ref;
+  const std::string& filter_quarantine = filter.quarantine_ref;
   namespace fs = std::filesystem;
   ReceiptLedgerInspectResult out;
 
@@ -1908,9 +1909,12 @@ ReceiptLedgerInspectResult inspect_receipt_ledger_readonly(const std::filesystem
         }
       }
       for (const auto& rec : all_receipts) {
-        if (filter_receipt.empty() || filter_receipt == rec.ref_hex) {
-          receipts.push_back(rec);
-        }
+        if (!filter_receipt.empty() && filter_receipt != rec.ref_hex) continue;
+        if (!filter.agent_id.empty() && filter.agent_id != rec.agent_id) continue;
+        if (!filter.verdict.empty() && filter.verdict != rec.verdict) continue;
+        if (filter.trit >= -1 && filter.trit <= 1 && filter.trit != rec.trit) continue;
+        receipts.push_back(rec);
+        if (filter.limit > 0 && static_cast<int>(receipts.size()) >= filter.limit) break;
       }
       if (!filter_receipt.empty() && receipts.empty()) {
         ++tamper_errors;
@@ -2014,11 +2018,15 @@ ReceiptLedgerInspectResult inspect_receipt_ledger_readonly(const std::filesystem
         << "\",\"quarantine_canonfs_ref\":\"" << json_escape(r.quarantine_ref) << "\"}";
   }
   oss << "],\"quarantines\":[";
+  size_t emitted_q = 0;
   for (size_t i = 0; i < quarantines.size(); ++i) {
-    if (i > 0) oss << ",";
     const std::string& qref = quarantines[i].ref_hex;
     const std::string& qraw = quarantines[i].raw_json;
     const auto& qinfo = q_resolutions[qref];
+    if (!filter.status.empty() && qinfo.state != filter.status) continue;
+    if (filter.limit > 0 && static_cast<int>(emitted_q) >= filter.limit) break;
+    if (emitted_q > 0) oss << ",";
+    ++emitted_q;
     const std::string res_fields = "\"resolution_state\":\"" + json_escape(qinfo.state) +
                                    "\",\"resolution_receipt_ref\":\"" +
                                    json_escape(qinfo.receipt_ref) + "\"";

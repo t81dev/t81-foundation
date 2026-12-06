@@ -60,8 +60,35 @@ class TestMcpClientAndExports(unittest.TestCase):
 
             with t81.McpClient(ws, binary=bin_path) as client:
                 tools = client.list_tools()
-                self.assertEqual(len(tools), 16)
-                self.assertTrue(any(t["name"] == "t81.receipt_inspect" for t in tools))
+                self.assertEqual(len(tools), 17)
+                tool_names = {t["name"] for t in tools}
+                self.assertIn("t81.receipt_inspect", tool_names)
+                self.assertIn("t81.policy_preflight", tool_names)
+
+                # Dry-run preflight with zero side effects
+                (ws / "src").mkdir()
+                (ws / "src" / "app.py").write_text("x = 1\n", encoding="utf-8")
+                pf = client.policy_preflight(
+                    policy_path,
+                    [ws / "src" / "app.py", target, policy_path, "/etc/passwd"],
+                )
+                self.assertTrue(pf["ok"])
+                self.assertTrue(pf["dry_run"])
+                self.assertEqual(pf["summary"]["allow_count"], 1)
+                self.assertEqual(pf["summary"]["defer_count"], 1)
+                self.assertEqual(pf["summary"]["deny_count"], 2)
+                by_rel = {r["path"]: r for r in pf["results"]}
+                self.assertEqual(by_rel[str(ws / "src" / "app.py")]["trit"], 1)
+                self.assertEqual(by_rel[str(target)]["trit"], 0)
+                self.assertTrue(by_rel[str(target)]["decision_reason"]["flippable"])
+                self.assertIn(
+                    "allow-path:config/prod.json",
+                    by_rel[str(target)]["decision_reason"]["minimal_delta"]["suggested_clause"],
+                )
+                self.assertFalse(by_rel[str(policy_path)]["decision_reason"]["flippable"])
+                self.assertFalse(by_rel["/etc/passwd"]["decision_reason"]["flippable"])
+                # Preflight must leave no ledger behind
+                self.assertFalse((ws / ".t81_receipt_ledger").exists())
 
                 val = client.policy_validate(policy_path)
                 self.assertTrue(val["ok"])
@@ -80,23 +107,39 @@ class TestMcpClientAndExports(unittest.TestCase):
                     tx_id=tx["tx_id"],
                     policy_path=policy_path,
                     agent_id="sdk-test",
+                    justification="Raise connection limit from 10 to 42 for burst load",
+                    alternatives=["Move limit override into src/defaults.py (allow-path:src/**)"],
                 )
                 self.assertEqual(commit["verdict"], "Defer")
                 self.assertEqual(commit["trit"], 0)
                 self.assertTrue(commit.get("quarantine_canonfs_ref"))
                 self.assertTrue(commit.get("receipt_canonfs_ref"))
                 self.assertEqual(commit["receipt_canonfs_ref"], commit["evidence_canonfs_ref"])
+                self.assertTrue(commit["decision_reason"]["flippable"])
+                self.assertIn(
+                    "allow-path:config/prod.json",
+                    commit["decision_reason"]["minimal_delta"]["suggested_clause"],
+                )
 
                 boot = client.session_bootstrap(ws)
                 self.assertTrue(boot["axion_policy_present"])
                 self.assertTrue(boot["receipt_ledger_present"])
                 self.assertEqual(boot["pending_quarantines"], 1)
 
-                insp = client.receipt_inspect()
+                insp = client.receipt_inspect(agent_id="sdk-test", trit=0, status="pending", limit=5)
                 self.assertTrue(insp["ok"])
                 self.assertEqual(insp["summary"]["total_receipts"], 1)
                 self.assertEqual(insp["summary"]["verified_signatures"], 1)
                 self.assertEqual(insp["summary"]["pending_quarantines"], 1)
+                q_advisory = insp["quarantines"][0]["agent_advisory"]
+                self.assertEqual(q_advisory["author_plane"], "agent_advisory")
+                self.assertIn("burst load", q_advisory["justification"])
+                self.assertEqual(len(q_advisory["alternatives"]), 1)
+
+                # Filter mismatch returns 0 matching receipts while preserving ledger integrity
+                insp_other = client.receipt_inspect(agent_id="other-agent")
+                self.assertTrue(insp_other["ok"])
+                self.assertEqual(insp_other["summary"]["total_receipts"], 0)
 
             # Export forensic bundle directly using receipt_canonfs_ref from tx_commit
             bundle = ws / "bundle"

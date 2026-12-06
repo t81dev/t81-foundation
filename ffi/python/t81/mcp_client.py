@@ -125,6 +125,16 @@ class McpClient:
     def policy_validate(self, policy_path: str | Path) -> dict[str, Any]:
         return self.call("t81.policy_validate", {"policy_path": str(policy_path)})
 
+    def policy_preflight(
+        self,
+        policy_path: str | Path,
+        paths: Sequence[str | Path],
+    ) -> dict[str, Any]:
+        return self.call(
+            "t81.policy_preflight",
+            {"policy_path": str(policy_path), "paths": [str(p) for p in paths]},
+        )
+
     def tx_begin(
         self,
         *,
@@ -151,6 +161,8 @@ class McpClient:
         tx_id: str,
         policy_path: str | Path,
         agent_id: str = "python-sdk",
+        justification: str | None = None,
+        alternatives: Sequence[str] | None = None,
         **extra: Any,
     ) -> dict[str, Any]:
         args: dict[str, Any] = {
@@ -159,6 +171,10 @@ class McpClient:
             "agent_id": agent_id,
             **extra,
         }
+        if justification is not None:
+            args["justification"] = justification
+        if alternatives is not None:
+            args["alternatives"] = list(alternatives)
         return self.call("t81.tx_commit", args)
 
     def tx_abort(self, tx_id: str) -> dict[str, Any]:
@@ -170,6 +186,11 @@ class McpClient:
         ledger_dir: str | Path | None = None,
         receipt_ref: str | None = None,
         quarantine_ref: str | None = None,
+        agent_id: str | None = None,
+        verdict: str | None = None,
+        trit: int | None = None,
+        status: str | None = None,
+        limit: int | None = None,
     ) -> dict[str, Any]:
         args: dict[str, Any] = {}
         if ledger_dir is not None:
@@ -178,4 +199,14 @@ class McpClient:
             args["receipt_ref"] = receipt_ref
         if quarantine_ref is not None:
             args["quarantine_ref"] = quarantine_ref
+        if agent_id is not None:
+            args["agent_id"] = agent_id
+        if verdict is not None:
+            args["verdict"] = verdict
+        if trit is not None:
+            args["trit"] = int(trit)
+        if status is not None:
+            args["status"] = status
+        if limit is not None:
+            args["limit"] = int(limit)
         return self.call("t81.receipt_inspect", args)

@@ -1299,7 +1299,7 @@ Native C++ JSON-RPC 2.0 MCP server (zero Python runtime dependency).
 Actions:
   init  [--root PATH] [--force] [--json]
                                         Scaffold axion_root.apl and print MCP client config
-  serve [--root PATH]...                Start stdio JSON-RPC 2.0 MCP server (16 native tools)
+  serve [--root PATH]...                Start stdio JSON-RPC 2.0 MCP server (17 native tools)
 
 File tools accept paths only inside a --root directory after symlink and ".." resolution.
 Percent-encoded dots and slashes stay literal name characters. Embedded NUL is rejected.
@@ -1309,6 +1309,7 @@ Native MCP tools exposed by `t81 mcp serve`:
   Governance & Receipts:
     t81.session_bootstrap               1-call workspace ground-truth & host SIMD/GPU capabilities
     t81.policy_validate                 Validate an Axion .apl policy file
+    t81.policy_preflight                Read-only dry-run path evaluation (trit + minimal delta)
     t81.policy_test                     Test whether a model/artifact hash is admitted by .apl
     t81.get_effective_policy            Resolve effective policy floor for an action type
     t81.gate_check                      Fail-closed anti-downgrade artifact gate with SHA3-512
@@ -1365,7 +1366,7 @@ AI, Tensors & Ternary Weights:
   tensor <action> [args]                Tensor artifact canonicalization and inspection
 
 Agent, MCP & Interactive:
-  mcp     <action> [args]               Native C++ MCP server (`t81 mcp serve`, 16 tools)
+  mcp     <action> [args]               Native C++ MCP server (`t81 mcp serve`, 17 tools)
   repl                                  Start interactive REPL
   studio                                Human Operator TUI
   agent   [--resume <f>] [--session <f>] AI-Native / Agentic TUI
