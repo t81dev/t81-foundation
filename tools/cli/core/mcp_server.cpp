@@ -3630,4 +3630,40 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
   return 0;
 }
 
+bool fuzz_mcp_jsonrpc_input(std::string_view raw) {
+  JsonNode root;
+  ScopedJsonParser parser(raw);
+  const bool parsed = parser.parse(root);
+  if (parsed && root.kind == JsonNode::Kind::Object) {
+    const std::string method = arg_str(root, "method");
+    (void)json_escape_mcp(method);
+    (void)path_text_has_nul(method);
+    (void)arg_bool(root, "compact", false);
+    int64_t i64 = 0;
+    (void)arg_int64_strict(root, "limit", i64, 0);
+    double dval = 0.0;
+    (void)arg_double(root, "threshold", 0.0, dval);
+    uint64_t u64 = 0;
+    (void)arg_u64(root, "max_steps", 0, u64);
+    const std::string pat = arg_str(root, "pattern");
+    const std::string rel = arg_str(root, "path");
+    if (!pat.empty() || !rel.empty()) {
+      (void)glob_match_path(pat, rel);
+    }
+    const std::string policy = arg_str(root, "policy");
+    if (!policy.empty()) {
+      (void)resolve_floor(policy, method);
+      (void)evaluate_advisory_trit(policy, arg_str(root, "advisory"));
+    }
+  } else {
+    // Exercise escaping and glob/policy helpers on raw adversarial bytes too.
+    (void)json_escape_mcp(raw);
+    const size_t split = raw.find('\n');
+    if (split != std::string_view::npos) {
+      (void)glob_match_path(raw.substr(0, split), raw.substr(split + 1));
+    }
+  }
+  return parsed;
+}
+
 }  // namespace t81::cli
