@@ -1,32 +1,22 @@
 # T81 Foundation Documentation
 
-For the research mission, start with the [root README](../README.md), [Master Continuity Charter](research/continuity/MASTER_CONTINUITY_CHARTER_v1.0.md), and [hypothesis register](research/continuity/HYPOTHESIS_REGISTER_v1.json). The handoff and roadmap below cover supporting maintenance. The [root alignment audit](research/ROOT_DOCUMENTATION_ALIGNMENT_AUDIT.md) distinguishes current entry points from historical claims.
+For the overall mission and 2-minute quickstart, start with the [root README](../README.md), [Master Continuity Charter](research/continuity/MASTER_CONTINUITY_CHARTER_v1.0.md), and [hypothesis register](research/continuity/HYPOTHESIS_REGISTER_v1.json).
 
-This directory is the canonical documentation surface below `/spec` and
-`docs/architecture/OVERVIEW.md`.
+This directory is the canonical documentation surface below [`spec/`](../spec/README.md) and [`docs/architecture/OVERVIEW.md`](architecture/OVERVIEW.md).
 
 ## Start Here
 
-If you only want the shortest current contributor path, read these first:
+- **[5-Min Agent Sidecar Quickstart](guides/AGENT_SIDECAR_QUICKSTART.md)** — Bootstrap `t81 mcp init`, drive `t81.McpClient` / `t81.AdvisoryProposer`, wire `t81 hook eval`, and verify offline Ed25519 receipt bundles.
+- **[OS-Independent Control Plane](architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md)** — How T81's 3-valued airlock, `CanonFS`, and `RFC-00D4` receipts operate across Linux, macOS, and Windows.
+- **[Maintainer Handoff](HANDOFF.md)** — Current maintenance lanes, accepted contracts (`RFC-00D1` v1 accepted), and contributor onboarding.
+- **[Contributor Roadmap](ROADMAP.md)** — Active milestones, release history, and research boundaries.
+- **[Buildable Next Steps](BUILDABLE_NEXT_STEPS.md)** — Smallest finishable tasks and explicit retired/parked hold classifications.
+- **[AI Research Context](ai-context/START_HERE.md)** — Continuity handoff and evidence-classification rules for AI collaborators.
 
-- [Maintainer Handoff](HANDOFF.md)
-- [Contributor Roadmap](ROADMAP.md)
-- [Buildable Next Steps](BUILDABLE_NEXT_STEPS.md)
-- [T81 Operator Guide](explanation/T81_OPERATOR_GUIDE.md)
-
-Those three files describe the current engineering posture more directly than
-the broader documentation tree:
-
-- the bounded AI OS-object family is a protected subsystem
-- RFC-00D1 CanonFS interchange is the best current draft-to-code bridge
-- portability, CI boringness, and contributor-path clarity are active work, not cleanup after the fact
-
-## Canonical Entry Points
+## Canonical Architecture, Governance & Contracts
 
 - [Architecture Overview](architecture/OVERVIEW.md)
-- [Maintainer Handoff](HANDOFF.md)
-- [Contributor Roadmap](ROADMAP.md)
-- [Buildable Next Steps](BUILDABLE_NEXT_STEPS.md)
+- [Stratified AI OS Blueprint (Horizon D — Planned / Design Target, `DEC-004`)](architecture/AI_OS_STRATIFIED_BLUEPRINT.md)
 - [Specification Authority Model](governance/SPEC_AUTHORITY_MODEL.md)
 - [Freeze Enforcement](governance/FREEZE_ENFORCEMENT.md)
 - [Determinism Surface Registry](governance/DETERMINISM_SURFACE_REGISTRY.md)
@@ -36,37 +26,24 @@ the broader documentation tree:
 - [Implementation Matrix](status/IMPLEMENTATION_MATRIX.md)
 - [Spec Index](../spec/README.md)
 
-## Documentation Structure
+## Documentation Map
 
-### 📚 User Documentation
+### Active Guides & Reference
+- [`guides/`](guides/) — Quickstart and sidecar adoption guides
+- [`user-guide/`](user-guide/) — CLI manual, tutorials, and operator guides
+- [`developer-guide/`](developer-guide/) — Build instructions, internals, and contributor tooling
+- [`explanation/`](explanation/) — Conceptual documentation and operator notes
+- [`reference/`](reference/) — Technical references and changelogs
 
-- [User Guide](user-guide/) - Getting started, tutorials, how-to guides, reference
+### Architecture, Governance & Status
+- [`architecture/`](architecture/) — Architecture overview, ADRs, and design blueprints
+- [`governance/`](governance/) — Freeze boundaries, `PUBLIC_API_LOCK.json`, and authority contracts
+- [`status/`](status/) — Control center, drift tracking, and implementation matrices
+- [`process/`](process/) — RFCs, proposals, policies, and migration notes
 
-### 🔧 Developer Documentation
-
-- [Developer Guide](developer-guide/) - Building, contributing, internals, tools
-
-### 📋 Process & Planning
-
-- [Process](process/) - RFCs, proposals, roadmaps, policies, migration
-
-### 🏛️ Core Documentation
-
-- [Architecture](architecture/) - High-level architecture and ADR system
-- [Governance](governance/) - Governance policy and authority model
-- [Status](status/) - Project status and control center
-
-### 🔬 Research & Reference
-
-- [Explanation](explanation/) - Conceptual documentation and whitepapers
-- [Reference](reference/) - Technical reference and changelogs
-- [Research](research/) - Research papers and formal verification
-
-### 📊 Archives & Records
-
-- [Records](records/) - Audit trails, archived artifacts, and inventory records
-
-## Records and Site Build
-
-- [Records](records/) contains audits, inventories, status-history, and archive artifacts.
-- [Site Build Machinery](site/) contains static-site build templates, config, and assets only.
+### Scientific Research & Protected Historical Records
+- [`research/`](research/) — Primary investigations (`H01`–`H08`), negative/positive evidence reports, formal verification, and [`research/continuity/`](research/continuity/) (protected canonical register)
+- [`ai-context/`](ai-context/) — Active continuity handoff and immutable dated snapshots under [`ai-context/history/`](ai-context/history/)
+- [`releases/`](releases/) — Immutable release notes
+- [`records/`](records/) — Archived audit trails, inventories, and historical snapshots *(do not rewrite)*
+- [`site/`](site/) — Static-site build templates and assets

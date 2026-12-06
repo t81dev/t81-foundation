@@ -32,7 +32,7 @@ Minimal compile/run flow:
 
 This manual is the support contract for the shipped `t81` binary. If a command,
 flag, or output shape is not documented here or in
-[`docs/product/CLI_JSON_SCHEMA_CONTRACTS.md`](../../../product/CLI_JSON_SCHEMA_CONTRACTS.md),
+[`docs/product/CLI_JSON_SCHEMA_CONTRACTS.md`](../../product/CLI_JSON_SCHEMA_CONTRACTS.md),
 it is not part of the stable public automation contract.
 
 Support boundary:
@@ -52,9 +52,9 @@ Determinism scope:
   workstation state such as `env`, `completion`, `man`, `feedback`, and most
   `internal` flows are operational tooling, not deterministic proof surfaces.
 - Reviewer entry points for determinism scope and residual risk are
-  [`docs/governance/DETERMINISM_THREAT_MODEL.md`](../../../governance/DETERMINISM_THREAT_MODEL.md),
-  [`docs/reference/CAPABILITY_CONTRACT.md`](../../../reference/CAPABILITY_CONTRACT.md),
-  and [`docs/reference/REPRODUCIBILITY.md`](../../../reference/REPRODUCIBILITY.md).
+  [`docs/governance/DETERMINISM_THREAT_MODEL.md`](../../governance/DETERMINISM_THREAT_MODEL.md),
+  [`docs/reference/CAPABILITY_CONTRACT.md`](../../reference/CAPABILITY_CONTRACT.md),
+  and [`docs/reference/REPRODUCIBILITY.md`](../../reference/REPRODUCIBILITY.md).
 
 Machine-readable contract:
 
@@ -482,7 +482,7 @@ t81 policy list [--json] [--dir <path>]
 ```
 
 Policy compile/validation helpers. Policies are written in APL (Axion Policy Language), an
-s-expression dialect — e.g. `(allow-all)`, `(deny opcode TLOADHASH)`.
+s-expression dialect rooted at `(policy ...)` — e.g. `(policy (tier 1))`, `(policy (tier 1) (require-axion-event (reason "defer-path:config/**")))`.
 
 `policy compile` compiles an `.apl` source file to a binary `.axionb` artifact.
 `policy list` recursively scans `<dir>` (default: current directory) for `.apl` policy files
@@ -796,7 +796,7 @@ t81 mcp serve [--root PATH]...
 t81 mcp help
 ```
 
-Starts the zero-dependency native C++ JSON-RPC 2.0 stdio MCP server exposing 15 tools (governance/policy gating, CanonFS fsck, atomic `SHA3-512` transactions, narrowed TISC subgraph verification/execution, and Dual-Rail `t81.diff_check` / `t81.memory_search` / `t81.adapter_apply`). Each file path is confined to a `--root` directory (the working directory when `--root` is omitted) after `..` and symlink resolution. Percent-encoded dots and slashes are literal name characters, and an embedded NUL is rejected. `t81.run_subgraph` and `t81.tx_commit` require a policy file. See [MCP serve and WeightsLoad migration](../../migration/mcp-serve-weightsload-fail-closed.md).
+Starts the zero-dependency native C++ JSON-RPC 2.0 stdio MCP server exposing 17 tools (governance/policy gating, read-only `t81.policy_preflight`, read-only `t81.receipt_inspect`, CanonFS fsck, atomic `SHA3-512` transactions with `expected_read_hashes` and `agent_advisory`, narrowed TISC subgraph verification/execution, and Dual-Rail `t81.diff_check` / `t81.memory_search` / `t81.adapter_apply`). Use `t81 mcp init --root .` to scaffold a starter `axion_root.apl` and print client config, or `t81 hook eval --policy axion_root.apl` for `PreToolUse` path/command hooks. Each file path is confined to a `--root` directory (the working directory when `--root` is omitted) after `..` and symlink resolution. Percent-encoded dots and slashes are literal name characters, and an embedded NUL is rejected. `t81.run_subgraph` and `t81.tx_commit` require a policy file. See [MCP serve and WeightsLoad migration](../../migration/mcp-serve-weightsload-fail-closed.md).
 
 `t81.tx_begin` accepts either `target_path` (one file) or `target_paths` (an all-or-nothing group). `t81.tx_commit` evaluates path rules (`allow-path:`, `defer-path:`, `deny-path:`) before falling back to hash allowlists. Its verdicts are `+1` (publish), `0` (quarantine in CanonFS under `quarantine_canonfs_ref`), and `-1` (deny). Every verdict seals a signed RFC-00D4 receipt.
 
