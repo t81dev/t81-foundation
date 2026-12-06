@@ -91,7 +91,7 @@ int main(int argc, char* argv[]) {
     const fs::path canonfs_root = tmp_root / ".t81_canonfs";
     fs::create_directories(canonfs_root);
 
-    const fs::path builder = build_dir / task.builder_name;
+    const fs::path builder = t81::test_cli::exe_path(build_dir, task.builder_name);
     T81_TEST_CHECK(fs::exists(builder));
     const auto build_result = run_cli(builder, {model_dir.string()});
     T81_TEST_CHECK(build_result.exit_code == 0);

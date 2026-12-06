@@ -119,7 +119,8 @@ int main(int argc, char* argv[]) {
   T81_TEST_CHECK(fs::exists(t81_bin));
 
   const fs::path model_dir = make_temp_path("t81-route-fixed-model-dir", "");
-  const fs::path route_builder = t81_bin.parent_path() / "t81_make_route_fixed_demo";
+  const fs::path route_builder =
+      t81::test_cli::exe_path(t81_bin.parent_path(), "t81_make_route_fixed_demo");
   if (fs::exists(route_builder)) {
     const auto builder_result = run_cli(route_builder, {model_dir.string()});
     T81_TEST_CHECK(builder_result.exit_code == 0);

@@ -17,6 +17,26 @@ struct CommandResult {
   int exit_code = 0;
 };
 
+inline std::string strip_cr(std::string s) {
+  std::string out;
+  out.reserve(s.size());
+  for (size_t i = 0; i < s.size(); ++i) {
+    if (s[i] == '\r' && i + 1 < s.size() && s[i + 1] == '\n') continue;
+    out.push_back(s[i]);
+  }
+  return out;
+}
+
+inline std::filesystem::path exe_path(const std::filesystem::path& dir, std::string_view name) {
+#ifdef _WIN32
+  std::string full(name);
+  if (full.size() < 4 || full.substr(full.size() - 4) != ".exe") full += ".exe";
+  return dir / full;
+#else
+  return dir / std::string(name);
+#endif
+}
+
 inline CommandResult run_cli_in_dir(
     const std::filesystem::path& bin_path, const std::vector<std::string>& args,
     const std::optional<std::filesystem::path>& workdir = std::nullopt,
@@ -30,8 +50,8 @@ inline CommandResult run_cli_in_dir(
   T81_TEST_CHECK(captured.error_message.empty());
 
   CommandResult result;
-  result.stdout_text = captured.stdout_text;
-  result.stderr_text = captured.stderr_text;
+  result.stdout_text = strip_cr(captured.stdout_text);
+  result.stderr_text = strip_cr(captured.stderr_text);
   result.exit_code = captured.exit_code;
   return result;
 }

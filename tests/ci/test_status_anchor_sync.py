@@ -16,6 +16,8 @@ import check_status_anchor_sync as checker  # noqa: E402
 
 class TestStatusAnchorSync(unittest.TestCase):
     def test_current_repo_passes(self) -> None:
+        if not (ROOT / "pyproject.toml").is_file():
+            self.skipTest("minimal checkout without pyproject.toml")
         errors = checker.check_repo(ROOT)
         self.assertEqual(errors, [])
 

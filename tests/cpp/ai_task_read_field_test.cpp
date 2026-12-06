@@ -65,11 +65,12 @@ int main(int argc, char* argv[]) {
   fs::create_directories(model_dir);
   fs::create_directories(canonfs_root);
 
-  const fs::path builder = build_dir / "t81_make_assess_fixed_demo";
+  const fs::path builder = t81::test_cli::exe_path(build_dir, "t81_make_assess_fixed_demo");
   T81_TEST_CHECK(fs::exists(builder));
   T81_TEST_CHECK(run_cli(builder, {model_dir.string()}).exit_code == 0);
-  const fs::path answer_builder = build_dir / "t81_make_answer_fixed_demo";
-  const fs::path classify_builder = build_dir / "t81_make_classify_fixed_demo";
+  const fs::path answer_builder = t81::test_cli::exe_path(build_dir, "t81_make_answer_fixed_demo");
+  const fs::path classify_builder =
+      t81::test_cli::exe_path(build_dir, "t81_make_classify_fixed_demo");
   T81_TEST_CHECK(fs::exists(answer_builder));
   T81_TEST_CHECK(fs::exists(classify_builder));
   T81_TEST_CHECK(run_cli(answer_builder, {model_dir.string()}).exit_code == 0);

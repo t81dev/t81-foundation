@@ -68,7 +68,7 @@ int main(int argc, char* argv[]) {
   fs::create_directories(canonfs_root_alt);
   fs::create_directories(route_dir);
 
-  const fs::path builder = build_dir / "t81_make_route_fixed_demo";
+  const fs::path builder = t81::test_cli::exe_path(build_dir, "t81_make_route_fixed_demo");
   T81_TEST_CHECK(fs::exists(builder));
   const auto build_result = run_cli(builder, {model_dir.string()});
   T81_TEST_CHECK(build_result.exit_code == 0);

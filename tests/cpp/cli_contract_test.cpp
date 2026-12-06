@@ -546,8 +546,8 @@ int main(int argc, char* argv[]) {
     T81_TEST_CHECK(contains(result.stdout_text, "\"ok\": true"));
     T81_TEST_CHECK(contains(result.stdout_text, "\"source_format\": \"safetensors\""));
     T81_TEST_CHECK(contains(result.stdout_text, "\"artifact_format\": \"SafeTensors("));
-    T81_TEST_CHECK(
-        contains(result.stdout_text, "\"source_path\": \"" + safetensors_fixture.string() + "\""));
+    T81_TEST_CHECK(contains(result.stdout_text, "\"source_path\": \"") &&
+                   contains(result.stdout_text, safetensors_fixture.filename().string()));
     T81_TEST_CHECK(contains(result.stdout_text, "\"source_sha3_512\": \"sha3-512:"));
     T81_TEST_CHECK(contains(result.stdout_text, "\"name\": \"lm_head.weight\""));
   }
