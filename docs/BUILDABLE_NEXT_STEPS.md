@@ -33,11 +33,10 @@ If those answers are unclear, narrow the work before starting it.
 
 ### Next
 
-- RFC-00D1 contract promotion follow-through:
-  keep the current v1 candidate surface explicit in docs/examples and only
-  promote more once the remaining RFC-scoped blockers actually stop moving;
-  use `docs/reference/RFC_00D1_CONTRACT_REVIEW_CHECKLIST.md` when touching the
-  current build-against boundary
+- RFC-00D1 v1 contract maintenance (promoted to `accepted` 2026-12-06):
+  preserve backward compatibility across the accepted v1 JSON contract using
+  `docs/reference/RFC_00D1_CONTRACT_REVIEW_CHECKLIST.md`; keep archive/bundle
+  export and symlink interchange out of v1.
 - Model-artifact intake wedge:
   evaluate a narrow `safetensors`-first intake path that treats model files as
   auditable execution inputs; prefer CanonFS-backed manifests, tensor identity,
@@ -67,17 +66,18 @@ If those answers are unclear, narrow the work before starting it.
   move behavior that currently lives only in CLI glue into reusable core
   modules when it reduces maintainer memory load
 
-### Held
+### Held & Retired
 
-These are not buildable tasks. The
-[2026-11-29 reevaluation](records/audits/2026-11-29-hold-reevaluation/README.md)
-kept each execution block in place:
+These are not buildable tasks. Updated 2026-12-06 following maintainer governance review of the [2026-11-29 reevaluation](records/audits/2026-11-29-hold-reevaluation/README.md):
 
-- `F01` M1–M6 remain STOP. `linux_relock_required=true`.
-- `SCG-08` Campaign Option A closed on 2026-12-02 (`RFC-00E1` ratified, Tier 1 `H02-A` `SUPPORTED`, Tier 2 `H02` software limb work `FALSIFIED`; [`GATE2_OPTION_A_RESULTS.md`](../experiments/scg08_arithmetic_work/GATE2_OPTION_A_RESULTS.md)). Campaign Option B (radix-$3^k$ packed tryte array) remains unauthorized without a fresh preregistered contract.
-- `H01` / Investigation 10A remains blocked on matched device data.
-- `AXION-AI-001` HD01–HD06 remain open. Do not treat a draft merge as adoption.
-- `T81-AIOPT-001` M2 execution remains blocked. Candidate C is not authorized.
+**Retired stops (closed — do not re-queue without fundamentally new evidence):**
+- `F01` M1–M6: permanent `STOP` (`linux_relock_required=true`; PR `#812` `UNSUPPORTED` retained).
+- `T81-AIOPT-001` M2: retired/frozen (`M1` falsified; `7` P1 blockers in PR `#673`; Candidate C unauthorized).
+- `AXION-AI-001` (`HD01–HD06`): inactive governance drafts `#789`–`#791` closed & archived on 2026-12-06 (branch history preserved; reopen only if a concrete external multi-approver requirement materializes).
+
+**External-trigger / fresh-contract blocks (parked):**
+- `SCG-08` Campaign Option B (radix-$3^k$ packed tryte array): unauthorized without a fresh preregistered contract (Campaign Option A closed 2026-12-02: `RFC-00E1` ratified, Tier 1 `H02-A` `SUPPORTED`, Tier 2 `H02` software limb work `FALSIFIED` in [`GATE2_OPTION_A_RESULTS.md`](../experiments/scg08_arithmetic_work/GATE2_OPTION_A_RESULTS.md)).
+- `H01` / Investigation 10A: `PHYSICAL EVALUATION BLOCKED` pending external matched 3-state device characterization data.
 
 ### Later
 

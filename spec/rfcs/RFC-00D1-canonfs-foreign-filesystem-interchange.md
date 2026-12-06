@@ -1,12 +1,12 @@
 # RFC-00D1: CanonFS Foreign File System Interchange
 
-**Status:** draft
+**Status:** accepted
 **Type:** standards-track
 **Applies-To:** CanonFS import/export tooling, foreign filesystem interchange boundary, provenance and manifesting rules
 **Created:** 2026-03-26
-**Updated:** 2026-04-01
+**Updated:** 2026-12-06
 **Author:** @t81dev
-**Discussion:** initial scope draft
+**Discussion:** v1 JSON interchange contract accepted (2026-12-06); archive/bundle export and live-sync remain out-of-scope for v1
 
 ---
 
@@ -35,13 +35,12 @@ alongside this RFC:
 - `RFC-00D1-canonfs-import-provenance-schema.json`
 - `RFC-00D1-canonfs-export-provenance-schema.json`
 
-### 1.1 Partial Promotion Note
+### 1.1 v1 Acceptance Note (2026-12-06)
 
-This RFC remains `draft` overall.
-
-However, the repo now has enough implementation and test weight to treat a
-narrow seed surface as stable enough to build against while the broader RFC is
-still under active review.
+The v1 JSON interchange contract defined in Section 1.2 is **accepted** as a
+stable build-against contract. Follow-on extensions (archive/bundle export,
+bidirectional live-sync, or symlink interchange formats) remain explicitly
+out-of-scope for v1 and require a separate future RFC.
 
 Stable seed surfaces today:
 
@@ -87,17 +86,18 @@ Still draft inside RFC-00D1:
   schemas
 - whether RFC-scoped schema artifacts move into a broader stable schema catalog
 
-### 1.2 Current v1 Candidate Contract
+### 1.2 Accepted v1 Contract
 
-The current review posture is:
+The accepted v1 posture is:
 
-- treat the implemented JSON interchange surface as the v1 candidate contract
-- keep the broader RFC in `draft` until the deferred v1 questions above stop
-  moving
-- avoid broadening source kinds, target kinds, or interchange formats during
-  this promotion review
+- treat the implemented JSON interchange surface below as the normative v1
+  contract
+- preserve backward compatibility across all v1 schema IDs, required fields,
+  structured error fields/order, and built-in policy profiles
+- defer broader transport, archive/bundle export, and symlink-interchange
+  questions to separate follow-on RFCs rather than widening v1 in place
 
-The current v1 candidate contract includes:
+The accepted v1 contract includes:
 
 - CLI operations:
   `canonfs import` and `canonfs export`
@@ -130,16 +130,18 @@ The current v1 candidate contract includes:
   create a destination that was absent, and a partial directory export writes
   only admitted entries while leaving denied existing files unchanged
 
-The current promotion blockers are:
+The four v1 promotion decisions settled at acceptance (2026-12-06):
 
-- decide whether the RFC-scoped schema artifacts remain the stable contract
-  location or move into a broader shared schema catalog
-- decide whether text output is part of the promoted contract or remains a
-  convenience projection over JSON
-- decide whether symlink handling is explicitly out of v1 or promoted later as
-  a bounded extension
-- keep policy-profile semantics narrow and documented before adding richer
-  interchange formats or transport surfaces
+- **Schema location:** the five RFC-scoped JSON schema artifacts in `spec/rfcs/`
+  remain the canonical v1 schema location.
+- **Text output:** human-readable CLI text output remains a non-contractual
+  convenience projection over the normative JSON contract.
+- **Symlink posture:** symlink interchange is explicitly out of v1; symlink
+  imports fail closed as `symlink_not_supported` (naming the rejected lexical
+  path).
+- **Policy profiles:** the four built-in operation-level profiles
+  (`permissive`, `import-only`, `export-only`, `deny-all`) plus conjunctive
+  explicit policy documents are frozen for v1.
 
 The operational reading for contributors is:
 

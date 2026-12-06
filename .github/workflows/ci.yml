@@ -275,10 +275,9 @@ jobs:
   # JOB: deterministic-core-profile-check (informational)
   ############################################################################
   deterministic-core-profile-check:
-    name: " product / dcp integrity (informational) "
+    name: " product / dcp integrity "
     needs: spec-and-docs
     runs-on: ubuntu-latest
-    continue-on-error: true
     timeout-minutes: 10
     steps:
       - name: Checkout repository
@@ -670,17 +669,21 @@ jobs:
           cmake --install .ci-deps/googletest-build
 
       - name: Configure ccache
+        shell: bash
         run: |
+          mkdir -p "${{ github.workspace }}/.ccache"
+          echo "CCACHE_DIR=${{ github.workspace }}/.ccache" >> "$GITHUB_ENV"
+          export CCACHE_DIR="${{ github.workspace }}/.ccache"
           ccache -z
-          ccache --set-config=max_size=500M
+          ccache --set-config=max_size=2G
 
       - name: Cache ccache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ${{ runner.os == 'Linux' && '~/.ccache' || runner.os == 'macOS' && '~/Library/Caches/ccache' || 'C:/Users/runneradmin/AppData/Local/ccache' }}
-          key: ccache-${{ runner.os }}-${{ matrix.compiler }}-${{ github.ref }}
+          path: ${{ github.workspace }}/.ccache
+          key: ccache-${{ runner.os }}-${{ matrix.platform }}-${{ matrix.compiler }}-${{ github.sha }}
           restore-keys: |
-            ccache-${{ runner.os }}-${{ matrix.compiler }}-
+            ccache-${{ runner.os }}-${{ matrix.platform }}-${{ matrix.compiler }}-
 
       - name: Cache CMake build directory
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -688,7 +691,7 @@ jobs:
           path: build
           key: >-
             cmake-build-${{ runner.os }}-${{ matrix.platform }}-${{ matrix.compiler }}-${{ matrix.runs_on }}-
-            ${{ hashFiles('CMakeLists.txt', 'cmake/**', 'include/**', 'src/**', 'tests/**') }}
+            ${{ hashFiles('CMakeLists.txt', 'cmake/**', '**/CMakeLists.txt') }}
           restore-keys: |
             cmake-build-${{ runner.os }}-${{ matrix.platform }}-${{ matrix.compiler }}-${{ matrix.runs_on }}-
 
@@ -1545,10 +1548,10 @@ jobs:
   # JOB: fuzzing
   ############################################################################
   fuzzing:
-    name: " fuzzing / frontend "
+    name: " fuzzing / parser & vm (libFuzzer + ASan/UBSan) "
     needs: spec-and-docs
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
@@ -1556,19 +1559,29 @@ jobs:
       - name: Install Dependencies
         run: |
           bash scripts/ci/apt_retry.sh -y build-essential cmake ninja-build clang-18 \
-            libgtest-dev libgmock-dev
+            libclang-rt-18-dev libgtest-dev libgmock-dev
 
       - name: Configure and Build
         run: |
           cmake -S . -B build -G Ninja \
+            -DCMAKE_C_COMPILER=clang-18 \
             -DCMAKE_CXX_COMPILER=clang++-18 \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DT81_BUILD_FUZZ_TESTS=ON
-          cmake --build build --target t81_frontend_fuzz_test
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DT81_BUILD_FUZZ_TESTS=ON \
+            -DT81_ENABLE_LIBFUZZER=ON \
+            -DT81_ENABLE_ASAN=ON \
+            -DT81_ENABLE_UBSAN=ON \
+            -DT81_BUILD_BENCHMARKS=OFF \
+            -DT81_BUILD_EXAMPLES=OFF
+          cmake --build build --parallel --target fuzz_parser fuzz_vm
 
-      - name: Run Fuzzer
+      - name: Run Parser Fuzzer
         run: |
-          ./build/t81_frontend_fuzz_test -max_total_time=60
+          ./build/fuzz_parser tests/fuzz/corpus/parser -max_total_time=45 -max_len=65536
+
+      - name: Run VM Fuzzer
+        run: |
+          ./build/fuzz_vm tests/fuzz/corpus/vm -max_total_time=45 -max_len=4096
 
   ############################################################################
   # JOB: formal-verification
@@ -1723,7 +1736,11 @@ jobs:
     timeout-minutes: 5
     needs:
       - spec-and-docs
+      - deterministic-core-profile-check
+      - deterministic-profile-enforcement
+      - benchmark-workload-gate
       - determinism-slice
+      - axion-epoch-determinism
       - determinism-repeatability
       - build-and-test
       - t3k-cross-arch-bit-identity
@@ -1741,7 +1758,11 @@ jobs:
         shell: bash
         run: |
           if [[ "${{ needs.spec-and-docs.result }}" != "success" ]]; then exit 1; fi
+          if [[ "${{ needs.deterministic-core-profile-check.result }}" != "success" ]]; then exit 1; fi
+          if [[ "${{ needs.deterministic-profile-enforcement.result }}" != "success" ]]; then exit 1; fi
+          if [[ "${{ needs.benchmark-workload-gate.result }}" != "success" ]]; then exit 1; fi
           if [[ "${{ needs.determinism-slice.result }}" != "success" ]]; then exit 1; fi
+          if [[ "${{ needs.axion-epoch-determinism.result }}" != "success" ]]; then exit 1; fi
           if [[ "${{ needs.determinism-repeatability.result }}" != "success" ]]; then exit 1; fi
           if [[ "${{ needs.build-and-test.result }}" != "success" ]]; then exit 1; fi
           if [[ "${{ needs.t3k-cross-arch-bit-identity.result }}" != "success" ]]; then exit 1; fi
