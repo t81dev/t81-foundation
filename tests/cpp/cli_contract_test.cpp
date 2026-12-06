@@ -37,6 +37,29 @@ void unset_env(const char* name) {
 #endif
 }
 
+std::string json_escape_path(const fs::path& path) {
+  std::string raw = path.string();
+  std::string out;
+  out.reserve(raw.size());
+  for (char c : raw) {
+    if (c == '\\') {
+      out += "\\\\";
+    } else if (c == '"') {
+      out += "\\\"";
+    } else {
+      out.push_back(c);
+    }
+  }
+  return out;
+}
+
+bool contains_json_path(const std::string& haystack, const std::string& prefix,
+                        const fs::path& path) {
+  return haystack.find(prefix + path.string() + "\"") != std::string::npos ||
+         haystack.find(prefix + json_escape_path(path) + "\"") != std::string::npos ||
+         haystack.find(prefix + path.generic_string() + "\"") != std::string::npos;
+}
+
 }  // namespace
 
 struct CommandResult {
@@ -404,7 +427,11 @@ int main(int argc, char* argv[]) {
       repo_root / "spec" / "rfcs" / "RFC-00D3-model-diff-normalized-result-schema.json";
   const std::vector<std::string> acceptable_build_dir_fields = {
       "\"build_dir\": \"" + abs_t81_bin.parent_path().string() + "\"",
-      "\"build_dir\": \"" + (repo_root / "build").string() + "\""};
+      "\"build_dir\": \"" + json_escape_path(abs_t81_bin.parent_path()) + "\"",
+      "\"build_dir\": \"" + abs_t81_bin.parent_path().generic_string() + "\"",
+      "\"build_dir\": \"" + (repo_root / "build").string() + "\"",
+      "\"build_dir\": \"" + json_escape_path(repo_root / "build") + "\"",
+      "\"build_dir\": \"" + (repo_root / "build").generic_string() + "\""};
 
   // Test basic CLI functionality - minimal set to avoid hanging
   {
@@ -820,8 +847,7 @@ int main(int argc, char* argv[]) {
     validate_model_import_json_against_schema(model_import_schema, result.stdout_text, false);
     T81_TEST_CHECK(contains(result.stdout_text, "\"schema\": \"t81.model-import.v1\""));
     T81_TEST_CHECK(contains(result.stdout_text, "\"ok\": false"));
-    T81_TEST_CHECK(
-        contains(result.stdout_text, "\"input\": \"" + malformed_safetensors.string() + "\""));
+    T81_TEST_CHECK(contains_json_path(result.stdout_text, "\"input\": \"", malformed_safetensors));
     T81_TEST_CHECK(contains_any(
         result.stdout_text,
         {"JSON parse error", "SafeTensors: empty header", "cannot open SafeTensors file"}));
@@ -957,8 +983,8 @@ int main(int argc, char* argv[]) {
 
     const auto doctor_result = run_cli_in_dir(t81_bin, {"env", "doctor", "--json"}, repo_root);
     T81_TEST_CHECK(doctor_result.exit_code == 0 || doctor_result.exit_code == 2);
-    T81_TEST_CHECK(contains(doctor_result.stdout_text,
-                            "\"detail\":\"CLI binary present at " + abs_t81_bin.string() + "\""));
+    T81_TEST_CHECK(contains_json_path(doctor_result.stdout_text,
+                                      "\"detail\":\"CLI binary present at ", abs_t81_bin));
   }
 
   {
@@ -974,8 +1000,8 @@ int main(int argc, char* argv[]) {
                                                fs::absolute(t81_bin).parent_path());
     T81_TEST_CHECK(canonfs_result.exit_code == 0);
     T81_TEST_CHECK(contains(canonfs_result.stdout_text, "\"schema\": \"t81.canonfs-snapshot.v1\""));
-    T81_TEST_CHECK(contains(canonfs_result.stdout_text,
-                            "\"canonfs_root\": \"" + (repo_root / ".t81_canonfs").string() + "\""));
+    T81_TEST_CHECK(contains_json_path(canonfs_result.stdout_text, "\"canonfs_root\": \"",
+                                      repo_root / ".t81_canonfs"));
   }
 
   {
