@@ -4,8 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
   refresh-hash:
@@ -41,13 +40,18 @@ jobs:
             --hash-out build/t81lang-repro-refresh/hash.txt
           cp build/t81lang-repro-refresh/hash.txt tests/fixtures/t81lang_determinism/t81lang_repro_hash.txt
 
-      - name: Create pull request
-        uses: peter-evans/create-pull-request@c0f553fe549906ede9cf27b5156039d195d2ece0 # v8
+      - name: Publish refreshed hash summary
+        run: |
+          {
+            echo "### Refreshed T81Lang Repro Hash"
+            echo '```text'
+            cat tests/fixtures/t81lang_determinism/t81lang_repro_hash.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload refreshed hash artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          commit-message: "chore(t81lang): refresh deterministic fixture hash"
-          title: "chore(t81lang): refresh deterministic fixture hash"
-          body: |
-            Automated update of `tests/fixtures/t81lang_determinism/t81lang_repro_hash.txt`
-            after running the canonical T81Lang reproducibility gate.
-          branch: chore/t81lang-repro-hash-refresh
-          delete-branch: true
+          name: t81lang-repro-hash
+          path: tests/fixtures/t81lang_determinism/t81lang_repro_hash.txt
+          retention-days: 30
