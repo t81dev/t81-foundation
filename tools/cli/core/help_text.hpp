@@ -8,6 +8,7 @@ void print_help_weights();
 void print_help_model();
 void print_help_policy();
 void print_help_axion();
+void print_help_receipt();
 void print_help_trace();
 void print_help_canonize_file();
 void print_help_memory_stats();

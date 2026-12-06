@@ -1864,6 +1864,8 @@ int run_env_check(const Args& args) {
   } else if (!ok) {
     if (!build_ready) std::cerr << "error: build directory not ready (run cmake + ninja first)\n";
     if (!toolchain_ok) std::cerr << "error: toolchain incomplete (cmake/ctest/compiler missing)\n";
+  } else {
+    std::cout << "env check: ok (build_ready=true, toolchain_ok=true)\n";
   }
   return ok ? 0 : 1;
 }

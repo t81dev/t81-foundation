@@ -72,8 +72,10 @@ Subcommands:
                                  Validate a model hash against an Axion policy
   list [--json]                   List .apl policy files found in the project
 
-APL syntax: Axion Policy Language uses s-expression syntax.
-Example policy: (allow-all)
+APL syntax: Axion Policy Language uses s-expression syntax rooted at `(policy ...)`.
+Example policies:
+  (policy (tier 1))
+  (policy (tier 1) (require-axion-event (reason "defer-path:config/**")))
 
 Options:
   -o, --output <out> Output file path
@@ -83,6 +85,37 @@ Examples:
   t81 policy validate policy.apl --json
   t81 policy run policy.apl --json
   t81 policy test policy.apl --model-hash sha3-256:...
+)";
+}
+
+void print_help_receipt() {
+  std::cerr << R"(
+Usage: t81 receipt <action> [options]
+
+Inspect, verify, resolve, and export RFC-00D4 Ed25519 receipt ledgers and CanonFS quarantines.
+
+Actions:
+  inspect [--ledger <dir>] [--bundle <dir>] [--receipt <hex_ref>]
+          [--quarantine <hex_ref>] [--dump-out <dir>] [--json]
+          Verify CanonFS object integrity, Ed25519 signatures, and quarantine state
+
+  export  --receipt <hex_ref> --out <dir> [--ledger <dir>] [--json]
+          Export a self-contained offline forensic receipt bundle (manifest.sha3-512)
+
+  approve --quarantine <hex_ref> --root <dir> [--ledger <dir>]
+          [--key <priv.pem>] [--approver <id>] [--reason <text>]
+          [--require-distinct-approver] [--json]
+          Approve a trit=0 deferred quarantine and materialize changes atomically
+
+  reject  --quarantine <hex_ref> [--ledger <dir>]
+          [--key <priv.pem>] [--approver <id>] [--reason <text>]
+          [--require-distinct-approver] [--json]
+          Reject a trit=0 deferred quarantine and seal a signed rejection receipt
+
+Examples:
+  t81 receipt inspect --ledger .t81_receipt_ledger --json
+  t81 receipt inspect --bundle ./forensic_bundle --json
+  t81 receipt export --receipt <64-hex> --out ./forensic_bundle --json
 )";
 }
 
@@ -1051,7 +1084,7 @@ void print_help_policy_compile() {
 Usage: t81 policy compile <file.apl> [-o <out>]
 
 Compiles Axion policy source into bytecode (.axionb).
-APL uses s-expression syntax. Example: (allow-all)
+APL uses s-expression syntax rooted at `(policy ...)`. Example: (policy (tier 1))
 )";
 }
 
@@ -1441,6 +1474,10 @@ bool print_help_topic(std::string_view topic, const char* prog) {
   }
   if (topic == "axion") {
     print_help_axion();
+    return true;
+  }
+  if (topic == "receipt") {
+    print_help_receipt();
     return true;
   }
   if (topic == "trace") {

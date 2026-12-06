@@ -1735,18 +1735,20 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
           name == "t81.get_effective_policy") {
         const std::string ppath = arg_str(args, "policy_path");
         if (ppath.empty()) {
-          structured = "{\"ok\":false,\"error\":\"missing required argument: "
-                       "policy_path\",\"expected\":[\"policy_path\"]}";
+          structured = "{\"ok\":false,\"code\":\"ERR_MISSING_ARG\",\"error\":\"missing required "
+                       "argument: policy_path\",\"expected\":[\"policy_path\"]}";
         } else {
           std::vector<uint8_t> pbytes;
           if (!read_file_bytes(jail, ppath, pbytes)) {
-            structured = "{\"ok\":false,\"valid\":false,\"error\":\"could not open policy file\"}";
+            structured = "{\"ok\":false,\"valid\":false,\"code\":\"POLICY_IO_ERROR\",\"error\":"
+                         "\"could not open policy file\"}";
           } else {
             std::string content(pbytes.begin(), pbytes.end());
             auto res = t81::axion::parse_policy(content);
             if (!res) {
               structured =
-                  "{\"ok\":false,\"valid\":false,\"error\":\"" + json_escape_mcp(res.error()) +
+                  "{\"ok\":false,\"valid\":false,\"code\":\"POLICY_PARSE_ERROR\",\"error\":\"" +
+                  json_escape_mcp(res.error()) +
                   "\",\"hint\":\"use valid .apl clauses such as (tier 1), (allowed-tensor-hashes "
                   "[...]), (require-axion-event (reason \\\"...\\\"))\"}";
             } else if (name == "t81.policy_validate") {
@@ -3329,8 +3331,12 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
         std::vector<uint8_t> bp, bn, cp, cn;
         if (!max_ok) {
           structured = "{\"ok\":false,\"allowed\":false,\"verdict\":\"REJECT_INVALID_ARGUMENT\"}";
-        } else if (bp_path.empty() || bn_path.empty() || cp_path.empty() || cn_path.empty() ||
-                   !read_file_bytes(jail, bp_path, bp) || !read_file_bytes(jail, bn_path, bn) ||
+        } else if (bp_path.empty() || bn_path.empty() || cp_path.empty() || cn_path.empty()) {
+          structured = "{\"ok\":false,\"allowed\":false,\"verdict\":\"REJECT_INVALID_INPUT\","
+                       "\"error\":\"missing required path arguments\","
+                       "\"expected\":[\"base_pos_path\",\"base_neg_path\",\"candidate_pos_path\","
+                       "\"candidate_neg_path\"]}";
+        } else if (!read_file_bytes(jail, bp_path, bp) || !read_file_bytes(jail, bn_path, bn) ||
                    !read_file_bytes(jail, cp_path, cp) || !read_file_bytes(jail, cn_path, cn)) {
           structured = "{\"ok\":false,\"allowed\":false,\"verdict\":\"REJECT_IO_ERROR\"}";
         } else if (bp.empty() || bp.size() != bn.size() || bp.size() != cp.size() ||
