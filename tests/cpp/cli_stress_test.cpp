@@ -495,9 +495,7 @@ int main(int argc, char* argv[]) {
     // §16e  Empty TISC file — must produce a clean error
     {
       const fs::path empty_tisc = make_temp_path("t81-stress-empty", ".tisc");
-      {
-        std::ofstream o(empty_tisc);
-      }  // zero bytes
+      std::ofstream(empty_tisc).close();  // zero bytes
 
       const auto r = run_cli(t81_bin, {"vm", "run", empty_tisc.string()});
       T81_TEST_CHECK(r.exit_code != 0);
@@ -510,9 +508,7 @@ int main(int argc, char* argv[]) {
     // §16f  Empty T81 source — compile must reject cleanly (not crash)
     {
       const fs::path empty_src = make_temp_path("t81-stress-empty", ".t81");
-      {
-        std::ofstream o(empty_src);
-      }
+      std::ofstream(empty_src).close();
 
       const auto r = run_cli(t81_bin, {"code", "build", empty_src.string()});
       T81_TEST_CHECK(r.exit_code < 128);
