@@ -1316,6 +1316,7 @@ Core Workflow:
 Governance, Verification & Storage:
   policy <action> [args]                Axion policy compile, validate, and test
   axion <action> [args]                 Axion governor and policy-facing operations
+  receipt <action> [args]               Receipt inspect, quarantine resolve, and offline bundles
   canonfs <action> [args]               CanonFS inspection and snapshot commands
   determinism <action> [args]           Determinism verification and hashing commands
   trace <action> [args]                 Trace inspection, replay, export, canonicalization
@@ -1328,7 +1329,7 @@ AI, Tensors & Ternary Weights:
   tensor <action> [args]                Tensor artifact canonicalization and inspection
 
 Agent, MCP & Interactive:
-  mcp     <action> [args]               Native C++ MCP server (`t81 mcp serve`, 15 tools)
+  mcp     <action> [args]               Native C++ MCP server (`t81 mcp serve`, 16 tools)
   repl                                  Start interactive REPL
   studio                                Human Operator TUI
   agent   [--resume <f>] [--session <f>] AI-Native / Agentic TUI

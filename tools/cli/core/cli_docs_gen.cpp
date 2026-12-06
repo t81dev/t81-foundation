@@ -120,8 +120,9 @@ commands=(
   'model:model artifact intake and inspection'
   'policy:Axion policy tools'
   'axion:Axion governor tools'
+  'receipt:Receipt inspect, quarantine resolve, and offline bundles'
   'trace:trace inspection tools'
-  'mcp:native C++ JSON-RPC 2.0 MCP server (15 tools)'
+  'mcp:native C++ JSON-RPC 2.0 MCP server (16 tools)'
   'c:Experimental C-subset frontend to MLIR'
   'rust:Experimental Rust-subset frontend to MLIR'
   'python:Experimental Python-subset frontend to MLIR'
@@ -309,7 +310,7 @@ trace
 Show, diff, replay, canonicalize, and export execution traces.
 .TP
 mcp
-Run the native C++ JSON-RPC 2.0 MCP server (`t81 mcp serve [--root PATH]...`, 15 tools). File paths stay inside `--root`.
+Run the native C++ JSON-RPC 2.0 MCP server (`t81 mcp serve [--root PATH]...`, 16 tools). File paths stay inside `--root`.
 .TP
 project
 Project lifecycle commands.

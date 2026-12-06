@@ -29,9 +29,48 @@
 
 namespace fs = std::filesystem;
 
-std::string json_escape(std::string_view text);
-
 namespace {
+
+std::string json_escape(std::string_view text) {
+  std::string out;
+  out.reserve(text.size() + 8);
+  for (unsigned char c : text) {
+    switch (c) {
+      case '"':
+        out += "\\\"";
+        break;
+      case '\\':
+        out += "\\\\";
+        break;
+      case '\b':
+        out += "\\b";
+        break;
+      case '\f':
+        out += "\\f";
+        break;
+      case '\n':
+        out += "\\n";
+        break;
+      case '\r':
+        out += "\\r";
+        break;
+      case '\t':
+        out += "\\t";
+        break;
+      default:
+        if (c < 0x20) {
+          static constexpr char hex[] = "0123456789abcdef";
+          out += "\\u00";
+          out.push_back(hex[(c >> 4) & 0x0F]);
+          out.push_back(hex[c & 0x0F]);
+        } else {
+          out.push_back(static_cast<char>(c));
+        }
+        break;
+    }
+  }
+  return out;
+}
 
 struct ReceiptJsonNode {
   enum class Kind { Null, Bool, Number, String, Array, Object } kind = Kind::Null;
@@ -324,6 +363,87 @@ bool rjson_u64_strict(const ReceiptJsonNode& obj, const std::string& key,
   return true;
 }
 
+struct InspectedReceipt {
+  std::string ref_hex;
+  std::string tx_id;
+  std::string agent_id;
+  std::string action_type;
+  std::string resolution;
+  std::string verdict;
+  int trit = -1;
+  std::string code;
+  std::string error_msg;
+  std::string policy_sha;
+  std::string state_a_ref;
+  std::string state_c_ref;
+  std::string commit_receipt;
+  std::string parent_receipt_ref;
+  std::string quarantine_ref;
+  std::string public_key_pem;
+  std::optional<std::array<uint8_t, 32>> public_key_bytes;
+  bool parse_ok = false;
+  bool ed25519_verified = false;
+};
+
+InspectedReceipt parse_and_verify_receipt(const std::string& ref_hex, const std::string& raw) {
+  InspectedReceipt rec;
+  rec.ref_hex = ref_hex;
+  ReceiptJsonNode root;
+  StrictReceiptJsonParser parser(raw);
+  if (!parser.parse(root) || root.kind != ReceiptJsonNode::Kind::Object ||
+      rjson_str(root, "schema") != "t81.provider.evidence.v1") {
+    return rec;
+  }
+  const auto pay_it = root.obj.find("payload");
+  if (pay_it == root.obj.end() || pay_it->second.kind != ReceiptJsonNode::Kind::Object) {
+    return rec;
+  }
+  const ReceiptJsonNode& payload_node = pay_it->second;
+  const auto auth_it = payload_node.obj.find("authority");
+  const auto evid_it = payload_node.obj.find("evidence");
+  const auto mean_it = payload_node.obj.find("meaning");
+  if (auth_it == payload_node.obj.end() || auth_it->second.kind != ReceiptJsonNode::Kind::Object ||
+      evid_it == payload_node.obj.end() || evid_it->second.kind != ReceiptJsonNode::Kind::Object ||
+      mean_it == payload_node.obj.end() || mean_it->second.kind != ReceiptJsonNode::Kind::Object) {
+    return rec;
+  }
+  const std::string sig_b64 = rjson_str(root, "ed25519_signature_b64");
+  const std::string pub_pem = rjson_str(root, "public_key_pem");
+  if (sig_b64.empty() || pub_pem.empty()) {
+    return rec;
+  }
+  rec.public_key_pem = pub_pem;
+  const ReceiptJsonNode& auth = auth_it->second;
+  const ReceiptJsonNode& evid = evid_it->second;
+  const ReceiptJsonNode& mean = mean_it->second;
+  rec.tx_id = rjson_str(mean, "tx_id");
+  rec.agent_id = rjson_str(mean, "agent_id");
+  rec.action_type = rjson_str(mean, "action_type");
+  rec.resolution = rjson_str(mean, "resolution");
+  rec.verdict = rjson_str(auth, "verdict");
+  const int fallback_trit = rec.verdict == "Allow" ? 1 : (rec.verdict == "Defer" ? 0 : -1);
+  if (!rjson_int_strict(evid, "transition_verdict_trit", rec.trit, fallback_trit) ||
+      rec.trit < -1 || rec.trit > 1) {
+    return rec;
+  }
+  rec.code = rjson_str(evid, "code");
+  if (rec.code.empty() && rec.verdict == "Allow") rec.code = "OK";
+  rec.error_msg = rjson_str(evid, "error");
+  rec.policy_sha = rjson_str(auth, "policy_sha3_512");
+  rec.state_a_ref = rjson_str(evid, "state_a_ref");
+  rec.state_c_ref = rjson_str(evid, "state_c_ref");
+  rec.commit_receipt = rjson_str(evid, "commit_receipt");
+  rec.parent_receipt_ref = rjson_str(evid, "parent_receipt_ref");
+  rec.quarantine_ref = rjson_str(evid, "quarantine_canonfs_ref");
+  rec.parse_ok = true;
+  auto pub = t81::crypto::import_public_key_pem(pub_pem);
+  if (pub.has_value()) {
+    rec.public_key_bytes = *pub;
+    rec.ed25519_verified = t81::crypto::verify_rfc00d4_payload_b64(*pub, payload_node.raw, sig_b64);
+  }
+  return rec;
+}
+
 }  // namespace
 
 int run_receipt_command(const Args& args) {
@@ -368,92 +488,6 @@ int run_receipt_command(const Args& args) {
       if (part == ".." || part == ".") return false;
     }
     return true;
-  };
-
-  struct InspectedReceipt {
-    std::string ref_hex;
-    std::string tx_id;
-    std::string agent_id;
-    std::string action_type;
-    std::string resolution;
-    std::string verdict;
-    int trit = -1;
-    std::string code;
-    std::string error_msg;
-    std::string policy_sha;
-    std::string state_a_ref;
-    std::string state_c_ref;
-    std::string commit_receipt;
-    std::string parent_receipt_ref;
-    std::string quarantine_ref;
-    std::string public_key_pem;
-    std::optional<std::array<uint8_t, 32>> public_key_bytes;
-    bool parse_ok = false;
-    bool ed25519_verified = false;
-  };
-
-  auto parse_and_verify_receipt = [&](const std::string& ref_hex,
-                                      const std::string& raw) -> InspectedReceipt {
-    InspectedReceipt rec;
-    rec.ref_hex = ref_hex;
-    ReceiptJsonNode root;
-    StrictReceiptJsonParser parser(raw);
-    if (!parser.parse(root) || root.kind != ReceiptJsonNode::Kind::Object ||
-        rjson_str(root, "schema") != "t81.provider.evidence.v1") {
-      return rec;
-    }
-    const auto pay_it = root.obj.find("payload");
-    if (pay_it == root.obj.end() || pay_it->second.kind != ReceiptJsonNode::Kind::Object) {
-      return rec;
-    }
-    const ReceiptJsonNode& payload_node = pay_it->second;
-    const auto auth_it = payload_node.obj.find("authority");
-    const auto evid_it = payload_node.obj.find("evidence");
-    const auto mean_it = payload_node.obj.find("meaning");
-    if (auth_it == payload_node.obj.end() ||
-        auth_it->second.kind != ReceiptJsonNode::Kind::Object ||
-        evid_it == payload_node.obj.end() ||
-        evid_it->second.kind != ReceiptJsonNode::Kind::Object ||
-        mean_it == payload_node.obj.end() ||
-        mean_it->second.kind != ReceiptJsonNode::Kind::Object) {
-      return rec;
-    }
-    const std::string sig_b64 = rjson_str(root, "ed25519_signature_b64");
-    const std::string pub_pem = rjson_str(root, "public_key_pem");
-    if (sig_b64.empty() || pub_pem.empty()) {
-      return rec;
-    }
-    rec.public_key_pem = pub_pem;
-    const ReceiptJsonNode& auth = auth_it->second;
-    const ReceiptJsonNode& evid = evid_it->second;
-    const ReceiptJsonNode& mean = mean_it->second;
-    rec.tx_id = rjson_str(mean, "tx_id");
-    rec.agent_id = rjson_str(mean, "agent_id");
-    rec.action_type = rjson_str(mean, "action_type");
-    rec.resolution = rjson_str(mean, "resolution");
-    rec.verdict = rjson_str(auth, "verdict");
-    const int fallback_trit = rec.verdict == "Allow" ? 1 : (rec.verdict == "Defer" ? 0 : -1);
-    if (!rjson_int_strict(evid, "transition_verdict_trit", rec.trit, fallback_trit) ||
-        rec.trit < -1 || rec.trit > 1) {
-      return rec;
-    }
-    rec.code = rjson_str(evid, "code");
-    if (rec.code.empty() && rec.verdict == "Allow") rec.code = "OK";
-    rec.error_msg = rjson_str(evid, "error");
-    rec.policy_sha = rjson_str(auth, "policy_sha3_512");
-    rec.state_a_ref = rjson_str(evid, "state_a_ref");
-    rec.state_c_ref = rjson_str(evid, "state_c_ref");
-    rec.commit_receipt = rjson_str(evid, "commit_receipt");
-    rec.parent_receipt_ref = rjson_str(evid, "parent_receipt_ref");
-    rec.quarantine_ref = rjson_str(evid, "quarantine_canonfs_ref");
-    rec.parse_ok = true;
-    auto pub = t81::crypto::import_public_key_pem(pub_pem);
-    if (pub.has_value()) {
-      rec.public_key_bytes = *pub;
-      rec.ed25519_verified =
-          t81::crypto::verify_rfc00d4_payload_b64(*pub, payload_node.raw, sig_b64);
-    }
-    return rec;
   };
 
   if (args.command_args[0] == "approve" || args.command_args[0] == "reject") {
@@ -1103,6 +1137,7 @@ int run_receipt_command(const Args& args) {
     std::vector<AuthenticatedQuarantine> quarantines;
     std::vector<std::string> dumped_files;
     int tamper_errors = 0;
+    bool ledger_not_found = false;
     std::string mode = bundle_dir.empty() ? "ledger" : "bundle";
     std::string fail_reason;
 
@@ -1181,7 +1216,7 @@ int run_receipt_command(const Args& args) {
       const fs::path obj_dir = ledger_dir / "objects";
       std::error_code ec;
       if (!fs::is_directory(obj_dir, ec) || ec) {
-        ++tamper_errors;
+        ledger_not_found = true;
         fail_reason = "CanonFS receipt ledger objects directory not found";
       } else {
         auto drv = t81::canonfs::make_persistent_driver(ledger_dir);
@@ -1537,7 +1572,7 @@ int run_receipt_command(const Args& args) {
       else
         ++sig_fail;
     }
-    const bool all_ok = (tamper_errors == 0 && sig_fail == 0);
+    const bool all_ok = (!ledger_not_found && tamper_errors == 0 && sig_fail == 0);
 
     if (json_out) {
       std::cout << "{\"schema\":\"t81.receipt-inspect.v1\",\"ok\":" << (all_ok ? "true" : "false")
@@ -1546,6 +1581,9 @@ int run_receipt_command(const Args& args) {
         std::cout << ",\"bundle\":\"" << json_escape(bundle_dir.generic_string()) << "\"";
       } else {
         std::cout << ",\"ledger\":\"" << json_escape(ledger_dir.generic_string()) << "\"";
+      }
+      if (ledger_not_found) {
+        std::cout << ",\"error_code\":\"ledger_not_found\"";
       }
       if (!fail_reason.empty()) {
         std::cout << ",\"error\":\"" << json_escape(fail_reason) << "\"";
@@ -1733,4 +1771,271 @@ int run_receipt_command(const Args& args) {
               << bundle_sha << ")\n";
   }
   return 0;
+}
+
+ReceiptLedgerInspectResult inspect_receipt_ledger_readonly(const std::filesystem::path& ledger_dir,
+                                                           const std::string& filter_receipt,
+                                                           const std::string& filter_quarantine) {
+  namespace fs = std::filesystem;
+  ReceiptLedgerInspectResult out;
+
+  struct AuthenticatedQuarantine {
+    std::string ref_hex;
+    std::string raw_json;
+  };
+
+  std::vector<InspectedReceipt> all_receipts;
+  std::vector<InspectedReceipt> receipts;
+  std::vector<AuthenticatedQuarantine> quarantines;
+  int tamper_errors = 0;
+  bool ledger_not_found = false;
+  std::string fail_reason;
+
+  const fs::path obj_dir = ledger_dir / "objects";
+  std::error_code ec;
+  if (!fs::is_directory(obj_dir, ec) || ec) {
+    ledger_not_found = true;
+    fail_reason = "CanonFS receipt ledger objects directory not found";
+  } else {
+    auto drv = t81::canonfs::make_persistent_driver(ledger_dir);
+    std::vector<fs::path> blk_files;
+    std::error_code dir_ec;
+    fs::directory_iterator dir_it(obj_dir, dir_ec);
+    if (dir_ec) {
+      ++tamper_errors;
+      fail_reason =
+          "failed to enumerate CanonFS receipt ledger objects directory: " + dir_ec.message();
+    } else {
+      for (fs::directory_iterator end; dir_it != end;) {
+        std::error_code entry_ec;
+        const bool is_reg = dir_it->is_regular_file(entry_ec);
+        if (entry_ec) {
+          ++tamper_errors;
+          fail_reason = "failed to inspect CanonFS receipt ledger entry: " + entry_ec.message();
+          break;
+        }
+        if (is_reg && dir_it->path().extension() == ".blk") {
+          blk_files.push_back(dir_it->path());
+        }
+        dir_it.increment(dir_ec);
+        if (dir_ec) {
+          ++tamper_errors;
+          fail_reason =
+              "failed while enumerating CanonFS receipt ledger objects: " + dir_ec.message();
+          break;
+        }
+      }
+    }
+
+    std::vector<AuthenticatedQuarantine> candidate_quarantines;
+    std::unordered_set<std::string> verified_quarantine_refs;
+    if (tamper_errors == 0) {
+      std::sort(blk_files.begin(), blk_files.end());
+      for (const auto& blk : blk_files) {
+        const std::string stem = blk.stem().string();
+        auto parsed_hash = t81::canonfs::parse_storage_key_v1(stem);
+        if (!parsed_hash.has_value()) continue;
+        t81::canonfs::CanonRef ref{};
+        ref.hash = *parsed_hash;
+        const std::string ref_hex = stem.substr(3);  // strip "h1-"
+        auto obj = drv->read_object_bytes(ref);
+        if (!obj.has_value()) {
+          ++tamper_errors;
+          fail_reason = "CanonFS object integrity verification failed for " + ref_hex;
+          continue;
+        }
+        std::string raw(reinterpret_cast<const char*>(obj->data()), obj->size());
+        ReceiptJsonNode obj_node;
+        StrictReceiptJsonParser obj_parser(raw);
+        if (!obj_parser.parse(obj_node) || obj_node.kind != ReceiptJsonNode::Kind::Object) {
+          ++tamper_errors;
+          if (fail_reason.empty()) {
+            fail_reason = "malformed or non-JSON object in receipt ledger: " + ref_hex;
+          }
+          continue;
+        }
+        const std::string schema = rjson_str(obj_node, "schema");
+        if (schema == "t81.provider.evidence.v1" && obj_node.obj.contains("payload")) {
+          InspectedReceipt rec = parse_and_verify_receipt(ref_hex, raw);
+          if (!rec.parse_ok) {
+            ++tamper_errors;
+            if (fail_reason.empty()) {
+              fail_reason = "invalid receipt structure in ledger: " + ref_hex;
+            }
+          } else if (rec.ed25519_verified && rec.trit == 0 &&
+                     rec.action_type != "receipt.resolve" && !rec.quarantine_ref.empty()) {
+            verified_quarantine_refs.insert(rec.quarantine_ref);
+          }
+          all_receipts.push_back(std::move(rec));
+        } else if (schema == "t81.quarantine.v1") {
+          const auto ent_it = obj_node.obj.find("entries");
+          if (ent_it == obj_node.obj.end() || ent_it->second.kind != ReceiptJsonNode::Kind::Array) {
+            ++tamper_errors;
+            if (fail_reason.empty()) {
+              fail_reason = "invalid quarantine manifest entries in ledger: " + ref_hex;
+            }
+            continue;
+          }
+          candidate_quarantines.push_back(AuthenticatedQuarantine{ref_hex, std::move(raw)});
+        } else {
+          ++tamper_errors;
+          if (fail_reason.empty()) {
+            fail_reason = "unexpected object schema in receipt ledger: " + ref_hex;
+          }
+        }
+      }
+
+      std::unordered_set<std::string> found_verified_quarantines;
+      for (auto& cq : candidate_quarantines) {
+        if (!verified_quarantine_refs.contains(cq.ref_hex)) {
+          ++tamper_errors;
+          if (fail_reason.empty()) {
+            fail_reason = "unauthenticated quarantine manifest in receipt ledger: " + cq.ref_hex;
+          }
+          continue;
+        }
+        found_verified_quarantines.insert(cq.ref_hex);
+        if (filter_quarantine.empty() || filter_quarantine == cq.ref_hex) {
+          quarantines.push_back(std::move(cq));
+        }
+      }
+      for (const auto& vq : verified_quarantine_refs) {
+        if (!found_verified_quarantines.contains(vq)) {
+          ++tamper_errors;
+          if (fail_reason.empty()) {
+            fail_reason = "missing quarantine manifest referenced by verified receipt: " + vq;
+          }
+        }
+      }
+      for (const auto& rec : all_receipts) {
+        if (filter_receipt.empty() || filter_receipt == rec.ref_hex) {
+          receipts.push_back(rec);
+        }
+      }
+      if (!filter_receipt.empty() && receipts.empty()) {
+        ++tamper_errors;
+        if (fail_reason.empty()) {
+          fail_reason = "requested receipt not found in ledger: " + filter_receipt;
+        }
+      }
+      if (!filter_quarantine.empty() && quarantines.empty()) {
+        ++tamper_errors;
+        if (fail_reason.empty()) {
+          fail_reason = "requested quarantine manifest not found in ledger: " + filter_quarantine;
+        }
+      }
+    }
+  }
+
+  struct QuarantineResolutionInfo {
+    std::string state = "pending";
+    std::string receipt_ref;
+  };
+  std::map<std::string, QuarantineResolutionInfo> q_resolutions;
+  int pending_q = 0, approved_q = 0, rejected_q = 0;
+  for (const auto& qitem : quarantines) {
+    const std::string& qref = qitem.ref_hex;
+    std::vector<const InspectedReceipt*> matches;
+    for (const auto& r : all_receipts) {
+      if (r.action_type == "receipt.resolve" && r.quarantine_ref == qref) {
+        matches.push_back(&r);
+      }
+    }
+    QuarantineResolutionInfo info;
+    if (matches.empty()) {
+      info.state = "pending";
+      ++pending_q;
+    } else if (matches.size() == 1 && matches[0]->ed25519_verified &&
+               !matches[0]->parent_receipt_ref.empty() &&
+               ((matches[0]->trit == 1 && matches[0]->resolution == "approved") ||
+                (matches[0]->trit == -1 && matches[0]->resolution == "rejected"))) {
+      info.state = matches[0]->resolution;
+      info.receipt_ref = matches[0]->ref_hex;
+      if (info.state == "approved")
+        ++approved_q;
+      else
+        ++rejected_q;
+    } else {
+      info.state = "conflict";
+      if (!matches.empty()) info.receipt_ref = matches[0]->ref_hex;
+      ++tamper_errors;
+      if (fail_reason.empty()) {
+        fail_reason = "conflicting or unverified resolution receipt for quarantine " + qref;
+      }
+    }
+    q_resolutions[qref] = std::move(info);
+  }
+
+  int allow_cnt = 0, defer_cnt = 0, deny_cnt = 0, sig_ok = 0, sig_fail = 0;
+  for (const auto& r : receipts) {
+    if (r.trit == 1)
+      ++allow_cnt;
+    else if (r.trit == 0)
+      ++defer_cnt;
+    else
+      ++deny_cnt;
+    if (r.ed25519_verified)
+      ++sig_ok;
+    else
+      ++sig_fail;
+  }
+
+  const bool all_ok = (!ledger_not_found && tamper_errors == 0 && sig_fail == 0);
+  std::ostringstream oss;
+  oss << "{\"schema\":\"t81.receipt-inspect.v1\",\"ok\":" << (all_ok ? "true" : "false")
+      << ",\"mode\":\"ledger\",\"ledger\":\"" << json_escape(ledger_dir.generic_string()) << "\"";
+  if (ledger_not_found) {
+    oss << ",\"error_code\":\"ledger_not_found\"";
+  }
+  if (!fail_reason.empty()) {
+    oss << ",\"error\":\"" << json_escape(fail_reason) << "\"";
+  }
+  oss << ",\"summary\":{\"total_receipts\":" << receipts.size() << ",\"allow_count\":" << allow_cnt
+      << ",\"defer_count\":" << defer_cnt << ",\"deny_count\":" << deny_cnt
+      << ",\"verified_signatures\":" << sig_ok << ",\"failed_signatures\":" << sig_fail
+      << ",\"quarantine_count\":" << quarantines.size() << ",\"pending_quarantines\":" << pending_q
+      << ",\"approved_quarantines\":" << approved_q << ",\"rejected_quarantines\":" << rejected_q
+      << ",\"tamper_errors\":" << tamper_errors << "},\"receipts\":[";
+  for (size_t i = 0; i < receipts.size(); ++i) {
+    const auto& r = receipts[i];
+    if (i > 0) oss << ",";
+    oss << "{\"receipt_canonfs_ref\":\"" << json_escape(r.ref_hex) << "\",\"tx_id\":\""
+        << json_escape(r.tx_id) << "\",\"agent_id\":\"" << json_escape(r.agent_id)
+        << "\",\"action_type\":\"" << json_escape(r.action_type) << "\",\"resolution\":\""
+        << json_escape(r.resolution) << "\",\"verdict\":\"" << json_escape(r.verdict)
+        << "\",\"trit\":" << r.trit << ",\"code\":\"" << json_escape(r.code) << "\",\"error\":\""
+        << json_escape(r.error_msg)
+        << "\",\"ed25519_verified\":" << (r.ed25519_verified ? "true" : "false")
+        << ",\"policy_sha3_512\":\"" << json_escape(r.policy_sha) << "\",\"state_a_ref\":\""
+        << json_escape(r.state_a_ref) << "\",\"state_c_ref\":"
+        << (r.state_c_ref.empty() ? "null" : ("\"" + json_escape(r.state_c_ref) + "\""))
+        << ",\"commit_receipt\":\"" << json_escape(r.commit_receipt)
+        << "\",\"parent_receipt_ref\":\"" << json_escape(r.parent_receipt_ref)
+        << "\",\"quarantine_canonfs_ref\":\"" << json_escape(r.quarantine_ref) << "\"}";
+  }
+  oss << "],\"quarantines\":[";
+  for (size_t i = 0; i < quarantines.size(); ++i) {
+    if (i > 0) oss << ",";
+    const std::string& qref = quarantines[i].ref_hex;
+    const std::string& qraw = quarantines[i].raw_json;
+    const auto& qinfo = q_resolutions[qref];
+    const std::string res_fields = "\"resolution_state\":\"" + json_escape(qinfo.state) +
+                                   "\",\"resolution_receipt_ref\":\"" +
+                                   json_escape(qinfo.receipt_ref) + "\"";
+    if (!qraw.empty() && qraw.front() == '{') {
+      oss << "{\"quarantine_canonfs_ref\":\"" << json_escape(qref) << "\"," << res_fields << ","
+          << qraw.substr(1);
+    } else {
+      oss << "{\"quarantine_canonfs_ref\":\"" << json_escape(qref) << "\"," << res_fields << "}";
+    }
+  }
+  oss << "]}";
+
+  out.ok = all_ok;
+  out.ledger_not_found = ledger_not_found;
+  out.total_receipts = static_cast<int>(receipts.size());
+  out.pending_quarantines = pending_q;
+  out.tamper_errors = tamper_errors;
+  out.json = oss.str();
+  return out;
 }
