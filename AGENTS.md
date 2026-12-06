@@ -70,7 +70,7 @@ These areas have enough implementation and test weight to extend carefully:
 
 These need more restraint:
 
-- RFC-00D1 is draft but partially implemented
+- `RFC-00D1` v1 JSON interchange contract is now **accepted** (2026-12-06); archive/bundle export, symlink interchange, and live-sync remain out-of-scope for v1
 - RFC-00D0 is still primarily architectural
 - broader TernaryOS ambitions remain real but earlier-maturity
 
@@ -101,9 +101,7 @@ If CI is red, fix the concrete failure before starting more breadth work.
 
 ### RFC-00D1
 
-This is the best current draft-to-code bridge in the repo.
-
-Implemented or partly implemented areas include:
+The v1 JSON interchange contract is **accepted** (2026-12-06); preserve backward compatibility across:
 
 - `canonfs import`
 - `canonfs export`

@@ -1,8 +1,8 @@
 # T81 Research Continuity — DECISIONS_AND_GOVERNANCE
 
 **Document ID:** `docs/ai-context/DECISIONS_AND_GOVERNANCE.md`
-**Version:** 1.0.1 · **Last Reviewed:** 2026-10-29
-**Source Snapshot:** `main` at `f8ac77159ded2c4b93f4cc83abd48f6f35655468` (checked 2026-10-29; refresh before use)
+**Version:** 1.1.0 · **Last Reviewed:** 2026-12-06
+**Source Snapshot:** `main` at `18e72f953` (post-`v2.3.1` consolidation; `#940`–`#944`, `#947`, `#948` merged)
 **Status:** Non-normative decision and RFC-status index; does not grant acceptance, merge or activation authority
 
 ---
@@ -17,9 +17,9 @@ The AD identifiers below are continuity-index labels, not substitutes for formal
 | :--- | :--- | :--- | :--- |
 | **AD-001** | **DAIOS Target Architecture** | [RFC-00D2](../../spec/rfcs/RFC-00D2-daios-target-architecture-and-sequencing.md) is **draft/informational**. Its six layers guide sequencing (*design ahead, implement behind proof*); no broader interface is accepted by this index. | [RFC-00D2](../../spec/rfcs/RFC-00D2-daios-target-architecture-and-sequencing.md) |
 | **AD-002** | **Deterministic Math** | [RFC-0030](../../spec/rfcs/RFC-0030-deterministic-math-subsystem.md) is **Accepted** as a specification. This does not independently certify all CORDIC functions or universal bit-exact replay across hosts. | [RFC-0030](../../spec/rfcs/RFC-0030-deterministic-math-subsystem.md) |
-| **AD-003** | **CanonFS Interchange** | [RFC-00D1](../../spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md) is **draft overall**. Its narrow v1 JSON import/export seed has implementation and tests; broader filesystem interchange remains unadmitted. | [RFC-00D1](../../spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md) |
+| **AD-003** | **CanonFS Interchange** | [RFC-00D1](../../spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md) v1 JSON interchange contract is **Accepted** (2026-12-06, `#948`); archive/bundle export, symlink interchange, and live-sync remain out-of-scope for v1. | [RFC-00D1](../../spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md) |
 | **AD-004** | **Bounded AI OS-Object Family** | Preserve the documented admitted compositions `assess-fixed`, `route-fixed`, and `classify-fixed` under their exact baseline contracts. No fourth composition is authorized here. | [Stable baseline contract](../reference/STABLE_BASELINE_CONTRACT.md) |
-| **AD-005** | **Detached Accountable Evidence** | [RFC-00D4](../../spec/rfcs/RFC-00D4-accountable-decision-bundle.md) is **Draft**. Experimental detached receipts and verifiers exist, but schema presence or passing local tests do not constitute RFC adoption, conformance, or production authority. | [RFC-00D4](../../spec/rfcs/RFC-00D4-accountable-decision-bundle.md); [precursor report](../../examples/governance/accountable-computation/REPORT.md) |
+| **AD-005** | **Detached Accountable Evidence** | [RFC-00D4](../../spec/rfcs/RFC-00D4-accountable-decision-bundle.md) is **Accepted** (native C++23 RFC 8032 Ed25519 + `verify_dag`). Additive PQC agility (`t81.sig-envelope.v1`, OpenSSL 3.5+ / `liboqs` `ML-DSA-65` target for `v2.5.0`) remains **Draft / non-blocking** in [`RFC-00D4-PQC-crypto-agility-addendum.md`](../research/proposals/RFC-00D4-PQC-crypto-agility-addendum.md). | [RFC-00D4](../../spec/rfcs/RFC-00D4-accountable-decision-bundle.md); [`RFC-00D4-PQC`](../research/proposals/RFC-00D4-PQC-crypto-agility-addendum.md) |
 
 ---
 
@@ -40,9 +40,11 @@ The AD identifiers below are continuity-index labels, not substitutes for formal
 | :--- | :--- | :--- | :--- |
 | [**RFC-0030**](../../spec/rfcs/RFC-0030-deterministic-math-subsystem.md) | Deterministic Soft-Float Trigonometry (CORDIC) | **Accepted** | Enables bit-exact cross-platform float determinism across x86_64, ARM64, and WASM. |
 | [**RFC-00D0**](../../spec/rfcs/RFC-00D0-base81-aware-tcp-ip-stack.md) | Base-81 Aware TCP/IP Stack | **Draft / Design-Led** | Conceptual networking layer; restricted to narrow resolver prototypes. |
-| [**RFC-00D1**](../../spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md) | CanonFS Foreign File System Interchange | **Draft (v1 Seed Stable)** | Standardizes content-addressed import/export seed contracts and manifests. |
+| [**RFC-00D1**](../../spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md) | CanonFS Foreign File System Interchange | **Accepted (v1 JSON, 2026-12-06)** | Normative `canonfs import`/`export` v1 JSON schemas, `host-file`/`host-directory`, fail-closed `symlink_not_supported`, and 4 built-in profiles + conjunctive policy files. |
 | [**RFC-00D2**](../../spec/rfcs/RFC-00D2-daios-target-architecture-and-sequencing.md) | DAIOS Target Architecture & Sequencing | **Draft / Informational** | Target map and sequencing discipline; not an accepted runtime contract. |
-| [**RFC-00D4**](../../spec/rfcs/RFC-00D4-accountable-decision-bundle.md) | Detached Accountable Evidence Verification | **Draft** | Proposed schema/protocol with bounded experimental evidence; no adopted conformance claim. |
+| [**RFC-00D4**](../../spec/rfcs/RFC-00D4-accountable-decision-bundle.md) | Accountable Decision Bundle & Detached Evidence Verification | **Accepted** | Native C++23 RFC 8032 Ed25519 receipt bundles & multi-agent `verify_dag` (`t81 receipt export/inspect/approve/reject`); PQC agility addendum (`RFC-00D4-PQC`) is Draft. |
+| [**RFC-00D6**](../../spec/rfcs/RFC-00D6-versioned-tisc-state-transition-contract.md) | Versioned TISC State-Transition Contract | **Accepted** | Preserves frozen `TISC v1.9.0` (`0–173` core) and `tisc-cpa-v1.0` profile. |
+| [**RFC-00E1**](../../spec/rfcs/RFC-00E1-balanced-ternary-multi-precision-arithmetic-contract.md) | Balanced-Ternary Multi-Precision Arithmetic Evaluation Contract | **Accepted (2026-12-02)** | Ratified for `EXP-SCG08-01`; Option A closed (`H02-A` Supported, `H02` software limbs Falsified); Option B unauthorized. |
 
 ---
 
