@@ -12,8 +12,7 @@ on:
       - 'vm/**'
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 concurrency:
   group: bench
@@ -158,15 +157,20 @@ jobs:
             p.write_text(before + replacement + after, encoding="utf-8")
           PY
 
-      - name: Create Pull Request with benchmark updates
-        id: cpr
-        continue-on-error: true
-        uses: peter-evans/create-pull-request@c0f553fe549906ede9cf27b5156039d195d2ece0 # v8
+      - name: Publish speed oracle summary
+        if: always()
+        run: |
+          if [ -f .github/badges/t81-speed.json ]; then
+            echo "### T81 Speed Oracle Badge Payload" >> "$GITHUB_STEP_SUMMARY"
+            echo '```json' >> "$GITHUB_STEP_SUMMARY"
+            cat .github/badges/t81-speed.json >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload speed oracle badge artifact
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          branch: auto/bench-speed-oracle
-          delete-branch: true
-          title: "chore(bench): refresh speed oracle badge"
-          body: "Automated benchmark badge/README refresh from `benchmark_runner`."
-          commit-message: "chore(bench): refresh speed oracle badge [ci skip]"
-          labels: benchmarks,automated
+          name: speed-oracle-badge
+          path: .github/badges/t81-speed.json
+          retention-days: 30
