@@ -692,7 +692,7 @@ jobs:
           path: build
           key: >-
             cmake-build-${{ runner.os }}-${{ matrix.platform }}-${{ matrix.compiler }}-${{ matrix.runs_on }}-
-            ${{ hashFiles('CMakeLists.txt', 'cmake/**', 'include/**', 'src/**', 'tests/**') }}
+            ${{ hashFiles('CMakeLists.txt', 'cmake/**', '**/CMakeLists.txt') }}
           restore-keys: |
             cmake-build-${{ runner.os }}-${{ matrix.platform }}-${{ matrix.compiler }}-${{ matrix.runs_on }}-
 
