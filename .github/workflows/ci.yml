@@ -1548,10 +1548,10 @@ jobs:
   # JOB: fuzzing
   ############################################################################
   fuzzing:
-    name: " fuzzing / parser & vm (libFuzzer + ASan/UBSan) "
+    name: " fuzzing / parser, vm & mcp (libFuzzer + ASan/UBSan) "
     needs: spec-and-docs
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
@@ -1573,7 +1573,7 @@ jobs:
             -DT81_ENABLE_UBSAN=ON \
             -DT81_BUILD_BENCHMARKS=OFF \
             -DT81_BUILD_EXAMPLES=OFF
-          cmake --build build --parallel --target fuzz_parser fuzz_vm
+          cmake --build build --parallel --target fuzz_parser fuzz_vm fuzz_mcp_jsonrpc
 
       - name: Run Parser Fuzzer
         run: |
@@ -1582,6 +1582,10 @@ jobs:
       - name: Run VM Fuzzer
         run: |
           ./build/fuzz_vm tests/fuzz/corpus/vm -max_total_time=45 -max_len=4096
+
+      - name: Run MCP JSON-RPC Fuzzer
+        run: |
+          ./build/fuzz_mcp_jsonrpc -max_total_time=30 -max_len=65536
 
   ############################################################################
   # JOB: formal-verification
