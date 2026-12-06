@@ -1,0 +1,66 @@
+# T81 Agent Sidecar Quickstart (5-Minute Setup)
+
+Use T81 as a compact (`~5.5 MB`), deterministic, fail-closed control plane in front of coding or enterprise AI agents on macOS, Linux, or Windows.
+
+## 1. Install the Python SDK
+
+```bash
+pip install t81==2.3.1
+```
+
+## 2. Run the Native MCP Airlock (`t81 mcp serve`)
+
+Build or point to the `t81` binary (`cmake --build build --target t81 -j4`), then register it in your MCP client (`mcp.json`):
+
+```json
+{
+  "mcpServers": {
+    "t81-airlock": {
+      "command": "/path/to/t81",
+      "args": ["mcp", "serve", "--root", "/path/to/workspace"]
+    }
+  }
+}
+```
+
+- `PathJail` restricts all file reads/writes strictly within `--root`.
+- `Axion` evaluates `{-1, 0, +1}` policy rules before any side effect (`-1` deny, `0` quarantine, `+1` allow).
+- Every commit/quarantine emits an offline-verifiable `RFC-00D4` receipt.
+
+## 3. Inspect & Resolve a `trit=0` Quarantine Receipt
+
+```bash
+# Inspect pending quarantine receipts in the ledger
+t81 receipt inspect --ledger .t81/ledger --json
+
+# Approve or reject a quarantined action with Ed25519 custody & CAS drift check
+t81 receipt approve --quarantine <64-hex-ref> --root . --ledger .t81/ledger --json
+t81 receipt reject  --quarantine <64-hex-ref> --ledger .t81/ledger --json
+```
+
+## 4. Run the Second-Frontier Substitution & Crypto-Agility Checks
+
+```bash
+# Compare a frontier baseline against a deterministic/local-small candidate
+python3 examples/cost-to-outcome-frontier/demo_substitution.py
+```
+
+```python
+from t81.crypto_agility import CryptoEpochPolicy, SignatureEnvelope
+
+env = SignatureEnvelope.from_legacy_ed25519(
+    payload_sha3_512="sha3-512:" + "a" * 128,
+    key_id="k-ed25519-1",
+    sig_b64="AAAA",
+    ed25519_verified=True,
+)
+# Under quarantine-classical, Ed25519-only receipts return trit=0 (quarantine)
+verdict = CryptoEpochPolicy("quarantine-classical").evaluate(env)
+assert verdict.verdict_trit == 0
+```
+
+## Further Reading
+
+- [OS-Independent Control-Plane Substrate](../architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md)
+- [RFC-00D4-PQC Crypto-Agility Addendum](../research/proposals/RFC-00D4-PQC-crypto-agility-addendum.md)
+- [T81 Handoff](../HANDOFF.md)
