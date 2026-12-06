@@ -231,6 +231,7 @@ jobs:
           python3 scripts/governance/check_cognitive_tier_boundary.py 2>&1 | tee -a .github/logs/spec-and-docs.log
           python3 scripts/governance/check_overclaim_guardrails.py 2>&1 | tee -a .github/logs/spec-and-docs.log
           python3 scripts/governance/check_rfc_lifecycle_hygiene.py 2>&1 | tee -a .github/logs/spec-and-docs.log
+          python3 scripts/ci/check_status_anchor_sync.py 2>&1 | tee -a .github/logs/spec-and-docs.log
 
       - name: Run governance audit wrapper
         shell: bash
@@ -1545,13 +1546,51 @@ jobs:
           ctest --test-dir build --output-on-failure
 
   ############################################################################
-  # JOB: fuzzing
+  # JOB: tsan (targeted concurrency safety for DPE / CanonFS / MCP)
   ############################################################################
-  fuzzing:
-    name: " fuzzing / parser & vm (libFuzzer + ASan/UBSan) "
+  tsan:
+    name: " build / tsan (dpe, canonfs, mcp) "
     needs: spec-and-docs
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+
+      - name: Install Dependencies
+        run: |
+          bash scripts/ci/apt_retry.sh -y build-essential cmake ninja-build clang-18 \
+            libgtest-dev libgmock-dev
+
+      - name: Configure and Build (TSan)
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_C_COMPILER=clang-18 \
+            -DCMAKE_CXX_COMPILER=clang++-18 \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DT81_ENABLE_TSAN=ON \
+            -DT81_BUILD_BENCHMARKS=OFF \
+            -DT81_BUILD_EXAMPLES=OFF
+          cmake --build build --parallel --target \
+            t81_dpe_mcp_unification_test \
+            canonfs_interchange_test \
+            t81_tier4_distributed_test \
+            t81_mcp_jsonrpc_fuzz_smoke_test
+
+      - name: Run TSan Concurrency Slice
+        run: |
+          ctest --test-dir build \
+            -R '^(t81_dpe_mcp_unification_test|canonfs_interchange_test|t81_tier4_distributed_test|t81_mcp_jsonrpc_fuzz_smoke_test)$' \
+            --output-on-failure
+
+  ############################################################################
+  # JOB: fuzzing
+  ############################################################################
+  fuzzing:
+    name: " fuzzing / parser, vm & mcp (libFuzzer + ASan/UBSan) "
+    needs: spec-and-docs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
@@ -1573,7 +1612,7 @@ jobs:
             -DT81_ENABLE_UBSAN=ON \
             -DT81_BUILD_BENCHMARKS=OFF \
             -DT81_BUILD_EXAMPLES=OFF
-          cmake --build build --parallel --target fuzz_parser fuzz_vm
+          cmake --build build --parallel --target fuzz_parser fuzz_vm fuzz_mcp_jsonrpc
 
       - name: Run Parser Fuzzer
         run: |
@@ -1582,6 +1621,10 @@ jobs:
       - name: Run VM Fuzzer
         run: |
           ./build/fuzz_vm tests/fuzz/corpus/vm -max_total_time=45 -max_len=4096
+
+      - name: Run MCP JSON-RPC Fuzzer
+        run: |
+          ./build/fuzz_mcp_jsonrpc -max_total_time=30 -max_len=65536
 
   ############################################################################
   # JOB: formal-verification

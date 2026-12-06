@@ -72,8 +72,10 @@ Subcommands:
                                  Validate a model hash against an Axion policy
   list [--json]                   List .apl policy files found in the project
 
-APL syntax: Axion Policy Language uses s-expression syntax.
-Example policy: (allow-all)
+APL syntax: Axion Policy Language uses s-expression syntax rooted at `(policy ...)`.
+Example policies:
+  (policy (tier 1))
+  (policy (tier 1) (require-axion-event (reason "defer-path:config/**")))
 
 Options:
   -o, --output <out> Output file path
@@ -83,6 +85,37 @@ Examples:
   t81 policy validate policy.apl --json
   t81 policy run policy.apl --json
   t81 policy test policy.apl --model-hash sha3-256:...
+)";
+}
+
+void print_help_receipt() {
+  std::cerr << R"(
+Usage: t81 receipt <action> [options]
+
+Inspect, verify, resolve, and export RFC-00D4 Ed25519 receipt ledgers and CanonFS quarantines.
+
+Actions:
+  inspect [--ledger <dir>] [--bundle <dir>] [--receipt <hex_ref>]
+          [--quarantine <hex_ref>] [--dump-out <dir>] [--json]
+          Verify CanonFS object integrity, Ed25519 signatures, and quarantine state
+
+  export  --receipt <hex_ref> --out <dir> [--ledger <dir>] [--json]
+          Export a self-contained offline forensic receipt bundle (manifest.sha3-512)
+
+  approve --quarantine <hex_ref> --root <dir> [--ledger <dir>]
+          [--key <priv.pem>] [--approver <id>] [--reason <text>]
+          [--require-distinct-approver] [--json]
+          Approve a trit=0 deferred quarantine and materialize changes atomically
+
+  reject  --quarantine <hex_ref> [--ledger <dir>]
+          [--key <priv.pem>] [--approver <id>] [--reason <text>]
+          [--require-distinct-approver] [--json]
+          Reject a trit=0 deferred quarantine and seal a signed rejection receipt
+
+Examples:
+  t81 receipt inspect --ledger .t81_receipt_ledger --json
+  t81 receipt inspect --bundle ./forensic_bundle --json
+  t81 receipt export --receipt <64-hex> --out ./forensic_bundle --json
 )";
 }
 
@@ -1051,7 +1084,7 @@ void print_help_policy_compile() {
 Usage: t81 policy compile <file.apl> [-o <out>]
 
 Compiles Axion policy source into bytecode (.axionb).
-APL uses s-expression syntax. Example: (allow-all)
+APL uses s-expression syntax rooted at `(policy ...)`. Example: (policy (tier 1))
 )";
 }
 
@@ -1264,7 +1297,9 @@ void print_help_mcp() {
 Native C++ JSON-RPC 2.0 MCP server (zero Python runtime dependency).
 
 Actions:
-  serve [--root PATH]...                Start stdio JSON-RPC 2.0 MCP server (15 native tools)
+  init  [--root PATH] [--force] [--json]
+                                        Scaffold axion_root.apl and print MCP client config
+  serve [--root PATH]...                Start stdio JSON-RPC 2.0 MCP server (16 native tools)
 
 File tools accept paths only inside a --root directory after symlink and ".." resolution.
 Percent-encoded dots and slashes stay literal name characters. Embedded NUL is rejected.
@@ -1279,6 +1314,7 @@ Native MCP tools exposed by `t81 mcp serve`:
     t81.gate_check                      Fail-closed anti-downgrade artifact gate with SHA3-512
     t81.canonfs_fsck                    Verify CanonFS object hashes and snapshots in-process
     t81.determinism_hash                Compute canonical SHA3-512 digest of a file
+    t81.receipt_inspect                 Read-only verification of CanonFS Ed25519 receipt ledger
 
   Atomic Transactions:
     t81.tx_begin / t81.tx_commit / t81.tx_abort
@@ -1316,6 +1352,7 @@ Core Workflow:
 Governance, Verification & Storage:
   policy <action> [args]                Axion policy compile, validate, and test
   axion <action> [args]                 Axion governor and policy-facing operations
+  receipt <action> [args]               Receipt inspect, quarantine resolve, and offline bundles
   canonfs <action> [args]               CanonFS inspection and snapshot commands
   determinism <action> [args]           Determinism verification and hashing commands
   trace <action> [args]                 Trace inspection, replay, export, canonicalization
@@ -1328,7 +1365,7 @@ AI, Tensors & Ternary Weights:
   tensor <action> [args]                Tensor artifact canonicalization and inspection
 
 Agent, MCP & Interactive:
-  mcp     <action> [args]               Native C++ MCP server (`t81 mcp serve`, 15 tools)
+  mcp     <action> [args]               Native C++ MCP server (`t81 mcp serve`, 16 tools)
   repl                                  Start interactive REPL
   studio                                Human Operator TUI
   agent   [--resume <f>] [--session <f>] AI-Native / Agentic TUI
@@ -1440,6 +1477,10 @@ bool print_help_topic(std::string_view topic, const char* prog) {
   }
   if (topic == "axion") {
     print_help_axion();
+    return true;
+  }
+  if (topic == "receipt") {
+    print_help_receipt();
     return true;
   }
   if (topic == "trace") {

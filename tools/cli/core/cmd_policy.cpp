@@ -76,12 +76,18 @@ int run_policy_run(const Args& args) {
     error("policy run requires an input .apl or .axionb file. Run 't81 help policy run'.");
     return 1;
   }
-  auto emit_json_error = [&](std::string_view message) {
+  auto emit_json_error = [&](std::string_view message, std::string_view hint = {}) {
     std::cout << "{\n";
     std::cout << "  \"schema\": \"t81.policy-run.v1\",\n";
+    std::cout << "  \"ok\": false,\n";
     std::cout << "  \"valid\": false,\n";
     std::cout << "  \"policy\": \"" << json_escape(input.string()) << "\",\n";
-    std::cout << "  \"error\": \"" << json_escape(message) << "\"\n";
+    if (!hint.empty()) {
+      std::cout << "  \"error\": \"" << json_escape(message) << "\",\n";
+      std::cout << "  \"hint\": \"" << json_escape(hint) << "\"\n";
+    } else {
+      std::cout << "  \"error\": \"" << json_escape(message) << "\"\n";
+    }
     std::cout << "}\n";
   };
   t81::axion::Policy policy;
@@ -118,11 +124,14 @@ int run_policy_run(const Args& args) {
     std::string content((std::istreambuf_iterator<char>(ifs)), std::istreambuf_iterator<char>());
     auto res = t81::axion::parse_policy(content);
     if (!res) {
+      constexpr std::string_view kAplHint =
+          "use valid .apl syntax rooted at (policy ...), e.g. (policy (tier 1)) or "
+          "(policy (tier 1) (require-axion-event (reason \"defer-path:config/**\")))";
       if (as_json) {
-        emit_json_error("Policy parse error: " + res.error());
+        emit_json_error("Policy parse error: " + res.error(), kAplHint);
         return 1;
       }
-      error("Policy parse error: " + res.error());
+      error("Policy parse error: " + res.error() + "\nhint: " + std::string(kAplHint));
       return 1;
     }
     policy = std::move(res.value());
@@ -189,12 +198,18 @@ int run_policy_validate(const Args& args) {
         "policy validate requires an input .apl or .axionb file. Run 't81 help policy validate'.");
     return 1;
   }
-  auto emit_json_error = [&](std::string_view message) {
+  auto emit_json_error = [&](std::string_view message, std::string_view hint = {}) {
     std::cout << "{\n";
     std::cout << "  \"schema\": \"t81.policy-validate.v1\",\n";
+    std::cout << "  \"ok\": false,\n";
     std::cout << "  \"valid\": false,\n";
     std::cout << "  \"policy\": \"" << json_escape(input.string()) << "\",\n";
-    std::cout << "  \"error\": \"" << json_escape(message) << "\"\n";
+    if (!hint.empty()) {
+      std::cout << "  \"error\": \"" << json_escape(message) << "\",\n";
+      std::cout << "  \"hint\": \"" << json_escape(hint) << "\"\n";
+    } else {
+      std::cout << "  \"error\": \"" << json_escape(message) << "\"\n";
+    }
     std::cout << "}\n";
   };
   t81::axion::Policy policy;
@@ -231,11 +246,14 @@ int run_policy_validate(const Args& args) {
     std::string content((std::istreambuf_iterator<char>(ifs)), std::istreambuf_iterator<char>());
     auto res = t81::axion::parse_policy(content);
     if (!res) {
+      constexpr std::string_view kAplHint =
+          "use valid .apl syntax rooted at (policy ...), e.g. (policy (tier 1)) or "
+          "(policy (tier 1) (require-axion-event (reason \"defer-path:config/**\")))";
       if (as_json) {
-        emit_json_error("Policy parse error: " + res.error());
+        emit_json_error("Policy parse error: " + res.error(), kAplHint);
         return 1;
       }
-      error("Policy parse error: " + res.error());
+      error("Policy parse error: " + res.error() + "\nhint: " + std::string(kAplHint));
       return 1;
     }
     policy = std::move(res.value());
@@ -243,6 +261,7 @@ int run_policy_validate(const Args& args) {
   if (as_json) {
     std::cout << "{\n";
     std::cout << "  \"schema\": \"t81.policy-validate.v1\",\n";
+    std::cout << "  \"ok\": true,\n";
     std::cout << "  \"valid\": true,\n";
     std::cout << "  \"policy\": \"" << json_escape(input.string()) << "\",\n";
     std::cout << "  \"tier\": " << policy.tier << ",\n";

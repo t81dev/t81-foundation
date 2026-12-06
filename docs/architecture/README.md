@@ -1,7 +1,7 @@
 # Architecture documentation index
 
 Status: Active
-Last Updated: 2026-11-30
+Last Updated: 2026-12-06
 
 ## Purpose
 
@@ -17,6 +17,7 @@ specification authority, freeze boundaries, or determinism claim scope.
 ## Navigation
 
 - [OVERVIEW.md](./OVERVIEW.md) — Canonical implemented architecture snapshot & four-plane alignment
+- [OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md](./OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md) — Settled 3-layer OS-independent control-plane & Second-Frontier (cost-to-outcome) architecture (2026-12-06)
 - [AI_OS_STRATIFIED_BLUEPRINT.md](./AI_OS_STRATIFIED_BLUEPRINT.md) — Stratified Neural-Symbolic AI OS Blueprint (*Planned / Design Target — Horizon D*)
 - [T81_ARCHITECTURE_REPORT.md](./T81_ARCHITECTURE_REPORT.md) — Full architectural narrative & post-Wave 5 runtime posture
 - [ARCHITECTURE_DOC_STANDARD.md](./ARCHITECTURE_DOC_STANDARD.md)
@@ -41,6 +42,7 @@ specification authority, freeze boundaries, or determinism claim scope.
 
 ## Active Proposals & Coexistence Architecture (Experimental / Draft)
 
+- [RFC-00D4-PQC-crypto-agility-addendum.md](../research/proposals/RFC-00D4-PQC-crypto-agility-addendum.md) — Crypto-agility signature envelope (`t81.sig-envelope.v1`) & hybrid NIST PQC (`FIPS 205 SLH-DSA` / `FIPS 204 ML-DSA`) migration plan (Draft, 2026-12-06)
 - [TERNARYOS_BOOT_TO_RECEIPT_CONTRACT_v0.1.md](../research/proposals/TERNARYOS_BOOT_TO_RECEIPT_CONTRACT_v0.1.md)
 - [TERNARYOS_ARCHITECTURE_v0.2.md](../research/proposals/TERNARYOS_ARCHITECTURE_v0.2.md)
 - [TERNARYOS_MULTI_AGENT_CAPABILITY_BUDGET_v0.2.md](../research/proposals/TERNARYOS_MULTI_AGENT_CAPABILITY_BUDGET_v0.2.md)

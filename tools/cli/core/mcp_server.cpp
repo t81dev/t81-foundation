@@ -1,5 +1,7 @@
 #include "tools/cli/core/mcp_server.hpp"
 
+#include "tools/cli/core/cmd_receipt.hpp"
+
 #include "crypto/ed25519_bundle.hpp"
 #include "provider/provider_governor.hpp"
 #include "t81/axion/ai_hooks.hpp"
@@ -965,20 +967,21 @@ std::string build_tools_list_json() {
          "{\"name\":\"t81.policy_validate\","
          "\"description\":\"Validate an Axion .apl policy in-process.\","
          "\"inputSchema\":{\"type\":\"object\",\"required\":[\"policy_path\"],"
-         "\"properties\":{\"policy_path\":{\"type\":\"string\"}}}},"
+         "\"properties\":{\"policy_path\":{\"type\":\"string\"},"
+         "\"compact\":{\"type\":\"boolean\"}}}},"
 
          "{\"name\":\"t81.policy_test\","
          "\"description\":\"Evaluate a SHA3-512 hash against an Axion .apl policy in-process.\","
          "\"inputSchema\":{\"type\":\"object\",\"required\":[\"policy_path\",\"model_hash\"],"
          "\"properties\":{\"policy_path\":{\"type\":\"string\"},\"model_hash\":{\"type\":"
-         "\"string\"}}}},"
+         "\"string\"},\"compact\":{\"type\":\"boolean\"}}}},"
 
          "{\"name\":\"t81.get_effective_policy\","
          "\"description\":\"Introspect authoritative .apl policy floor and SHA3-512 digest "
          "in-process.\","
          "\"inputSchema\":{\"type\":\"object\",\"required\":[\"policy_path\"],"
          "\"properties\":{\"policy_path\":{\"type\":\"string\"},\"action_type\":{\"type\":"
-         "\"string\"}}}},"
+         "\"string\"},\"compact\":{\"type\":\"boolean\"}}}},"
 
          "{\"name\":\"t81.gate_check\","
          "\"description\":\"Evaluate artifact admission with anti-downgrade per-action enforcement "
@@ -987,23 +990,27 @@ std::string build_tools_list_json() {
          "\"properties\":{\"artifact_path\":{\"type\":\"string\"},\"policy_path\":{\"type\":"
          "\"string\"},"
          "\"action_type\":{\"type\":\"string\"},\"mode\":{\"type\":\"string\",\"enum\":[\"observe-"
-         "only\",\"warn\",\"fail-closed\"]}}}},"
+         "only\",\"warn\",\"fail-closed\"]},\"compact\":{\"type\":\"boolean\"}}}},"
 
          "{\"name\":\"t81.canonfs_fsck\","
          "\"description\":\"Verify CanonFS object hashes and snapshots in-process.\","
          "\"inputSchema\":{\"type\":\"object\",\"required\":[\"canonfs_root\"],"
-         "\"properties\":{\"canonfs_root\":{\"type\":\"string\"}}}},"
+         "\"properties\":{\"canonfs_root\":{\"type\":\"string\"},"
+         "\"compact\":{\"type\":\"boolean\"}}}},"
 
          "{\"name\":\"t81.determinism_hash\","
          "\"description\":\"Compute SHA3-512 digest of a file in-process.\","
          "\"inputSchema\":{\"type\":\"object\",\"required\":[\"path\"],"
-         "\"properties\":{\"path\":{\"type\":\"string\"}}}},"
+         "\"properties\":{\"path\":{\"type\":\"string\"},"
+         "\"compact\":{\"type\":\"boolean\"}}}},"
 
          "{\"name\":\"t81.session_bootstrap\","
          "\"description\":\"Return a compact, live ground-truth workspace packet (git HEAD, "
-         "PUBLIC_API_LOCK digest, registry presence) in one call.\","
+         "PUBLIC_API_LOCK digest, registry, Axion policy, and receipt ledger status) in one "
+         "call.\","
          "\"inputSchema\":{\"type\":\"object\","
-         "\"properties\":{\"repo_root\":{\"type\":\"string\"}}}},"
+         "\"properties\":{\"repo_root\":{\"type\":\"string\"},"
+         "\"compact\":{\"type\":\"boolean\"}}}},"
 
          "{\"name\":\"t81.tx_begin\","
          "\"description\":\"Begin an atomic single-file or multi-file group transaction by sealing "
@@ -1012,7 +1019,7 @@ std::string build_tools_list_json() {
          "\"properties\":{\"target_path\":{\"type\":\"string\"},"
          "\"target_paths\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},"
          "\"backup_dir\":{\"type\":\"string\"},\"agent_id\":{\"type\":\"string\"},"
-         "\"isolated\":{\"type\":\"boolean\"}}}},"
+         "\"isolated\":{\"type\":\"boolean\"},\"compact\":{\"type\":\"boolean\"}}}},"
 
          "{\"name\":\"t81.tx_commit\","
          "\"description\":\"Commit an active single-file or multi-file transaction after required "
@@ -1038,13 +1045,14 @@ std::string build_tools_list_json() {
          "probabilistic\",\"external_probabilistic\"]},"
          "\"hybrid_reconciled\":{\"type\":\"boolean\"},"
          "\"hybrid_verdict_trit\":{\"type\":\"integer\"},"
-         "\"state_a_ref\":{\"type\":\"string\"}}}},"
+         "\"state_a_ref\":{\"type\":\"string\"},\"compact\":{\"type\":\"boolean\"}}}},"
 
          "{\"name\":\"t81.tx_abort\","
          "\"description\":\"Abort an active file transaction and restore the exact pre-mutation "
          "bytes verified by SHA3-512.\","
          "\"inputSchema\":{\"type\":\"object\",\"required\":[\"tx_id\"],"
-         "\"properties\":{\"tx_id\":{\"type\":\"string\"}}}},"
+         "\"properties\":{\"tx_id\":{\"type\":\"string\"},"
+         "\"compact\":{\"type\":\"boolean\"}}}},"
 
          "{\"name\":\"t81.verify_subgraph\","
          "\"description\":\"Statically verify a narrowed TISC tensor+policy subgraph "
@@ -1052,7 +1060,7 @@ std::string build_tools_list_json() {
          "SHA3-512 digest and recommended Dual-Rail backend.\","
          "\"inputSchema\":{\"type\":\"object\","
          "\"properties\":{\"bytecode_path\":{\"type\":\"string\"},\"bytecode_hex\":{\"type\":"
-         "\"string\"}}}},"
+         "\"string\"},\"compact\":{\"type\":\"boolean\"}}}},"
 
          "{\"name\":\"t81.run_subgraph\","
          "\"description\":\"Statically verify and execute a narrowed TISC subgraph inside T81VM "
@@ -1060,7 +1068,7 @@ std::string build_tools_list_json() {
          "\"inputSchema\":{\"type\":\"object\","
          "\"properties\":{\"bytecode_path\":{\"type\":\"string\"},\"bytecode_hex\":{\"type\":"
          "\"string\"},\"policy_path\":{\"type\":\"string\"},\"canonfs_root\":{\"type\":"
-         "\"string\"}}}},"
+         "\"string\"},\"compact\":{\"type\":\"boolean\"}}}},"
 
          "{\"name\":\"t81.diff_check\","
          "\"description\":\"Audit exact Hamming weight-flip distance between two Dual-Rail (P,N) "
@@ -1069,7 +1077,8 @@ std::string build_tools_list_json() {
          "\"candidate_pos_path\",\"candidate_neg_path\"],"
          "\"properties\":{\"base_pos_path\":{\"type\":\"string\"},\"base_neg_path\":{\"type\":"
          "\"string\"},\"candidate_pos_path\":{\"type\":\"string\"},\"candidate_neg_path\":{"
-         "\"type\":\"string\"},\"max_flip_pct\":{\"type\":\"number\"}}}},"
+         "\"type\":\"string\"},\"max_flip_pct\":{\"type\":\"number\"},"
+         "\"compact\":{\"type\":\"boolean\"}}}},"
 
          "{\"name\":\"t81.memory_search\","
          "\"description\":\"Zero-float deterministic top-K similarity search over a Dual-Rail "
@@ -1079,7 +1088,8 @@ std::string build_tools_list_json() {
          "\"index_neg_path\",\"query_pos_path\",\"query_neg_path\",\"dim\"],"
          "\"properties\":{\"index_pos_path\":{\"type\":\"string\"},\"index_neg_path\":{\"type\":"
          "\"string\"},\"query_pos_path\":{\"type\":\"string\"},\"query_neg_path\":{\"type\":"
-         "\"string\"},\"dim\":{\"type\":\"integer\"},\"top_k\":{\"type\":\"integer\"}}}},"
+         "\"string\"},\"dim\":{\"type\":\"integer\"},\"top_k\":{\"type\":\"integer\"},"
+         "\"compact\":{\"type\":\"boolean\"}}}},"
 
          "{\"name\":\"t81.adapter_apply\","
          "\"description\":\"Compose a Dual-Rail ternary adapter delta (dense pos/neg or compact "
@@ -1092,7 +1102,16 @@ std::string build_tools_list_json() {
          "\"string\"},\"delta_pos_path\":{\"type\":\"string\"},\"delta_neg_path\":{\"type\":"
          "\"string\"},\"delta_sbdr_path\":{\"type\":\"string\"},\"out_pos_path\":{\"type\":"
          "\"string\"},\"out_neg_path\":{\"type\":\"string\"},\"max_flip_pct\":{\"type\":"
-         "\"number\"}}}}"
+         "\"number\"},\"compact\":{\"type\":\"boolean\"}}}},"
+
+         "{\"name\":\"t81.receipt_inspect\","
+         "\"description\":\"Read-only inspection of a CanonFS RFC-00D4 receipt ledger: verifies "
+         "object integrity, Ed25519 signatures, and quarantine resolution state without granting "
+         "approval authority.\","
+         "\"inputSchema\":{\"type\":\"object\","
+         "\"properties\":{\"ledger_dir\":{\"type\":\"string\"},"
+         "\"receipt_ref\":{\"type\":\"string\"},\"quarantine_ref\":{\"type\":\"string\"},"
+         "\"compact\":{\"type\":\"boolean\"}}}}"
          "]";
 }
 
@@ -1716,18 +1735,20 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
           name == "t81.get_effective_policy") {
         const std::string ppath = arg_str(args, "policy_path");
         if (ppath.empty()) {
-          structured = "{\"ok\":false,\"error\":\"missing required argument: "
-                       "policy_path\",\"expected\":[\"policy_path\"]}";
+          structured = "{\"ok\":false,\"code\":\"ERR_MISSING_ARG\",\"error\":\"missing required "
+                       "argument: policy_path\",\"expected\":[\"policy_path\"]}";
         } else {
           std::vector<uint8_t> pbytes;
           if (!read_file_bytes(jail, ppath, pbytes)) {
-            structured = "{\"ok\":false,\"valid\":false,\"error\":\"could not open policy file\"}";
+            structured = "{\"ok\":false,\"valid\":false,\"code\":\"POLICY_IO_ERROR\",\"error\":"
+                         "\"could not open policy file\"}";
           } else {
             std::string content(pbytes.begin(), pbytes.end());
             auto res = t81::axion::parse_policy(content);
             if (!res) {
               structured =
-                  "{\"ok\":false,\"valid\":false,\"error\":\"" + json_escape_mcp(res.error()) +
+                  "{\"ok\":false,\"valid\":false,\"code\":\"POLICY_PARSE_ERROR\",\"error\":\"" +
+                  json_escape_mcp(res.error()) +
                   "\",\"hint\":\"use valid .apl clauses such as (tier 1), (allowed-tensor-hashes "
                   "[...]), (require-axion-event (reason \\\"...\\\"))\"}";
             } else if (name == "t81.policy_validate") {
@@ -1904,6 +1925,20 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
           std::error_code reg_ec;
           const bool reg_ok =
               jail.resolve(reg_path, reg_canon) && fs::is_regular_file(reg_canon, reg_ec);
+          const fs::path policy_path = root / "axion_root.apl";
+          std::vector<uint8_t> policy_bytes;
+          const bool policy_ok = read_file_bytes(jail, policy_path, policy_bytes);
+          const fs::path ledger_path = root / ".t81_receipt_ledger";
+          fs::path ledger_canon;
+          std::error_code ledger_ec;
+          const bool ledger_ok = jail.resolve(ledger_path, ledger_canon) &&
+                                 fs::is_directory(ledger_canon / "objects", ledger_ec) &&
+                                 !ledger_ec;
+          int pending_quarantines = 0;
+          if (ledger_ok) {
+            const auto ledger_info = inspect_receipt_ledger_readonly(ledger_canon);
+            pending_quarantines = ledger_info.pending_quarantines;
+          }
           structured =
               std::string("{\"ok\":true,\"version\":\"") + T81_VERSION_STR + "\",\"repo_root\":\"" +
               json_escape_mcp(root.string()) + "\",\"git_ref\":\"" + json_escape_mcp(git_ref) +
@@ -1911,7 +1946,12 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
               "\",\"public_api_lock_present\":" + (lock_ok ? "true" : "false") +
               ",\"public_api_lock_sha3_512\":\"" + (lock_ok ? sha3_512_hex(lock_bytes) : "") +
               "\",\"determinism_registry_present\":" + (reg_ok ? "true" : "false") +
-              ",\"native_mcp_tools\":15,\"capabilities\":" + detect_host_capabilities_json() + "}";
+              ",\"axion_policy_present\":" + (policy_ok ? "true" : "false") +
+              ",\"axion_policy_path\":\"" + (policy_ok ? "axion_root.apl" : "") +
+              "\",\"axion_policy_sha3_512\":\"" + (policy_ok ? sha3_512_hex(policy_bytes) : "") +
+              "\",\"receipt_ledger_present\":" + (ledger_ok ? "true" : "false") +
+              ",\"pending_quarantines\":" + std::to_string(pending_quarantines) +
+              ",\"native_mcp_tools\":16,\"capabilities\":" + detect_host_capabilities_json() + "}";
         }
       } else if (name == "t81.tx_begin") {
         const std::string tpath = arg_str(args, "target_path");
@@ -2911,6 +2951,7 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
               }
               if (sealed_ok) {
                 structured += ",\"evidence_canonfs_ref\":\"" + evidence_ref_hex +
+                              "\",\"receipt_canonfs_ref\":\"" + evidence_ref_hex +
                               "\",\"ed25519_signature_b64\":\"" + sig_b64 + "\"";
               }
               if (tx.is_group) {
@@ -3016,6 +3057,7 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                                json_escape_mcp(parent_receipt_ref) + "\",\"policy_sha3_512\":\"" +
                                policy_sha + "\",\"reproducibility_class\":\"" +
                                json_escape_mcp(repro_class) + "\",\"evidence_canonfs_ref\":\"" +
+                               evidence_ref_hex + "\",\"receipt_canonfs_ref\":\"" +
                                evidence_ref_hex + "\",\"ed25519_signature_b64\":\"" + sig_b64 +
                                "\",\"dualrail_sparse128_blocks_skipped\":" +
                                std::to_string(vm_skipped_blocks) +
@@ -3273,8 +3315,9 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                       ",\"program_sha3_512\":\"" + prog_sha + "\",\"policy_sha3_512\":\"" +
                       policy_sha +
                       "\",\"reproducibility_class\":\"deterministic\",\"evidence_canonfs_ref\":\"" +
-                      evidence_ref_hex + "\",\"ed25519_signature_b64\":\"" + sig_b64 +
-                      "\",\"execution_receipt\":\"" + exec_rec + "\"}";
+                      evidence_ref_hex + "\",\"receipt_canonfs_ref\":\"" + evidence_ref_hex +
+                      "\",\"ed25519_signature_b64\":\"" + sig_b64 + "\",\"execution_receipt\":\"" +
+                      exec_rec + "\"}";
                 }
               }
             }
@@ -3291,8 +3334,12 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
         std::vector<uint8_t> bp, bn, cp, cn;
         if (!max_ok) {
           structured = "{\"ok\":false,\"allowed\":false,\"verdict\":\"REJECT_INVALID_ARGUMENT\"}";
-        } else if (bp_path.empty() || bn_path.empty() || cp_path.empty() || cn_path.empty() ||
-                   !read_file_bytes(jail, bp_path, bp) || !read_file_bytes(jail, bn_path, bn) ||
+        } else if (bp_path.empty() || bn_path.empty() || cp_path.empty() || cn_path.empty()) {
+          structured = "{\"ok\":false,\"allowed\":false,\"verdict\":\"REJECT_INVALID_INPUT\","
+                       "\"error\":\"missing required path arguments\","
+                       "\"expected\":[\"base_pos_path\",\"base_neg_path\",\"candidate_pos_path\","
+                       "\"candidate_neg_path\"]}";
+        } else if (!read_file_bytes(jail, bp_path, bp) || !read_file_bytes(jail, bn_path, bn) ||
                    !read_file_bytes(jail, cp_path, cp) || !read_file_bytes(jail, cn_path, cn)) {
           structured = "{\"ok\":false,\"allowed\":false,\"verdict\":\"REJECT_IO_ERROR\"}";
         } else if (bp.empty() || bp.size() != bn.size() || bp.size() != cp.size() ||
@@ -3336,6 +3383,20 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                 << sha3_512_hex(c_cat) << "\"}";
             structured = oss.str();
           }
+        }
+      } else if (name == "t81.receipt_inspect") {
+        const std::string ledger_arg = arg_str(args, "ledger_dir");
+        const std::string filter_receipt = arg_str(args, "receipt_ref");
+        const std::string filter_quarantine = arg_str(args, "quarantine_ref");
+        const fs::path requested = ledger_arg.empty() ? (jail.roots.front() / ".t81_receipt_ledger")
+                                                      : fs::path(ledger_arg);
+        fs::path canon_ledger;
+        if (!jail.resolve(requested, canon_ledger)) {
+          structured = io_failure_json(jail, "path is outside the MCP filesystem root");
+        } else {
+          const auto inspect_res =
+              inspect_receipt_ledger_readonly(canon_ledger, filter_receipt, filter_quarantine);
+          structured = inspect_res.json;
         }
       } else if (name == "t81.memory_search") {
         const std::string ip_path = arg_str(args, "index_pos_path");
@@ -3591,6 +3652,20 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
             structured = oss.str();
           }
         }
+      } else if (name == "t81.receipt_inspect") {
+        const std::string ledger_arg = arg_str(args, "ledger_dir");
+        const std::string filter_receipt = arg_str(args, "receipt_ref");
+        const std::string filter_quarantine = arg_str(args, "quarantine_ref");
+        const fs::path requested = ledger_arg.empty() ? (jail.roots.front() / ".t81_receipt_ledger")
+                                                      : fs::path(ledger_arg);
+        fs::path canon_ledger;
+        if (!jail.resolve(requested, canon_ledger)) {
+          structured = io_failure_json(jail, "path is outside the MCP filesystem root");
+        } else {
+          const auto inspect_res =
+              inspect_receipt_ledger_readonly(canon_ledger, filter_receipt, filter_quarantine);
+          structured = inspect_res.json;
+        }
       }
       bool is_err = true;
       std::string err_tag = "ERR";
@@ -3605,9 +3680,12 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
             is_err = false;
           }
           const std::string c = arg_str(parsed_out, "code");
+          const std::string ec = arg_str(parsed_out, "error_code");
           const std::string v = arg_str(parsed_out, "verdict");
           if (!c.empty())
             err_tag = c;
+          else if (!ec.empty())
+            err_tag = ec;
           else if (!v.empty())
             err_tag = v;
         }

@@ -1,8 +1,8 @@
 # T81 Research Continuity — SYSTEM_ARCHITECTURE
 
 **Document ID:** `docs/ai-context/SYSTEM_ARCHITECTURE.md`
-**Version:** 1.0.1 · **Last Reviewed:** 2026-10-29
-**Source Snapshot:** `main` at `f8ac77159ded2c4b93f4cc83abd48f6f35655468` (checked 2026-10-29; refresh before use)
+**Version:** 1.1.0 · **Last Reviewed:** 2026-12-06
+**Source Snapshot:** `main` at `5ed8e5b61` (post-`v2.3.1` consolidation; see also [`docs/architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md`](../architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md))
 **Status:** Non-normative architecture index; not a complete integration trace or production conformance certificate
 
 ---
@@ -33,7 +33,8 @@ graph TD
         FreestandingHAL --> BareMetal[Bare-Metal AArch64 / QEMU Virt Post-ExitBootServices]
     end
 
-    CanonFS -. proposed evidence interface .-> Evidence[Experimental evidence bundles / draft RFC-00D4]
+    CanonFS --> Evidence[Accepted RFC-00D4 Ed25519 Receipts & Draft PQC Agility t81.sig-envelope.v1]
+    Evidence --> SecondFrontier[SDK Layer: PyProviderGovernor · t81.eval_compare · t81.crypto_agility · 15-Tool MCP]
 
     subgraph "Independent Research Direction: DAIOS Target Layers (RFC-00D2)"
         L1[1. Deterministic Execution Substrate - REAL]

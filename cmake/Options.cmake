@@ -14,6 +14,7 @@ option(T81_RUN_FRONTEND_FUZZ_IN_CTEST "Run frontend fuzz target via ctest matrix
 option(T81_ENABLE_LIBFUZZER "Link fuzz_parser/fuzz_vm with libFuzzer driver (-fsanitize=fuzzer); requires Clang with libFuzzer support" OFF)
 option(T81_ENABLE_ASAN "Enable AddressSanitizer for supported compilers" OFF)
 option(T81_ENABLE_UBSAN "Enable UndefinedBehaviorSanitizer for supported compilers" OFF)
+option(T81_ENABLE_TSAN "Enable ThreadSanitizer for supported compilers" OFF)
 
 # T81_HYBRID_MLP: route MLP projections (gate/up/down) through FP32 FMADD
 # instead of ternary cmp+sel, keeping attention projections (Q/K/V/O) ternary.

@@ -1864,6 +1864,8 @@ int run_env_check(const Args& args) {
   } else if (!ok) {
     if (!build_ready) std::cerr << "error: build directory not ready (run cmake + ninja first)\n";
     if (!toolchain_ok) std::cerr << "error: toolchain incomplete (cmake/ctest/compiler missing)\n";
+  } else {
+    std::cout << "env check: ok (build_ready=true, toolchain_ok=true)\n";
   }
   return ok ? 0 : 1;
 }
@@ -2102,7 +2104,11 @@ int run_doctor(const Args& args) {
                    ? ("CTest metadata found in " + build_dir.string())
                    : ("build dir is missing CTest metadata at " + build_dir.string()),
                "Run: cmake -S . -B build && cmake --build build");
+#if defined(_WIN32)
+    const fs::path vm_binary = build_dir / "t81.exe";
+#else
     const fs::path vm_binary = build_dir / "t81";
+#endif
     const bool vm_binary_present = fs::exists(vm_binary);
     push_check("vm_binary_present", vm_binary_present,
                vm_binary_present ? ("CLI binary present at " + vm_binary.string())
@@ -3724,6 +3730,82 @@ int main(int argc, char* argv[]) {
     } else if (args.command == "mcp") {
       if (!args.command_args.empty() && args.command_args[0] == "help") {
         return emit_help([&] { print_help_mcp(); });
+      }
+      if (!args.command_args.empty() && args.command_args[0] == "init") {
+        fs::path root = fs::current_path();
+        bool force = false;
+        bool as_json = false;
+        for (size_t i = 1; i < args.command_args.size(); ++i) {
+          const std::string& tok = args.command_args[i];
+          if (tok == "--root" && i + 1 < args.command_args.size()) {
+            root = fs::path(args.command_args[++i]);
+          } else if (tok == "--force") {
+            force = true;
+          } else if (tok == "--json") {
+            as_json = true;
+          } else if (tok == "-h" || tok == "--help") {
+            return emit_help([&] { print_help_mcp(); });
+          } else {
+            error("mcp init: unknown option '" + tok + "'. Run 't81 mcp --help'.");
+            return 1;
+          }
+        }
+        std::error_code ec;
+        fs::create_directories(root, ec);
+        if (ec) {
+          error("mcp init: failed to create root directory: " + ec.message());
+          return 1;
+        }
+        const fs::path abs_root = fs::weakly_canonical(root, ec);
+        const fs::path resolved_root = ec ? root : abs_root;
+        const fs::path policy_path = resolved_root / "axion_root.apl";
+        bool created = false;
+        if (!fs::exists(policy_path) || force) {
+          std::ofstream ofs(policy_path, std::ios::binary | std::ios::trunc);
+          if (!ofs) {
+            error("mcp init: failed to write " + policy_path.string());
+            return 1;
+          }
+          ofs << "(policy\n"
+              << "  (tier 1)\n"
+              << "  (require-axion-event (reason \"allow-path:src/**\"))\n"
+              << "  (require-axion-event (reason \"defer-path:config/**\"))\n"
+              << "  (require-axion-event (reason \"defer-path:.github/**\")))\n";
+          ofs.flush();
+          if (!ofs) {
+            error("mcp init: failed flushing " + policy_path.string());
+            return 1;
+          }
+          created = true;
+        }
+        const std::string root_str = resolved_root.generic_string();
+        if (as_json) {
+          std::cout << "{\n"
+                    << "  \"schema\": \"t81.mcp-init.v1\",\n"
+                    << "  \"ok\": true,\n"
+                    << "  \"root\": \"" << json_escape(root_str) << "\",\n"
+                    << "  \"policy_path\": \"" << json_escape(policy_path.generic_string())
+                    << "\",\n"
+                    << "  \"policy_created\": " << (created ? "true" : "false") << ",\n"
+                    << "  \"mcp_config\": {\"mcpServers\":{\"t81\":{\"command\":\"t81\",\"args\":["
+                       "\"mcp\",\"serve\",\"--root\",\""
+                    << json_escape(root_str) << "\"]}}}\n"
+                    << "}\n";
+        } else {
+          std::cout << "Initialized T81 MCP airlock workspace at " << root_str << "\n";
+          std::cout << "  Policy: " << policy_path.generic_string()
+                    << (created ? " (created)" : " (kept existing; pass --force to overwrite)")
+                    << "\n\nAdd to your MCP client config:\n"
+                    << "{\n"
+                    << "  \"mcpServers\": {\n"
+                    << "    \"t81\": {\n"
+                    << "      \"command\": \"t81\",\n"
+                    << "      \"args\": [\"mcp\", \"serve\", \"--root\", \"" << root_str << "\"]\n"
+                    << "    }\n"
+                    << "  }\n"
+                    << "}\n";
+        }
+        return 0;
       }
       return t81::cli::run_mcp_serve(args.command_args, [](const std::string& croot) -> int {
         Args fsck_args;

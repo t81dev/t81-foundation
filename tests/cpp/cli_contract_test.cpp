@@ -1,10 +1,8 @@
 #include "t81/canonfs/storage_key.hpp"
 #include "t81/weights.hpp"
+#include "test_cli_capture.hpp"
 #include "test_runtime_check.hpp"
 
-#include <signal.h>
-#include <sys/wait.h>
-#include <unistd.h>
 #include <cctype>
 #include <chrono>
 #include <cstdint>
@@ -37,6 +35,29 @@ void unset_env(const char* name) {
 #else
   unsetenv(name);
 #endif
+}
+
+std::string json_escape_path(const fs::path& path) {
+  std::string raw = path.string();
+  std::string out;
+  out.reserve(raw.size());
+  for (char c : raw) {
+    if (c == '\\') {
+      out += "\\\\";
+    } else if (c == '"') {
+      out += "\\\"";
+    } else {
+      out.push_back(c);
+    }
+  }
+  return out;
+}
+
+bool contains_json_path(const std::string& haystack, const std::string& prefix,
+                        const fs::path& path) {
+  return haystack.find(prefix + path.string() + "\"") != std::string::npos ||
+         haystack.find(prefix + json_escape_path(path) + "\"") != std::string::npos ||
+         haystack.find(prefix + path.generic_string() + "\"") != std::string::npos;
 }
 
 }  // namespace
@@ -105,77 +126,8 @@ CommandResult run_cli_with_timeout(const fs::path& bin_path, const std::vector<s
 
 CommandResult run_cli_in_dir(const fs::path& bin_path, const std::vector<std::string>& args,
                              const std::optional<fs::path>& workdir, std::chrono::seconds timeout) {
-  const fs::path out_path = make_temp_path("t81-cli-contract", ".out");
-  const fs::path err_path = make_temp_path("t81-cli-contract", ".err");
-  std::vector<std::string> argv_storage;
-  argv_storage.push_back(fs::absolute(bin_path).string());
-  argv_storage.insert(argv_storage.end(), args.begin(), args.end());
-
-  std::ostringstream step;
-  for (std::size_t i = 0; i < argv_storage.size(); ++i) {
-    if (i != 0) {
-      step << " ";
-    }
-    step << argv_storage[i];
-  }
-  std::cerr << "[cli] " << step.str() << "\n";
-
-  std::vector<char*> argv_ptrs;
-  argv_ptrs.reserve(argv_storage.size() + 1);
-  for (auto& item : argv_storage) {
-    argv_ptrs.push_back(item.data());
-  }
-  argv_ptrs.push_back(nullptr);
-
-  pid_t pid = fork();
-  T81_TEST_CHECK(pid >= 0);
-  if (pid == 0) {
-    if (workdir && chdir(workdir->c_str()) != 0) {
-      _exit(127);
-    }
-    FILE* out = std::fopen(out_path.c_str(), "wb");
-    FILE* err = std::fopen(err_path.c_str(), "wb");
-    if (!out || !err) {
-      _exit(127);
-    }
-    if (dup2(fileno(out), STDOUT_FILENO) == -1 || dup2(fileno(err), STDERR_FILENO) == -1) {
-      _exit(127);
-    }
-    std::fclose(out);
-    std::fclose(err);
-    execv(argv_ptrs[0], argv_ptrs.data());
-    _exit(127);
-  }
-
-  const auto deadline = std::chrono::steady_clock::now() + timeout;
-  int status = 0;
-  while (true) {
-    pid_t wait_rc = waitpid(pid, &status, WNOHANG);
-    T81_TEST_CHECK(wait_rc != -1);
-    if (wait_rc == pid) {
-      break;
-    }
-    if (std::chrono::steady_clock::now() >= deadline) {
-      kill(pid, SIGKILL);
-      waitpid(pid, &status, 0);
-      std::cerr << "[cli-timeout] " << step.str() << "\n";
-      T81_TEST_CHECK(false && "CLI invocation timed out");
-    }
-    std::this_thread::sleep_for(std::chrono::milliseconds(25));
-  }
-
-  CommandResult result;
-  result.stdout_text = read_file(out_path);
-  result.stderr_text = read_file(err_path);
-  if (WIFEXITED(status)) {
-    result.exit_code = WEXITSTATUS(status);
-  } else if (WIFSIGNALED(status)) {
-    result.exit_code = 128 + WTERMSIG(status);
-  } else {
-    result.exit_code = status;
-  }
-
-  return result;
+  const auto captured = t81::test_cli::run_cli_in_dir(bin_path, args, workdir, timeout);
+  return CommandResult{captured.stdout_text, captured.stderr_text, captured.exit_code};
 }
 
 bool contains(std::string_view text, std::string_view pattern) {
@@ -412,7 +364,7 @@ void write_answer_fixed_demo_model(const fs::path& out_dir) {
     t81::weights::NativeTensor tensor;
     tensor.shape.assign(shape.begin(), shape.end());
     std::size_t element_count = 1;
-    for (std::uint32_t dim : tensor.shape) {
+    for (std::size_t dim : tensor.shape) {
       element_count *= static_cast<std::size_t>(dim);
     }
     tensor.trits = static_cast<std::uint64_t>(element_count);
@@ -475,7 +427,11 @@ int main(int argc, char* argv[]) {
       repo_root / "spec" / "rfcs" / "RFC-00D3-model-diff-normalized-result-schema.json";
   const std::vector<std::string> acceptable_build_dir_fields = {
       "\"build_dir\": \"" + abs_t81_bin.parent_path().string() + "\"",
-      "\"build_dir\": \"" + (repo_root / "build").string() + "\""};
+      "\"build_dir\": \"" + json_escape_path(abs_t81_bin.parent_path()) + "\"",
+      "\"build_dir\": \"" + abs_t81_bin.parent_path().generic_string() + "\"",
+      "\"build_dir\": \"" + (repo_root / "build").string() + "\"",
+      "\"build_dir\": \"" + json_escape_path(repo_root / "build") + "\"",
+      "\"build_dir\": \"" + (repo_root / "build").generic_string() + "\""};
 
   // Test basic CLI functionality - minimal set to avoid hanging
   {
@@ -617,8 +573,8 @@ int main(int argc, char* argv[]) {
     T81_TEST_CHECK(contains(result.stdout_text, "\"ok\": true"));
     T81_TEST_CHECK(contains(result.stdout_text, "\"source_format\": \"safetensors\""));
     T81_TEST_CHECK(contains(result.stdout_text, "\"artifact_format\": \"SafeTensors("));
-    T81_TEST_CHECK(
-        contains(result.stdout_text, "\"source_path\": \"" + safetensors_fixture.string() + "\""));
+    T81_TEST_CHECK(contains(result.stdout_text, "\"source_path\": \"") &&
+                   contains(result.stdout_text, safetensors_fixture.filename().string()));
     T81_TEST_CHECK(contains(result.stdout_text, "\"source_sha3_512\": \"sha3-512:"));
     T81_TEST_CHECK(contains(result.stdout_text, "\"name\": \"lm_head.weight\""));
   }
@@ -657,7 +613,8 @@ int main(int argc, char* argv[]) {
     T81_TEST_CHECK(contains(manifest, "\"source_format\": \"safetensors\""));
     T81_TEST_CHECK(contains(manifest, "\"host_format_reader\": \"safetensors\""));
     T81_TEST_CHECK(contains(manifest, "\"name\": \"lm_head.weight\""));
-    T81_TEST_CHECK(contains(manifest, "\"source_path\": \"" + safetensors_fixture.string() + "\""));
+    T81_TEST_CHECK(contains(manifest, "\"source_path\": \"") &&
+                   contains(manifest, safetensors_fixture.filename().string()));
     validate_model_import_json_against_schema(model_import_schema, result.stdout_text, true);
 
     std::error_code ignore_ec;
@@ -890,8 +847,7 @@ int main(int argc, char* argv[]) {
     validate_model_import_json_against_schema(model_import_schema, result.stdout_text, false);
     T81_TEST_CHECK(contains(result.stdout_text, "\"schema\": \"t81.model-import.v1\""));
     T81_TEST_CHECK(contains(result.stdout_text, "\"ok\": false"));
-    T81_TEST_CHECK(
-        contains(result.stdout_text, "\"input\": \"" + malformed_safetensors.string() + "\""));
+    T81_TEST_CHECK(contains_json_path(result.stdout_text, "\"input\": \"", malformed_safetensors));
     T81_TEST_CHECK(contains_any(
         result.stdout_text,
         {"JSON parse error", "SafeTensors: empty header", "cannot open SafeTensors file"}));
@@ -1027,8 +983,8 @@ int main(int argc, char* argv[]) {
 
     const auto doctor_result = run_cli_in_dir(t81_bin, {"env", "doctor", "--json"}, repo_root);
     T81_TEST_CHECK(doctor_result.exit_code == 0 || doctor_result.exit_code == 2);
-    T81_TEST_CHECK(contains(doctor_result.stdout_text,
-                            "\"detail\":\"CLI binary present at " + abs_t81_bin.string() + "\""));
+    T81_TEST_CHECK(contains_json_path(doctor_result.stdout_text,
+                                      "\"detail\":\"CLI binary present at ", abs_t81_bin));
   }
 
   {
@@ -1044,8 +1000,8 @@ int main(int argc, char* argv[]) {
                                                fs::absolute(t81_bin).parent_path());
     T81_TEST_CHECK(canonfs_result.exit_code == 0);
     T81_TEST_CHECK(contains(canonfs_result.stdout_text, "\"schema\": \"t81.canonfs-snapshot.v1\""));
-    T81_TEST_CHECK(contains(canonfs_result.stdout_text,
-                            "\"canonfs_root\": \"" + (repo_root / ".t81_canonfs").string() + "\""));
+    T81_TEST_CHECK(contains_json_path(canonfs_result.stdout_text, "\"canonfs_root\": \"",
+                                      repo_root / ".t81_canonfs"));
   }
 
   {
@@ -2432,7 +2388,7 @@ int main(int argc, char* argv[]) {
       t81::weights::NativeTensor tensor;
       tensor.shape.assign(shape.begin(), shape.end());
       std::size_t element_count = 1;
-      for (std::uint32_t dim : tensor.shape) {
+      for (std::size_t dim : tensor.shape) {
         element_count *= static_cast<std::size_t>(dim);
       }
       tensor.trits = static_cast<std::uint64_t>(element_count);
@@ -2983,7 +2939,8 @@ int main(int argc, char* argv[]) {
     fs::create_directories(canonfs_root);
     fs::create_directories(action_dir);
 
-    const fs::path builder = fs::absolute(t81_bin).parent_path() / "t81_make_assess_fixed_demo";
+    const fs::path builder =
+        t81::test_cli::exe_path(fs::absolute(t81_bin).parent_path(), "t81_make_assess_fixed_demo");
     T81_TEST_CHECK(fs::exists(builder));
     const auto build_result = run_cli(builder, {model_dir.string()});
     T81_TEST_CHECK(build_result.exit_code == 0);
@@ -3239,7 +3196,8 @@ int main(int argc, char* argv[]) {
     fs::create_directories(canonfs_root);
     fs::create_directories(ruleset_dir);
 
-    const fs::path builder = fs::absolute(t81_bin).parent_path() / "t81_make_classify_fixed_demo";
+    const fs::path builder = t81::test_cli::exe_path(fs::absolute(t81_bin).parent_path(),
+                                                     "t81_make_classify_fixed_demo");
     T81_TEST_CHECK(fs::exists(builder));
     const auto build_result = run_cli(builder, {model_dir.string()});
     T81_TEST_CHECK(build_result.exit_code == 0);

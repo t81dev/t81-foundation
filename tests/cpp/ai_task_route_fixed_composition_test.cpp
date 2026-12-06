@@ -1,8 +1,5 @@
+#include "test_cli_capture.hpp"
 #include "test_runtime_check.hpp"
-
-#include <signal.h>
-#include <sys/wait.h>
-#include <unistd.h>
 
 #include <chrono>
 #include <filesystem>
@@ -24,14 +21,6 @@ struct CommandResult {
   int exit_code = 0;
 };
 
-std::string read_file(const fs::path& path) {
-  std::ifstream in(path, std::ios::binary);
-  if (!in) {
-    return {};
-  }
-  return std::string((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
-}
-
 fs::path make_temp_path(const std::string& prefix, const std::string& extension) {
   static std::mt19937_64 rng{std::random_device{}()};
   std::uniform_int_distribution<uint64_t> dist;
@@ -40,64 +29,8 @@ fs::path make_temp_path(const std::string& prefix, const std::string& extension)
 
 CommandResult run_cli(const fs::path& bin_path, const std::vector<std::string>& args,
                       std::chrono::seconds timeout = std::chrono::seconds(20)) {
-  const fs::path out_path = make_temp_path("t81-route-compose", ".out");
-  const fs::path err_path = make_temp_path("t81-route-compose", ".err");
-
-  std::vector<std::string> argv_storage;
-  argv_storage.push_back(fs::absolute(bin_path).string());
-  argv_storage.insert(argv_storage.end(), args.begin(), args.end());
-
-  std::vector<char*> argv_ptrs;
-  argv_ptrs.reserve(argv_storage.size() + 1);
-  for (auto& item : argv_storage) {
-    argv_ptrs.push_back(item.data());
-  }
-  argv_ptrs.push_back(nullptr);
-
-  pid_t pid = fork();
-  T81_TEST_CHECK(pid >= 0);
-  if (pid == 0) {
-    FILE* out = std::fopen(out_path.c_str(), "wb");
-    FILE* err = std::fopen(err_path.c_str(), "wb");
-    if (!out || !err) {
-      _exit(127);
-    }
-    if (dup2(fileno(out), STDOUT_FILENO) == -1 || dup2(fileno(err), STDERR_FILENO) == -1) {
-      _exit(127);
-    }
-    std::fclose(out);
-    std::fclose(err);
-    execv(argv_ptrs[0], argv_ptrs.data());
-    _exit(127);
-  }
-
-  const auto deadline = std::chrono::steady_clock::now() + timeout;
-  int status = 0;
-  while (true) {
-    pid_t wait_rc = waitpid(pid, &status, WNOHANG);
-    T81_TEST_CHECK(wait_rc != -1);
-    if (wait_rc == pid) {
-      break;
-    }
-    if (std::chrono::steady_clock::now() >= deadline) {
-      kill(pid, SIGKILL);
-      waitpid(pid, &status, 0);
-      T81_TEST_CHECK(false && "CLI invocation timed out");
-    }
-    std::this_thread::sleep_for(std::chrono::milliseconds(25));
-  }
-
-  CommandResult result;
-  result.stdout_text = read_file(out_path);
-  result.stderr_text = read_file(err_path);
-  if (WIFEXITED(status)) {
-    result.exit_code = WEXITSTATUS(status);
-  } else if (WIFSIGNALED(status)) {
-    result.exit_code = 128 + WTERMSIG(status);
-  } else {
-    result.exit_code = status;
-  }
-  return result;
+  const auto captured = t81::test_cli::run_cli(bin_path, args, timeout);
+  return CommandResult{captured.stdout_text, captured.stderr_text, captured.exit_code};
 }
 
 bool contains(std::string_view text, std::string_view pattern) {
@@ -135,7 +68,7 @@ int main(int argc, char* argv[]) {
   fs::create_directories(canonfs_root_alt);
   fs::create_directories(route_dir);
 
-  const fs::path builder = build_dir / "t81_make_route_fixed_demo";
+  const fs::path builder = t81::test_cli::exe_path(build_dir, "t81_make_route_fixed_demo");
   T81_TEST_CHECK(fs::exists(builder));
   const auto build_result = run_cli(builder, {model_dir.string()});
   T81_TEST_CHECK(build_result.exit_code == 0);
@@ -162,13 +95,11 @@ int main(int argc, char* argv[]) {
   const auto task_result = run_cli(
       t81_bin, {"ai", "task", "route-fixed", "--model", "route-fixed-demo", "--model-file",
                 model_path.string(), "--policy", allow_policy.string(), "--canonfs-root",
-                canonfs_root.string(), "--mode", "strict_deterministic", "--input",
-                "greet hello"});
+                canonfs_root.string(), "--mode", "strict_deterministic", "--input", "greet hello"});
   const auto repeat_task_result = run_cli(
       t81_bin, {"ai", "task", "route-fixed", "--model", "route-fixed-demo", "--model-file",
                 model_path.string(), "--policy", allow_policy.string(), "--canonfs-root",
-                canonfs_root.string(), "--mode", "strict_deterministic", "--input",
-                "greet hello"});
+                canonfs_root.string(), "--mode", "strict_deterministic", "--input", "greet hello"});
   T81_TEST_CHECK(task_result.exit_code == 0);
   T81_TEST_CHECK(repeat_task_result.exit_code == 0);
   const auto result_ref = extract_json_string(task_result.stdout_text, "result_ref");
@@ -183,11 +114,11 @@ int main(int argc, char* argv[]) {
   T81_TEST_CHECK(*result_ref == *repeat_result_ref);
   T81_TEST_CHECK(*provenance_ref == *repeat_provenance_ref);
 
-  const auto cross_root_task_result = run_cli(
-      t81_bin, {"ai", "task", "route-fixed", "--model", "route-fixed-demo", "--model-file",
-                model_path.string(), "--policy", allow_policy.string(), "--canonfs-root",
-                canonfs_root_alt.string(), "--mode", "strict_deterministic", "--input",
-                "greet hello"});
+  const auto cross_root_task_result =
+      run_cli(t81_bin, {"ai", "task", "route-fixed", "--model", "route-fixed-demo", "--model-file",
+                        model_path.string(), "--policy", allow_policy.string(), "--canonfs-root",
+                        canonfs_root_alt.string(), "--mode", "strict_deterministic", "--input",
+                        "greet hello"});
   T81_TEST_CHECK(cross_root_task_result.exit_code == 0);
   const auto cross_root_result_ref =
       extract_json_string(cross_root_task_result.stdout_text, "result_ref");
@@ -200,26 +131,26 @@ int main(int argc, char* argv[]) {
 
   const auto result_artifact =
       run_cli(t81_bin, {"canonfs", "get", *result_ref, "--canonfs-root", canonfs_root.string()});
-  const auto repeat_result_artifact = run_cli(t81_bin, {"canonfs", "get", *repeat_result_ref,
-                                                        "--canonfs-root", canonfs_root.string()});
-  const auto cross_root_result_artifact =
-      run_cli(t81_bin, {"canonfs", "get", *cross_root_result_ref, "--canonfs-root",
-                        canonfs_root_alt.string()});
+  const auto repeat_result_artifact = run_cli(
+      t81_bin, {"canonfs", "get", *repeat_result_ref, "--canonfs-root", canonfs_root.string()});
+  const auto cross_root_result_artifact = run_cli(
+      t81_bin,
+      {"canonfs", "get", *cross_root_result_ref, "--canonfs-root", canonfs_root_alt.string()});
   T81_TEST_CHECK(result_artifact.exit_code == 0);
   T81_TEST_CHECK(repeat_result_artifact.exit_code == 0);
   T81_TEST_CHECK(cross_root_result_artifact.exit_code == 0);
   T81_TEST_CHECK(result_artifact.stdout_text == repeat_result_artifact.stdout_text);
   T81_TEST_CHECK(result_artifact.stdout_text == cross_root_result_artifact.stdout_text);
-  T81_TEST_CHECK(contains(result_artifact.stdout_text, "\"schema\": \"t81.ai.task.route-fixed.v1\""));
+  T81_TEST_CHECK(
+      contains(result_artifact.stdout_text, "\"schema\": \"t81.ai.task.route-fixed.v1\""));
   T81_TEST_CHECK(contains(result_artifact.stdout_text, "\"route\": \"A\""));
   T81_TEST_CHECK(contains(result_artifact.stdout_text, "\"termination_reason\": "));
 
-  const auto typed_route = run_cli(
-      t81_bin, {"ai", "task", "read-field", *result_ref, "--field", "route", "--canonfs-root",
-                canonfs_root.string()});
-  const auto typed_termination = run_cli(
-      t81_bin, {"ai", "task", "read-field", *result_ref, "--field", "termination_reason",
-                "--canonfs-root", canonfs_root.string()});
+  const auto typed_route = run_cli(t81_bin, {"ai", "task", "read-field", *result_ref, "--field",
+                                             "route", "--canonfs-root", canonfs_root.string()});
+  const auto typed_termination =
+      run_cli(t81_bin, {"ai", "task", "read-field", *result_ref, "--field", "termination_reason",
+                        "--canonfs-root", canonfs_root.string()});
   T81_TEST_CHECK(typed_route.exit_code == 0);
   T81_TEST_CHECK(typed_termination.exit_code == 0);
   T81_TEST_CHECK(typed_route.stdout_text == "A\n");
@@ -233,8 +164,8 @@ int main(int argc, char* argv[]) {
         << "source_result_ref=" << *result_ref << "\n";
   }
 
-  const auto action_ref = run_cli(
-      t81_bin, {"canonfs", "put-file", route_path.string(), "--canonfs-root", canonfs_root.string()});
+  const auto action_ref = run_cli(t81_bin, {"canonfs", "put-file", route_path.string(),
+                                            "--canonfs-root", canonfs_root.string()});
   T81_TEST_CHECK(action_ref.exit_code == 0);
   std::istringstream action_ref_stream(action_ref.stdout_text);
   std::string action_hash;
@@ -242,29 +173,34 @@ int main(int argc, char* argv[]) {
   T81_TEST_CHECK(!action_hash.empty());
 
   const auto write_store_result =
-      run_cli(t81_bin, {"artifact", "write-store-record", "--schema",
-                        "t81.ai.task.route-fixed.path-selection-record.v1", "--field",
-                        "source_result_ref=" + *result_ref, "--field",
-                        "source_provenance_ref=" + *provenance_ref, "--field", "route=A",
-                        "--field", "termination_reason=single_step_max_score", "--field",
-                        "selected_action=write_route_a_target", "--field",
-                        "selected_path=routes/a.target", "--field",
-                        "action_ref=" + action_hash, "--canonfs-root", canonfs_root.string()});
+      run_cli(t81_bin, {"artifact",       "write-store-record",
+                        "--schema",       "t81.ai.task.route-fixed.path-selection-record.v1",
+                        "--field",        "source_result_ref=" + *result_ref,
+                        "--field",        "source_provenance_ref=" + *provenance_ref,
+                        "--field",        "route=A",
+                        "--field",        "termination_reason=single_step_max_score",
+                        "--field",        "selected_action=write_route_a_target",
+                        "--field",        "selected_path=routes/a.target",
+                        "--field",        "action_ref=" + action_hash,
+                        "--canonfs-root", canonfs_root.string()});
   const auto repeat_write_store_result =
-      run_cli(t81_bin, {"artifact", "write-store-record", "--schema",
-                        "t81.ai.task.route-fixed.path-selection-record.v1", "--field",
-                        "source_result_ref=" + *result_ref, "--field",
-                        "source_provenance_ref=" + *provenance_ref, "--field", "route=A",
-                        "--field", "termination_reason=single_step_max_score", "--field",
-                        "selected_action=write_route_a_target", "--field",
-                        "selected_path=routes/a.target", "--field",
-                        "action_ref=" + action_hash, "--canonfs-root", canonfs_root.string()});
+      run_cli(t81_bin, {"artifact",       "write-store-record",
+                        "--schema",       "t81.ai.task.route-fixed.path-selection-record.v1",
+                        "--field",        "source_result_ref=" + *result_ref,
+                        "--field",        "source_provenance_ref=" + *provenance_ref,
+                        "--field",        "route=A",
+                        "--field",        "termination_reason=single_step_max_score",
+                        "--field",        "selected_action=write_route_a_target",
+                        "--field",        "selected_path=routes/a.target",
+                        "--field",        "action_ref=" + action_hash,
+                        "--canonfs-root", canonfs_root.string()});
   T81_TEST_CHECK(write_store_result.exit_code == 0);
   T81_TEST_CHECK(repeat_write_store_result.exit_code == 0);
   T81_TEST_CHECK(contains(write_store_result.stdout_text,
                           "\"schema\": \"t81.artifact.record-write-store.v1\""));
   const auto record_ref = extract_json_string(write_store_result.stdout_text, "record_ref");
-  const auto repeat_record_ref = extract_json_string(repeat_write_store_result.stdout_text, "record_ref");
+  const auto repeat_record_ref =
+      extract_json_string(repeat_write_store_result.stdout_text, "record_ref");
   T81_TEST_CHECK(record_ref.has_value());
   T81_TEST_CHECK(repeat_record_ref.has_value());
   T81_TEST_CHECK(*record_ref == *repeat_record_ref);
@@ -281,10 +217,10 @@ int main(int argc, char* argv[]) {
   T81_TEST_CHECK(contains(record_artifact.stdout_text, "\"route\": \"A\""));
   T81_TEST_CHECK(contains(record_artifact.stdout_text, "\"selected_path\": \"routes/a.target\""));
 
-  const auto typed_record_field = run_cli(
-      t81_bin, {"artifact", "read-field", *record_ref, "--schema",
-                "t81.ai.task.route-fixed.path-selection-record.v1", "--field", "selected_path",
-                "--canonfs-root", canonfs_root.string()});
+  const auto typed_record_field =
+      run_cli(t81_bin, {"artifact", "read-field", *record_ref, "--schema",
+                        "t81.ai.task.route-fixed.path-selection-record.v1", "--field",
+                        "selected_path", "--canonfs-root", canonfs_root.string()});
   T81_TEST_CHECK(typed_record_field.exit_code == 0);
   T81_TEST_CHECK(typed_record_field.stdout_text == "routes/a.target\n");
 
@@ -308,45 +244,45 @@ int main(int argc, char* argv[]) {
   T81_TEST_CHECK(action_hash == cross_root_action_hash);
 
   const auto cross_root_write_store_result =
-      run_cli(t81_bin, {"artifact", "write-store-record", "--schema",
-                        "t81.ai.task.route-fixed.path-selection-record.v1", "--field",
-                        "source_result_ref=" + *cross_root_result_ref, "--field",
-                        "source_provenance_ref=" + *cross_root_provenance_ref, "--field",
-                        "route=A", "--field", "termination_reason=single_step_max_score",
-                        "--field", "selected_action=write_route_a_target", "--field",
-                        "selected_path=routes/a.target", "--field",
-                        "action_ref=" + cross_root_action_hash, "--canonfs-root",
-                        canonfs_root_alt.string()});
+      run_cli(t81_bin, {"artifact",       "write-store-record",
+                        "--schema",       "t81.ai.task.route-fixed.path-selection-record.v1",
+                        "--field",        "source_result_ref=" + *cross_root_result_ref,
+                        "--field",        "source_provenance_ref=" + *cross_root_provenance_ref,
+                        "--field",        "route=A",
+                        "--field",        "termination_reason=single_step_max_score",
+                        "--field",        "selected_action=write_route_a_target",
+                        "--field",        "selected_path=routes/a.target",
+                        "--field",        "action_ref=" + cross_root_action_hash,
+                        "--canonfs-root", canonfs_root_alt.string()});
   T81_TEST_CHECK(cross_root_write_store_result.exit_code == 0);
   const auto cross_root_record_ref =
       extract_json_string(cross_root_write_store_result.stdout_text, "record_ref");
   T81_TEST_CHECK(cross_root_record_ref.has_value());
   T81_TEST_CHECK(*record_ref == *cross_root_record_ref);
 
-  const auto cross_root_record_artifact =
-      run_cli(t81_bin, {"canonfs", "get", *cross_root_record_ref, "--canonfs-root",
-                        canonfs_root_alt.string()});
+  const auto cross_root_record_artifact = run_cli(
+      t81_bin,
+      {"canonfs", "get", *cross_root_record_ref, "--canonfs-root", canonfs_root_alt.string()});
   T81_TEST_CHECK(cross_root_record_artifact.exit_code == 0);
   T81_TEST_CHECK(record_artifact.stdout_text == cross_root_record_artifact.stdout_text);
 
-  const auto bundle_store_result =
-      run_cli(t81_bin, {"artifact", "store-bundle", "--schema", "t81.ai.task.route-fixed.bundle.v1",
-                        "--field", "source_result_ref=" + *result_ref, "--field",
-                        "source_provenance_ref=" + *provenance_ref, "--field",
-                        "action_ref=" + action_hash, "--field", "record_ref=" + *record_ref,
-                        "--canonfs-root", canonfs_root.string()});
-  const auto repeat_bundle_store_result =
-      run_cli(t81_bin, {"artifact", "store-bundle", "--schema", "t81.ai.task.route-fixed.bundle.v1",
-                        "--field", "source_result_ref=" + *result_ref, "--field",
-                        "source_provenance_ref=" + *provenance_ref, "--field",
-                        "action_ref=" + action_hash, "--field", "record_ref=" + *record_ref,
-                        "--canonfs-root", canonfs_root.string()});
+  const auto bundle_store_result = run_cli(
+      t81_bin, {"artifact", "store-bundle", "--schema", "t81.ai.task.route-fixed.bundle.v1",
+                "--field", "source_result_ref=" + *result_ref, "--field",
+                "source_provenance_ref=" + *provenance_ref, "--field", "action_ref=" + action_hash,
+                "--field", "record_ref=" + *record_ref, "--canonfs-root", canonfs_root.string()});
+  const auto repeat_bundle_store_result = run_cli(
+      t81_bin, {"artifact", "store-bundle", "--schema", "t81.ai.task.route-fixed.bundle.v1",
+                "--field", "source_result_ref=" + *result_ref, "--field",
+                "source_provenance_ref=" + *provenance_ref, "--field", "action_ref=" + action_hash,
+                "--field", "record_ref=" + *record_ref, "--canonfs-root", canonfs_root.string()});
   T81_TEST_CHECK(bundle_store_result.exit_code == 0);
   T81_TEST_CHECK(repeat_bundle_store_result.exit_code == 0);
   T81_TEST_CHECK(
       contains(bundle_store_result.stdout_text, "\"schema\": \"t81.artifact.bundle-store.v1\""));
   const auto bundle_ref = extract_json_string(bundle_store_result.stdout_text, "bundle_ref");
-  const auto repeat_bundle_ref = extract_json_string(repeat_bundle_store_result.stdout_text, "bundle_ref");
+  const auto repeat_bundle_ref =
+      extract_json_string(repeat_bundle_store_result.stdout_text, "bundle_ref");
   T81_TEST_CHECK(bundle_ref.has_value());
   T81_TEST_CHECK(repeat_bundle_ref.has_value());
   T81_TEST_CHECK(*bundle_ref == *repeat_bundle_ref);
@@ -368,9 +304,9 @@ int main(int argc, char* argv[]) {
       run_cli(t81_bin, {"canonfs", "get", *bundle_ref, "--canonfs-root", canonfs_root.string()});
   const auto repeat_bundle_artifact = run_cli(
       t81_bin, {"canonfs", "get", *repeat_bundle_ref, "--canonfs-root", canonfs_root.string()});
-  const auto cross_root_bundle_artifact =
-      run_cli(t81_bin, {"canonfs", "get", *cross_root_bundle_ref, "--canonfs-root",
-                        canonfs_root_alt.string()});
+  const auto cross_root_bundle_artifact = run_cli(
+      t81_bin,
+      {"canonfs", "get", *cross_root_bundle_ref, "--canonfs-root", canonfs_root_alt.string()});
   T81_TEST_CHECK(bundle_artifact.exit_code == 0);
   T81_TEST_CHECK(repeat_bundle_artifact.exit_code == 0);
   T81_TEST_CHECK(cross_root_bundle_artifact.exit_code == 0);
@@ -381,10 +317,10 @@ int main(int argc, char* argv[]) {
   T81_TEST_CHECK(contains(bundle_artifact.stdout_text, "\"record_ref\": \"" + *record_ref + "\""));
   T81_TEST_CHECK(contains(bundle_artifact.stdout_text, "\"action_ref\": \"" + action_hash + "\""));
 
-  const auto typed_bundle_field = run_cli(
-      t81_bin, {"artifact", "read-field", *bundle_ref, "--schema",
-                "t81.ai.task.route-fixed.bundle.v1", "--field", "record_ref", "--canonfs-root",
-                canonfs_root.string()});
+  const auto typed_bundle_field =
+      run_cli(t81_bin, {"artifact", "read-field", *bundle_ref, "--schema",
+                        "t81.ai.task.route-fixed.bundle.v1", "--field", "record_ref",
+                        "--canonfs-root", canonfs_root.string()});
   T81_TEST_CHECK(typed_bundle_field.exit_code == 0);
   T81_TEST_CHECK(typed_bundle_field.stdout_text == *record_ref + "\n");
 

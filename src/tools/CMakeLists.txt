@@ -34,6 +34,7 @@ add_library(t81_tool_cli STATIC
   ${PROJECT_SOURCE_DIR}/tools/cli/core/artifact_family.cpp
   ${PROJECT_SOURCE_DIR}/tools/cli/core/canonize_tensor.cpp
   ${PROJECT_SOURCE_DIR}/tools/cli/core/cli_docs_gen.cpp
+  ${PROJECT_SOURCE_DIR}/tools/cli/core/cmd_receipt.cpp
   ${PROJECT_SOURCE_DIR}/tools/cli/core/help_text.cpp
   ${PROJECT_SOURCE_DIR}/tools/cli/core/debugger.cpp
   ${PROJECT_SOURCE_DIR}/tools/cli/core/driver.cpp
@@ -116,7 +117,6 @@ add_executable(t81
   ${PROJECT_SOURCE_DIR}/tools/cli/core/cmd_axion_canonfs.cpp
   ${PROJECT_SOURCE_DIR}/tools/cli/core/cmd_determinism.cpp
   ${PROJECT_SOURCE_DIR}/tools/cli/core/cmd_policy.cpp
-  ${PROJECT_SOURCE_DIR}/tools/cli/core/cmd_receipt.cpp
   ${PROJECT_SOURCE_DIR}/tools/cli/core/cmd_vm_tisc_ir.cpp
   ${PROJECT_SOURCE_DIR}/tools/cli/core/cmd_weights_model.cpp
   ${PROJECT_SOURCE_DIR}/tools/cli/ai/ai_cli_shared.cpp

@@ -259,7 +259,7 @@ class TernaryOSV02SemanticsTest(unittest.TestCase):
                 {"repo_root": str(ROOT_DIR), "compact": True},
             )["result"]["structured"]
             self.assertTrue(boot["ok"])
-            self.assertEqual(boot["native_mcp_tools"], 15)
+            self.assertEqual(boot["native_mcp_tools"], 16)
             routing = boot["capabilities"]["regime_routing"]
             r1 = routing["R1_ternary_act"]
             r2 = routing["R2_int8_act"]

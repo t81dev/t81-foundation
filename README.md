@@ -6,7 +6,7 @@
 
 **Balanced ternary · Representation-aware AI/ML · Deterministic execution · Experimental architecture**
 
-[Research Charter](docs/research/RESEARCH_CHARTER.md) · [Architecture Overview](docs/architecture/OVERVIEW.md) · [Stratified AI OS Blueprint (Horizon D)](docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md) · [Research Roadmap](docs/ROADMAP.md) · [AI Research Context](docs/ai-context/) · [Determinism Surface Registry](docs/governance/DETERMINISM_SURFACE_REGISTRY.md)
+[Research Charter](docs/research/RESEARCH_CHARTER.md) · [Architecture Overview](docs/architecture/OVERVIEW.md) · [OS-Independent Control Plane](docs/architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md) · [5-Min Agent Sidecar Quickstart](docs/user-guide/quickstart/AGENT_SIDECAR_QUICKSTART.md) · [Stratified AI OS Blueprint (Horizon D)](docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md) · [Research Roadmap](docs/ROADMAP.md) · [AI Research Context](docs/ai-context/) · [Determinism Surface Registry](docs/governance/DETERMINISM_SURFACE_REGISTRY.md)
 
 ---
 
@@ -14,7 +14,7 @@
 
 **T81 Foundation is an implemented experimental computing architecture and open-source scientific research program investigating whether alternative computational representations—particularly balanced ternary (`{-1, 0, +1}`)—can provide measurable advantages over conventional binary systems.**
 
-T81 is a **functioning research instrument**, not a paper-only concept: it defines the **Ternary Instruction Set Computer (`TISC v1.9.0`)** as its frozen instruction contract, with bounded cross-profile execution demonstrated across both a hosted virtual machine (`T81VM`) and a bare-metal freestanding microkernel environment (`Axion OS / TernaryOS` on AArch64 QEMU), paired with fail-closed policy enforcement (`Axion`), content-addressed artifact storage (`CanonFS`), a 15-tool native C++ MCP control plane (`t81 mcp serve`), and offline-verifiable C++23 Ed25519 receipts (`RFC-00D4`).
+T81 is a **functioning research instrument**, not a paper-only concept: it defines the **Ternary Instruction Set Computer (`TISC v1.9.0`)** as its frozen instruction contract, with bounded cross-profile execution demonstrated across both a hosted virtual machine (`T81VM`) and a bare-metal freestanding microkernel environment (`Axion OS / TernaryOS` on AArch64 QEMU), paired with fail-closed policy enforcement (`Axion`), content-addressed artifact storage (`CanonFS`, `RFC-00D1` v1 JSON interchange accepted), a 15-tool native C++ MCP control plane (`t81 mcp serve`), and offline-verifiable C++23 Ed25519 receipts (`RFC-00D4`).
 
 The project studies computation across mathematical representation, algorithms, software execution, storage, hardware architecture, and verifiable system behavior. Its lineage originates in discrete mathematics, CWEB/Hanoi, and alternative numerical systems before expanding into language, VM, instruction, policy, and research-assurance subsystems.
 
@@ -61,7 +61,7 @@ Research is only useful when unfavorable, negative, and blocked outcomes are pub
 | **Adaptive Tiering (`H04-R02`)** | Conditional (`0`) | Modeled cost advantages depend on workload, metadata, and conversion assumptions; physical speed unresolved. | [H04-R02 Results](experiments/h04_r02_adaptive_representation/RESULTS.md) |
 | **Pattern Matching (`T81-AIOPT-001`)** | M1 inconclusive / M2 `EXECUTION_BLOCKED` | Passing correctness checks does not establish optimization when a workload collapses to ordinal comparison. | [T81-AIOPT-001](docs/research/aiopt/) |
 | **Cross-Profile Determinism (`CPA-004`/`005`)** | Verified (bounded) | 351-byte / 17-opcode canonical program matched oracle across 3 hosted VM runs and 3 AArch64 QEMU boots. | [Determinism Registry](docs/governance/DETERMINISM_SURFACE_REGISTRY.md) |
-| **Carry Propagation (`SCG-08`)** | Gate 1 verified / Gate 2 `NO-GO` | Arithmetic work harness verified across 64–1024 bits; empirical Gate 2 benchmarking remains withheld. | `experiments/scg08_arithmetic_work/` |
+| **Carry Propagation (`SCG-08`)** | Option A Closed (`H02-A` Supported / `H02` Limbs Falsified) · Option B Unauthorized | `RFC-00E1` ratified; Markov carry reduction supported over $10^7$ steps while software multi-precision limb `W_ops` failed the `>2.0×` stopping rule (`12.9×–17.8×` add, `176.8×–203.7×` mul). | [`gate2_option_a/README.md`](experiments/scg08_arithmetic_work/gate2_option_a/README.md) |
 | **Governed Execution (`H07`)** | Closed — Partially Supported (Regime-Bounded) | T81 won binary footprint, RSS, `p99` policy tail, and receipt integration; `Wasmtime + OPA` won AOT compute (`18.4×`) and cold-start (`3.1×`). | [H07 Comparison](docs/research/H07_WASMTIME_OPA_COMPARISON.md) |
 | **Physical Ternary Silicon (`H01` / Inv 10A)** | `BLOCKED` | Software emulation on binary CPUs does not settle native ternary hardware; matched device characterization is unavailable. | [Research Charter](docs/research/RESEARCH_CHARTER.md) |
 
