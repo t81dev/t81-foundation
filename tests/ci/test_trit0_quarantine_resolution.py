@@ -39,8 +39,8 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 T81_BIN = Path(os.environ.get("T81_BIN", str(ROOT / "build" / "t81")))
 
-if str(ROOT / "ffi" / "python") not in sys.path:
-    sys.path.insert(0, str(ROOT / "ffi" / "python"))
+if str(ROOT / "sdk" / "python") not in sys.path:
+    sys.path.insert(0, str(ROOT / "sdk" / "python"))
 
 _PKCS8_ED25519_PREFIX = bytes.fromhex("302e020100300506032b657004220420")
 _SPKI_ED25519_PREFIX = bytes.fromhex("302a300506032b6570032100")

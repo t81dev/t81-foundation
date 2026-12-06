@@ -9,8 +9,8 @@ set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
     find_package(Python3 COMPONENTS Interpreter REQUIRED)
     add_executable(t81_concurrent_revocation
       ${CMAKE_SOURCE_DIR}/examples/governance/accountable-computation/concurrent_revocation.cpp
-      ${CMAKE_SOURCE_DIR}/ternaryos/dev/canon_store.cpp)
-    target_include_directories(t81_concurrent_revocation PRIVATE ${PROJECT_SOURCE_DIR}/ternaryos)
+      ${CMAKE_SOURCE_DIR}/research/ternaryos/dev/canon_store.cpp)
+    target_include_directories(t81_concurrent_revocation PRIVATE ${PROJECT_SOURCE_DIR}/research/ternaryos)
     target_link_libraries(t81_concurrent_revocation PRIVATE t81_core t81_axion Threads::Threads)
     add_test(NAME canonfs_concurrent_revocation_experiment
       COMMAND ${Python3_EXECUTABLE}
@@ -111,9 +111,9 @@ set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
   add_executable(canonfs_axion_trace_test ${CMAKE_SOURCE_DIR}/tests/cpp/canonfs_axion_trace_test.cpp)
   target_link_libraries(canonfs_axion_trace_test PRIVATE t81_core t81_axion)
   add_executable(canonfs_policy_boundary_test ${CMAKE_SOURCE_DIR}/tests/cpp/canonfs_policy_boundary_test.cpp
-    ${CMAKE_SOURCE_DIR}/ternaryos/dev/canon_store.cpp)
+    ${CMAKE_SOURCE_DIR}/research/ternaryos/dev/canon_store.cpp)
   target_link_libraries(canonfs_policy_boundary_test PRIVATE t81_core t81_axion)
-  target_include_directories(canonfs_policy_boundary_test PRIVATE ${PROJECT_SOURCE_DIR}/ternaryos)
+  target_include_directories(canonfs_policy_boundary_test PRIVATE ${PROJECT_SOURCE_DIR}/research/ternaryos)
 
   add_executable(canonfs_persistent_driver_test ${CMAKE_SOURCE_DIR}/tests/cpp/canonfs_persistent_driver_test.cpp)
   target_link_libraries(canonfs_persistent_driver_test PRIVATE t81_core t81_axion)
@@ -361,7 +361,7 @@ set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
   add_executable(t81_isa_base81_view_test ${CMAKE_SOURCE_DIR}/tests/cpp/test_tisc_base81_view.cpp)
   target_link_libraries(t81_isa_base81_view_test PRIVATE t81_isa)
 
-  add_executable(tisc_base81 ${CMAKE_SOURCE_DIR}/tools/tisc_base81.cpp)
+  add_executable(tisc_base81 ${CMAKE_SOURCE_DIR}/cli/tisc_base81.cpp)
   target_link_libraries(tisc_base81 PRIVATE t81_isa)
 
   add_executable(setun_bridge_test ${CMAKE_SOURCE_DIR}/tests/cpp/setun_bridge_test.cpp)
@@ -714,7 +714,7 @@ add_test(NAME t81lang_surface_gate_test COMMAND t81lang_surface_gate_test)
   add_executable(t81_semantic_analyzer_scope_lifetime_test ${CMAKE_SOURCE_DIR}/tests/cpp/semantic_analyzer_scope_lifetime_test.cpp)
   target_link_libraries(t81_semantic_analyzer_scope_lifetime_test PRIVATE t81_lang_frontend)
 
-  add_executable(ir_inspector ${CMAKE_SOURCE_DIR}/tools/ir_inspector.cpp)
+  add_executable(ir_inspector ${CMAKE_SOURCE_DIR}/cli/ir_inspector.cpp)
   target_link_libraries(ir_inspector PRIVATE t81_lang_frontend)
 
   add_executable(e2e_let_statement_test ${CMAKE_SOURCE_DIR}/tests/cpp/e2e_let_statement_test.cpp)
@@ -1207,7 +1207,7 @@ target_link_libraries(axion_policy_segment_event_test PRIVATE t81_isa t81_vm)
   target_link_libraries(t81_int128_test PRIVATE t81_core)
   add_executable(t81_process_capture_test
     ${CMAKE_SOURCE_DIR}/tests/cpp/process_capture_test.cpp
-    ${CMAKE_SOURCE_DIR}/tools/cli/core/process_capture.cpp)
+    ${CMAKE_SOURCE_DIR}/cli/cli/core/process_capture.cpp)
   target_include_directories(t81_process_capture_test PRIVATE ${PROJECT_SOURCE_DIR})
   target_compile_features(t81_process_capture_test PRIVATE ${T81_CXX_STD_FEATURE})
   find_package(Threads REQUIRED)
@@ -1304,21 +1304,21 @@ target_link_libraries(axion_policy_segment_event_test PRIVATE t81_isa t81_vm)
       $<TARGET_FILE:controlled_ai_authorization_test>)
   set_tests_properties(controlled_ai_authorization_test direct_api_authorization_test
     controlled_ai_evidence_json_test PROPERTIES TIMEOUT 30)
-  if(EXISTS "${CMAKE_SOURCE_DIR}/experiments/radix_comparison/CMakeLists.txt")
-    add_subdirectory(${CMAKE_SOURCE_DIR}/experiments/radix_comparison ${CMAKE_BINARY_DIR}/experiments/radix_comparison)
+  if(EXISTS "${CMAKE_SOURCE_DIR}/research/experiments/radix_comparison/CMakeLists.txt")
+    add_subdirectory(${CMAKE_SOURCE_DIR}/research/experiments/radix_comparison ${CMAKE_BINARY_DIR}/experiments/radix_comparison)
   endif()
-  if(EXISTS "${CMAKE_SOURCE_DIR}/experiments/packed_ternary_matvec/CMakeLists.txt")
-    add_subdirectory(${CMAKE_SOURCE_DIR}/experiments/packed_ternary_matvec ${CMAKE_BINARY_DIR}/experiments/packed_ternary_matvec)
+  if(EXISTS "${CMAKE_SOURCE_DIR}/research/experiments/packed_ternary_matvec/CMakeLists.txt")
+    add_subdirectory(${CMAKE_SOURCE_DIR}/research/experiments/packed_ternary_matvec ${CMAKE_BINARY_DIR}/experiments/packed_ternary_matvec)
   endif()
-  if(EXISTS "${CMAKE_SOURCE_DIR}/experiments/h04_r02_adaptive_representation/CMakeLists.txt")
-    add_subdirectory(${CMAKE_SOURCE_DIR}/experiments/h04_r02_adaptive_representation ${CMAKE_BINARY_DIR}/experiments/h04_r02_adaptive_representation)
+  if(EXISTS "${CMAKE_SOURCE_DIR}/research/experiments/h04_r02_adaptive_representation/CMakeLists.txt")
+    add_subdirectory(${CMAKE_SOURCE_DIR}/research/experiments/h04_r02_adaptive_representation ${CMAKE_BINARY_DIR}/experiments/h04_r02_adaptive_representation)
   endif()
-  if(EXISTS "${CMAKE_SOURCE_DIR}/experiments/s02_stochastic_topology/CMakeLists.txt")
-    add_subdirectory(${CMAKE_SOURCE_DIR}/experiments/s02_stochastic_topology ${CMAKE_BINARY_DIR}/experiments/s02_stochastic_topology)
+  if(EXISTS "${CMAKE_SOURCE_DIR}/research/experiments/s02_stochastic_topology/CMakeLists.txt")
+    add_subdirectory(${CMAKE_SOURCE_DIR}/research/experiments/s02_stochastic_topology ${CMAKE_BINARY_DIR}/experiments/s02_stochastic_topology)
   endif()
   if(T81_BUILD_EXPERIMENTS)
-    if(EXISTS "${CMAKE_SOURCE_DIR}/experiments/scg08_arithmetic_work/CMakeLists.txt")
-      add_subdirectory(${CMAKE_SOURCE_DIR}/experiments/scg08_arithmetic_work ${CMAKE_BINARY_DIR}/experiments/scg08_arithmetic_work)
+    if(EXISTS "${CMAKE_SOURCE_DIR}/research/experiments/scg08_arithmetic_work/CMakeLists.txt")
+      add_subdirectory(${CMAKE_SOURCE_DIR}/research/experiments/scg08_arithmetic_work ${CMAKE_BINARY_DIR}/experiments/scg08_arithmetic_work)
     endif()
   endif()
   set(T81_TEST_TARGETS
@@ -2051,7 +2051,7 @@ if(Python3_Interpreter_FOUND)
 
   add_test(NAME t81_h07_wasmtime_opa_smoke_test
     COMMAND ${Python3_EXECUTABLE}
-      ${CMAKE_SOURCE_DIR}/benchmarks/h07_wasmtime_opa/run_h07_benchmark.py
+      ${CMAKE_SOURCE_DIR}/research/benchmarks/h07_wasmtime_opa/run_h07_benchmark.py
       --smoke --allow-missing-deps)
   set_tests_properties(t81_h07_wasmtime_opa_smoke_test PROPERTIES
     ENVIRONMENT "T81_BIN=$<TARGET_FILE:t81>"

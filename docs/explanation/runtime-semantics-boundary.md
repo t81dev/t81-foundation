@@ -7,7 +7,7 @@ This note locks the ownership boundary between normative semantics (`t81-foundat
 - Active tagged runtime baseline: `runtime-contract-v0.5`
 - VM contract version: `2026-02-08-v5`
 - VM contract commit pin (`t81-vm/main`): `4158a42156a085a2b722205be951576fc01969b9`
-- Contract marker in this repo: `contracts/runtime-contract.json`
+- Contract marker in this repo: `spec/contracts/runtime-contract.json`
 
 ## Ownership Split
 

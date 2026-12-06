@@ -30,8 +30,8 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 T81_BIN = Path(os.environ.get("T81_BIN", str(ROOT / "build" / "t81")))
 
-if str(ROOT / "ffi" / "python") not in sys.path:
-    sys.path.insert(0, str(ROOT / "ffi" / "python"))
+if str(ROOT / "sdk" / "python") not in sys.path:
+    sys.path.insert(0, str(ROOT / "sdk" / "python"))
 
 
 def _find_orphans(directory: Path) -> list[str]:
@@ -342,7 +342,7 @@ class McpAirlockHardeningAndInspectorTest(unittest.TestCase):
                     capture_output=True,
                     text=True,
                     check=True,
-                    env={**os.environ, "PYTHONPATH": str(ROOT / "ffi" / "python")},
+                    env={**os.environ, "PYTHONPATH": str(ROOT / "sdk" / "python")},
                 )
                 py_report = json.loads(py_insp.stdout)
                 self.assertTrue(py_report["ok"])

@@ -83,4 +83,4 @@ RFC-00D5 §11 decisions. This document records a proposed decision, not an accep
 ADR or a new determinism guarantee.
 
 References: [RFC-00D5](../../../spec/rfcs/RFC-00D5-checked-floating-point-conversion.md),
-[compatibility audit and plan](../../../experiments/checked_float_contract/PLAN.md).
+[compatibility audit and plan](../../../research/experiments/checked_float_contract/PLAN.md).

@@ -29,13 +29,13 @@ The following table classifies each document relative to the current codebase.
 | **SEPTANARY - T6561DataTypes.pdf** | Base-6561 types | **Aspirational** | N/A |
 | **OCTANARY - T19683DataTypes.pdf** | Base-19683 types | **Aspirational** | N/A |
 | **SEENARY - T81Bridge.pdf** | Bridge concepts | **Historical** | N/A |
-| **SETNARY - T81Setun.pdf** | Setun emulation notes | **Historical** | [`docs/records/archive/temporal-guides/guides/setun-bridge.md`](../../docs/records/archive/temporal-guides/guides/setun-bridge.md) |
+| **SETNARY - T81Setun.pdf** | Setun emulation notes | **Historical** | [`docs/records/archive/temporal-guides/guides/setun-bridge.md`](../../archive/records/archive/temporal-guides/guides/setun-bridge.md) |
 | **TANNARY - T81Applications.pdf** | Application concepts | **Historical** | N/A |
 | **TENNARY - T81Promo.pdf** | Promotional material | **Historical** | N/A |
 | **TRCNARY - T81TrinaryExplorations.pdf**| Exploratory notes | **Historical** | N/A |
 | **TRUNARY - T81Eratta.pdf** | Errata for early drafts | **Historical** | N/A |
 | **TYNARY - T81Source.pdf** | Legacy source listing | **Historical** | N/A |
-| **TΩNARY – T81Recursive AGI Codex.pdf**| Recursive AGI concepts | **Partially Implemented** | [`spec/cognitive-tiers.md`](../../spec/cognitive-tiers.md) & [`experimental/tiers/cog/tier5/`](../../experimental/tiers/cog/tier5/) |
+| **TΩNARY – T81Recursive AGI Codex.pdf**| Recursive AGI concepts | **Partially Implemented** | [`spec/cognitive-tiers.md`](../../spec/cognitive-tiers.md) & [`experimental/tiers/cog/tier5/`](../../research/experimental/tiers/cog/tier5/) |
 
 **Status Definitions:**
 - **Superseded:** The concept is implemented or replaced by a newer spec/code.

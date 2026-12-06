@@ -68,7 +68,7 @@ If those answers are unclear, narrow the work before starting it.
 
 ### Held & Retired
 
-These are not buildable tasks. Updated 2026-12-06 following maintainer governance review of the [2026-11-29 reevaluation](records/audits/2026-11-29-hold-reevaluation/README.md):
+These are not buildable tasks. Updated 2026-12-06 following maintainer governance review of the [2026-11-29 reevaluation](../archive/records/audits/2026-11-29-hold-reevaluation/README.md):
 
 **Retired stops (closed — do not re-queue without fundamentally new evidence):**
 - `F01` M1–M6: permanent `STOP` (`linux_relock_required=true`; PR `#812` `UNSUPPORTED` retained).
@@ -76,7 +76,7 @@ These are not buildable tasks. Updated 2026-12-06 following maintainer governanc
 - `AXION-AI-001` (`HD01–HD06`): inactive governance drafts `#789`–`#791` closed & archived on 2026-12-06 (branch history preserved; reopen only if a concrete external multi-approver requirement materializes).
 
 **External-trigger / fresh-contract blocks (parked):**
-- `SCG-08` Campaign Option B (radix-$3^k$ packed tryte array): unauthorized without a fresh preregistered contract (Campaign Option A closed 2026-12-02: `RFC-00E1` ratified, Tier 1 `H02-A` `SUPPORTED`, Tier 2 `H02` software limb work `FALSIFIED` in [`gate2_option_a/README.md`](../experiments/scg08_arithmetic_work/gate2_option_a/README.md)).
+- `SCG-08` Campaign Option B (radix-$3^k$ packed tryte array): unauthorized without a fresh preregistered contract (Campaign Option A closed 2026-12-02: `RFC-00E1` ratified, Tier 1 `H02-A` `SUPPORTED`, Tier 2 `H02` software limb work `FALSIFIED` in [`gate2_option_a/README.md`](../research/experiments/scg08_arithmetic_work/gate2_option_a/README.md)).
 - `H01` / Investigation 10A: `PHYSICAL EVALUATION BLOCKED` pending external matched 3-state device characterization data.
 
 ### Later
@@ -289,9 +289,9 @@ Concrete work:
 Key files:
 
 - [interchange_ops.hpp](../include/t81/canonfs/interchange_ops.hpp)
-- [canonfs_interchange_ops.cpp](../fs/canonfs_interchange_ops.cpp)
+- [canonfs_interchange_ops.cpp](../runtime/fs/canonfs_interchange_ops.cpp)
 - [examples/storage-and-canonfs/canonfs-interchange/README.md](../examples/storage-and-canonfs/canonfs-interchange/README.md)
-- [driver.cpp](../tools/cli/core/driver.cpp)
+- [driver.cpp](../cli/cli/core/driver.cpp)
 - [canonfs_interchange_test.cpp](../tests/cpp/canonfs_interchange_test.cpp)
 - [cli_contract_test.cpp](../tests/cpp/cli_contract_test.cpp)
 

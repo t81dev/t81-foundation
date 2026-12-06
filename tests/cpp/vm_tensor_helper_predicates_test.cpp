@@ -1,7 +1,7 @@
 #include "test_runtime_check.hpp"
 
+#include "runtime/vm/internal/tensor_helpers.hpp"
 #include "t81/tensor.hpp"
-#include "vm/internal/tensor_helpers.hpp"
 
 int main() {
   using t81::T729DynamicTensor;

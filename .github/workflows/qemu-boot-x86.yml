@@ -4,15 +4,15 @@ on:
   push:
     branches: [main]
     paths:
-      - 'ternaryos/hal/qemu_x86_64_efi_stub.c'
-      - 'ternaryos/hal/qemu_x86_64_bare_kernel.c'
-      - 'ternaryos/hal/qemu_x86_64_cpp_bridge.cpp'
+      - 'research/ternaryos/hal/qemu_x86_64_efi_stub.c'
+      - 'research/ternaryos/hal/qemu_x86_64_bare_kernel.c'
+      - 'research/ternaryos/hal/qemu_x86_64_cpp_bridge.cpp'
       - 'CMakeLists.txt'
       - '.github/workflows/qemu-boot-x86.yml'
   pull_request:
     paths:
-      - 'ternaryos/hal/qemu_x86_64_*.c'
-      - 'ternaryos/hal/qemu_x86_64_*.cpp'
+      - 'research/ternaryos/hal/qemu_x86_64_*.c'
+      - 'research/ternaryos/hal/qemu_x86_64_*.cpp'
       - '.github/workflows/qemu-boot-x86.yml'
   workflow_dispatch:
 
@@ -76,7 +76,7 @@ jobs:
           dd if=/dev/zero of=build/canon_store_x86.img bs=1M count=4 status=none
 
           # Write a valid CanonFS superblock at byte offset 0 (729-byte block,
-          # matching CanonStore LBA 0 layout in src/canonfs and canon_store.cpp).
+          # matching CanonStore LBA 0 layout in runtime/src/canonfs and canon_store.cpp).
           python3 - <<'PYEOF'
           import struct, sys
           magic          = b'CST1'
@@ -152,7 +152,7 @@ jobs:
           fi
 
       - name: Save boot log
-        run: cp serial_x86.log drivers/qemu/sample-boot-log-x86.txt
+        run: cp serial_x86.log runtime/drivers/qemu/sample-boot-log-x86.txt
 
       - name: Upload serial log artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

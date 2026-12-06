@@ -66,7 +66,7 @@ jobs:
         run: cmake --build build --parallel --target benchmark_runner
 
       - name: Run benchmark runner
-        run: ./build/benchmarks/benchmark_runner --benchmark_format=json --benchmark_out=build/bench.json
+        run: ./build/research/benchmarks/benchmark_runner --benchmark_format=json --benchmark_out=build/bench.json
 
       - name: Generate reproducibility dashboard
         run: |

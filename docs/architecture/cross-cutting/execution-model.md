@@ -51,13 +51,13 @@ Diagram source: [`../diagrams/execution-model-flow.mmd`](../diagrams/execution-m
 
 ## Evidence
 
-- [`vm/vm.cpp`](../../../vm/vm.cpp)
-- [`vm/internal/vm_ai_opcodes.inc`](../../../vm/internal/vm_ai_opcodes.inc)
-- [`tools/cli/core/cmd_vm_tisc_ir.cpp`](../../../tools/cli/core/cmd_vm_tisc_ir.cpp)
-- [`ffi/python/t81/tisc_codegen.py`](../../../ffi/python/t81/tisc_codegen.py)
+- [`vm/vm.cpp`](../../../runtime/vm/vm.cpp)
+- [`vm/internal/vm_ai_opcodes.inc`](../../../runtime/vm/internal/vm_ai_opcodes.inc)
+- [`tools/cli/core/cmd_vm_tisc_ir.cpp`](../../../cli/cli/core/cmd_vm_tisc_ir.cpp)
+- [`ffi/python/t81/tisc_codegen.py`](../../../sdk/python/t81/tisc_codegen.py)
 - [`examples/self-hosting-loop/bootstrap_loop.py`](../../../examples/self-hosting-loop/bootstrap_loop.py)
 - [`include/t81/jit/jit.hpp`](../../../include/t81/jit/jit.hpp)
-- [`vm/jit/jit_compiler.cpp`](../../../vm/jit/jit_compiler.cpp)
-- [`vm/jit/README.md`](../../../vm/jit/README.md)
+- [`vm/jit/jit_compiler.cpp`](../../../runtime/vm/jit/jit_compiler.cpp)
+- [`vm/jit/README.md`](../../../runtime/vm/jit/README.md)
 - [`docs/product/DETERMINISTIC_CORE_PROFILE.md`](../../product/DETERMINISTIC_CORE_PROFILE.md)
 - [`docs/governance/DETERMINISM_SURFACE_REGISTRY.md`](../../governance/DETERMINISM_SURFACE_REGISTRY.md)

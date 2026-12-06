@@ -44,5 +44,5 @@ This directory is the canonical documentation surface below [`spec/`](../spec/RE
 - [`research/`](research/) — Primary investigations (`H01`–`H08`), negative/positive evidence reports, formal verification, and [`research/continuity/`](research/continuity/) (protected canonical register)
 - [`ai-context/`](ai-context/) — Active continuity handoff and immutable dated snapshots under [`ai-context/history/`](ai-context/history/)
 - [`releases/`](releases/) — Immutable release notes
-- [`records/`](records/) — Archived audit trails, inventories, and historical snapshots *(do not rewrite)*
+- [`records/`](../archive/records/) — Archived audit trails, inventories, and historical snapshots *(do not rewrite)*
 - [`site/`](site/) — Static-site build templates and assets

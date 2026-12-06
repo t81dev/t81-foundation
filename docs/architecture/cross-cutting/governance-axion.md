@@ -54,13 +54,13 @@ Diagram source: [`../diagrams/governance-axion-sequence.mmd`](../diagrams/govern
 
 ## Evidence
 
-- [`kernel/axion/policy_engine.cpp`](../../../kernel/axion/policy_engine.cpp)
-- [`kernel/axion/engine.cpp`](../../../kernel/axion/engine.cpp)
-- [`vm/vm.cpp`](../../../vm/vm.cpp)
-- [`kernel/axion/canonfs_hook.cpp`](../../../kernel/axion/canonfs_hook.cpp)
-- [`tools/cli/core/mcp_server.cpp`](../../../tools/cli/core/mcp_server.cpp)
-- [`tools/cli/core/driver.cpp`](../../../tools/cli/core/driver.cpp)
-- [`src/crypto/ed25519_bundle.cpp`](../../../src/crypto/ed25519_bundle.cpp)
+- [`kernel/axion/policy_engine.cpp`](../../../runtime/kernel/axion/policy_engine.cpp)
+- [`kernel/axion/engine.cpp`](../../../runtime/kernel/axion/engine.cpp)
+- [`vm/vm.cpp`](../../../runtime/vm/vm.cpp)
+- [`kernel/axion/canonfs_hook.cpp`](../../../runtime/kernel/axion/canonfs_hook.cpp)
+- [`tools/cli/core/mcp_server.cpp`](../../../cli/cli/core/mcp_server.cpp)
+- [`tools/cli/core/driver.cpp`](../../../cli/cli/core/driver.cpp)
+- [`src/crypto/ed25519_bundle.cpp`](../../../runtime/src/crypto/ed25519_bundle.cpp)
 - [`docs/governance/`](../../governance)
 - [`.github/workflows/ci.yml`](../../../.github/workflows/ci.yml)
 - [`.github/workflows/repro-ledger.yml`](../../../.github/workflows/repro-ledger.yml)

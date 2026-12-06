@@ -24,8 +24,8 @@ on:
       - '.github/workflows/python-wheels.yml'
       - '.gitignore'
       - 'pyproject.toml'
-      - 'ffi/python/**'
-      - 'lang/python/**'
+      - 'sdk/python/**'
+      - 'runtime/lang/python/**'
       - 'tests/python/test_installed_sdk.py'
   workflow_dispatch:
 

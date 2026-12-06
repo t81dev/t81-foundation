@@ -3,9 +3,9 @@
 #include <cstdint>
 #include <iostream>
 #include <limits>
+#include "runtime/vm/internal/tier_limits.hpp"
+#include "runtime/vm/internal/value_ops.hpp"
 #include "t81/experimental/cog/tier.hpp"
-#include "vm/internal/tier_limits.hpp"
-#include "vm/internal/value_ops.hpp"
 
 using t81::vm::internal::add_int;
 using t81::vm::internal::div_int;

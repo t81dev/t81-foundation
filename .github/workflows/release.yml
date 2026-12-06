@@ -124,7 +124,7 @@ jobs:
       # Make install scripts available as top-level release assets so the
       # one-liner URLs (.../releases/latest/download/install.sh) resolve.
       - name: Copy install scripts to artifacts
-        run: cp install.sh install.ps1 artifacts/
+        run: cp scripts/install/install.sh scripts/install/install.ps1 artifacts/
 
       - name: Generate SHA256SUMS
         run: |

@@ -59,7 +59,7 @@ are host inspection evidence. Guest evidence requires the source-backed t81sh
 ready marker and a help reply appended after the command is sent. Final success
 also requires QMP quit, zero child exit and nonempty, failure-free evidence.
 A check count alone cannot publish success. See
-[exact check semantics and configuration](../../../drivers/qemu/scripts/VERIFICATION.md).
+[exact check semantics and configuration](../../../runtime/drivers/qemu/scripts/VERIFICATION.md).
 
 OUTPUT_DIR now denotes a parent containing fresh attempt directories. Existing
 files are never cleared/reused. The verifier retains argv, QMP, serial, child

@@ -678,8 +678,8 @@ def run_json_file_tests(evidence_path: Path, schema_path: Path):
 
 def main():
     repo_root = Path(__file__).resolve().parent.parent.parent
-    evidence_path = repo_root / "experiments" / "scg08_arithmetic_work" / "gate1_evidence_record.json"
-    schema_path = repo_root / "experiments" / "scg08_arithmetic_work" / "evidence_schema.json"
+    evidence_path = repo_root / "research" / "experiments" / "scg08_arithmetic_work" / "gate1_evidence_record.json"
+    schema_path = repo_root / "research" / "experiments" / "scg08_arithmetic_work" / "evidence_schema.json"
 
     if "--test-negative" in sys.argv:
         run_negative_tests(schema_path)

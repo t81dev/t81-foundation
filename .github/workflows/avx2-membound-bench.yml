@@ -4,7 +4,7 @@
 #
 # Manually triggered (workflow_dispatch) on ubuntu-24.04 (native x86_64) to
 # compile benchmark_runner with `-O3 -march=native` so `__x86_64__ && __AVX2__`
-# kernels in benchmarks/BM_DualRailMemoryBound.cpp are actively executed and
+# kernels in research/benchmarks/BM_DualRailMemoryBound.cpp are actively executed and
 # exported as structured JSON alongside host CPU metadata.
 
 name: Native x86-64 AVX2 MemBound Benchmark
@@ -89,7 +89,7 @@ jobs:
             FILTER="BM_MemBound64_(DualRail_Dense|SBDR128_SIMD|INT8_Sparse128)"
           fi
           echo "Running benchmark_filter=${FILTER}"
-          ./build/benchmarks/benchmark_runner \
+          ./build/research/benchmarks/benchmark_runner \
             --benchmark_filter="${FILTER}" \
             --benchmark_min_time="${{ github.event.inputs.benchmark_min_time || '0.2s' }}" \
             --benchmark_format=json \
@@ -109,8 +109,8 @@ jobs:
           set -euo pipefail
           mkdir -p build/avx2-baseline
           cmake --build build --target t81_bench_h06_mem_04 -j "$(nproc)"
-          ./build/benchmarks/t81_bench_h06_mem_04 \
-            --manifest benchmarks/h06_mem_04/manifests/xeon_6975p_avx2.json \
+          ./build/research/benchmarks/t81_bench_h06_mem_04 \
+            --manifest research/benchmarks/h06_mem_04/manifests/xeon_6975p_avx2.json \
             --output build/avx2-artifacts/h06_mem_04_xeon.json \
             --smoke
           BASELINE_PATH="build/avx2-baseline/h06_mem_04_xeon_baseline.json"

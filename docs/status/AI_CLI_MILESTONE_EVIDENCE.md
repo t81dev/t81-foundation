@@ -61,7 +61,7 @@ Relevant contract coverage:
 
 Relevant implementation surface:
 
-- [ai_cli_shared.cpp](../../tools/cli/ai/ai_cli_shared.cpp)
+- [ai_cli_shared.cpp](../../cli/cli/ai/ai_cli_shared.cpp)
 
 ## What This Does Not Yet Prove
 

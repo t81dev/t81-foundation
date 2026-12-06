@@ -136,6 +136,6 @@ ______________________________________________________________________
 
 ## References
 
-- [Stable Baseline Policy](../../docs/records/STABLE_BASELINE.md)
+- [Stable Baseline Policy](../../archive/records/STABLE_BASELINE.md)
 - [T81 Determinism Guarantees](RFC-0002-deterministic-execution-contract.md)
 - [Axion Safety Model](RFC-0003-axion-safety-model.md)

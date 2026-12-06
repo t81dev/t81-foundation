@@ -21,9 +21,9 @@ CHECKER_INPUTS = (
     "include/t81/isa/ai_native_opcodes.hpp",
     "include/t81/axion/reasons.hpp",
     "include/t81/tensor/native.hpp",
-    "vm/vm.cpp",
-    "vm/tensor_helpers.cpp",
-    "vm/policy_trace_bridge.cpp",
+    "runtime/vm/vm.cpp",
+    "runtime/vm/tensor_helpers.cpp",
+    "runtime/vm/policy_trace_bridge.cpp",
     "CMakeLists.txt",
     "tests/CMakeLists.txt",
     ".github/workflows/ci.yml",
@@ -48,11 +48,11 @@ def snapshot_checker_inputs(src: Path, dst: Path) -> None:
         target = dst / rel
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src / rel, target)
-    for inc in (src / "vm").rglob("*.inc"):
+    for inc in (src / "runtime/vm").rglob("*.inc"):
         target = dst / inc.relative_to(src)
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(inc, target)
-    src_cmake = src / "src"
+    src_cmake = src / "runtime/src"
     if src_cmake.is_dir():
         for cmake in src_cmake.rglob("CMakeLists.txt"):
             target = dst / cmake.relative_to(src)
@@ -89,7 +89,7 @@ def main() -> int:
             print(output)
             return 1
 
-        inc = fixture / "vm/internal/vm_ai_opcodes.inc"
+        inc = fixture / "runtime/vm/internal/vm_ai_opcodes.inc"
         text = inc.read_text(encoding="utf-8")
         if QMATMUL_CASE not in text:
             print(f"expected dispatch case missing from {inc}")
@@ -100,7 +100,7 @@ def main() -> int:
             return 1
 
         # A case that vm.cpp does not include must not count as dispatch.
-        decoy = fixture / "vm/internal/not_included_opcodes.inc"
+        decoy = fixture / "runtime/vm/internal/not_included_opcodes.inc"
         decoy.write_text(f"        {QMATMUL_CASE} {{ break; }}\n", encoding="utf-8")
 
         code, output = run_checker(module, fixture)

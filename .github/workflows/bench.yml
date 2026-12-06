@@ -6,10 +6,10 @@ on:
   push:
     branches: [main]
     paths:
-      - 'benchmarks/**'
+      - 'research/benchmarks/**'
       - 'CMakeLists.txt'
       - 'core/**'
-      - 'vm/**'
+      - 'runtime/vm/**'
 
 permissions:
   contents: read
@@ -48,14 +48,14 @@ jobs:
 
       - name: Run badge benchmark slice
         run: |
-          ./build/benchmarks/benchmark_runner \
+          ./build/research/benchmarks/benchmark_runner \
             --benchmark_filter="${T81_BENCHMARK_SMOKE_FILTER}" \
             --benchmark_format=json \
             --benchmark_out=bench-smoke.json
 
       - name: Run VM workload benchmark slice
         run: |
-          ./build/benchmarks/benchmark_runner \
+          ./build/research/benchmarks/benchmark_runner \
             --benchmark_filter="${T81_VM_BENCHMARK_FILTER}" \
             --benchmark_min_time=0.02s \
             --benchmark_format=json \

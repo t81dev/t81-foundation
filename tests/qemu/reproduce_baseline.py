@@ -30,8 +30,8 @@ run('D2 masked nonzero child', 'set -e; bash -c \'exit 37\' & QEMU_PID=$!; wait 
 run('D2 masked interrupted child', 'set -e; bash -c \'kill -TERM $$\' & QEMU_PID=$!; wait $QEMU_PID 2>/dev/null || true; echo COMPLETED')
 run('D1 isolated safe increment', 'set -e; n=0; n=$((n + 1)); echo "REACHED: $n"')
 with tempfile.TemporaryDirectory(prefix='t81-baseline-') as temp:
-    for index, path in enumerate(('drivers/qemu/scripts/automated_verification.sh',
-                                  'ternaryos/automated_verification.sh')):
+    for index, path in enumerate(('runtime/drivers/qemu/scripts/automated_verification.sh',
+                                  'research/ternaryos/automated_verification.sh')):
         text = source(path)
         summary = text[text.index('TOTAL_TESTS=5'):text.index('# Display summary')]
         for mode in ('missing', 'empty', 'failure', 'stale'):
@@ -48,8 +48,8 @@ with tempfile.TemporaryDirectory(prefix='t81-baseline-') as temp:
                          'set -e; OUTPUT_DIR="$1"; ' + summary + '\necho REACHED', str(out))
             report = out / 'verification_summary.txt'
             result['summary'] = report.read_text() if report.exists() else None
-    caller = source('drivers/qemu/scripts/verify_production.sh')
-    callee = source('drivers/qemu/scripts/automated_verification.sh')
+    caller = source('runtime/drivers/qemu/scripts/verify_production.sh')
+    callee = source('runtime/drivers/qemu/scripts/automated_verification.sh')
     caller_assignment = next(line for line in caller.splitlines() if line.startswith('OUTPUT_DIR='))
     callee_assignment = next(line for line in callee.splitlines() if line.startswith('OUTPUT_DIR='))
     env = dict(os.environ, TMPDIR=temp)
@@ -57,9 +57,9 @@ with tempfile.TemporaryDirectory(prefix='t81-baseline-') as temp:
     run('D3 unexported caller/callee assignments', caller_assignment +
         '\nprintf "caller=%s\\n" "$OUTPUT_DIR"\nbash -c \' ' + callee_assignment +
         '; printf "callee=%s\\n" "$OUTPUT_DIR"\'', env=env)
-    for script in ('experimental/ternaryos/qemu_monitor_test.sh',
-                   'experimental/ternaryos/memory_analyzer.sh',
-                   'experimental/ternaryos/automated_verification.sh'):
+    for script in ('research/experimental/ternaryos/qemu_monitor_test.sh',
+                   'research/experimental/ternaryos/memory_analyzer.sh',
+                   'research/experimental/ternaryos/automated_verification.sh'):
         result = subprocess.run(['git', 'cat-file', '-e', f'{BASELINE}:{script}'],
                                 cwd=ROOT, text=True, capture_output=True)
         records.append(dict(label=f'D4 path existence: {script}', exit=result.returncode,

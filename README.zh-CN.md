@@ -58,7 +58,7 @@ T = \{-1, 0, +1\}
 | 领域 | 状态 / 结果 | 有边界结论 | 参考文档 |
 | :--- | :--- | :--- | :--- |
 | **AVX2 压缩三进制 vs INT8** | 负向（`-1`） | 原生 INT8（`17.15 GFLOP/s`）比压缩 2-bit 三进制（`12.91 GFLOP/s`）高约 `32.8%`。 | [压缩三进制报告](docs/research/PACKED_TERNARY_MATVEC_PERFORMANCE_REPORT.md) |
-| **自适应分层（`H04-R02`）** | 有条件（`0`） | 建模成本优势取决于负载、元数据与转换假设；物理速度尚未解决。 | [H04-R02 结果](experiments/h04_r02_adaptive_representation/RESULTS.md) |
+| **自适应分层（`H04-R02`）** | 有条件（`0`） | 建模成本优势取决于负载、元数据与转换假设；物理速度尚未解决。 | [H04-R02 结果](research/experiments/h04_r02_adaptive_representation/RESULTS.md) |
 | **模式匹配（`T81-AIOPT-001`）** | M1 无定论 / M2 `EXECUTION_BLOCKED` | 当负载可化简为序数比较时，通过正确性测试不能确立优化优势。 | [T81-AIOPT-001](docs/research/aiopt/) |
 | **跨环境确定性（`CPA-004`/`005`）** | 已验证（有边界） | 351 字节 / 17 条指令规范程序在 3 次托管 VM 与 3 次 AArch64 QEMU 启动中完全匹配预言机。 | [确定性注册表](docs/governance/DETERMINISM_SURFACE_REGISTRY.md) |
 | **进位传播（`SCG-08`）** | Gate 1 已验证 / Option A 已结案 · Option B 未授权 | 64–1024 位算术工作量测试台已验证；Gate 2 实证基准测试仍处于冻结状态。 | `experiments/scg08_arithmetic_work/` |
@@ -254,13 +254,13 @@ T81 严格执行证据层级，不同标签不可互换：
 | [`docs/architecture/OVERVIEW.md`](docs/architecture/OVERVIEW.md) | 权威架构快照、分层边界与四平面对齐 |
 | [`docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md`](docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md) | 分层神经-符号 AI OS 蓝图（*规划 / 设计目标 — 地平线 D*，`DEC-004`） |
 | [`docs/research/`](docs/research/) | 主要科学调查、基准测试与研究连续性记录 |
-| [`experiments/`](experiments/) | 有边界实验测试台与证据记录 |
+| [`experiments/`](research/experiments/) | 有边界实验测试台与证据记录 |
 | [`spec/`](spec/) | 冻结 ISA 规范与已接受 RFC |
 | [`docs/governance/`](docs/governance/) | 冻结边界、权威模型与[确定性表面注册表](docs/governance/DETERMINISM_SURFACE_REGISTRY.md) |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | 维护通道与研究推进顺序 |
 | [`docs/ai-context/START_HERE.md`](docs/ai-context/START_HERE.md) | 面向 AI 协作者的连续性上下文与实时状态 |
 | [`include/t81/`](include/t81/) | 冻结的公共 C++ 头文件与 API 契约 |
-| [`vm/`](vm/)、[`kernel/axion/`](kernel/axion/)、[`fs/`](fs/) | 核心运行时实现（`T81VM`、`Axion`、`CanonFS`） |
+| [`vm/`](vm/)、[`kernel/axion/`](runtime/kernel/axion/)、[`fs/`](fs/) | 核心运行时实现（`T81VM`、`Axion`、`CanonFS`） |
 | [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md) | 仓库目录结构说明 |
 | [`SUPPORT_TAXONOMY.md`](SUPPORT_TAXONOMY.md) | 支持层级、平台边界与配置说明 |
 

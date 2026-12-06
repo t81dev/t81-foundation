@@ -16,8 +16,8 @@ SCAN_ROOTS = [
 ]
 
 EXCLUDE_PREFIXES = [
-    "docs/records/archive/",
-    "docs/records/inventories/",
+    "archive/records/archive/",
+    "archive/records/inventories/",
     "docs/site/",
 ]
 

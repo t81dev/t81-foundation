@@ -60,7 +60,7 @@ For contributors looking to modify the codebase, these resources provide detaile
   - The current live guide for weight/model integration and governed llama.cpp workflows.
 - **[Guide: Data Types Overview](developer-guide/internals/data-types-overview.md)**
   - A runnable sample that exercises primitive and structural data types inside `examples/data_types.t81`, plus dedicated high-rank tensor and graph demos for exploring multidimensional indexing behaviors.
-- **[Benchmark Report](../benchmarks/results/archive/benchmarks.md)**
+- **[Benchmark Report](../research/benchmarks/results/archive/benchmarks.md)**
   - Auto-generated archive of T81/binary throughput/latency comparisons produced by `./build/t81 internal benchmark`.
 - **[Benchmark Highlights (README)](../README.md#benchmark-highlights)**
   - Summary badges and table excerpted from the latest `docs/../benchmarks/results/archive/benchmarks.md` results so visitors see at-a-glance which families currently lead.

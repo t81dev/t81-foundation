@@ -4,7 +4,7 @@
 #include <random>
 #include <string>
 
-#include "tools/cli/core/mcp_server.hpp"
+#include "cli/cli/core/mcp_server.hpp"
 
 int main() {
   using t81::cli::fuzz_mcp_jsonrpc_input;

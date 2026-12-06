@@ -9,7 +9,7 @@ import tempfile
 import unittest
 
 
-SCRIPT = Path(__file__).resolve().parents[2] / "drivers/qemu/scripts/boot_demo.sh"
+SCRIPT = Path(__file__).resolve().parents[2] / "runtime/drivers/qemu/scripts/boot_demo.sh"
 
 
 class BootDemoTest(unittest.TestCase):

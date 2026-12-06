@@ -11,7 +11,7 @@ import time
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-ENTRY = ROOT / 'drivers/qemu/scripts/automated_verification.sh'
+ENTRY = ROOT / 'runtime/drivers/qemu/scripts/automated_verification.sh'
 
 
 class VerificationTests(unittest.TestCase):
@@ -85,8 +85,8 @@ class VerificationTests(unittest.TestCase):
         self.run_case(expect=None)
 
     def test_alternate_entrypoints_and_working_directory(self):
-        for entry in (ROOT / 'ternaryos/automated_verification.sh',
-                      ROOT / 'drivers/qemu/scripts/verify_production.sh'):
+        for entry in (ROOT / 'research/ternaryos/automated_verification.sh',
+                      ROOT / 'runtime/drivers/qemu/scripts/verify_production.sh'):
             with self.subTest(entry=str(entry)):
                 self.run_case(entry=entry, cwd=Path('/'))
                 self.run_case('exit', entry=entry, expect=None)
@@ -135,7 +135,7 @@ class VerificationTests(unittest.TestCase):
                 process.wait()
 
     def test_generated_production_verifier(self):
-        source = (ROOT / 'ternaryos/production_qemu_setup.sh').read_text()
+        source = (ROOT / 'research/ternaryos/production_qemu_setup.sh').read_text()
         block = source.split('cat > "$SCRIPTS_DIR/verify_production.sh" << \'EOF\'\n', 1)[1].split('\nEOF', 1)[0]
         deployment = self.path / 'deployment'
         (deployment / 'scripts').mkdir(parents=True)

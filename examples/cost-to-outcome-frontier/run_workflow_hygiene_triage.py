@@ -26,7 +26,7 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "ffi" / "python"))
+sys.path.insert(0, str(ROOT / "sdk" / "python"))
 
 from t81.eval_compare import CostOutcomeRecord, DifficultyRouter, compare_providers  # noqa: E402
 

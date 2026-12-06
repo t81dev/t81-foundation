@@ -21,9 +21,9 @@ Provide deterministic allow/deny/warn governance decisions for VM syscall contex
 - `Policy` structure and parser/bytecode fields  
   [`include/t81/axion/policy.hpp`](../../../include/t81/axion/policy.hpp)
 - `PolicyEngine` implementation  
-  [`include/t81/axion/policy_engine.hpp`](../../../include/t81/axion/policy_engine.hpp), [`kernel/axion/policy_engine.cpp`](../../../kernel/axion/policy_engine.cpp)
+  [`include/t81/axion/policy_engine.hpp`](../../../include/t81/axion/policy_engine.hpp), [`kernel/axion/policy_engine.cpp`](../../../runtime/kernel/axion/policy_engine.cpp)
 - VM integration callsites  
-  [`vm/vm.cpp`](../../../vm/vm.cpp)
+  [`vm/vm.cpp`](../../../runtime/vm/vm.cpp)
 
 ## Internal Flow
 
@@ -65,7 +65,7 @@ Diagram source: [`../diagrams/axion-enforcement-flow.mmd`](../diagrams/axion-enf
 - [`include/t81/axion/engine.hpp`](../../../include/t81/axion/engine.hpp)
 - [`include/t81/axion/policy.hpp`](../../../include/t81/axion/policy.hpp)
 - [`include/t81/axion/policy_engine.hpp`](../../../include/t81/axion/policy_engine.hpp)
-- [`kernel/axion/policy_engine.cpp`](../../../kernel/axion/policy_engine.cpp)
-- [`kernel/axion/engine.cpp`](../../../kernel/axion/engine.cpp)
-- [`vm/vm.cpp`](../../../vm/vm.cpp)
+- [`kernel/axion/policy_engine.cpp`](../../../runtime/kernel/axion/policy_engine.cpp)
+- [`kernel/axion/engine.cpp`](../../../runtime/kernel/axion/engine.cpp)
+- [`vm/vm.cpp`](../../../runtime/vm/vm.cpp)
 - [`spec/axion-kernel.md`](../../../spec/axion-kernel.md)

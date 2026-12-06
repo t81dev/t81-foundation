@@ -50,9 +50,9 @@ class SIMDRegressionTests(unittest.TestCase):
         (cls.root / "scripts/ci").mkdir(parents=True)
         shutil.copyfile(CHECKER, cls.root / "scripts/ci/check_simd_regression.py")
         (cls.root / ".github/logs").mkdir(parents=True)
-        (cls.root / "build/benchmarks").mkdir(parents=True)
+        (cls.root / "build/research/benchmarks").mkdir(parents=True)
         cls.bench = cls.root / "bench.json"
-        cls.inventory = cls.root / "build/benchmarks/simd-regression-inventory.txt"
+        cls.inventory = cls.root / "build/research/benchmarks/simd-regression-inventory.txt"
 
     @classmethod
     def tearDownClass(cls):

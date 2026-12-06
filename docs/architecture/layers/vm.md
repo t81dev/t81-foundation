@@ -28,11 +28,11 @@ Primary interface: [`include/t81/vm/vm.hpp`](../../../include/t81/vm/vm.hpp) (`I
 - Trap taxonomy (`DecodeFault`, `BoundsFault`, `SecurityFault`, etc.)  
   [`include/t81/vm/traps.hpp`](../../../include/t81/vm/traps.hpp)
 - Interpreter implementation and dispatch switch (`step()` + `#include "internal/*.inc"`)  
-  [`vm/vm.cpp`](../../../vm/vm.cpp), [`vm/vm_support.cpp`](../../../vm/vm_support.cpp)
+  [`vm/vm.cpp`](../../../runtime/vm/vm.cpp), [`vm/vm_support.cpp`](../../../runtime/vm/vm_support.cpp)
 - Internal helper modules for memory/GC/policy-bridge/tensor/value operations and AI opcode arms (`vm_ai_opcodes.inc`, `tensor_helpers.cpp`)  
-  [`vm/internal/`](../../../vm/internal), [`vm/tensor_helpers.cpp`](../../../vm/tensor_helpers.cpp)
+  [`vm/internal/`](../../../runtime/vm/internal), [`vm/tensor_helpers.cpp`](../../../runtime/vm/tensor_helpers.cpp)
 - Trace JIT compiler (`Experimental` / non-DCP)  
-  [`vm/jit/jit_compiler.cpp`](../../../vm/jit/jit_compiler.cpp)
+  [`vm/jit/jit_compiler.cpp`](../../../runtime/vm/jit/jit_compiler.cpp)
 
 ## Internal Structure (Interpreter)
 
@@ -124,11 +124,11 @@ Diagram source: [`../diagrams/vm-dispatch-flow.mmd`](../diagrams/vm-dispatch-flo
 
 ## Evidence
 
-- [`vm/vm.cpp`](../../../vm/vm.cpp)
-- [`vm/vm_support.cpp`](../../../vm/vm_support.cpp)
-- [`vm/internal/vm_ai_opcodes.inc`](../../../vm/internal/vm_ai_opcodes.inc)
-- [`vm/tensor_helpers.cpp`](../../../vm/tensor_helpers.cpp)
-- [`vm/jit/jit_compiler.cpp`](../../../vm/jit/jit_compiler.cpp)
+- [`vm/vm.cpp`](../../../runtime/vm/vm.cpp)
+- [`vm/vm_support.cpp`](../../../runtime/vm/vm_support.cpp)
+- [`vm/internal/vm_ai_opcodes.inc`](../../../runtime/vm/internal/vm_ai_opcodes.inc)
+- [`vm/tensor_helpers.cpp`](../../../runtime/vm/tensor_helpers.cpp)
+- [`vm/jit/jit_compiler.cpp`](../../../runtime/vm/jit/jit_compiler.cpp)
 - [`include/t81/vm/vm.hpp`](../../../include/t81/vm/vm.hpp)
 - [`include/t81/vm/state.hpp`](../../../include/t81/vm/state.hpp)
 - [`include/t81/vm/traps.hpp`](../../../include/t81/vm/traps.hpp)

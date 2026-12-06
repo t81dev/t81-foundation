@@ -16,7 +16,7 @@ object interface and reject adopting #541's private descriptor.
 This ranking comes from executable behavior and source inspection:
 
 - #537 observed unauthorized persistent results; #538 corrected
-  [the production callback](../../../kernel/axion/canonfs_hook.cpp) and
+  [the production callback](../../../runtime/kernel/axion/canonfs_hook.cpp) and
   [final authorization](../../../include/t81/axion/context.hpp). Production
   [negative tests](../../../tests/cpp/canonfs_policy_boundary_test.cpp) inspect
   filesystem changes and device writes rather than only return codes. The same
@@ -35,7 +35,7 @@ This ranking comes from executable behavior and source inspection:
   library control achieves the same rejection/discovery predicates. This is
   evidence against adopting **that descriptor**, with insufficient coverage to
   prove every future abstraction pointless.
-- Source audit confirms a live gap: [block-backed storage](../../../fs/block_backed_driver.cpp)
+- Source audit confirms a live gap: [block-backed storage](../../../runtime/fs/block_backed_driver.cpp)
   calls the hook for read/write, while capability publish/revoke and parity repair
   do not; reads/writes do not consult its capability map. Persistent/in-memory
   behavior is different. #539 already records this correction to #538's broader

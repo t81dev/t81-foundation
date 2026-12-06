@@ -17,7 +17,7 @@ Provide canonical ternary-native numeric/value representations used across ISA, 
 ## Principal Data Structures and Interfaces
 
 - Core implementation module  
-  [`isa/types/README.md`](../../../isa/types/README.md)
+  [`isa/types/README.md`](../../../runtime/isa/types/README.md)
 - Public type surface  
   [`include/t81/types/README.md`](../../../include/t81/types/README.md)
 - Canonical numeric anchors  
@@ -59,7 +59,7 @@ Diagram source: [`../diagrams/data-types-stack.mmd`](../diagrams/data-types-stac
 
 ## Evidence
 
-- [`isa/types/README.md`](../../../isa/types/README.md)
+- [`isa/types/README.md`](../../../runtime/isa/types/README.md)
 - [`include/t81/types/README.md`](../../../include/t81/types/README.md)
 - [`include/t81/types/T81BigInt.hpp`](../../../include/t81/types/T81BigInt.hpp)
 - [`include/t81/types/T81Fraction.hpp`](../../../include/t81/types/T81Fraction.hpp)

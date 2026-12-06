@@ -6,17 +6,17 @@ from pathlib import Path
 
 ALIGNMENT_BASELINE: dict[str, list[str]] = {
     "spec/tisc-spec.md": [
-        "isa/encoding.cpp",
+        "runtime/isa/encoding.cpp",
         "tests/cpp/tisc_opcode_matrix_test.cpp",
         "scripts/ci/check_tisc_freeze_integrity.py",
     ],
     "spec/t81vm-spec.md": [
-        "vm/vm.cpp",
+        "runtime/vm/vm.cpp",
         "tests/cpp/vm_determinism_property_test.cpp",
         "tests/cpp/jit_trace_equivalence_test.cpp",
     ],
     "spec/axion-kernel.md": [
-        "kernel/axion/policy_engine.cpp",
+        "runtime/kernel/axion/policy_engine.cpp",
         "tests/cpp/vm_policy_parse_fail_closed_test.cpp",
         "tests/cpp/test_axion_opcodes.cpp",
     ],

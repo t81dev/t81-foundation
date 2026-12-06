@@ -26,7 +26,7 @@ operation or execution capability was added.
 ## Setup and discovery
 
 Requires Python 3.9+, Git 2.46+ (a conservative minimum for documented `GIT_NO_LAZY_FETCH` support), and the dependency in
-[requirements.txt](../../../tools/research_commons/requirements.txt). Install into
+[requirements.txt](../../../cli/research_commons/requirements.txt). Install into
 an environment outside the repository. Commands below use `python` for that
 environment's interpreter; installation/fetch are explicit setup actions, outside
 the discovery interface:

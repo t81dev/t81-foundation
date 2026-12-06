@@ -59,7 +59,7 @@ Diagram source: [`../diagrams/tisc-isa-structure.mmd`](../diagrams/tisc-isa-stru
 
 - [`include/t81/isa/opcodes.hpp`](../../../include/t81/isa/opcodes.hpp)
 - [`include/t81/isa/program.hpp`](../../../include/t81/isa/program.hpp)
-- [`isa/README.md`](../../../isa/README.md)
-- [`vm/vm.cpp`](../../../vm/vm.cpp)
+- [`isa/README.md`](../../../runtime/isa/README.md)
+- [`vm/vm.cpp`](../../../runtime/vm/vm.cpp)
 - [`spec/tisc-spec.md`](../../../spec/tisc-spec.md)
 - [`docs/governance/FREEZE_ENFORCEMENT.md`](../../governance/FREEZE_ENFORCEMENT.md)

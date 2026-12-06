@@ -8,7 +8,7 @@ build-backend = "scikit_build_core.build"
 name = "t81"
 version = "2.3.1"
 description = "Experimental computing and systems research: alternative representations, deterministic execution, and policy-governed artifacts"
-readme = "ffi/python/README.md"
+readme = "sdk/python/README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.9"
 keywords = [
@@ -58,9 +58,9 @@ build.targets = ["_t81", "t81"]
 install.components = ["python"]
 sdist.include = ["tools/model/weights_t81w_emitter.cpp"]
 
-# Pure-Python package lives in ffi/python/t81/; the compiled _t81 extension is
+# Pure-Python package lives in sdk/python/t81/; the compiled _t81 extension is
 # installed into t81/ by the CMake install() rule and picked up automatically.
-wheel.packages = ["ffi/python/t81"]
+wheel.packages = ["sdk/python/t81"]
 
 # ── cibuildwheel ─────────────────────────────────────────────────────────────
 

@@ -5,7 +5,7 @@
 # Builds the slice6 EFI binary, assembles a FAT32 GPT disk image, boots it
 # under QEMU (TCG cortex-a57 + EDK2 AArch64), captures serial output, and
 # validates the expected boot sequence.  On success the sample boot log is
-# committed back to main so drivers/qemu/sample-boot-log.txt stays current.
+# committed back to main so runtime/drivers/qemu/sample-boot-log.txt stays current.
 #
 # Triggers:
 #   - push to main (kernel, HAL, or driver changes)
@@ -17,8 +17,8 @@ on:
   push:
     branches: [main]
     paths:
-      - 'ternaryos/**'
-      - 'drivers/qemu/**'
+      - 'research/ternaryos/**'
+      - 'runtime/drivers/qemu/**'
   workflow_dispatch:
 
 permissions:
@@ -149,9 +149,9 @@ jobs:
           # -I: expose kernelcall_abi.inc for .include directives (RFC-00BD).
           clang-18 --target=aarch64-unknown-elf \
             -ffreestanding -nostdlib \
-            -I ternaryos/hal \
+            -I research/ternaryos/hal \
             -c \
-            ternaryos/hal/el0_process_stub.S \
+            research/ternaryos/hal/el0_process_stub.S \
             -o el0_process_stub.o
 
           # Link into an ELF executable at VA 0x0 (code runs from proc_code_page_pa).
@@ -233,7 +233,7 @@ jobs:
       - name: Build and embed Phase 8 IPC process images
         run: |
           for STUB in a b; do
-            SRC="ternaryos/hal/el0_ipc_test_${STUB}.S"
+            SRC="research/ternaryos/hal/el0_ipc_test_${STUB}.S"
             OBJ="el0_ipc_test_${STUB}.o"
             ELF="el0_ipc_test_${STUB}.elf"
             BIN="el0_ipc_test_${STUB}.bin"
@@ -241,7 +241,7 @@ jobs:
             # -I: expose kernelcall_abi.inc for .include directives (RFC-00BD).
             clang-18 --target=aarch64-unknown-elf \
               -ffreestanding -nostdlib \
-              -I ternaryos/hal \
+              -I research/ternaryos/hal \
               -c \
               "${SRC}" -o "${OBJ}"
 
@@ -296,14 +296,14 @@ jobs:
       - name: Build and embed Phase 9 scheduler test images
         run: |
           for STUB in a b; do
-            SRC="ternaryos/hal/el0_sched_test_${STUB}.S"
+            SRC="research/ternaryos/hal/el0_sched_test_${STUB}.S"
             OBJ="el0_sched_test_${STUB}.o"
             ELF="el0_sched_test_${STUB}.elf"
             BIN="el0_sched_test_${STUB}.bin"
 
             clang-18 --target=aarch64-unknown-elf \
               -ffreestanding -nostdlib \
-              -I ternaryos/hal \
+              -I research/ternaryos/hal \
               -c \
               "${SRC}" -o "${OBJ}"
 
@@ -360,9 +360,9 @@ jobs:
         run: |
           clang-18 --target=aarch64-unknown-elf \
             -ffreestanding -nostdlib \
-            -I ternaryos/hal \
+            -I research/ternaryos/hal \
             -c \
-            ternaryos/hal/el0_wait_test.S \
+            research/ternaryos/hal/el0_wait_test.S \
             -o el0_wait_test.o
 
           clang-18 --target=aarch64-unknown-elf \
@@ -465,9 +465,9 @@ jobs:
         run: |
           clang-18 --target=aarch64-unknown-elf \
             -ffreestanding -nostdlib \
-            -I ternaryos/hal \
+            -I research/ternaryos/hal \
             -c \
-            ternaryos/hal/el0_device_filter_test.S \
+            research/ternaryos/hal/el0_device_filter_test.S \
             -o el0_device_filter_test.o
 
           clang-18 --target=aarch64-unknown-elf \
@@ -533,9 +533,9 @@ jobs:
         run: |
           clang-18 --target=aarch64-unknown-elf \
             -ffreestanding -nostdlib \
-            -I ternaryos/hal \
+            -I research/ternaryos/hal \
             -c \
-            ternaryos/hal/el0_fault_test.S \
+            research/ternaryos/hal/el0_fault_test.S \
             -o el0_fault_test.o
 
           clang-18 --target=aarch64-unknown-elf \
@@ -598,9 +598,9 @@ jobs:
         run: |
           clang-18 --target=aarch64-unknown-elf \
             -ffreestanding -nostdlib \
-            -I ternaryos/hal \
+            -I research/ternaryos/hal \
             -c \
-            ternaryos/hal/el0_fault_summary_test.S \
+            research/ternaryos/hal/el0_fault_summary_test.S \
             -o el0_fault_summary_test.o
 
           clang-18 --target=aarch64-unknown-elf \
@@ -660,9 +660,9 @@ jobs:
         run: |
           clang-18 --target=aarch64-unknown-elf \
             -ffreestanding -nostdlib \
-            -I ternaryos/hal \
+            -I research/ternaryos/hal \
             -c \
-            ternaryos/hal/el0_fault_detail_test.S \
+            research/ternaryos/hal/el0_fault_detail_test.S \
             -o el0_fault_detail_test.o
 
           clang-18 --target=aarch64-unknown-elf \
@@ -722,9 +722,9 @@ jobs:
         run: |
           clang-18 --target=aarch64-unknown-elf \
             -ffreestanding -nostdlib \
-            -I ternaryos/hal \
+            -I research/ternaryos/hal \
             -c \
-            ternaryos/hal/el0_fault_ack_test.S \
+            research/ternaryos/hal/el0_fault_ack_test.S \
             -o el0_fault_ack_test.o
 
           clang-18 --target=aarch64-unknown-elf \
@@ -784,9 +784,9 @@ jobs:
         run: |
           clang-18 --target=aarch64-unknown-elf \
             -ffreestanding -nostdlib \
-            -I ternaryos/hal \
+            -I research/ternaryos/hal \
             -c \
-            ternaryos/hal/el0_supervisor_recovery_test.S \
+            research/ternaryos/hal/el0_supervisor_recovery_test.S \
             -o el0_supervisor_recovery_test.o
 
           clang-18 --target=aarch64-unknown-elf \
@@ -846,9 +846,9 @@ jobs:
         run: |
           clang-18 --target=aarch64-unknown-elf \
             -ffreestanding -nostdlib \
-            -I ternaryos/hal \
+            -I research/ternaryos/hal \
             -c \
-            ternaryos/hal/el0_supervisor_ack_test.S \
+            research/ternaryos/hal/el0_supervisor_ack_test.S \
             -o el0_supervisor_ack_test.o
 
           clang-18 --target=aarch64-unknown-elf \
@@ -1153,13 +1153,13 @@ jobs:
             echo "# Generated automatically by .github/workflows/qemu-boot.yml"
             echo "#"
             cat serial.log
-          } > drivers/qemu/sample-boot-log.txt
+          } > runtime/drivers/qemu/sample-boot-log.txt
 
       - name: Commit updated boot log
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add drivers/qemu/sample-boot-log.txt
+          git add runtime/drivers/qemu/sample-boot-log.txt
           if git diff --cached --quiet; then
             echo "boot log unchanged — no commit needed"
           else

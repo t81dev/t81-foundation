@@ -19,9 +19,9 @@ Provide non-DCP experimentation surfaces for cognitive-tier behavior and histori
 - Tier identifiers/status  
   [`include/t81/experimental/cog/tier.hpp`](../../../include/t81/experimental/cog/tier.hpp)
 - Tier implementation modules  
-  [`experimental/tiers/`](../../../experimental/tiers)
+  [`experimental/tiers/`](../../../research/experimental/tiers)
 - Hanoi experimental modules  
-  [`experimental/hanoi/`](../../../experimental/hanoi), [`include/t81/experimental/hanoi/`](../../../include/t81/experimental/hanoi)
+  [`experimental/hanoi/`](../../../research/experimental/hanoi), [`include/t81/experimental/hanoi/`](../../../include/t81/experimental/hanoi)
 
 ## Structural View
 
@@ -56,11 +56,11 @@ Diagram source: [`../diagrams/experimental-tiers-structure.mmd`](../diagrams/exp
 
 ## Evidence
 
-- [`experimental/tiers/README.md`](../../../experimental/tiers/README.md)
-- [`experimental/hanoi/README.md`](../../../experimental/hanoi/README.md)
+- [`experimental/tiers/README.md`](../../../research/experimental/tiers/README.md)
+- [`experimental/hanoi/README.md`](../../../research/experimental/hanoi/README.md)
 - [`include/t81/experimental/cog/tier.hpp`](../../../include/t81/experimental/cog/tier.hpp)
-- [`vm/vm.cpp`](../../../vm/vm.cpp)
-- [`vm/vm_support.cpp`](../../../vm/vm_support.cpp)
+- [`vm/vm.cpp`](../../../runtime/vm/vm.cpp)
+- [`vm/vm_support.cpp`](../../../runtime/vm/vm_support.cpp)
 - [`spec/cognitive-tiers.md`](../../../spec/cognitive-tiers.md)
 - [`spec/supplemental/hanoi-kernel-spec.md`](../../../spec/supplemental/hanoi-kernel-spec.md)
 - [`docs/product/DETERMINISTIC_CORE_PROFILE.md`](../../product/DETERMINISTIC_CORE_PROFILE.md)

@@ -23,7 +23,7 @@ import cpu_oracle
 
 HERE = Path(__file__).resolve().parent
 PROBE = HERE / "packed_device_probe.mm"
-HEADER = cpu_oracle.repo_root() / "experiments" / "packed_ternary_matvec" / "matvec_experiment.hpp"
+HEADER = cpu_oracle.repo_root() / "research" / "experiments" / "packed_ternary_matvec" / "matvec_experiment.hpp"
 NPU_MODEL = HERE / "npu_coreml.py"
 NPU_RUNNER_SRC = HERE / "npu_runner.m"
 
