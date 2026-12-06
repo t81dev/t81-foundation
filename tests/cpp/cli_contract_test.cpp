@@ -2939,7 +2939,8 @@ int main(int argc, char* argv[]) {
     fs::create_directories(canonfs_root);
     fs::create_directories(action_dir);
 
-    const fs::path builder = fs::absolute(t81_bin).parent_path() / "t81_make_assess_fixed_demo";
+    const fs::path builder =
+        t81::test_cli::exe_path(fs::absolute(t81_bin).parent_path(), "t81_make_assess_fixed_demo");
     T81_TEST_CHECK(fs::exists(builder));
     const auto build_result = run_cli(builder, {model_dir.string()});
     T81_TEST_CHECK(build_result.exit_code == 0);
@@ -3195,7 +3196,8 @@ int main(int argc, char* argv[]) {
     fs::create_directories(canonfs_root);
     fs::create_directories(ruleset_dir);
 
-    const fs::path builder = fs::absolute(t81_bin).parent_path() / "t81_make_classify_fixed_demo";
+    const fs::path builder = t81::test_cli::exe_path(fs::absolute(t81_bin).parent_path(),
+                                                     "t81_make_classify_fixed_demo");
     T81_TEST_CHECK(fs::exists(builder));
     const auto build_result = run_cli(builder, {model_dir.string()});
     T81_TEST_CHECK(build_result.exit_code == 0);

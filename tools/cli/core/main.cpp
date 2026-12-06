@@ -2104,7 +2104,11 @@ int run_doctor(const Args& args) {
                    ? ("CTest metadata found in " + build_dir.string())
                    : ("build dir is missing CTest metadata at " + build_dir.string()),
                "Run: cmake -S . -B build && cmake --build build");
+#if defined(_WIN32)
+    const fs::path vm_binary = build_dir / "t81.exe";
+#else
     const fs::path vm_binary = build_dir / "t81";
+#endif
     const bool vm_binary_present = fs::exists(vm_binary);
     push_check("vm_binary_present", vm_binary_present,
                vm_binary_present ? ("CLI binary present at " + vm_binary.string())
