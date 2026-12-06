@@ -14,7 +14,7 @@
 
 **T81 Foundation es una arquitectura informática experimental implementada y un programa de investigación científica de código abierto que estudia si las representaciones computacionales alternativas —en particular el ternario equilibrado (`{-1, 0, +1}`)— pueden ofrecer ventajas medibles sobre los sistemas binarios convencionales.**
 
-T81 es un **instrumento de investigación funcional**, no solo una propuesta teórica: define el **Computador de Conjunto de Instrucciones Ternarias (`TISC v1.9.0`)** como su contrato de instrucciones congelado, con ejecución acotada entre perfiles demostrada tanto en una máquina virtual alojada (`T81VM`) como en un micronúcleo *bare-metal* independiente (`Axion OS / TernaryOS` en AArch64 QEMU), junto con aplicación de políticas con fallo cerrado (`Axion`), almacenamiento de artefactos direccionado por contenido (`CanonFS`), un plano de control MCP nativo en C++ de 15 herramientas (`t81 mcp serve`) y recibos Ed25519 en C++23 verificables sin conexión (`RFC-00D4`).
+T81 es un **instrumento de investigación funcional**, no solo una propuesta teórica: define el **Computador de Conjunto de Instrucciones Ternarias (`TISC v1.9.0`)** como su contrato de instrucciones congelado, con ejecución acotada entre perfiles demostrada tanto en una máquina virtual alojada (`T81VM`) como en un micronúcleo *bare-metal* independiente (`Axion OS / TernaryOS` en AArch64 QEMU), junto con aplicación de políticas con fallo cerrado (`Axion`), almacenamiento de artefactos direccionado por contenido (`CanonFS`), un plano de control MCP nativo en C++ de 17 herramientas (`t81 mcp serve`) y recibos Ed25519 en C++23 verificables sin conexión (`RFC-00D4`).
 
 El proyecto estudia la computación en representación matemática, algoritmos, ejecución de software, almacenamiento, arquitectura de hardware y comportamiento verificable del sistema. Su linaje proviene de las matemáticas discretas, CWEB/Hanoi y sistemas numéricos alternativos antes de expandirse a lenguaje, VM, ISA, políticas y aseguramiento de la investigación.
 
@@ -61,7 +61,7 @@ La investigación solo es útil cuando los resultados desfavorables, negativos y
 | **Niveles adaptativos (`H04-R02`)** | Condicional (`0`) | Las ventajas de costo modeladas dependen de supuestos de carga, metadatos y conversión; la velocidad física sigue sin resolverse. | [Resultados H04-R02](experiments/h04_r02_adaptive_representation/RESULTS.md) |
 | **Coincidencia de patrones (`T81-AIOPT-001`)** | M1 no concluyente / M2 `EXECUTION_BLOCKED` | Superar pruebas de corrección no demuestra optimización cuando la carga se reduce a una comparación ordinal. | [T81-AIOPT-001](docs/research/aiopt/) |
 | **Determinismo entre perfiles (`CPA-004`/`005`)** | Verificado (acotado) | Programa canónico de 351 bytes / 17 opcodes coincidió con el oráculo en 3 ejecuciones VM y 3 arranques QEMU AArch64. | [Registro de Determinismo](docs/governance/DETERMINISM_SURFACE_REGISTRY.md) |
-| **Propagación de acarreo (`SCG-08`)** | Gate 1 verificado / Gate 2 `NO-GO` | Arnés aritmético verificado en 64–1024 bits; el benchmark empírico Gate 2 sigue retenido. | `experiments/scg08_arithmetic_work/` |
+| **Propagación de acarreo (`SCG-08`)** | Opción A cerrada (`H02-A` respaldada / `H02` falsada) · Opción B no autorizada | Arnés aritmético verificado en 64–1024 bits; el benchmark empírico Gate 2 sigue retenido. | `experiments/scg08_arithmetic_work/` |
 | **Ejecución gobernada (`H07`)** | Cerrado — Parcialmente respaldado (acotado por régimen) | T81 ganó en tamaño binario, RSS, latencia `p99` de políticas e integración de recibos; `Wasmtime + OPA` ganó en cómputo AOT (`18.4×`) y arranque en frío (`3.1×`). | [Comparación H07](docs/research/H07_WASMTIME_OPA_COMPARISON.md) |
 | **Silicio ternario físico (`H01` / Inv 10A)** | `BLOCKED` | La emulación por software en CPUs binarias no resuelve el hardware ternario nativo; faltan datos equiparables de caracterización de dispositivos. | [Carta de Investigación](docs/research/RESEARCH_CHARTER.md) |
 
@@ -90,7 +90,7 @@ La investigación `T81-AIOPT-001` evaluó representaciones para coincidencia de 
 
 ### 5. Retenciones activas de investigación (`SCG-08`, `F01`, `AXION-AI-001`)
 
-El programa **SCG-08** estudia la propagación de acarreo en ternario equilibrado bajo una métrica de costo ponderada congelada. Su arnés Gate 1 está verificado en 64–1024 bits contra un oráculo de precisión arbitraria, mientras que **el benchmark empírico Gate 2 permanece en `NO-GO`** hasta autorización explícita. Las retenciones activas en `F01-HOST-BOLQ-v1` (`M1–M6 STOP`) y `AXION-AI-001` (`HD01–HD06`) siguen intactas.
+El programa **SCG-08** estudia la propagación de acarreo en ternario equilibrado bajo una métrica de costo ponderada congelada. Su arnés Gate 1 está verificado en 64–1024 bits contra un oráculo de precisión arbitraria, mientras que **la Campaña Opción A cerró (`RFC-00E1` ratificado; Opción B no autorizada)** hasta autorización explícita. Las retenciones activas en `F01-HOST-BOLQ-v1` (`M1–M6 STOP`) y `AXION-AI-001` (`HD01–HD06`) siguen intactas.
 
 ### 6. La ejecución gobernada depende del régimen (`H07` cerrada)
 
@@ -123,7 +123,7 @@ T81 organiza su runtime implementado y su objetivo futuro de Horizonte D en cuat
                                  |
 +-------------------------------------------------------------------+
 | Plane 3: Hybrid Reconciliation & Control Plane (Implemented)      |
-|   15-Tool C++ MCP · DPE+MCP tx · KEV Gate · RegimeSelector R0–R4  |
+|   17-Tool C++ MCP · DPE+MCP tx · KEV Gate · RegimeSelector R0–R4  |
 +-------------------------------------------------------------------+
                                  |
 +-------------------------------------------------------------------+
@@ -149,9 +149,9 @@ Una implementación funcional o un borrador de especificación no implica igual 
 | **TISC ISA** | Congelado (Frozen) | Contrato de instrucciones (`v1.9.0`, `209` opcodes, núcleo `0–173` congelado) |
 | **T81VM** | Estable (Stable) | Intérprete alojado, Dual-Rail `SBDR1T2D` (`fallback_count == 0`), acotado por el [Registro de Determinismo](docs/governance/DETERMINISM_SURFACE_REGISTRY.md) (Trace-JIT excluido del DCP) |
 | **Núcleo Axion** | Estable (Stable) | Motor de políticas de fallo cerrado antes de efectos secundarios (`axion_root.apl`); el enclave AArch64 (`t81 enclave run`) es experimental |
-| **MCP nativo en C++ y DPE** | Estable (acotado) | Servidor JSON-RPC compacto de 15 herramientas (`t81 mcp serve`; borrador [`RFC-00D8`](docs/research/proposals/RFC-00D8-mcp-compact-envelope.md)), aislamiento transaccional `DPE`+`MCP` (`tx_begin`/`tx_commit`/`tx_abort`), compuerta KEV con fallo cerrado |
+| **MCP nativo en C++ y DPE** | Estable (acotado) | Servidor JSON-RPC compacto de 17 herramientas (`t81 mcp serve`; borrador [`RFC-00D8`](docs/research/proposals/RFC-00D8-mcp-compact-envelope.md)), aislamiento transaccional `DPE`+`MCP` (`tx_begin`/`tx_commit`/`tx_abort`), compuerta KEV con fallo cerrado |
 | **T81Lang** | Estable (Stable) | Frontend de lenguaje, biblioteca estándar y compilador hacia TISC |
-| **T81 Core y SDK de Python** | Estable (Stable) | Tipos numéricos canónicos (`PUBLIC_API_LOCK.json` `v2.3.1`) y `ffi/python/t81/` (`t81==2.3.1` en el árbol; PyPI sirve `t81==2.3.0` hasta etiquetar `v2.3.1`) |
+| **T81 Core y SDK de Python** | Estable (Stable) | Tipos numéricos canónicos (`PUBLIC_API_LOCK.json` `v2.3.1`) y `ffi/python/t81/` (`t81==2.3.1` en el árbol; publicado en PyPI como `t81==2.3.1`) |
 | **CanonFS y recibos Ed25519** | Estable (acotado) | Almacenamiento `SHA3-512`, intercambio [`RFC-00D1`](spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md), paquetes Ed25519 C++23 [`RFC-00D4`](spec/rfcs/RFC-00D4-accountable-decision-bundle.md) y `t81 receipt export` sin conexión |
 | **AI OS Estratificado (Horizonte D)** | Planificado / Objetivo de diseño | Arquitectura objetivo neuro-simbólica de cuatro planos ([`AI_OS_STRATIFIED_BLUEPRINT.md`](docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md), `DEC-004`); los asistentes neuronales del Plano 2 **no están implementados** |
 | **DAIOS** | Concepto | Propuesta arquitectónica a futuro (`RFC-00D2`) |
@@ -182,7 +182,7 @@ ctest --test-dir build --output-on-failure
 
 Ejecuta una prueba autónoma de **ingesta en streaming BitNet-2B + sesión MCP gobernada + verificación Ed25519 sin conexión**.
 
-> **Nota sobre PyPI:** `pyproject.toml` en este árbol está en `t81==2.3.1`, que incluye `t81.examples.stranger_proof`. Como la etiqueta `v2.3.1` aún no está publicada, PyPI sirve actualmente `t81==2.3.0` (anterior a esta prueba). Hasta que se publiquen las *wheels* `v2.3.1`, instale desde una copia local:
+> **Nota sobre PyPI:** `pyproject.toml` en este árbol está en `t81==2.3.1`, que incluye `t81.examples.stranger_proof`. `t81==2.3.1` ya está publicado en PyPI (`pip install t81==2.3.1`). Para la versión más reciente del árbol, instale desde una copia local:
 
 ```bash
 # Desde una copia local (o `pip install 't81>=2.3.1'` cuando se publiquen las wheels v2.3.1)
@@ -198,7 +198,7 @@ Consulte [examples/stranger-proof/README.md](examples/stranger-proof/README.md) 
 ### 3. Runtime extremo a extremo, MCP y laboratorios de investigación
 
 ```bash
-# Servidor MCP nativo en C++ (15 herramientas: Axion, CanonFS, DPE+MCP tx, KEV, Dual-Rail)
+# Servidor MCP nativo en C++ (17 herramientas: Axion, CanonFS, DPE+MCP tx, KEV, Dual-Rail)
 python3 examples/research/agent-receipt-sidecar/test_native_mcp.py
 
 # Prueba interna de recibos MCP + batería de 11 escenarios de agente comprometido

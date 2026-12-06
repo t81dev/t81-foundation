@@ -6,7 +6,7 @@
 
 **Balanced ternary · Fail-closed `Axion` airlock · Offline Ed25519 receipts · `TISC v1.9.0` & `CanonFS`**
 
-[5-Min Agent Sidecar Quickstart](docs/guides/AGENT_SIDECAR_QUICKSTART.md) · [OS-Independent Control Plane](docs/architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md) · [Architecture Overview](docs/architecture/OVERVIEW.md) · [Research Charter](docs/research/RESEARCH_CHARTER.md) · [Stratified AI OS Blueprint (Horizon D)](docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md) · [Research Roadmap](docs/ROADMAP.md) · [AI Research Context](docs/ai-context/) · [Determinism Surface Registry](docs/governance/DETERMINISM_SURFACE_REGISTRY.md)
+[5-Min Agent Sidecar Quickstart](docs/user-guide/quickstart/AGENT_SIDECAR_QUICKSTART.md) · [OS-Independent Control Plane](docs/architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md) · [Architecture Overview](docs/architecture/OVERVIEW.md) · [Research Charter](docs/research/RESEARCH_CHARTER.md) · [Stratified AI OS Blueprint (Horizon D)](docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md) · [Research Roadmap](docs/ROADMAP.md) · [AI Research Context](docs/ai-context/) · [Determinism Surface Registry](docs/governance/DETERMINISM_SURFACE_REGISTRY.md)
 
 ---
 
@@ -87,7 +87,7 @@ echo '{"tool_input":{"command":"git push origin main"}}' | \
 
 > **Security distinction:** `Axion` policy rules (`axion_root.apl`) govern **authorization** (`{-1, 0, +1}`). `RFC-00D4` Ed25519 receipts and `CanonFS` `SHA3-512` digests establish **cryptographic authenticity and tamper-evident integrity** of what was evaluated—they do not by themselves grant authorization or prove the truth of external inputs.
 
-See [docs/guides/AGENT_SIDECAR_QUICKSTART.md](docs/guides/AGENT_SIDECAR_QUICKSTART.md), [examples/agent-airlock-ci/](examples/agent-airlock-ci/), and [examples/cost-to-outcome-frontier/](examples/cost-to-outcome-frontier/) for complete runnable scripts.
+See [docs/user-guide/quickstart/AGENT_SIDECAR_QUICKSTART.md](docs/user-guide/quickstart/AGENT_SIDECAR_QUICKSTART.md), [examples/agent-airlock-ci/](examples/agent-airlock-ci/), and [examples/cost-to-outcome-frontier/](examples/cost-to-outcome-frontier/) for complete runnable scripts.
 
 ---
 
@@ -154,7 +154,7 @@ T81 organizes its implemented runtime and future Horizon D design target into fo
 | :--- | :--- | :--- |
 | **TISC ISA** | Frozen | Instruction contract (`v1.9.0`, `209` opcodes, `0–173` frozen core) |
 | **T81VM** | Stable | Hosted interpreter, Dual-Rail `SBDR1T2D` (`fallback_count == 0`), bounded by the [Determinism Surface Registry](docs/governance/DETERMINISM_SURFACE_REGISTRY.md) (Trace-JIT excluded from DCP) |
-| **Axion Policy Engine** | Stable | Fail-closed pre-side-effect policy engine (`axion_root.apl`, path + command gating); freestanding AArch64 enclave (`t81 enclave run`) is experimental |
+| **Axion Kernel** | Stable | Fail-closed pre-side-effect policy engine (`axion_root.apl`, path + command gating); freestanding AArch64 enclave (`t81 enclave run`) is experimental |
 | **Native C++ MCP, Hook & DPE** | Stable (bounded) | 17-tool compact JSON-RPC server (`t81 mcp init`/`serve`), `t81 hook eval`, `DPE`+`MCP` `tx_begin`/`tx_commit`/`tx_abort` isolation (TLA+ `DpeBatchCommit`), KEV/advisory fail-closed gating |
 | **CanonFS & Ed25519 Receipts** | Stable (bounded) | `SHA3-512` storage, **accepted** [`RFC-00D1`](spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md) v1 JSON interchange, native C++23 Ed25519 [`RFC-00D4`](spec/rfcs/RFC-00D4-accountable-decision-bundle.md) bundles, `t81 receipt inspect`/`diff`/`approve`/`reject`/`export` |
 | **T81 Core & Python SDK** | Stable | Frozen C++ headers (`PUBLIC_API_LOCK.json` `v2.3.1`) and `ffi/python/t81/` (`t81==2.3.1` on PyPI; pure-Python `McpClient`, `AdvisoryProposer`, `DifficultyRouter`, `eval_compare`) |
@@ -213,7 +213,7 @@ T81 does **not** claim:
 
 | Directory / File | Description |
 | :--- | :--- |
-| [`docs/guides/AGENT_SIDECAR_QUICKSTART.md`](docs/guides/AGENT_SIDECAR_QUICKSTART.md) | 5-to-15 minute agent airlock, `McpClient`, and offline receipt quickstart |
+| [`docs/user-guide/quickstart/AGENT_SIDECAR_QUICKSTART.md`](docs/user-guide/quickstart/AGENT_SIDECAR_QUICKSTART.md) | 5-to-15 minute agent airlock, `McpClient`, and offline receipt quickstart |
 | [`docs/HANDOFF.md`](docs/HANDOFF.md) | Newcomer & contributor operational handoff |
 | [`docs/architecture/OVERVIEW.md`](docs/architecture/OVERVIEW.md) | Canonical architecture snapshot and layer boundaries |
 | [`docs/architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md`](docs/architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md) | Control-plane substrate posture across Linux, macOS, and Windows |

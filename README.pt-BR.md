@@ -14,7 +14,7 @@
 
 **A Fundação T81 é uma arquitetura de computação experimental implementada e um programa de pesquisa científica de código aberto que investiga se representações computacionais alternativas — particularmente o ternário balanceado (`{-1, 0, +1}`) — podem oferecer vantagens mensuráveis sobre sistemas binários convencionais.**
 
-O T81 é um **instrumento de pesquisa funcional**, não apenas uma proposta conceitual: ele define o **Computador com Conjunto de Instruções Ternárias (`TISC v1.9.0`)** como seu contrato congelado de instruções, com execução delimitada entre perfis demonstrada tanto em uma máquina virtual hospedada (`T81VM`) quanto em um microkernel independente *bare-metal* (`Axion OS / TernaryOS` em AArch64 QEMU), combinado com aplicação de políticas em falha fechada (`Axion`), armazenamento de artefatos endereçado por conteúdo (`CanonFS`), um plano de controle MCP nativo em C++ com 15 ferramentas (`t81 mcp serve`) e recibos Ed25519 em C++23 verificáveis offline (`RFC-00D4`).
+O T81 é um **instrumento de pesquisa funcional**, não apenas uma proposta conceitual: ele define o **Computador com Conjunto de Instruções Ternárias (`TISC v1.9.0`)** como seu contrato congelado de instruções, com execução delimitada entre perfis demonstrada tanto em uma máquina virtual hospedada (`T81VM`) quanto em um microkernel independente *bare-metal* (`Axion OS / TernaryOS` em AArch64 QEMU), combinado com aplicação de políticas em falha fechada (`Axion`), armazenamento de artefatos endereçado por conteúdo (`CanonFS`), um plano de controle MCP nativo em C++ com 17 ferramentas (`t81 mcp serve`) e recibos Ed25519 em C++23 verificáveis offline (`RFC-00D4`).
 
 O projeto estuda computação em representação matemática, algoritmos, execução de software, armazenamento, arquitetura de hardware e comportamento verificável de sistemas. Sua linhagem nasceu na matemática discreta, CWEB/Hanoi e sistemas numéricos alternativos antes de se expandir para linguagem, VM, ISA, políticas e garantia de pesquisa.
 
@@ -61,7 +61,7 @@ A pesquisa só é valiosa quando resultados desfavoráveis, negativos e bloquead
 | **Camadas adaptativas (`H04-R02`)** | Condicional (`0`) | Vantagens de custo modeladas dependem de premissas de carga, metadados e conversão; velocidade física em aberto. | [Resultados H04-R02](experiments/h04_r02_adaptive_representation/RESULTS.md) |
 | **Casamento de padrões (`T81-AIOPT-001`)** | M1 inconclusivo / M2 `EXECUTION_BLOCKED` | Passar testes de corretude não prova otimização quando a carga se reduz a uma comparação ordinal. | [T81-AIOPT-001](docs/research/aiopt/) |
 | **Determinismo entre perfis (`CPA-004`/`005`)** | Verificado (delimitado) | Programa canônico de 351 bytes / 17 opcodes coincidiu com o oráculo em 3 execuções VM e 3 boots QEMU AArch64. | [Registro de Determinismo](docs/governance/DETERMINISM_SURFACE_REGISTRY.md) |
-| **Propagação de transporte (`SCG-08`)** | Gate 1 verificado / Gate 2 `NO-GO` | Harness aritmético verificado em 64–1024 bits; benchmark empírico Gate 2 segue retido. | `experiments/scg08_arithmetic_work/` |
+| **Propagação de transporte (`SCG-08`)** | Gate 1 verificado / Opção A encerrada · Opção B não autorizada | Harness aritmético verificado em 64–1024 bits; benchmark empírico Gate 2 segue retido. | `experiments/scg08_arithmetic_work/` |
 | **Execução governada (`H07`)** | Encerrada — Parcialmente suportada (limitada por regime) | T81 venceu em tamanho do binário, RSS, cauda `p99` de políticas e integração de recibos; `Wasmtime + OPA` venceu em computação AOT (`18.4×`) e cold-start (`3.1×`). | [Comparação H07](docs/research/H07_WASMTIME_OPA_COMPARISON.md) |
 | **Silício ternário físico (`H01` / Inv 10A)** | `BLOCKED` | Emulação em software em CPUs binárias não decide hardware ternário nativo; falta caracterização equiparável de dispositivos. | [Carta de Pesquisa](docs/research/RESEARCH_CHARTER.md) |
 
@@ -123,7 +123,7 @@ O T81 organiza seu runtime implementado e seu alvo futuro do Horizonte D em quat
                                  |
 +-------------------------------------------------------------------+
 | Plane 3: Hybrid Reconciliation & Control Plane (Implemented)      |
-|   15-Tool C++ MCP · DPE+MCP tx · KEV Gate · RegimeSelector R0–R4  |
+|   17-Tool C++ MCP · DPE+MCP tx · KEV Gate · RegimeSelector R0–R4  |
 +-------------------------------------------------------------------+
                                  |
 +-------------------------------------------------------------------+
@@ -149,9 +149,9 @@ Uma implementação funcional ou rascunho de especificação não implica igual 
 | **TISC ISA** | Congelado (Frozen) | Contrato de instruções (`v1.9.0`, `209` opcodes, núcleo `0–173` congelado) |
 | **T81VM** | Estável (Stable) | Interpretador hospedado, Dual-Rail `SBDR1T2D` (`fallback_count == 0`), delimitado pelo [Registro de Determinismo](docs/governance/DETERMINISM_SURFACE_REGISTRY.md) (Trace-JIT excluído do DCP) |
 | **Kernel Axion** | Estável (Stable) | Motor de políticas em falha fechada antes de efeitos colaterais (`axion_root.apl`); o enclave AArch64 (`t81 enclave run`) é experimental |
-| **MCP nativo em C++ e DPE** | Estável (delimitado) | Servidor JSON-RPC compacto com 15 ferramentas (`t81 mcp serve`; rascunho [`RFC-00D8`](docs/research/proposals/RFC-00D8-mcp-compact-envelope.md)), isolamento transacional `DPE`+`MCP` (`tx_begin`/`tx_commit`/`tx_abort`), gate KEV em falha fechada |
+| **MCP nativo em C++ e DPE** | Estável (delimitado) | Servidor JSON-RPC compacto com 17 ferramentas (`t81 mcp serve`; rascunho [`RFC-00D8`](docs/research/proposals/RFC-00D8-mcp-compact-envelope.md)), isolamento transacional `DPE`+`MCP` (`tx_begin`/`tx_commit`/`tx_abort`), gate KEV em falha fechada |
 | **T81Lang** | Estável (Stable) | Frontend de linguagem, biblioteca padrão e compilador para TISC |
-| **T81 Core e SDK Python** | Estável (Stable) | Tipos numéricos canônicos (`PUBLIC_API_LOCK.json` `v2.3.1`) e `ffi/python/t81/` (`t81==2.3.1` na árvore; o PyPI serve `t81==2.3.0` até a tag `v2.3.1`) |
+| **T81 Core e SDK Python** | Estável (Stable) | Tipos numéricos canônicos (`PUBLIC_API_LOCK.json` `v2.3.1`) e `ffi/python/t81/` (`t81==2.3.1` na árvore; o PyPI serve `t81==2.3.1` até a tag `v2.3.1`) |
 | **CanonFS e recibos Ed25519** | Estável (delimitado) | Armazenamento `SHA3-512`, intercâmbio [`RFC-00D1`](spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md), pacotes Ed25519 C++23 [`RFC-00D4`](spec/rfcs/RFC-00D4-accountable-decision-bundle.md) e `t81 receipt export` offline |
 | **AI OS Estratificado (Horizonte D)** | Planejado / Alvo de design | Arquitetura alvo neuro-simbólica em quatro planos ([`AI_OS_STRATIFIED_BLUEPRINT.md`](docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md), `DEC-004`); auxiliares neurais do Plano 2 **não estão implementados** |
 | **DAIOS** | Conceito | Proposta arquitetônica futura (`RFC-00D2`) |
@@ -182,7 +182,7 @@ ctest --test-dir build --output-on-failure
 
 Executa uma prova autocontida de **ingestão em streaming BitNet-2B + sessão MCP governada + verificação Ed25519 offline**.
 
-> **Nota sobre PyPI:** O `pyproject.toml` nesta árvore está em `t81==2.3.1`, que inclui `t81.examples.stranger_proof`. Como a tag `v2.3.1` ainda não foi enviada, o PyPI atualmente serve `t81==2.3.0` (anterior a esta prova). Até que as *wheels* `v2.3.1` sejam publicadas, instale a partir de um checkout local:
+> **Nota sobre PyPI:** O `pyproject.toml` nesta árvore está em `t81==2.3.1`, que inclui `t81.examples.stranger_proof`. Como a tag `v2.3.1` ainda não foi enviada, o `t81==2.3.1` está publicado no PyPI (anterior a esta prova). Até que as *wheels* `v2.3.1` sejam publicadas, instale a partir de um checkout local:
 
 ```bash
 # A partir de um checkout local (ou `pip install 't81>=2.3.1'` após publicação das wheels v2.3.1)
@@ -198,7 +198,7 @@ Veja [examples/stranger-proof/README.md](examples/stranger-proof/README.md) para
 ### 3. Runtime ponta a ponta, MCP e laboratórios de pesquisa
 
 ```bash
-# Servidor MCP nativo em C++ (15 ferramentas: Axion, CanonFS, DPE+MCP tx, KEV, Dual-Rail)
+# Servidor MCP nativo em C++ (17 ferramentas: Axion, CanonFS, DPE+MCP tx, KEV, Dual-Rail)
 python3 examples/research/agent-receipt-sidecar/test_native_mcp.py
 
 # Teste interno de recibos MCP + bateria de 11 cenários de agente comprometido

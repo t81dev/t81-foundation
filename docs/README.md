@@ -6,7 +6,7 @@ This directory is the canonical documentation surface below [`spec/`](../spec/RE
 
 ## Start Here
 
-- **[5-Min Agent Sidecar Quickstart](guides/AGENT_SIDECAR_QUICKSTART.md)** — Bootstrap `t81 mcp init`, drive `t81.McpClient` / `t81.AdvisoryProposer`, wire `t81 hook eval`, and verify offline Ed25519 receipt bundles.
+- **[5-Min Agent Sidecar Quickstart](user-guide/quickstart/AGENT_SIDECAR_QUICKSTART.md)** — Bootstrap `t81 mcp init`, drive `t81.McpClient` / `t81.AdvisoryProposer`, wire `t81 hook eval`, and verify offline Ed25519 receipt bundles.
 - **[OS-Independent Control Plane](architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md)** — How T81's 3-valued airlock, `CanonFS`, and `RFC-00D4` receipts operate across Linux, macOS, and Windows.
 - **[Maintainer Handoff](HANDOFF.md)** — Current maintenance lanes, accepted contracts (`RFC-00D1` v1 accepted), and contributor onboarding.
 - **[Contributor Roadmap](ROADMAP.md)** — Active milestones, release history, and research boundaries.
@@ -29,8 +29,7 @@ This directory is the canonical documentation surface below [`spec/`](../spec/RE
 ## Documentation Map
 
 ### Active Guides & Reference
-- [`guides/`](guides/) — Quickstart and sidecar adoption guides
-- [`user-guide/`](user-guide/) — CLI manual, tutorials, and operator guides
+- [`user-guide/`](user-guide/) — Quickstart, CLI manual, tutorials, and operator guides
 - [`developer-guide/`](developer-guide/) — Build instructions, internals, and contributor tooling
 - [`explanation/`](explanation/) — Conceptual documentation and operator notes
 - [`reference/`](reference/) — Technical references and changelogs

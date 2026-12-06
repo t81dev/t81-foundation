@@ -1153,7 +1153,7 @@ tampered receipt     export rc=1, bundle.json not written
                 Archived under permanent Git tags; execution halted by research hold.
               </div>
               <div class="hold-item">
-                <strong>SCG-08 Gate 2 · NO-GO (PR #859)</strong>
+                <strong>SCG-08 Option A Closed (H02-A Supported / H02 Limbs Falsified) · Option B Unauthorized</strong>
                 Did not pass Gate 2 promotion criteria; preserved as a negative record.
               </div>
               <div class="hold-item">
@@ -1255,7 +1255,7 @@ tampered receipt     export rc=1, bundle.json not written
               <tr>
                 <td><strong>RFC-00D8 MCP Compact Envelope</strong></td>
                 <td><span class="badge badge-planned">Draft Proposal</span></td>
-                <td>Compact JSON-RPC framing for the 15-tool MCP server. No accepted <code>spec/rfcs</code> record yet.</td>
+                <td>Compact JSON-RPC framing for the 17-tool MCP server (`t81 mcp init`/`serve`, `t81.policy_preflight`, `t81.receipt_inspect`). No accepted <code>spec/rfcs</code> record yet.</td>
                 <td><a href="https://github.com/t81dev/t81-foundation/blob/main/docs/research/proposals/RFC-00D8-mcp-compact-envelope.md" target="_blank" rel="noopener">RFC-00D8 ↗</a></td>
               </tr>
             </tbody>
@@ -1303,14 +1303,14 @@ cmake --build build --target t81 -j4
             <strong><span class="step-pill">STEP 3</span> Python SDK (optional)</strong>
             <button class="copy-btn" onclick="copyCode('cmd-python', this)">Copy</button>
           </div>
-          <pre class="mono-box" id="cmd-python"># Released wheel (currently t81 2.3.0 on PyPI)
+          <pre class="mono-box" id="cmd-python"># Released wheel (t81 2.3.1 on PyPI)
 pip install t81
 pip show t81
 
 # From a source checkout (builds the native extension; needs CMake and a C++23 compiler)
 pip install -e .</pre>
           <p class="note-line">
-            <code>python -m t81.examples.stranger_proof</code> is packaged in the <code>2.3.1</code> wheel, which is not on PyPI yet, so it will fail against <code>2.3.0</code> with <code>ModuleNotFoundError</code>. The editable install has not been re-verified for this page.
+            <code>t81==2.3.1</code> is published on PyPI (CPython 3.9–3.14, including native Linux ARM64 wheels) and includes <code>t81.examples.stranger_proof</code>.
           </p>
         </div>
 
@@ -1466,7 +1466,7 @@ pip install -e .</pre>
         id: 'plane3-mcp', plane: 'Plane 3 · Hybrid Reconciliation',
         title: 'Native C++ MCP Server & Regime Routing', sub: 'tools/cli/core/mcp_server.cpp · src/vm/regime_dispatch.hpp',
         badge: 'Stable (Bounded)', badgeClass: 'badge-stable', nodeClass: '',
-        desc: '15-tool JSON-RPC 2.0 server (tx_begin / tx_commit / tx_abort, verify and run subgraph, receipts), a --root filesystem jail, KEV/advisory gating, and an evidence-bounded RegimeSelector (R0–R4).',
+        desc: '17-tool JSON-RPC 2.0 server (tx_begin / tx_commit / tx_abort, policy_preflight, receipt_inspect, verify and run subgraph, receipts), t81 hook eval PreToolUse bridge, a --root filesystem jail, KEV/advisory gating, and an evidence-bounded RegimeSelector (R0–R4).',
         code: 'tools/cli/core/mcp_server.cpp', spec: 'RFC-00D8 (draft proposal) · TERNARYOS_ARCHITECTURE_v0.2.md', specUrl: REPO + 'docs/research/proposals/RFC-00D8-mcp-compact-envelope.md',
         scope: 'Governed non-DCP. One target_path per transaction on main; only +1 commits seal receipts. Multi-file groups, path rules and trit=0 quarantine are in open PR #927. RFC-00D8 has no accepted spec/rfcs record.'
       },
@@ -1562,7 +1562,7 @@ pip install -e .</pre>
         paths: 'src/crypto/ed25519_bundle.cpp', spec: 'spec/rfcs/RFC-00D4-accountable-decision-bundle.md',
         gaps: 'The MCP server signs with a per-session key generated at startup; key custody and rotation are not specified. Enclave signing is on hold. Integrity is not provenance truth.', tags: ['Ed25519', 'RFC-00D4', 'Offline Verify'] },
       { code: 'SUB-07', name: 'Native C++ MCP Server', category: 'stable', badge: 'Stable (Bounded)', badgeClass: 'badge-stable',
-        summary: '15-tool JSON-RPC 2.0 server with a --root jail, tx_begin / tx_commit / tx_abort isolation, SHA3-512 allowlist admission, and KEV/advisory gating.',
+        summary: '17-tool JSON-RPC 2.0 server with a --root jail, t81 mcp init, t81 hook eval, tx_begin / tx_commit / tx_abort isolation, SHA3-512 allowlist admission, and KEV/advisory gating.',
         paths: 'tools/cli/core/mcp_server.cpp', spec: 'docs/research/proposals/RFC-00D8-mcp-compact-envelope.md',
         gaps: 'On main: one target_path per transaction; tx_commit denials and defers return unsigned JSON; only a +1 commit seals an Ed25519 receipt. Multi-file groups, path-scoped rules, and trit=0 quarantine are in open PR #927. RFC-00D8 is a draft.', tags: ['15 Tools', 'Per-file tx', 'Unsigned denies'] },
       { code: 'SUB-08', name: 'T81Lang Frontend', category: 'stable', badge: 'Stable (Non-DCP)', badgeClass: 'badge-stable',
@@ -1572,7 +1572,7 @@ pip install -e .</pre>
       { code: 'SUB-09', name: 'Python SDK (t81)', category: 'stable', badge: 'Stable (Bounded)', badgeClass: 'badge-stable',
         summary: 'M3 PyProviderGovernor bindings, a bundled CLI, and wheels for CPython 3.9–3.14.',
         paths: 'ffi/python/t81/, pyproject.toml', spec: 'docs/reference/STATUS.md',
-        gaps: 'PyPI serves 2.3.0. The stranger_proof example ships in the 2.3.1 wheel, which is not published yet.', tags: ['CPython 3.9–3.14', 'Wheels', 'PyPI'] },
+        gaps: 'v2.3.1 is live on PyPI; v2.4.x pure-Python McpClient and DEC-004 AdvisoryProposer ship in-tree ahead of the next wheel cut.', tags: ['CPython 3.9–3.14', 'Wheels', 'PyPI'] },
       { code: 'SUB-10', name: 'TernaryOS Headless Enclave', category: 'experimental', badge: 'Experimental', badgeClass: 'badge-experimental',
         summary: 'Freestanding AArch64 QEMU environment with a cooperative EL0 scheduler, MMU, IPC, and typed shell (t81 enclave run).',
         paths: 'ternaryos/', spec: 'ternaryos/GRADUATION.md',
