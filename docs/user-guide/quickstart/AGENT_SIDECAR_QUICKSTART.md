@@ -21,7 +21,7 @@ Build or point to the `t81` binary (`cmake --build build --target t81 -j4`), the
 t81 mcp init --root .
 ```
 
-This creates a starter `axion_root.apl` (allowing `src/**` and deferring `config/**` and `.github/**` into `trit=0` quarantine without clobbering any existing policy unless `--force` is passed) and prints the `mcpServers` JSON for `t81 mcp serve --root <workspace>` (16 native tools, all supporting `compact: true`):
+This creates a starter `axion_root.apl` (allowing `src/**` and deferring `config/**` and `.github/**` into `trit=0` quarantine without clobbering any existing policy unless `--force` is passed) and prints the `mcpServers` JSON for `t81 mcp serve --root <workspace>` (17 native tools, all supporting `compact: true`):
 
 - `PathJail` restricts all file reads/writes strictly within `--root`.
 - `Axion` evaluates `{-1, 0, +1}` policy rules before any side effect (`-1` deny, `0` quarantine, `+1` allow).
@@ -48,9 +48,16 @@ with t81.McpClient(".") as client:
 # Inspect pending quarantine receipts in the CanonFS ledger
 t81 receipt inspect --ledger .t81_receipt_ledger --json
 
+# Review a quarantined diff + agent justification in 5 seconds
+t81 receipt diff    --quarantine <64-hex-ref> --root . --ledger .t81_receipt_ledger
+
 # Approve or reject a quarantined action with Ed25519 custody & CAS drift check
 t81 receipt approve --quarantine <64-hex-ref> --root . --ledger .t81_receipt_ledger --json
 t81 receipt reject  --quarantine <64-hex-ref> --ledger .t81_receipt_ledger --json
+
+# Or wire into Claude Code / Cursor PreToolUse hooks (files + shell commands)
+echo '{"tool_input":{"command":"git push origin main"}}' | \
+  t81 hook eval --policy axion_root.apl --root . --json
 
 # Export a self-contained forensic bundle and verify it completely offline (e.g., in CI)
 t81 receipt export --receipt <64-hex-receipt-ref> --out ./forensic_bundle --ledger .t81_receipt_ledger --json

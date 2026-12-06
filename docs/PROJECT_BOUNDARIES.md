@@ -21,7 +21,7 @@
 ### Status:
 - **432+ configured CTest targets**. A 2026-11-26 note recorded green post-merge CI on `main@8aa086906`. A later note recorded GitHub check-runs on `8c49c6b8`: 40 success, 3 skipped experimental jobs, 0 failure. Observed at `a4df968a` on 2026-11-30, after `#913`. This edit did not re-run those checks.
 - **RFC-00D1 CanonFS interchange**: Stable v1 seed contract (RFC remains draft overall)
-- **TISC ISA v1.9.0**: Frozen specification (`PUBLIC_API_LOCK.json` `v2.3.1`; the `v2.3.1` tag is unpushed, so PyPI still serves `t81==2.3.0`)
+- **TISC ISA v1.9.0**: Frozen specification (`PUBLIC_API_LOCK.json` `v2.3.1`; `t81==2.3.1` published on PyPI)
 
 ---
 
