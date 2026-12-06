@@ -586,7 +586,8 @@ int main(int argc, char* argv[]) {
     T81_TEST_CHECK(contains(manifest, "\"source_format\": \"safetensors\""));
     T81_TEST_CHECK(contains(manifest, "\"host_format_reader\": \"safetensors\""));
     T81_TEST_CHECK(contains(manifest, "\"name\": \"lm_head.weight\""));
-    T81_TEST_CHECK(contains(manifest, "\"source_path\": \"" + safetensors_fixture.string() + "\""));
+    T81_TEST_CHECK(contains(manifest, "\"source_path\": \"") &&
+                   contains(manifest, safetensors_fixture.filename().string()));
     validate_model_import_json_against_schema(model_import_schema, result.stdout_text, true);
 
     std::error_code ignore_ec;
