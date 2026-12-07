@@ -26,8 +26,10 @@ def repo_root() -> Path:
     return Path.cwd()
 
 ROOT          = repo_root()
-ENUM_FILE     = ROOT / "ternaryos/kernel/kernel_abi.hpp"
-WIRE_FILE     = ROOT / "ternaryos/kernel/kernel_abi_wire.hpp"
+# v3.0.0 reorganization moved TernaryOS under research/. The RFC-00BD
+# ordinal manifest stayed at spec/rfcs/kernelcall_abi_manifest.txt.
+ENUM_FILE     = ROOT / "research/ternaryos/kernel/kernel_abi.hpp"
+WIRE_FILE     = ROOT / "research/ternaryos/kernel/kernel_abi_wire.hpp"
 MANIFEST_FILE = ROOT / "spec/rfcs/kernelcall_abi_manifest.txt"
 
 # ── Parser: KernelCallKind enum ────────────────────────────────────────────────
