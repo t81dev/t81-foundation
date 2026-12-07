@@ -9,7 +9,7 @@ It is the UX source of truth for command behavior, output behavior, and docs par
 
 Design companion:
 
-- `docs/product/CLI_V1_UX_DESIGN.md` (personas, workflow design, and prioritized
+- `docs/process/product/CLI_V1_UX_DESIGN.md` (personas, workflow design, and prioritized
   UX redesign backlog).
 
 ## 1. Product Goal

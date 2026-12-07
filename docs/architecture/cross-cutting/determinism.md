@@ -4,7 +4,7 @@ Status: Active
 Last Verified (UTC): 2026-11-30
 
 > **Architecture File Style Guide**
-> - Terminology mapping: "DCP" -> `docs/product/DETERMINISTIC_CORE_PROFILE.md`; "Registry" -> `docs/governance/DETERMINISM_SURFACE_REGISTRY.md`; "Repro ledger" -> `.github/workflows/repro-ledger.yml`.
+> - Terminology mapping: "DCP" -> `docs/process/product/DETERMINISTIC_CORE_PROFILE.md`; "Registry" -> `docs/governance/DETERMINISM_SURFACE_REGISTRY.md`; "Repro ledger" -> `.github/workflows/repro-ledger.yml`.
 > - Link style: repo-relative markdown links to concrete files only.
 > - Diagram conventions: GitHub-renderable Mermaid only.
 > - Maturity labels: `Frozen`, `Stable`, `Experimental`, `Stubbed`.
@@ -57,7 +57,7 @@ Diagram source: [`../diagrams/determinism-boundary.mmd`](../diagrams/determinism
 
 ## Evidence
 
-- [`docs/product/DETERMINISTIC_CORE_PROFILE.md`](../../product/DETERMINISTIC_CORE_PROFILE.md)
+- [`docs/process/product/DETERMINISTIC_CORE_PROFILE.md`](../../process/product/DETERMINISTIC_CORE_PROFILE.md)
 - [`docs/governance/DETERMINISM_SURFACE_REGISTRY.md`](../../governance/DETERMINISM_SURFACE_REGISTRY.md)
 - [`docs/governance/DETERMINISM_THREAT_MODEL.md`](../../governance/DETERMINISM_THREAT_MODEL.md)
 - [`.github/workflows/repro-ledger.yml`](../../../.github/workflows/repro-ledger.yml)

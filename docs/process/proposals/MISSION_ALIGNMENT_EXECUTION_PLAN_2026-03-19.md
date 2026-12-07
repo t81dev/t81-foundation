@@ -239,9 +239,9 @@ Make benchmark output decision-useful rather than merely impressive.
 
 **Primary surfaces**
 
-- [BM_DPE.cpp](/benchmarks/BM_DPE.cpp)
-- [benchmark_runner.cpp](/benchmarks/runner/benchmark_runner.cpp)
-- [benchmarks/README.md](/benchmarks/README.md)
+- [BM_DPE.cpp](/research/benchmarks/BM_DPE.cpp)
+- [benchmark_runner.cpp](/research/benchmarks/runner/benchmark_runner.cpp)
+- [benchmarks/README.md](/research/benchmarks/README.md)
 
 **Success condition**
 

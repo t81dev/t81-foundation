@@ -44,7 +44,7 @@ for:
 - `docs/governance/DETERMINISM_SURFACE_REGISTRY.md`
 - `docs/governance/DETERMINISM_THREAT_MODEL.md`
 - `docs/governance/INCIDENT_RESPONSE.md`
-- `docs/product/RELEASE_DISCIPLINE.md`
+- `docs/process/product/RELEASE_DISCIPLINE.md`
 
 ## Versioning Statement
 

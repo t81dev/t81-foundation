@@ -1,6 +1,6 @@
 # RFC-00D4 Companion Profile: Offline Two-Agent Receipt Handoff ("For AI, By AI")
 
-**Status:** Draft Companion Profile (built on accepted [`spec/rfcs/RFC-00D4-accountable-decision-bundle.md`](../../spec/rfcs/RFC-00D4-accountable-decision-bundle.md))  
+**Status:** Draft Companion Profile (built on accepted [`spec/rfcs/RFC-00D4-accountable-decision-bundle.md`](../../../spec/rfcs/RFC-00D4-accountable-decision-bundle.md))  
 **Baseline:** `T81 Foundation v2.3.0` (`DpeMcpCoordinator`, immutable `axion_root.apl`, `CanonFS`, `t81 receipt export`, RFC 8032 / Wycheproof Ed25519 `verify_dag`)  
 **Public C++ API / ISA Impact:** None (`include/t81/**/*.hpp`, `PUBLIC_API_LOCK.json`, and frozen `TISC v1.9.0-Stable` unchanged)
 
@@ -53,7 +53,7 @@ Agent B **MUST** reject the handoff (exit non-zero, refuse downstream execution)
 
 ## 4. Reference Implementation & Verification
 
-See [`examples/agent-handoff/`](../../examples/agent-handoff/README.md):
+See [`examples/agent-handoff/`](../../../examples/agent-handoff/README.md):
 - `handoff_demo.py`: end-to-end Agent A producer + Agent B offline verifier.
 - `test_handoff.py`: automated tests proving valid signed handoff (`PASS`) and fail-closed rejection on missing signature, tampered payload, and mismatched policy digest (`FAIL-CLOSED`).
 

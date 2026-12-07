@@ -21,4 +21,4 @@ Covers valid signed handoff (`PASS`) plus fail-closed rejection (`FAIL-CLOSED`) 
 python3 -m unittest examples/agent-handoff/test_handoff.py examples/agent-handoff/test_mcp_handoff_e2e.py -v
 ```
 
-See [`docs/rfcs/RFC-00D4-agent-receipt-handoff.md`](../../docs/rfcs/RFC-00D4-agent-receipt-handoff.md) for the protocol specification.
+See [`docs/rfcs/RFC-00D4-agent-receipt-handoff.md`](../../docs/reference/rfcs/RFC-00D4-agent-receipt-handoff.md) for the protocol specification.

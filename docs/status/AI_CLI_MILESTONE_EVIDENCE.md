@@ -2,7 +2,7 @@
 
 Status: Active
 Last Updated: 2026-11-30
-Authority: `tools/cli/ai/ai_cli_shared.cpp`, `tests/cpp/cli_contract_test.cpp`, `examples/model-load-canonfs/`
+Authority: `cli/cli/ai/ai_cli_shared.cpp`, `tests/cpp/cli_contract_test.cpp`, `examples/model-load-canonfs/`
 
 ## Purpose
 

@@ -18,7 +18,7 @@ freeze-boundary compliance.
 ## Definitions
 
 - DCP: Deterministic Core Profile defined in
-  `docs/product/DETERMINISTIC_CORE_PROFILE.md`.
+  `docs/process/product/DETERMINISTIC_CORE_PROFILE.md`.
 - Freeze exception: Explicit, reviewed boundary exception per governance policy.
 
 ## 1. Release Preconditions
@@ -36,7 +36,7 @@ Before tagging `vX.Y.Z`, all of the following must hold:
 This manifest is interpreted with:
 
 - `docs/governance/FREEZE_ENFORCEMENT.md`
-- `docs/product/DETERMINISTIC_CORE_PROFILE.md`
+- `docs/process/product/DETERMINISTIC_CORE_PROFILE.md`
 
 SemVer mapping:
 
@@ -47,7 +47,7 @@ SemVer mapping:
 ## 3. Release Checklist
 
 - [ ] Registry status reviewed: `docs/governance/DETERMINISM_SURFACE_REGISTRY.md`
-- [ ] DCP scope validated: `docs/product/DETERMINISTIC_CORE_PROFILE.md`
+- [ ] DCP scope validated: `docs/process/product/DETERMINISTIC_CORE_PROFILE.md`
 - [ ] Structural integrity status validated:
       `docs/status/STRUCTURAL_INTEGRITY_REPORT.md`
 - [ ] Verified surface audit current:
@@ -104,7 +104,7 @@ must be dispositioned before release decision:
 - `docs/governance/DETERMINISM_SURFACE_REGISTRY.md`
 - `docs/governance/DETERMINISM_THREAT_MODEL.md`
 - `docs/governance/INCIDENT_RESPONSE.md`
-- `docs/product/DETERMINISTIC_CORE_PROFILE.md`
+- `docs/process/product/DETERMINISTIC_CORE_PROFILE.md`
 - `docs/status/GOVERNED_AGI_PROMOTION_PIPELINE.md`
 
 ## Versioning Statement

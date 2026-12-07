@@ -75,7 +75,7 @@ Inspecting the authoritative build system (`CMakeLists.txt` and `ternaryos/CMake
 | `t81_vm` | STATIC | `t81_core`, `t81_isa`, `t81_axion` | `include/t81/vm/` |
 | `t81_axion` | STATIC | `t81_core` | `include/t81/axion/` |
 | `t81_canonfs` (in `core`)| STATIC | (Part of `t81_core`) | `include/t81/canonfs/` |
-| `t81_tool_cli` | STATIC | `t81_core`, `t81_vm`, `t81_isa`, `t81_lang_frontend` | `tools/cli/` |
+| `t81_tool_cli` | STATIC | `t81_core`, `t81_vm`, `t81_isa`, `t81_lang_frontend` | `cli/cli/` |
 | `t81` (CLI Executable)| EXECUTABLE | `t81_tool_cli`, `t81_vm`, `t81_isa`, `t81_lang_frontend`| (Internal) |
 | `t81_ternaryos_hal` | STATIC (Hosted) | `t81_core`, `t81_axion` | `ternaryos/`, `include/` |
 | `t81_ternaryos_qemu_slice6_efi` | CUSTOM (PE32+) | **NONE** (Compiled with `-nostdlib`, links no hosted libraries) | `ternaryos/hal/` |
@@ -104,7 +104,7 @@ Inspecting the authoritative build system (`CMakeLists.txt` and `ternaryos/CMake
 
 ### 4. Axion Policy → CanonFS Interface
 - **Coupling Mechanism:** Pre-operation policy guards on storage actions.
-- **Source Paths:** `kernel/axion/canonfs_hook.cpp`, `fs/persistent_driver.cpp`, `tools/cli/canonfs_tools/`.
+- **Source Paths:** `kernel/axion/canonfs_hook.cpp`, `fs/persistent_driver.cpp`, `cli/cli/canonfs_tools/`.
 - **Integrity Invariant:** CanonFS import/export and snapshot creation require positive authorization from active policy profiles (`permissive`, `import-only`, `export-only`, `deny-all`). Any policy denial immediately halts storage mutation and leaves the disk state unchanged.
 - **Status:** **Fully Integrated.**
 

@@ -159,7 +159,7 @@ even when aggregate parameter and trit counts match.
 
 Companion normalized-mode contract:
 
-- `docs/contracts/MODEL_DIFF_NORMALIZED_V1_CONTRACT.md`
+- `docs/reference/contracts/MODEL_DIFF_NORMALIZED_V1_CONTRACT.md`
 
 ## Stability Boundary
 

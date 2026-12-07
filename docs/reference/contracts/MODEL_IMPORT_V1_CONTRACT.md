@@ -182,4 +182,4 @@ Treat the manifest as a related but separate surface from
 
 Authoritative manifest contract:
 
-- `docs/contracts/MODEL_MANIFEST_V1_CONTRACT.md`
+- `docs/reference/contracts/MODEL_MANIFEST_V1_CONTRACT.md`

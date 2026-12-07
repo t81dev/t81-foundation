@@ -15,7 +15,7 @@
 # Governance and specifications
 /docs/governance/ @t81dev
 /docs/architecture/ @t81dev
-/docs/product/ @t81dev
+/docs/process/product/ @t81dev
 /spec/ @t81dev
 
 # Test and release evidence surfaces

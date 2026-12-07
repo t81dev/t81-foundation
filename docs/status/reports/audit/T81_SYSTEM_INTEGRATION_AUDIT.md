@@ -43,7 +43,7 @@ Through source-level inspection, static analysis, toolchain compilation, and non
 | **Freestanding OS (Axion OS)**| RFC-00B0 through RFC-00CF | `ternaryos/` | **EXPERIMENTAL** (Hardware shim & EL0 stub runner) | Standalone EFI loader, PL011/COM1, virtio-blk driver. |
 | **Hardware Interfaces / HAL** | RFC-00B2, RFC-00B3 | `ternaryos/hal/`, `ternaryos/dev/` | **PARTIAL** (QEMU & VirtualBox targets) | Emulated AHCI, E1000, VMSVGA, Virtio-blk, PL011, GICv3. |
 | **AI Execution Subsystem** | RFC-0034, RFC-00BA | `inference/`, `vm/ai_backend/` | **PARTIAL** (Bounded operators & GGUF bridge) | Depends on host BLAS or scalar emulation; mock/real split. |
-| **Host Interfaces / FFI** | RFC-00B8 | `ffi/c_api/`, `ffi/python/` | **DEMONSTRATED** (C ABI & Python bindings) | C shared library (`libt81_c_api`), PyBind11 wrapper. |
+| **Host Interfaces / FFI** | RFC-00B8 | `ffi/c_api/`, `sdk/python/` | **DEMONSTRATED** (C ABI & Python bindings) | C shared library (`libt81_c_api`), PyBind11 wrapper. |
 | **Networking** | RFC-00D0 | None (RFC proposal only) | **DESIGN ONLY / ABSENT** | Conceptual proposal for base-81 packet framing. |
 | **Deployment & Packaging** | CMake, Dockerfile, GH Workflows | `CMakeLists.txt`, `.github/workflows/` | **DEMONSTRATED** (Hosted CMake & QEMU CI) | GCC 13/Clang 18 toolchain; Docker multi-arch. |
 | **Verification & Provenance** | `spec/determinism-profile.md` | `tests/`, `docs/governance/` | **DEMONSTRATED** (Rigorous test & audit harness) | CTest suite, determinism registry, witness validators. |

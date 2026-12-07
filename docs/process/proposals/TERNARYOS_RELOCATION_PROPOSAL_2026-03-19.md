@@ -45,8 +45,8 @@ applies to the broader kernel/guest lane.
 
 ### Current Evidence / Runbooks
 
-- [RFC_00B9_USER_ENV_EVIDENCE_2026-03-18.md](/docs/records/status-history/RFC_00B9_USER_ENV_EVIDENCE_2026-03-18.md)
-- [TERNARYOS_X86_64_BOOT_EVIDENCE_2026-03-16.md](/docs/records/audits/TERNARYOS_X86_64_BOOT_EVIDENCE_2026-03-16.md)
+- [RFC_00B9_USER_ENV_EVIDENCE_2026-03-18.md](/archive/records/status-history/RFC_00B9_USER_ENV_EVIDENCE_2026-03-18.md)
+- [TERNARYOS_X86_64_BOOT_EVIDENCE_2026-03-16.md](/archive/records/audits/TERNARYOS_X86_64_BOOT_EVIDENCE_2026-03-16.md)
 - [kernel_execution_plan.md](/experimental/ternaryos/docs/kernel_execution_plan.md)
 - [virtualbox_x86_64_handoff.md](/experimental/ternaryos/docs/virtualbox_x86_64_handoff.md)
 
@@ -84,7 +84,7 @@ Evidence:
 - [IMPLEMENTATION_MATRIX.md](/docs/status/IMPLEMENTATION_MATRIX.md)
   classifies `TernaryOS User Environment` as `Accepted`, `Beta`,
   `Governed non-DCP`.
-- [RFC_00B9_USER_ENV_EVIDENCE_2026-03-18.md](/docs/records/status-history/RFC_00B9_USER_ENV_EVIDENCE_2026-03-18.md)
+- [RFC_00B9_USER_ENV_EVIDENCE_2026-03-18.md](/archive/records/status-history/RFC_00B9_USER_ENV_EVIDENCE_2026-03-18.md)
   records passing acceptance coverage.
 - Local verification reproduced the main userenv/shell tests successfully.
 

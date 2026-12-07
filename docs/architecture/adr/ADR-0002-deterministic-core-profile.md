@@ -20,7 +20,7 @@ clear release boundary to prevent overclaim drift.
 
 ## Decision
 
-Use `docs/product/DETERMINISTIC_CORE_PROFILE.md` as the canonical product
+Use `docs/process/product/DETERMINISTIC_CORE_PROFILE.md` as the canonical product
 boundary for deterministic guarantees and release claims. Releases claiming DCP
 conformance must satisfy release discipline and verified-surface evidence.
 
@@ -38,10 +38,10 @@ conformance must satisfy release discipline and verified-surface evidence.
 
 ## References
 
-- `docs/product/DETERMINISTIC_CORE_PROFILE.md`
+- `docs/process/product/DETERMINISTIC_CORE_PROFILE.md`
 - `docs/governance/FREEZE_ENFORCEMENT.md`
 - `docs/governance/DETERMINISM_SURFACE_REGISTRY.md`
-- `docs/product/RELEASE_DISCIPLINE.md`
+- `docs/process/product/RELEASE_DISCIPLINE.md`
 
 ## Versioning Statement
 

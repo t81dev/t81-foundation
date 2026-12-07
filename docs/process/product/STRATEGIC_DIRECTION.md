@@ -56,8 +56,8 @@ This direction means:
 - `docs/governance/FREEZE_ENFORCEMENT.md`
 - `docs/governance/DETERMINISM_SURFACE_REGISTRY.md`
 - `docs/governance/DETERMINISM_THREAT_MODEL.md`
-- `docs/product/DETERMINISTIC_CORE_PROFILE.md`
-- `docs/product/RELEASE_DISCIPLINE.md`
+- `docs/process/product/DETERMINISTIC_CORE_PROFILE.md`
+- `docs/process/product/RELEASE_DISCIPLINE.md`
 - `docs/governance/INCIDENT_RESPONSE.md`
 
 ## Versioning Statement
