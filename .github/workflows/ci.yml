@@ -604,6 +604,7 @@ jobs:
             /docs/research/proposals/provider-evidence-v1.schema.json
             /README.md
             /LICENSE
+            /Dockerfile
           sparse-checkout-cone-mode: false
 
       - name: Start log capture

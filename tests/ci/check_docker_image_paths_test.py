@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 import tempfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 
 _COPY_RE = re.compile(
@@ -43,7 +43,8 @@ def host_copy_pairs(dockerfile: str) -> list[tuple[str, str]]:
 
 
 def _image_path(dest_dir: str, name: str) -> str:
-    return str(Path(dest_dir.rstrip("/")) / name)
+    """Image paths stay POSIX even when this check runs on Windows."""
+    return (PurePosixPath(dest_dir.rstrip("/")) / name).as_posix()
 
 
 def check_image_paths(
@@ -164,6 +165,9 @@ def _negative_demo_path() -> list[str]:
 def main() -> int:
     root = Path(__file__).resolve().parents[2]
     failures: list[str] = []
+
+    if _image_path("/t81/tools/docker/", "demo.sh") != "/t81/tools/docker/demo.sh":
+        failures.append("image paths must stay POSIX, independent of the host OS")
 
     live = _live_problems(root)
     if live:
