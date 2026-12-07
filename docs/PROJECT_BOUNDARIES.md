@@ -1,6 +1,6 @@
 # T81 Project Boundaries
 
-> **Research Posture Alignment:** Per [`AGENTS.md`](../AGENTS.md) and [`docs/releases/v2.3.1.md`](releases/v2.3.1.md), T81 Foundation is an experimental computing architecture and systems research platform. "Stable Core" denotes strictly verified, fail-closed, deterministic software surfaces. It is a research-runtime label, separate from commercial production readiness, general ternary superiority, and physical ternary hardware advantage.
+> **Research Posture Alignment:** Per [`AGENTS.md`](../AGENTS.md) and [`docs/releases/v3.0.0.md`](releases/v3.0.0.md), T81 Foundation is an experimental computing architecture and systems research platform. "Stable Core" denotes strictly verified, fail-closed, deterministic software surfaces. It is a research-runtime label, separate from commercial production readiness, general ternary superiority, and physical ternary hardware advantage.
 
 ## **Stable Core (Verified / Bounded Surfaces)**
 
