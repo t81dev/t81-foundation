@@ -1,8 +1,12 @@
+#include "runtime/vm/internal/tensor_helpers.hpp"
 #include "t81/isa/program.hpp"
 #include "t81/vm/vm.hpp"
 
+#include <cstdint>
 #include <cstdlib>
 #include <iostream>
+#include <limits>
+#include <utility>
 
 using namespace t81;
 using namespace t81::tisc;
@@ -214,9 +218,61 @@ static void test_max_symbolic_nodes() {
   std::cout << "test_max_symbolic_nodes passed.\n";
 }
 
+// Run 47763638368: fuzz_vm died in TNew with malloc(3369166196), which is
+// 842291549 floats. The opcode trap for a rejected size is BoundsFault.
+static void test_tnew_rejects_oversized_allocation() {
+  std::cout << "Running test_tnew_rejects_oversized_allocation...\n";
+
+  auto run = [](std::int64_t size) {
+    tisc::Program program;
+    tisc::Insn load;
+    load.opcode = Opcode::LoadImm;
+    load.a = 1;
+    load.b = size;
+    program.insns.push_back(load);
+
+    tisc::Insn make;
+    make.opcode = Opcode::TNew;
+    make.a = 2;
+    make.b = 1;
+    program.insns.push_back(make);
+    program.insns.push_back({Opcode::Halt});
+
+    auto vm = vm::make_interpreter_vm();
+    vm->load_program(program);
+    auto result = vm->run_to_halt(8);
+    return std::pair{std::move(result), std::move(vm)};
+  };
+
+  {
+    auto [result, vm] = run(64);
+    expect(result.has_value(), "size 64 TNew succeeds");
+    const auto& slot = vm->state().tensors.at(0);
+    expect(slot.has_value(), "size 64 tensor stored");
+    expect(slot->size() == 64, "size 64 tensor length");
+  }
+
+  const std::int64_t rejected[] = {
+      0,
+      -1,
+      t81::vm::internal::kMaxTNewElements + 1,
+      842291549,  // CI crash: malloc(3369166196) / sizeof(float)
+      std::numeric_limits<std::int64_t>::max(),
+  };
+  for (std::int64_t size : rejected) {
+    auto [result, vm] = run(size);
+    expect(!result.has_value(), "oversized or non-positive TNew faults");
+    expect(result.error() == vm::Trap::BoundsFault, "TNew rejection is BoundsFault");
+    expect(vm->state().tensors.empty(), "rejected TNew allocates no tensor");
+  }
+
+  std::cout << "test_tnew_rejects_oversized_allocation passed.\n";
+}
+
 int main() {
   test_max_tensors();
   test_max_tensor_elements();
   test_max_symbolic_nodes();
+  test_tnew_rejects_oversized_allocation();
   return 0;
 }

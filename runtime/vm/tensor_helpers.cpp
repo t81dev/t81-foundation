@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <cstring>
 #include <deque>
+#include <limits>
 #include <mutex>
 #include <sstream>
 #include <unordered_map>
@@ -2102,7 +2103,14 @@ bool tensor_embed_compatible(const t81::T729DynamicTensor& table, std::int64_t i
 }
 
 std::optional<t81::T729DynamicTensor> tensor_new_1d(std::int64_t size) {
-  if (size <= 0) {
+  // Checked before T729TensorBase's constructor, which allocates the float
+  // buffer in its member initializer. libFuzzer treats a single malloc above
+  // its RSS ceiling as a fatal OOM and never reaches a bad_alloc handler.
+  static_assert(kMaxTNewElements <= static_cast<std::int64_t>(std::numeric_limits<int>::max()));
+  static_assert(static_cast<std::uint64_t>(kMaxTNewElements) * sizeof(float) < (1ull << 30));
+  static_assert(static_cast<std::uint64_t>(kMaxTNewElements) * sizeof(t81::core::detail::DFixed) <
+                (1ull << 30));
+  if (size <= 0 || size > kMaxTNewElements) {
     return std::nullopt;
   }
   std::vector<int> shape = {static_cast<int>(size)};
