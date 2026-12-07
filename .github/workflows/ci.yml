@@ -215,6 +215,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 scripts/governance/check_root_structure.py 2>&1 | tee -a .github/logs/spec-and-docs.log
+          python3 tests/ci/check_docker_image_paths_test.py 2>&1 | tee -a .github/logs/spec-and-docs.log
           python3 scripts/governance/check_readme_naming.py 2>&1 | tee -a .github/logs/spec-and-docs.log
           python3 scripts/governance/check_translation_metadata.py 2>&1 | tee -a .github/logs/spec-and-docs.log
           python3 scripts/governance/check_translation_staleness.py 2>&1 | tee -a .github/logs/spec-and-docs.log
