@@ -4,7 +4,7 @@ Status: Active index
 Last Updated: 2026-11-29
 
 This directory holds companion profiles that sit beside the normative catalog
-in [`spec/rfcs/index.md`](../../spec/rfcs/index.md). A file here reuses a parent
+in [`spec/rfcs/index.md`](../../../spec/rfcs/index.md). A file here reuses a parent
 RFC id. It is a profile of that parent, and the catalog row stays the
 `spec/rfcs` record.
 
@@ -12,7 +12,7 @@ RFC id. It is a profile of that parent, and the catalog row stays the
 
 | File | Parent | This file's status |
 | :--- | :--- | :--- |
-| [RFC-00D4-agent-receipt-handoff.md](RFC-00D4-agent-receipt-handoff.md) | Accepted [`spec/rfcs/RFC-00D4-accountable-decision-bundle.md`](../../spec/rfcs/RFC-00D4-accountable-decision-bundle.md) | Draft companion profile |
+| [RFC-00D4-agent-receipt-handoff.md](RFC-00D4-agent-receipt-handoff.md) | Accepted [`spec/rfcs/RFC-00D4-accountable-decision-bundle.md`](../../../spec/rfcs/RFC-00D4-accountable-decision-bundle.md) | Draft companion profile |
 
 `docs/research/proposals/RFC-00D8-mcp-compact-envelope.md` is a separate draft
 proposal. Number `00D8` is unused in `spec/rfcs/` and in the RFC catalog.

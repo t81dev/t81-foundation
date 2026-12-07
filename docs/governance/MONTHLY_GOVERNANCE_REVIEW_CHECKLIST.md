@@ -22,12 +22,12 @@ Applies to governance, status, and release-control artifacts in `docs/`.
 - `docs/governance/DETERMINISM_SURFACE_REGISTRY.md`
 - `docs/governance/DETERMINISM_THREAT_MODEL.md`
 - `docs/governance/INCIDENT_RESPONSE.md`
-- `docs/product/DETERMINISTIC_CORE_PROFILE.md`
-- `docs/product/RELEASE_DISCIPLINE.md`
+- `docs/process/product/DETERMINISTIC_CORE_PROFILE.md`
+- `docs/process/product/RELEASE_DISCIPLINE.md`
 - `docs/status/PROJECT_CONTROL_CENTER.md`
 - `docs/status/IMPLEMENTATION_MATRIX.md`
 - `docs/status/DRIFT_DECOMPOSITION.md`
-- `docs/records/audits/DETERMINISTIC_CORPUS_MANIFEST.md`
+- `archive/records/audits/DETERMINISTIC_CORPUS_MANIFEST.md`
 
 ## Checklist
 
@@ -55,13 +55,13 @@ Applies to governance, status, and release-control artifacts in `docs/`.
 
 6. Documentation hygiene
    - [ ] Root-level documentation remains limited to approved entrypoint files
-   - [ ] New audit/report artifacts are placed under `docs/records/`
+   - [ ] New audit/report artifacts are placed under `archive/records/`
 
 ## Output Artifact
 
 Create or update a monthly review note in:
 
-- `docs/records/audits/YYYY-MM-governance-review.md`
+- `archive/records/audits/YYYY-MM-governance-review.md`
 
 Minimum content:
 

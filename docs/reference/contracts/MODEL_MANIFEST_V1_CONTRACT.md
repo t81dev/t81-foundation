@@ -10,7 +10,7 @@ It defines the stable shape of the narrower review/storage artifact used by
 
 Companion diff contract:
 
-- `docs/contracts/MODEL_DIFF_V1_CONTRACT.md`
+- `docs/reference/contracts/MODEL_DIFF_V1_CONTRACT.md`
 
 ## Stable v1 Surface
 

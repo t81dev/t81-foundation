@@ -15,7 +15,7 @@ This record documents an authorized, bounded **BASE-PERF-00** engineering throug
 
 ### Provenance Classification
 
-- **Historical raw JSON preserved:** `docs/benchmarks/base_perf_00_cell_throughput_raw.json` (timestamp `2026-11-12T07:15:14-05:00`) is preserved byte-for-byte.
+- **Historical raw JSON preserved:** `docs/status/benchmarks/base_perf_00_cell_throughput_raw.json` (timestamp `2026-11-12T07:15:14-05:00`) is preserved byte-for-byte.
 - **Author-reported build & environment assertions:** No authentic retained build or execution receipt (such as a binary digest, build log, or signed run receipt) exists for the original `2026-11-12T07:15:14-05:00` execution. Accordingly, its build configuration, compiler, flags, SIMD target, OS/kernel/virtualization assertions, and the assertion that `include/t81/types/cell.hpp` was unmodified when that binary was built are classified as **author-reported** (unverified by a retained receipt).
 - **Original source-to-binary binding:** **UNVERIFIED** (no retained digest or receipt binds the repository source to `/Users/t81dev/Code/t81-foundation/.cache/base-perf-00-worktree/build-release/benchmarks/benchmark_runner` at `2026-11-12T07:15:14-05:00`).
 - **Fresh reproduction vs. original authentication:** Any fresh build, CTest execution (`t81_determinism_primitives_test`), or Codex reproduction on current source validates only the current working tree on the local host and **does not authenticate or retroactively verify the original `2026-11-12T07:15:14-05:00` execution or its source-to-binary binding**.
@@ -103,7 +103,7 @@ T81_BENCHMARK_VERBOSE_CONSOLE=1 T81_BENCHMARK_WRITE_REPORTS=0 \
 
 ### Summary of Measured `Cell` CPU-Time Throughput (5 Repetitions After 0.05s Warm-Up, `DATA_SIZE = 10,000` ops/iter)
 
-> **Timing Semantics:** All throughput figures (`ops/s`, `Mops/s`) below are **CPU-time based** (`completed_ops / cpu_time`), because Google Benchmark `UseRealTime()` is not enabled. Wall-clock batch iteration times (`real_time`) are presented separately below, and **each benchmark iteration processes a batch of `10,000` operations** (`DATA_SIZE = 10,000`). Source labels in `benchmarks/runner/arith_throughput.cpp` and `benchmarks/runner/roundtrip_accuracy.cpp` have been corrected from `timing=real_time` to `timing=cpu_time` without adding `UseRealTime()` or changing measurement semantics; `docs/benchmarks/base_perf_00_cell_throughput_raw.json` is preserved byte-for-byte with its original `timing=real_time` label string.
+> **Timing Semantics:** All throughput figures (`ops/s`, `Mops/s`) below are **CPU-time based** (`completed_ops / cpu_time`), because Google Benchmark `UseRealTime()` is not enabled. Wall-clock batch iteration times (`real_time`) are presented separately below, and **each benchmark iteration processes a batch of `10,000` operations** (`DATA_SIZE = 10,000`). Source labels in `benchmarks/runner/arith_throughput.cpp` and `benchmarks/runner/roundtrip_accuracy.cpp` have been corrected from `timing=real_time` to `timing=cpu_time` without adding `UseRealTime()` or changing measurement semantics; `docs/status/benchmarks/base_perf_00_cell_throughput_raw.json` is preserved byte-for-byte with its original `timing=real_time` label string.
 
 | Operation | Benchmark Name | Semantics | Domain | Iterations / Rep (`10,000` ops/iter) | Median CPU-Time Throughput | Mean CPU-Time Throughput | Min – Max (Range) | StdDev (CV%) | Failed Ops |
 |---|---|---|---|---:|---:|---:|---:|---:|---:|

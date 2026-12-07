@@ -1,14 +1,14 @@
 # Proposal: RFC-00D8 (Draft Seed) — Compact Canonical MCP Error & State-Diff Envelope
 
 - **Status:** Draft Proposal (staged conflict-free behind PR `#847` and PR `#851`)
-- **Scope:** Additive, backward-compatible hardening of `tools/cli/core/mcp_server.cpp` (`t81 mcp serve`)
+- **Scope:** Additive, backward-compatible hardening of `cli/cli/core/mcp_server.cpp` (`t81 mcp serve`)
 - **Public API Impact:** Zero mutations to `include/t81/**/*.hpp` (`PUBLIC_API_LOCK.json`) or frozen `TISC v1.9.0` opcodes.
 
 ---
 
 ## 1. Motivation
 
-An audit of `tools/cli/core/mcp_server.cpp` from the perspective of an autonomous LLM caller identified six concrete friction and determinism hazards:
+An audit of `cli/cli/core/mcp_server.cpp` from the perspective of an autonomous LLM caller identified six concrete friction and determinism hazards:
 
 1. **2× Token Inflation (`mcp_server.cpp:1310-1314`):** Every `tools/call` response emits both an escaped JSON string in `content[0].text` and an unescaped duplicate in `structured`.
 2. **Substring `isError` Classification (`mcp_server.cpp:1308-1309`):** `isError` is inferred via `structured.find("\"ok\":false")`, which can misclassify paths or raw `canonfs_fsck` outputs.

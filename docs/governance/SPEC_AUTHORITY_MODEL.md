@@ -80,7 +80,7 @@ All changes must adhere to the following protocols based on their nature.
 *   **Requirement**:
     1.  **Major Version Bump** (e.g., v1.x -> v2.0).
     2.  **RFC Approval**: Must be approved via the RFC process.
-    3.  **Migration Guide**: A guide must be added to `docs/migration/`.
+    3.  **Migration Guide**: A guide must be added to `docs/how-to/migration/`.
     4.  **Changelog**: Explicit entry in the changelog.
 
 ### E. Experimental Addition

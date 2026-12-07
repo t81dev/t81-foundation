@@ -29,7 +29,7 @@ the benchmark guardrail signal. This document is not release-specific and should
 avoid pinning itself to one transient SHA unless a dated incident is being recorded.
 
 For release-specific gate evidence against a candidate SHA, see
-`docs/records/audits/RELEASE_READINESS_PACKET_2026-03.md`.
+`archive/records/audits/RELEASE_READINESS_PACKET_2026-03.md`.
 
 ## Branch Protection: Required Contexts
 
@@ -144,13 +144,13 @@ tracked here and must be addressed unless explicitly deferred.
   `has_canonical_fixed_data()` in 7 locations across `matmul.hpp`, `reduce.hpp`, `unary.hpp`,
   `llama.hpp` to prevent O(N) DFixed canonical-fixed cache builds for HostFloat tensors.
   Chained `WeightsLoad → TExp → TMatMul` benchmark added; end-to-end path verified.
-  Evidence: `docs/records/status-history/TRACK_K_RESULT_REPRESENTATION_EVIDENCE_2026-03-22.md`.
+  Evidence: `archive/records/status-history/TRACK_K_RESULT_REPRESENTATION_EVIDENCE_2026-03-22.md`.
 - **Track L — HostFloat matmul fast path** — `ops::matmul` now uses plain IEEE float multiply
   (not `deterministic_fma`) when `result_class == HostFloat`, and constructs the output tensor via
   `from_host_float_data` to skip the eager O(N) DFixed cache build.
   Chained `WeightsLoad → TExp → TMatMul` drops from ~4 160 ms/iter to **0.0073 ms** at 64 elements
   (10–873× faster than binary BigInt reference at sizes 64–4096).
-  Evidence: `docs/records/status-history/TRACK_L_HOSTFLOAT_MATMUL_EVIDENCE_2026-03-22.md`.
+  Evidence: `archive/records/status-history/TRACK_L_HOSTFLOAT_MATMUL_EVIDENCE_2026-03-22.md`.
 - **Test count: 405/405** — 1 new test for native T81Float decimal conversion (Track J), plus
   3 updated assertions (TExp/TSiLU/TSoftmax HostFloat class); all passing on AArch64.
 - RFC-00BB §6.3 updated with Track K/L execution evidence and benchmark numbers.
@@ -180,7 +180,7 @@ tracked here and must be addressed unless explicitly deferred.
 ## Operational Notes (2026-03-14)
 
 - **PR #448 merged** — Restored canonical `ci.yml` from `restore-to-main-293223a8` with three targeted fixes:
-  - lychee pinned to v0.18.1; `--root-dir` set to absolute `${{ github.workspace }}`; `github.com/ggerganov/*` excluded (GitHub rate-limits CI runners); `docs/policies/AGENTS.md` removed from inputs (covered by glob)
+  - lychee pinned to v0.18.1; `--root-dir` set to absolute `${{ github.workspace }}`; `github.com/ggerganov/*` excluded (GitHub rate-limits CI runners); `docs/governance/policies/AGENTS.md` removed from inputs (covered by glob)
   - CLI manual path corrected: `docs/guides/cli-user-manual.md` → `docs/user-guide/reference/cli-user-manual.md`
   - `timeout-minutes` added to all jobs that were missing them (prevents Homebrew/runner hangs blocking the queue)
 - **New gates in canonical workflow**: `gate / determinism repeatability`, `cross-compile / linux-armv9 / gcc`, nightly experimental gates (`oneapi-sycl-sanity`, `ascend-cann-sanity`)
@@ -234,7 +234,7 @@ tracked here and must be addressed unless explicitly deferred.
 | Field | Value |
 | :--- | :--- |
 | **Affected SHA(s)** | Multiple pre-PR #448 runs on `fix-ci-broken-links-lychee` |
-| **Observed Symptoms** | (1) lychee v0.23.0 tokio channel panic (exit 101, `SendError`); (2) `--root-dir .` rejected as non-absolute path in lychee v0.18.1; (3) `docs/policies/AGENTS.md` treated as URL; (4) GitHub 429 rate-limit on `github.com/ggerganov/*` links; (5) CLI docs steps failing with `missing CLI manual: docs/guides/cli-user-manual.md`; (6) `t81_determinism_containers_test` failing — `CanonHash<T81String>` falling to SSO raw-bytes hash; (7) macOS x86_64 GCC benchmark job hanging 26+ min on `brew install` |
+| **Observed Symptoms** | (1) lychee v0.23.0 tokio channel panic (exit 101, `SendError`); (2) `--root-dir .` rejected as non-absolute path in lychee v0.18.1; (3) `docs/governance/policies/AGENTS.md` treated as URL; (4) GitHub 429 rate-limit on `github.com/ggerganov/*` links; (5) CLI docs steps failing with `missing CLI manual: docs/guides/cli-user-manual.md`; (6) `t81_determinism_containers_test` failing — `CanonHash<T81String>` falling to SSO raw-bytes hash; (7) macOS x86_64 GCC benchmark job hanging 26+ min on `brew install` |
 | **Root Causes** | lychee version not pinned (defaulted to v0.23.0 which has a tokio panic bug); relative `--root-dir`; CLI manual moved but path not updated; `T81String` had no `serialize_canonical()`, causing non-deterministic hash via uninitialized SSO bytes; no `timeout-minutes` on benchmark and other jobs |
 | **Fixes Applied** | `bda2f089` (T81String::serialize_canonical() + CI fixes); PR #448 (canonical ci.yml restore with lychee v0.18.1 pin, absolute root-dir, ggerganov exclude, correct CLI path, all job timeouts) |
 | **Validation** | PR #448 merged to main as `b566bff8`; 338/338 tests passing |
@@ -324,8 +324,8 @@ module surface of `lang/stdlib/std/` matches the declared baseline.
 
 ## Cross-References
 
-- `docs/records/audits/RELEASE_READINESS_PACKET_2026-03.md`
-- `docs/records/audits/RECENT_COMMIT_AUDIT_2026-03-05.md`
+- `archive/records/audits/RELEASE_READINESS_PACKET_2026-03.md`
+- `archive/records/audits/RECENT_COMMIT_AUDIT_2026-03-05.md`
 - `docs/status/DECISION_LOG.md` (DEC-005 — Jekyll deferred)
 - `docs/status/ACTIVE_RISKS.md` (`R-07` — portability churn; `R-09` — benchmark variability)
 - `.github/workflows/ci.yml`

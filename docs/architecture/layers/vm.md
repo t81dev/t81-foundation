@@ -133,7 +133,7 @@ Diagram source: [`../diagrams/vm-dispatch-flow.mmd`](../diagrams/vm-dispatch-flo
 - [`include/t81/vm/state.hpp`](../../../include/t81/vm/state.hpp)
 - [`include/t81/vm/traps.hpp`](../../../include/t81/vm/traps.hpp)
 - [`spec/t81vm-spec.md`](../../../spec/t81vm-spec.md)
-- [`docs/product/DETERMINISTIC_CORE_PROFILE.md`](../../product/DETERMINISTIC_CORE_PROFILE.md)
+- [`docs/process/product/DETERMINISTIC_CORE_PROFILE.md`](../../process/product/DETERMINISTIC_CORE_PROFILE.md)
 - [`docs/governance/DETERMINISM_SURFACE_REGISTRY.md`](../../governance/DETERMINISM_SURFACE_REGISTRY.md)
 
 ## Acceptance Criteria

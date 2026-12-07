@@ -288,7 +288,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -f docs/product/DETERMINISTIC_CORE_PROFILE.md
+          test -f docs/process/product/DETERMINISTIC_CORE_PROFILE.md
           test -f docs/governance/DETERMINISM_SURFACE_REGISTRY.md
           test -f docs/governance/FREEZE_ENFORCEMENT.md
 
@@ -299,7 +299,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
 
-          dcp = Path("docs/product/DETERMINISTIC_CORE_PROFILE.md").read_text(encoding="utf-8")
+          dcp = Path("docs/process/product/DETERMINISTIC_CORE_PROFILE.md").read_text(encoding="utf-8")
           reg = Path("docs/governance/DETERMINISM_SURFACE_REGISTRY.md").read_text(encoding="utf-8")
 
           required = [

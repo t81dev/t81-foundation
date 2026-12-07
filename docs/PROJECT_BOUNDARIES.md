@@ -10,11 +10,11 @@
 - **CanonFS**: Immutable content-addressed storage with `RFC-00D1` v1 interchange seed and provenance (Stable Bounded, governed non-DCP)
 - **Native C++ MCP Control Plane**: 17-tool JSON-RPC server (`t81 mcp init`/`serve`, `t81.receipt_inspect`, `t81.policy_preflight`) plus `t81 hook eval` PreToolUse bridge with `--root` jail and `tx_begin`/`tx_commit`/`tx_abort` isolation (Stable Bounded). Compact-framing notes live in the draft proposal `docs/research/proposals/RFC-00D8-mcp-compact-envelope.md`; `spec/rfcs/` has no accepted `RFC-00D8` record.
 - **Bounded AI OS-Object Family**: `assess-fixed`, `route-fixed`, `classify-fixed` (Frozen 3-member baseline)
-- **Decision Bundles & Provider Evidence**: Accepted `RFC-00D4` bundles in `spec/rfcs/` (the companion profile [`docs/rfcs/RFC-00D4-agent-receipt-handoff.md`](rfcs/RFC-00D4-agent-receipt-handoff.md) stays a draft profile of that parent) and `M1` `ProviderGovernor` (`t81.provider.evidence.v1`, staged under `src/provider/`)
+- **Decision Bundles & Provider Evidence**: Accepted `RFC-00D4` bundles in `spec/rfcs/` (the companion profile [`docs/reference/rfcs/RFC-00D4-agent-receipt-handoff.md`](reference/rfcs/RFC-00D4-agent-receipt-handoff.md) stays a draft profile of that parent) and `M1` `ProviderGovernor` (`t81.provider.evidence.v1`, staged under `src/provider/`)
 
 ### Location:
 - `src/core/`, `src/vm/`, `src/axion/`, `src/isa/`, `vm/`, `kernel/axion/`, `fs/`
-- `tools/cli/core/` (essential CLI and native C++ MCP server)
+- `cli/cli/core/` (essential CLI and native C++ MCP server)
 - `include/t81/` (locked public APIs: `PUBLIC_API_LOCK.json` `v2.3.1`)
 - `tests/cpp/` (core test suite)
 
@@ -36,9 +36,9 @@
 
 ### Location:
 - `experimental/` (all research prototypes)
-- `tools/cli/experimental/` (experimental CLI features)
-- `tools/cli/bundle_tools/` (advanced bundle concepts)
-- `tools/cli/ai_tools/` (AI-specific tooling)
+- `cli/cli/experimental/` (experimental CLI features)
+- `cli/cli/bundle_tools/` (advanced bundle concepts)
+- `cli/cli/ai_tools/` (AI-specific tooling)
 - `experimental/marketing_arguments/` (positioning materials)
 
 ### Status:

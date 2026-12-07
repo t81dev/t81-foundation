@@ -7,6 +7,7 @@ This directory is the canonical documentation surface below [`spec/`](../spec/RE
 ## Start Here
 
 - **[Release v3.0.0](releases/v3.0.0.md)** — Highlights, `30 → 12` directory mapping, 17-tool MCP control plane, Python SDK `t81==3.0.0`, and unchanged governance/research holds.
+- **[Migrating from v2.3.x to v3.0.0](how-to/MIGRATION_v2_to_v3.md)** — Exact path, SDK, and CLI/MCP upgrade checklist.
 - **[5-Min Agent Sidecar Quickstart](user-guide/quickstart/AGENT_SIDECAR_QUICKSTART.md)** — Bootstrap `t81 mcp init`, drive `t81.McpClient` / `t81.AdvisoryProposer`, wire `t81 hook eval`, and verify offline Ed25519 receipt bundles.
 - **[OS-Independent Control Plane](architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md)** — How T81's 3-valued airlock, `CanonFS`, and `RFC-00D4` receipts operate across Linux, macOS, and Windows.
 - **[Maintainer Handoff](HANDOFF.md)** — Current maintenance lanes, accepted contracts (`RFC-00D1` v1 accepted), and contributor onboarding.

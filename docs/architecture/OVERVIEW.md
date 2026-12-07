@@ -5,7 +5,7 @@ Last Verified (UTC): 2026-11-30
 Maturity: Mixed (`Frozen` ISA/types core, `Stable` VM/Axion/CanonFS/MCP control plane, `Experimental` TernaryOS enclave & cognitive tiers)
 
 > **Architecture File Style Guide**
-> - Terminology mapping: "Data types" -> `isa/types/` + `include/t81/types/`; "TISC ISA" -> `isa/`; "VM Interpreter & Dual-Rail" -> `vm/`; "Axion Governance Engine" -> `kernel/axion/`; "CanonFS" -> `fs/` + `include/t81/canonfs/`; "Crypto Receipts" -> `src/crypto/ed25519_bundle.cpp`; "MCP Control Plane" -> `tools/cli/core/mcp_server.cpp`; "Experimental tiers" -> `experimental/`.
+> - Terminology mapping: "Data types" -> `isa/types/` + `include/t81/types/`; "TISC ISA" -> `isa/`; "VM Interpreter & Dual-Rail" -> `vm/`; "Axion Governance Engine" -> `kernel/axion/`; "CanonFS" -> `fs/` + `include/t81/canonfs/`; "Crypto Receipts" -> `src/crypto/ed25519_bundle.cpp`; "MCP Control Plane" -> `cli/cli/core/mcp_server.cpp`; "Experimental tiers" -> `experimental/`.
 > - Link style: repo-relative markdown links to concrete files only.
 > - Diagram conventions: GitHub-renderable Mermaid only.
 > - Maturity labels: `Frozen`, `Stable`, `Experimental`, `Stubbed`, `Planned / Design Target`.
@@ -79,7 +79,7 @@ T81 executes **ternary semantics on binary hardware** in a coexistence model: bi
 
 ## Key Invariants
 
-1. Determinism claims are bounded to verified surfaces in [`DETERMINISTIC_CORE_PROFILE.md`](../product/DETERMINISTIC_CORE_PROFILE.md) and [`DETERMINISM_SURFACE_REGISTRY.md`](../governance/DETERMINISM_SURFACE_REGISTRY.md).
+1. Determinism claims are bounded to verified surfaces in [`DETERMINISTIC_CORE_PROFILE.md`](../process/product/DETERMINISTIC_CORE_PROFILE.md) and [`DETERMINISM_SURFACE_REGISTRY.md`](../governance/DETERMINISM_SURFACE_REGISTRY.md).
 2. VM execution is policy-aware and fail-closed: interpreter dispatch and MCP commit paths evaluate immutable `Axion` policies before protected side effects.
 3. Fault behavior is explicit trap semantics (`include/t81/vm/traps.hpp`, e.g., `SecurityFault`, `trap_code: 6`), not undefined behavior.
 4. Governed Dual-Rail paths enforce `max_abs_err == 0`, `dualrail_fallback_count == 0`, explicit `dualrail_sparse128_blocks_skipped` telemetry, and `repeat_sha3_identical == true`.
@@ -121,7 +121,7 @@ Diagram source: [`diagrams/governance-axion-sequence.mmd`](./diagrams/governance
 
 ## Evidence
 
-- [`docs/records/status-history/AVX2_L3_VS_OFF_L3_DRAM_CROSSOVER_2026-11-24.md`](../../archive/records/status-history/AVX2_L3_VS_OFF_L3_DRAM_CROSSOVER_2026-11-24.md)
+- [`archive/records/status-history/AVX2_L3_VS_OFF_L3_DRAM_CROSSOVER_2026-11-24.md`](../../archive/records/status-history/AVX2_L3_VS_OFF_L3_DRAM_CROSSOVER_2026-11-24.md)
 - [`vm/vm.cpp`](../../runtime/vm/vm.cpp)
 - [`vm/vm_support.cpp`](../../runtime/vm/vm_support.cpp)
 - [`vm/internal/vm_ai_opcodes.inc`](../../runtime/vm/internal/vm_ai_opcodes.inc)
@@ -132,16 +132,16 @@ Diagram source: [`diagrams/governance-axion-sequence.mmd`](./diagrams/governance
 - [`kernel/axion/policy_engine.cpp`](../../runtime/kernel/axion/policy_engine.cpp)
 - [`fs/persistent_driver.cpp`](../../runtime/fs/persistent_driver.cpp)
 - [`fs/canonfs_interchange_ops.cpp`](../../runtime/fs/canonfs_interchange_ops.cpp)
-- [`tools/cli/core/mcp_server.cpp`](../../cli/cli/core/mcp_server.cpp)
-- [`tools/cli/core/cmd_vm_tisc_ir.cpp`](../../cli/cli/core/cmd_vm_tisc_ir.cpp)
-- [`tools/cli/core/driver.cpp`](../../cli/cli/core/driver.cpp)
+- [`cli/cli/core/mcp_server.cpp`](../../cli/cli/core/mcp_server.cpp)
+- [`cli/cli/core/cmd_vm_tisc_ir.cpp`](../../cli/cli/core/cmd_vm_tisc_ir.cpp)
+- [`cli/cli/core/driver.cpp`](../../cli/cli/core/driver.cpp)
 - [`sdk/python/t81/tisc_codegen.py`](../../sdk/python/t81/tisc_codegen.py)
 - [`tools/auto_quantize_gate.py`](../../cli/auto_quantize_gate.py)
 - [`examples/self-hosting-loop/bootstrap_loop.py`](../../examples/self-hosting-loop/bootstrap_loop.py)
 - [`examples/research/agent-receipt-sidecar/routing_ledger.py`](../../examples/research/agent-receipt-sidecar/routing_ledger.py)
 - [`tests/qemu/test_boot_to_receipt_contract.py`](../../tests/qemu/test_boot_to_receipt_contract.py)
 - [`tests/qemu/test_ternaryos_v02_semantics.py`](../../tests/qemu/test_ternaryos_v02_semantics.py)
-- [`docs/product/DETERMINISTIC_CORE_PROFILE.md`](../product/DETERMINISTIC_CORE_PROFILE.md)
+- [`docs/process/product/DETERMINISTIC_CORE_PROFILE.md`](../process/product/DETERMINISTIC_CORE_PROFILE.md)
 - [`docs/governance/DETERMINISM_SURFACE_REGISTRY.md`](../governance/DETERMINISM_SURFACE_REGISTRY.md)
 - [`docs/status/IMPLEMENTATION_MATRIX.md`](../status/IMPLEMENTATION_MATRIX.md)
 

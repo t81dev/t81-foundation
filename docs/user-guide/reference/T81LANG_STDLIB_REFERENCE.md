@@ -13,7 +13,7 @@ This reference describes currently available `std.*` modules and usage patterns.
 - Change governance is defined in:
   - `docs/governance/STDLIB_CHANGE_POLICY.md`
 - Canonical module descriptions remain in:
-  - `docs/standards/standard-library.md`
+  - `docs/reference/standards/standard-library.md`
 
 ## 2. How to Use Modules
 

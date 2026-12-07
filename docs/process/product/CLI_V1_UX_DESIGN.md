@@ -10,11 +10,11 @@ experience design decisions and implementation priorities.
 
 For the from-scratch domain-first redesign target, see:
 
-- `docs/product/CLI_V2_UX_BLUEPRINT.md`
+- `docs/process/product/CLI_V2_UX_BLUEPRINT.md`
 
 Capability scope and tiering decisions are frozen in:
 
-- `docs/product/CLI_CAPABILITY_PORTFOLIO.md`
+- `docs/process/product/CLI_CAPABILITY_PORTFOLIO.md`
 
 ## 1. Design Goal
 

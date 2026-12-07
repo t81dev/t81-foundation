@@ -51,7 +51,7 @@ specification authority, freeze boundaries, or determinism claim scope.
 
 ## Historical Records
 
-Archived under `docs/records/archive/architecture/`:
+Archived under `archive/records/archive/architecture/`:
 
 - DOCS_IA_MIGRATION_MAP.md
 - REPO_RESTRUCTURE_MASTERPLAN.md

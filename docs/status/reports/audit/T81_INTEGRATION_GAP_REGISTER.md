@@ -130,7 +130,7 @@ The audit identifies six primary integration gaps ranked by architectural critic
   - `review/pr-656/`
 - **Dependency Prerequisites:** None.
 - **Minimum Viable Correction:**
-  Either relocate `review/` under `docs/records/audits/` or add `"review"` to `EXPECTED_TOP_LEVEL` in `check_root_structure.py`.
+  Either relocate `review/` under `archive/records/audits/` or add `"review"` to `EXPECTED_TOP_LEVEL` in `check_root_structure.py`.
 - **Suggested Acceptance Test:**
   `python3 scripts/governance/check_root_structure.py` reports `root structure check PASSED`.
 - **Estimated Complexity:** **LOW**
