@@ -2,7 +2,7 @@
 
 **Engineering Maintenance, Experimental Validation, and Research Priorities**
 
-**Updated:** 2026-12-05. Observed against `origin/main` at `d2047845e` (`v2.3.1` release train `#939`, including `#925` self-hosting ternary AI loop, `#931` root Pages freeze registration, `#935` action SHA pin, `SCG-08` Gate 2 Option A closure, `trit=0` quarantine resolution + TLA+, MCP airlock hardening & inspector, and pre-commit gate demo). `pyproject.toml` and `PUBLIC_API_LOCK.json` are `2.3.1` (`v2.3.1` tagged and published to PyPI on 2026-12-03). This refresh does not authorize `SCG-08` Campaign Option B, close `H01`/10A, adopt `F01`, or redefine `H01–H08`.
+**Updated:** 2026-12-07. Observed against `origin/main` (`v3.0.0` release train `#949`–`#954`: `v2.4.0` consolidation + Windows parity + `McpClient`, `v2.4.1` 17-tool MCP control plane + `AdvisoryProposer`, `v3.0.0` atomic 12-dir repo mega-reorg, and LCARS `index.html`). `pyproject.toml` and `PUBLIC_API_LOCK.json` are `3.0.0` (ready for `v3.0.0` tag & PyPI release; prior `v2.3.1` published 2026-12-03). This refresh does not authorize `SCG-08` Campaign Option B, close `H01`/10A, adopt `F01`, or redefine `H01–H08`.
 
 This roadmap connects the engineering maintenance program to T81's active scientific research.
 
