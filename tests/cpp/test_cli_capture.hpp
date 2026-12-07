@@ -6,8 +6,8 @@
 #include <string>
 #include <vector>
 
+#include "cli/cli/core/process_capture.hpp"
 #include "test_runtime_check.hpp"
-#include "tools/cli/core/process_capture.hpp"
 
 namespace t81::test_cli {
 

@@ -22,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PROBE_DIR = ROOT / "examples" / "research" / "packed-ternary-devices"
-RECEIPT = ROOT / "docs" / "records" / "status-history" / "PACKED_TERNARY_APPLE_M2_DEVICE_PROBE_RECEIPT_TEMPLATE.md"
+RECEIPT = ROOT / "archive" / "records" / "status-history" / "PACKED_TERNARY_APPLE_M2_DEVICE_PROBE_RECEIPT_TEMPLATE.md"
 sys.path.insert(0, str(PROBE_DIR))
 
 import cpu_oracle  # noqa: E402
@@ -202,7 +202,7 @@ class CpuOracleTests(unittest.TestCase):
         self.assertEqual(parsed["flags"] & cpu_oracle.OUTPUT_NEON_KERNEL, 0)
 
     def test_repo_root_contains_the_matvec_header(self) -> None:
-        header = cpu_oracle.repo_root() / "experiments" / "packed_ternary_matvec" / "matvec_experiment.hpp"
+        header = cpu_oracle.repo_root() / "research" / "experiments" / "packed_ternary_matvec" / "matvec_experiment.hpp"
         self.assertTrue(header.is_file())
 
 

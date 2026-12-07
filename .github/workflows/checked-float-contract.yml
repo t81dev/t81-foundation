@@ -4,7 +4,7 @@ on:
   pull_request:
     paths:
       - '.github/workflows/checked-float-contract.yml'
-      - 'experiments/checked_float_contract/**'
+      - 'research/experiments/checked_float_contract/**'
       - 'spec/rfcs/RFC-00D5-checked-floating-point-conversion.md'
       - 'docs/architecture/adr/ADR-0005-checked-float-conversion.md'
   workflow_dispatch:
@@ -24,6 +24,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
       - name: Verify proposed numerical corpus and independent certificates
-        run: python3 experiments/checked_float_contract/test_reference.py
+        run: python3 research/experiments/checked_float_contract/test_reference.py
       - name: Verify preserved audit reference
-        run: python3 experiments/float_conversion_audit/test_oracle.py
+        run: python3 research/experiments/float_conversion_audit/test_oracle.py

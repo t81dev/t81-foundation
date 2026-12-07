@@ -1,7 +1,7 @@
 // Unit & Regression Tests for Dual-Rail TMatMul, Block-Zero Skip, SBDR1T2D CanonFS Load,
 // TensorNumericClass propagation, and tensor_canon_hashes_ invalidation on TSet.
 
-#include "../../vm/internal/tensor_helpers.hpp"
+#include "../../runtime/vm/internal/tensor_helpers.hpp"
 #include "t81/axion/ai_hooks.hpp"
 #include "t81/axion/policy.hpp"
 #include "t81/axion/policy_engine.hpp"

@@ -23,11 +23,11 @@ Research inquiries in T81 are organized into three coordinated tracks governed b
 - **[T81 Human–AI Research Initiative](/docs/research/HUMAN_AI_RESEARCH_INITIATIVE.md)** — Core charter, multi-AI collaboration protocol, prospective 12-month research roadmap, qualitative technical assessment, publication strategy, and 30-day action plan.
 - **[Human–AI Initiative Governance Reconciliation Report](/docs/research/HUMAN_AI_INITIATIVE_RECONCILIATION_REPORT_2026-10-27.md)** — Authoritative post-merge reconciliation report of PR #607, restoring canonical H01–H08 definitions, correcting initiative chronology, removing arbitrary maturity scores, scrubbing unsupported model attributions, and aligning claims with primary evidence.
 
-- **[Checked conversion contract proposal](../../experiments/checked_float_contract/README.md)** — Draft numerical semantics, independent bidirectional corpus, compatibility/decision record and bounded plan; no production replacement or new determinism claim.
+- **[Checked conversion contract proposal](../../research/experiments/checked_float_contract/README.md)** — Draft numerical semantics, independent bidirectional corpus, compatibility/decision record and bounded plan; no production replacement or new determinism claim.
 
-- **[Native float conversion audit](../../experiments/float_conversion_audit/README.md)** — Exact binary64 reference, preserved numerical failures and explicit exclusion from evidence v2; production conversion remains unresolved.
+- **[Native float conversion audit](../../research/experiments/float_conversion_audit/README.md)** — Exact binary64 reference, preserved numerical failures and explicit exclusion from evidence v2; production conversion remains unresolved.
 
-- **[Deterministic execution and provenance, Phase 1](../../experiments/deterministic_provenance/README.md)** — Bounded production VM/Axion/CanonFS experiment, independent trace/result verifier, adversarial tests and native measurement limits.
+- **[Deterministic execution and provenance, Phase 1](../../research/experiments/deterministic_provenance/README.md)** — Bounded production VM/Axion/CanonFS experiment, independent trace/result verifier, adversarial tests and native measurement limits.
 
 - **[Ternary Research Closure and Next-Hypothesis Selection](TERNARY_RESEARCH_CLOSURE_AND_NEXT_HYPOTHESIS.md)** — Final evidence synthesis closing the CPU ternary arithmetic and inference research sequence (PRs #544–#549), marking CPU ternary MatVec optimization as frozen (STOP), and selecting Candidate 3 (Deterministic Execution & Canonical Provenance Verification in Policy-Gated AI Runtimes) as the next 30-day research objective.
 - **[Research evidence ledger and architecture decision](consolidation/README.md)** — Consolidation of PRs #537–#541 establishing Option A (Governed Deterministic Runtime) as T81's core architecture foundation.

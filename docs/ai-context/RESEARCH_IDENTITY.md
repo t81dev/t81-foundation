@@ -80,7 +80,7 @@ The project preserves the exact identities, formal claims, baselines, assumption
 - **Assumptions:** Historical 81/243/729 labels do not establish bit widths or equivalent domains; entropy/depth heuristic and promotion logic are distinct source mechanisms.
 - **Measurement:** Factorial radix/adaptation contrasts; storage, selection, switching, and conversion reported separately.
 - **Falsifier:** No advantage over adaptive binary, effect is equally explained by adaptation, or correctness/transition costs remove it.
-- **Result:** **Tier B/D (lineage/model):** Historical Hanoi scheduler thresholds inspected; H04-R01 defines a $2\times2$ discriminator with finite-capacity counterexamples ($M=256$, $C_3/C_2=1.5$ favors binary). An [H04-R02 four-arm packet](../../experiments/h04_r02_adaptive_representation/HANDOFF.md) already exists and reports a conditional negative outcome under binary-encoded trit costs; it was not independently rerun in this index.
+- **Result:** **Tier B/D (lineage/model):** Historical Hanoi scheduler thresholds inspected; H04-R01 defines a $2\times2$ discriminator with finite-capacity counterexamples ($M=256$, $C_3/C_2=1.5$ favors binary). An [H04-R02 four-arm packet](../../research/experiments/h04_r02_adaptive_representation/HANDOFF.md) already exists and reports a conditional negative outcome under binary-encoded trit costs; it was not independently rerun in this index.
 - **Next Action:** Audit H04-R02's oracle, cost units and completed evidence, then choose a distinct, maintainer-approved discriminator if needed. Do not repeat the completed packet.
 
 ### Hypothesis H05: Three-State Algebra Primitives & Architectures
@@ -107,7 +107,7 @@ The project preserves the exact identities, formal claims, baselines, assumption
 - **Assumptions:** Authorization, evidence integrity, factual validity, and consent are distinct properties.
 - **Measurement:** Replay, tamper detection, revocation, and pre-side-effect denial under trustworthy execution.
 - **Falsifier:** Conventional baseline meets the defined property at lower cost, or authorization bypass is reproduced.
-- **Result:** **Tier B/C in this index:** Scoped deterministic, identity and detached-verification implementations exist; draft [RFC-00D4](../../spec/rfcs/RFC-00D4-accountable-decision-bundle.md) is not adopted. The [bounded precursor](../../examples/governance/accountable-computation/REPORT.md) did not run Wasmtime + OPA; [CLM-03/04](../../experiments/research_001/CLAIM_REGISTER.md) remain under active test. Broad comparative auditability and custom-VM necessity are **INCONCLUSIVE**.
+- **Result:** **Tier B/C in this index:** Scoped deterministic, identity and detached-verification implementations exist; draft [RFC-00D4](../../spec/rfcs/RFC-00D4-accountable-decision-bundle.md) is not adopted. The [bounded precursor](../../examples/governance/accountable-computation/REPORT.md) did not run Wasmtime + OPA; [CLM-03/04](../../research/experiments/research_001/CLAIM_REGISTER.md) remain under active test. Broad comparative auditability and custom-VM necessity are **INCONCLUSIVE**.
 - **Next Action:** Preserve the reported local failure cases and complete equivalent conventional security/control experiments before claiming relative advantage.
 
 ### Hypothesis H08: AI-Assisted Research Trustworthiness & Discovery

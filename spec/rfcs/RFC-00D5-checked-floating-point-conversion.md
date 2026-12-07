@@ -238,7 +238,7 @@ No floating-point probe is readmitted to integer provenance by this draft.
 ## 9. Compatibility and impact (no implementation changes)
 
 See proposed [ADR-0005](../../docs/architecture/adr/ADR-0005-checked-float-conversion.md)
-for option comparison and [implementation plan](../../experiments/checked_float_contract/PLAN.md).
+for option comparison and [implementation plan](../../research/experiments/checked_float_contract/PLAN.md).
 
 - Existing `from_double`, `to_double`, scalar/widening constructors, layout,
   serializer and wrappers remain byte/behavior compatible in this design PR.

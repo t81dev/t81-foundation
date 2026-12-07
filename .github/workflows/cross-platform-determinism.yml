@@ -117,7 +117,7 @@ jobs:
       - name: Run bounded provenance experiment
         run: |
           ctest --test-dir build --output-on-failure -R '^deterministic_provenance_experiment$'
-          python3 experiments/deterministic_provenance/run.py \
+          python3 research/experiments/deterministic_provenance/run.py \
             --runner build/t81_provenance_experiment \
             --output build/provenance-results --repetitions 10
           mkdir -p build/determinism-evidence/provenance

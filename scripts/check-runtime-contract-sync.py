@@ -39,7 +39,7 @@ def main() -> None:
         github_base_ref = os.environ.get("GITHUB_BASE_REF", "").strip()
         base_ref = f"origin/{github_base_ref}" if github_base_ref else "origin/main"
 
-    marker_path = root / "contracts/runtime-contract.json"
+    marker_path = root / "spec/contracts/runtime-contract.json"
     boundary_doc_path = root / "docs/explanation/runtime-semantics-boundary.md"
     vm_contract_path = vm_dir / "docs/contracts/vm-compatibility.json"
 
@@ -77,11 +77,14 @@ def main() -> None:
     baseline_pin = git_output(vm_dir, "rev-parse", f"{latest_tag}^{{}}")
     marker_pin = str(marker.get("vm_main_pin", "")).strip()
     if not marker_pin:
-        raise SystemExit("vm_main_pin missing in contracts/runtime-contract.json")
+        raise SystemExit("vm_main_pin missing in spec/contracts/runtime-contract.json")
     if marker_pin != baseline_pin:
         raise SystemExit(f"vm_main_pin mismatch: marker={marker_pin!r} vm={baseline_pin!r}")
 
-    previous_marker = git_show_json(root, base_ref, "contracts/runtime-contract.json")
+    previous_marker = (
+        git_show_json(root, base_ref, "spec/contracts/runtime-contract.json")
+        or git_show_json(root, base_ref, "contracts/runtime-contract.json")
+    )
     if previous_marker is not None:
         changed_fields = [
             key
@@ -99,13 +102,13 @@ def main() -> None:
                 )
             print(f"{msg} (approved={allow_change})")
     else:
-        print(f"warning: unable to read contracts/runtime-contract.json at {base_ref}; skipping drift check")
+        print(f"warning: unable to read spec/contracts/runtime-contract.json at {base_ref}; skipping drift check")
 
     required_doc_snippets = [
         f"Active tagged runtime baseline: `{latest_tag}`",
         f"VM contract version: `{contract_version}`",
         f"VM contract commit pin (`t81-vm/main`): `{baseline_pin}`",
-        "Contract marker in this repo: `contracts/runtime-contract.json`",
+        "Contract marker in this repo: `spec/contracts/runtime-contract.json`",
     ]
     missing = [snippet for snippet in required_doc_snippets if snippet not in boundary_doc]
     if missing:

@@ -1,49 +1,25 @@
 # T81 Foundation — Project Structure
 
-T81 is an experimental computing architecture and systems research platform.
-This map describes checked-in locations, not evidence that every subsystem is
-integrated, production-ready, or comparatively superior. Begin with the
-[README](README.md), [contributor guide](CONTRIBUTING.md), and [agent instructions](AGENTS.md).
+Top-level layout is guarded by [`scripts/governance/check_root_structure.py`](scripts/governance/check_root_structure.py) (`12` primary directories).
 
-## Research and evidence
+## Core Runtime, CLI & SDK
+- [`include/t81/`](include/t81/) — Frozen public C++ headers (`PUBLIC_API_LOCK.json` `v2.3.1`, never moved)
+- [`runtime/`](runtime/) — Core C++ libraries (`vm/`, `kernel/`, `fs/`, `isa/`, `codec/`, `crypto/`, `lang/`, `drivers/`, `inference/`, `src/`)
+- [`cli/`](cli/) — Native C++ `t81` binary, 17-tool MCP server (`t81 mcp init`/`serve`), `t81 hook eval`, `t81 receipt inspect`/`diff`/`approve`/`reject`/`export`, and TUI
+- [`sdk/`](sdk/) — Python SDK (`sdk/python/t81/`: `McpClient`, `DEC-004` Plane 2 `AdvisoryProposer`, `DifficultyRouter`, `eval_compare`, `crypto_agility`, native bindings)
 
-- `docs/research/continuity/`: Master Continuity Charter, canonical H01–H08 register, Hanoi/CWEB lineage, and preserved probes.
-- `docs/research/`: investigation reports and [consolidated evidence](docs/research/consolidation/README.md); historical conclusions retain their pinned scope.
-- `experiments/`: bounded experimental implementations, controls, and raw results. Build flags and portability differ by experiment.
-- `experimental/`: research implementations, including the historical `experimental/hanoi/` import. Historical arithmetic is evidence to test, not a correctness oracle.
-- `benchmarks/`: performance workloads; measured results require equivalent baselines and explicit conditions.
-- `examples/`: runnable examples and experiment adapters (including `examples/research/agent-receipt-sidecar/` with native MCP parity tests and the receipt-backed `routing_ledger.py`); their existence does not promote an interface to the deterministic core.
+## Specs, Tests & Examples
+- [`spec/`](spec/) — Frozen `TISC v1.9.0`, accepted RFCs (`RFC-00D1`, `RFC-00E1`, `RFC-0030`), and `spec/contracts/`
+- [`tests/`](tests/) — C++ unit/contract/fuzz/TSan suites, cross-platform Windows/POSIX CLI parity tests, Python SDK tests, and QEMU verification
+- [`examples/`](examples/) — Curated runnable examples (`examples/agent-airlock-ci/`, `examples/cost-to-outcome-frontier/`, stranger proof, and research labs)
 
-## Implementation and contracts
+## Docs, Research & Historical Archives
+- [`docs/`](docs/) — Active quickstart ([`docs/user-guide/quickstart/AGENT_SIDECAR_QUICKSTART.md`](docs/user-guide/quickstart/AGENT_SIDECAR_QUICKSTART.md)), architecture, governance, and AI continuity (`docs/ai-context/`)
+- [`research/`](research/) — Empirical harnesses (`experiments/`), `benchmarks/`, opt-in `experimental/`, and freestanding `ternaryos/`
+- [`archive/`](archive/) — Cordoned historical bulk (`archive/legacy/` and `archive/records/`)
 
-| Location                     | Role                                                                                              |
-| ---------------------------- | ------------------------------------------------------------------------------------------------- |
-| `spec/`, `spec/rfcs/`        | Specifications and RFCs; distinguish accepted contracts from drafts                               |
-| `include/t81/`               | Public C++ headers and contracts                                                                  |
-| `vm/`                        | Interpreter, decoder, tensor helpers, JIT and execution support                                   |
-| `isa/`, `codec/`, `crypto/`, `src/crypto/` | ISA support, encodings, and native C++23 Ed25519 `RFC-00D4`/`00D6` receipt sealing |
-| `lang/`                      | Frontend, standard library, and language support                                                  |
-| `kernel/axion/`              | Policy parsing, evaluation, and governance mechanisms                                             |
-| `fs/`                        | CanonFS drivers, interchange, identity, and storage operations                                    |
-| `tools/cli/`, `tools/model/` | CLI commands and model artifact tooling                                                           |
-| `src/`                       | Primarily CMake target assembly; also contains experimental implementations such as `direct_api/` |
-| `inference/`, `ffi/`         | Inference support and language/host interfaces; inspect each build and call path                  |
-| `ternaryos/`, `drivers/`     | Systems and hardware/guest support; no general-purpose OS claim follows                           |
-
-Surface status comes from the [governance register](docs/governance/GOVERNANCE_SURFACE_REGISTER.md)
-and [determinism registry](docs/governance/DETERMINISM_SURFACE_REGISTRY.md), not directory names.
-The root [support guide](SUPPORT_TAXONOMY.md) explains this distinction.
-
-## Build, tests, and documentation
-
-- `CMakeLists.txt`, `cmake/`, `CMakePresets.json`: authoritative out-of-source CMake build configuration.
-- `tests/`: unit, contract, conformance, fixture, and regression tests. Enabled targets depend on CMake options.
-- `scripts/`, `.github/`: validation tooling, workflows, and contributor templates (including `scripts/ci/verify_fast.sh` and the ratcheting Agent Synthesis Gate `scripts/ci/check_agent_synthesis_gate.py`). Workflow definitions are not evidence that a particular run passed.
-- `docs/`: research, governance, architecture ([`docs/architecture/OVERVIEW.md`](docs/architecture/OVERVIEW.md), [`docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md`](docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md)), references, maintenance handoff, and historical records (including `docs/ai-context/` operational ledgers and `docs/research/proposals/`).
-- `archive/`: consolidated historical development, product, OpenClaw skill wrapper, and market material (`customer_tools/`, `development_tests/`, `execution_reports/`, `market-demos/`, `market_analysis/`, `skills/`, `strategic_docs/`). These names and documents do not establish validated customer, performance, or security capabilities.
-- `artifacts/` and `examples/legacy-root-samples/`: recorded/generated material and relocated legacy root sample records; inspect provenance before treating it as reproducible evidence.
-- `third_party/`: external dependencies. Some dependencies are fetched during configuration; see [build instructions](CONTRIBUTING.md).
-
-No files or directories are relocated by this guide. Root additions and governance
-changes remain subject to the [authority model](docs/governance/SPEC_AUTHORITY_MODEL.md).
-See the [root audit](docs/research/ROOT_DOCUMENTATION_ALIGNMENT_AUDIT.md) for unresolved historical and build-metadata issues.
+## Build, CI & Root Files
+- [`cmake/`](cmake/) — Modular CMake helpers, sanitizer options (`ASan`/`UBSan`/`TSan`), and `CMakeDoxyfile.in`
+- [`scripts/`](scripts/) — CI gates, governance hygiene, and installers (`scripts/install/install.{sh,ps1}`)
+- [`.github/`](.github/), [`.devcontainer/`](.devcontainer/), [`third_party/`](third_party/) — CI/release workflows, devcontainer, and vendored dependencies
+- **Root files:** `README.md`, `index.html`, `_config.yml`, `README.{es,pt-BR,ru,zh-CN}.md` (GitHub Pages `/` + `MULTILINGUAL_POLICY.md`), `AGENTS.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `LICENSE`, `PROJECT_STRUCTURE.md`, `SUPPORT_TAXONOMY.md`, `CMakeLists.txt`, `CMakePresets.json`, `pyproject.toml`, `Dockerfile`.

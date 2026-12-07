@@ -58,7 +58,7 @@ A pesquisa só é valiosa quando resultados desfavoráveis, negativos e bloquead
 | Área | Status / Resultado | Conclusão delimitada | Referência |
 | :--- | :--- | :--- | :--- |
 | **AVX2 ternário empacotado vs INT8** | Negativo (`-1`) | INT8 nativo (`17.15 GFLOP/s`) superou o ternário empacotado de 2 bits (`12.91 GFLOP/s`) em ~`32.8%`. | [Relatório ternário empacotado](docs/research/PACKED_TERNARY_MATVEC_PERFORMANCE_REPORT.md) |
-| **Camadas adaptativas (`H04-R02`)** | Condicional (`0`) | Vantagens de custo modeladas dependem de premissas de carga, metadados e conversão; velocidade física em aberto. | [Resultados H04-R02](experiments/h04_r02_adaptive_representation/RESULTS.md) |
+| **Camadas adaptativas (`H04-R02`)** | Condicional (`0`) | Vantagens de custo modeladas dependem de premissas de carga, metadados e conversão; velocidade física em aberto. | [Resultados H04-R02](research/experiments/h04_r02_adaptive_representation/RESULTS.md) |
 | **Casamento de padrões (`T81-AIOPT-001`)** | M1 inconclusivo / M2 `EXECUTION_BLOCKED` | Passar testes de corretude não prova otimização quando a carga se reduz a uma comparação ordinal. | [T81-AIOPT-001](docs/research/aiopt/) |
 | **Determinismo entre perfis (`CPA-004`/`005`)** | Verificado (delimitado) | Programa canônico de 351 bytes / 17 opcodes coincidiu com o oráculo em 3 execuções VM e 3 boots QEMU AArch64. | [Registro de Determinismo](docs/governance/DETERMINISM_SURFACE_REGISTRY.md) |
 | **Propagação de transporte (`SCG-08`)** | Gate 1 verificado / Opção A encerrada · Opção B não autorizada | Harness aritmético verificado em 64–1024 bits; benchmark empírico Gate 2 segue retido. | `experiments/scg08_arithmetic_work/` |
@@ -254,13 +254,13 @@ O T81 aplica uma escada estrita de evidência — esses rótulos não são inter
 | [`docs/architecture/OVERVIEW.md`](docs/architecture/OVERVIEW.md) | Retrato canônico da arquitetura, fronteiras de camadas e alinhamento em quatro planos |
 | [`docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md`](docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md) | Blueprint de AI OS Neuro-Simbólico Estratificado (*Planejado / Alvo de design — Horizonte D*, `DEC-004`) |
 | [`docs/research/`](docs/research/) | Investigações científicas principais, benchmarks e registros de continuidade |
-| [`experiments/`](experiments/) | Harnesses experimentais delimitados e registros de evidência |
+| [`experiments/`](research/experiments/) | Harnesses experimentais delimitados e registros de evidência |
 | [`spec/`](spec/) | Especificações congeladas da ISA e RFCs aceitas |
 | [`docs/governance/`](docs/governance/) | Fronteiras de congelamento, modelo de autoridade e [Registro de Determinismo](docs/governance/DETERMINISM_SURFACE_REGISTRY.md) |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Frentes de manutenção e sequência ativa de pesquisa |
 | [`docs/ai-context/START_HERE.md`](docs/ai-context/START_HERE.md) | Contexto de continuidade e estado atual para colaboradores de IA |
 | [`include/t81/`](include/t81/) | Cabeçalhos C++ públicos congelados e contratos de API |
-| [`vm/`](vm/), [`kernel/axion/`](kernel/axion/), [`fs/`](fs/) | Implementações principais do runtime (`T81VM`, `Axion`, `CanonFS`) |
+| [`vm/`](vm/), [`kernel/axion/`](runtime/kernel/axion/), [`fs/`](fs/) | Implementações principais do runtime (`T81VM`, `Axion`, `CanonFS`) |
 | [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md) | Mapa de diretórios do repositório |
 | [`SUPPORT_TAXONOMY.md`](SUPPORT_TAXONOMY.md) | Taxonomia de níveis de suporte, plataformas e perfis |
 

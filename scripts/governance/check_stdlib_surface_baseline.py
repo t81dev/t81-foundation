@@ -8,23 +8,23 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
-STDLIB_DIR = REPO_ROOT / "lang/stdlib/std"
+STDLIB_DIR = REPO_ROOT / "runtime/lang/stdlib/std"
 STDLIB_DOC = REPO_ROOT / "docs/standards/standard-library.md"
 
 EXPECTED_MODULES = {
-    "agent": "lang/stdlib/std/agent.t81",
-    "async": "lang/stdlib/std/async.t81",
-    "bytes": "lang/stdlib/std/bytes.t81",
-    "collections": "lang/stdlib/std/collections.t81",
-    "core": "lang/stdlib/std/core.t81",
-    "io": "lang/stdlib/std/io.t81",
-    "math": "lang/stdlib/std/math.t81",
-    "polynomial": "lang/stdlib/std/polynomial.t81",
-    "symbol": "lang/stdlib/std/symbol.t81",
-    "symbolic": "lang/stdlib/std/symbolic.t81",
-    "sys": "lang/stdlib/std/sys.t81",
-    "tensor": "lang/stdlib/std/tensor.t81",
-    "text": "lang/stdlib/std/text.t81",
+    "agent": "runtime/lang/stdlib/std/agent.t81",
+    "async": "runtime/lang/stdlib/std/async.t81",
+    "bytes": "runtime/lang/stdlib/std/bytes.t81",
+    "collections": "runtime/lang/stdlib/std/collections.t81",
+    "core": "runtime/lang/stdlib/std/core.t81",
+    "io": "runtime/lang/stdlib/std/io.t81",
+    "math": "runtime/lang/stdlib/std/math.t81",
+    "polynomial": "runtime/lang/stdlib/std/polynomial.t81",
+    "symbol": "runtime/lang/stdlib/std/symbol.t81",
+    "symbolic": "runtime/lang/stdlib/std/symbolic.t81",
+    "sys": "runtime/lang/stdlib/std/sys.t81",
+    "tensor": "runtime/lang/stdlib/std/tensor.t81",
+    "text": "runtime/lang/stdlib/std/text.t81",
 }
 
 REQUIRED_STD_FIXTURES = [

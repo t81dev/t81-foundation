@@ -86,7 +86,7 @@ jobs:
 
       - name: Verify genuine bundle (stranger_proof verifier)
         run: |
-          .venv/bin/python ffi/python/t81/examples/stranger_proof.py \
+          .venv/bin/python sdk/python/t81/examples/stranger_proof.py \
             --verify-bundle handoff/forensic_bundle
 
       - name: Verify genuine bundle with artifact and gate bindings (demo verifier)
@@ -106,7 +106,7 @@ jobs:
           b[len(b) // 2] ^= 0x01
           p.write_bytes(bytes(b))
           PY
-          if .venv/bin/python ffi/python/t81/examples/stranger_proof.py \
+          if .venv/bin/python sdk/python/t81/examples/stranger_proof.py \
                --verify-bundle handoff/forensic_bundle_tampered; then
             echo "tampered bundle unexpectedly verified"; exit 1
           fi

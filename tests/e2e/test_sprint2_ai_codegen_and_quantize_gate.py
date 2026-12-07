@@ -120,9 +120,9 @@ class Sprint2AiCodegenAndQuantizeGateTest(unittest.TestCase):
                     "repair": first_step["repair_applied"],
                 })
 
-            # Verify PYTHONPATH=ffi/python import compatibility without _t81 compiled extension
+            # Verify PYTHONPATH=sdk/python import compatibility without _t81 compiled extension
             env = os.environ.copy()
-            env["PYTHONPATH"] = str(REPO_ROOT / "ffi" / "python")
+            env["PYTHONPATH"] = str(REPO_ROOT / "sdk" / "python")
             env["T81_BIN"] = str(self.t81_bin)
             imp_proc = subprocess.run(
                 [sys.executable, "-c", "import t81, t81.tisc_codegen as tc; assert tc.default_t81_bin().is_file()"],

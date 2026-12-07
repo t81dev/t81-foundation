@@ -4,8 +4,8 @@ on:
   pull_request:
     paths:
       - '.github/workflows/float-conversion-audit.yml'
-      - 'experiments/float_conversion_audit/**'
-      - 'experiments/deterministic_provenance/**'
+      - 'research/experiments/float_conversion_audit/**'
+      - 'research/experiments/deterministic_provenance/**'
       - 'include/t81/types/T81Float.hpp'
   workflow_dispatch:
 
@@ -39,15 +39,15 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update -qq && sudo apt-get install -y gcc-14 g++-14 ninja-build
       - name: Reference regression suite
-        run: python3 experiments/float_conversion_audit/test_oracle.py
+        run: python3 research/experiments/float_conversion_audit/test_oracle.py
       - name: Compile unchanged production conversion at O0 and O3
         run: |
           mkdir -p audit
-          ${{ matrix.cxx }} -std=c++23 -O0 -DNDEBUG -DT81_DETERMINISTIC -I include experiments/float_conversion_audit/probe.cpp -o audit/probe-o0
-          ${{ matrix.cxx }} -std=c++23 -O3 -DNDEBUG -DT81_DETERMINISTIC -I include experiments/float_conversion_audit/probe.cpp -o audit/probe-o3
+          ${{ matrix.cxx }} -std=c++23 -O0 -DNDEBUG -DT81_DETERMINISTIC -I include research/experiments/float_conversion_audit/probe.cpp -o audit/probe-o0
+          ${{ matrix.cxx }} -std=c++23 -O3 -DNDEBUG -DT81_DETERMINISTIC -I include research/experiments/float_conversion_audit/probe.cpp -o audit/probe-o3
       - name: Preserve unsupported conversion failures against exact oracle
         run: |
-          python3 experiments/float_conversion_audit/audit.py --probe audit/probe-o3 --unoptimized-probe audit/probe-o0 --output audit/conversion.json
+          python3 research/experiments/float_conversion_audit/audit.py --probe audit/probe-o3 --unoptimized-probe audit/probe-o0 --output audit/conversion.json
       - name: Build bounded provenance executable only
         run: |
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
@@ -58,8 +58,8 @@ jobs:
           cmake --build build --target t81_provenance_experiment --parallel 4
       - name: Verify integer provenance without admitting unsupported conversions
         run: |
-          python3 experiments/deterministic_provenance/test_experiment.py --runner build/t81_provenance_experiment
-          python3 experiments/deterministic_provenance/run.py --runner build/t81_provenance_experiment --output audit/provenance --repetitions 3
+          python3 research/experiments/deterministic_provenance/test_experiment.py --runner build/t81_provenance_experiment
+          python3 research/experiments/deterministic_provenance/run.py --runner build/t81_provenance_experiment --output audit/provenance --repetitions 3
       - name: Package native evidence with original CanonFS filenames
         if: always()
         run: tar -czf audit-bundle.tar.gz audit

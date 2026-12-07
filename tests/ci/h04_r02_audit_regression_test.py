@@ -12,6 +12,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "research"))
 sys.path.insert(0, str(ROOT))
 from experiments.h04_r02_adaptive_representation.oracle import IndependentOracle, generate_workloads
 from experiments.h04_r02_adaptive_representation import packing
@@ -57,7 +58,7 @@ class Audit(unittest.TestCase):
 
     def test_default_ledgers_and_current_artifact(self):
         data = self.run_cpp()
-        self.assertEqual(data, json.loads((ROOT/'experiments/h04_r02_adaptive_representation/results.json').read_text()))
+        self.assertEqual(data, json.loads((ROOT/'research/experiments/h04_r02_adaptive_representation/results.json').read_text()))
         oracle = IndependentOracle()
         for name,trace in generate_workloads().items():
             for arm in ('FB','AB','FT','AT'):
@@ -205,7 +206,7 @@ class Audit(unittest.TestCase):
                 blob = encode(values)
                 self.assertEqual(len(blob),8+expected)
                 self.assertEqual(decode(blob),values)
-        self.assertEqual(packing.experiment(),json.loads((ROOT/'experiments/h04_r02_adaptive_representation/packing_results.json').read_text()))
+        self.assertEqual(packing.experiment(),json.loads((ROOT/'research/experiments/h04_r02_adaptive_representation/packing_results.json').read_text()))
         for v in range(-512,512):
             self.assertEqual(packing.decode_binary10(packing.encode_binary10([v])),[v])
 

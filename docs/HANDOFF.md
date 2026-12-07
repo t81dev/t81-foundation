@@ -145,7 +145,7 @@ Treat T81 as a serious research-grade runtime that needs product discipline, not
 ## Research evidence update — 2026-10-25
 
 H04-R02's original universal negative inference is superseded by the
-[independent audit and conditional results](../experiments/h04_r02_adaptive_representation/RESULTS.md).
+[independent audit and conditional results](../research/experiments/h04_r02_adaptive_representation/RESULTS.md).
 The research packet distinguishes model costs, actual codec byte counts, and
 unmeasured execution/device performance. H04 remains open; canonical H01–H08 and
 the runtime/CanonFS/Axion contracts are unchanged. The append-only research

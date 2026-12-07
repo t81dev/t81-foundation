@@ -54,7 +54,7 @@ jobs:
       # Results are merged in the generate step.
       - name: Run DotProduct benchmarks
         run: |
-          ./build/benchmarks/benchmark_runner \
+          ./build/research/benchmarks/benchmark_runner \
             --benchmark_filter='^BM_DotProduct_' \
             --benchmark_min_time=0.05s \
             --benchmark_format=json \
@@ -62,7 +62,7 @@ jobs:
 
       - name: Run MatMul benchmarks
         run: |
-          ./build/benchmarks/benchmark_runner \
+          ./build/research/benchmarks/benchmark_runner \
             --benchmark_filter='^BM_MatMul_' \
             --benchmark_min_time=0.05s \
             --benchmark_format=json \
@@ -70,7 +70,7 @@ jobs:
 
       - name: Run Attention benchmarks
         run: |
-          ./build/benchmarks/benchmark_runner \
+          ./build/research/benchmarks/benchmark_runner \
             --benchmark_filter='^BM_Attention_' \
             --benchmark_min_time=0.05s \
             --benchmark_format=json \
@@ -78,7 +78,7 @@ jobs:
 
       - name: Run WeightLoad benchmarks
         run: |
-          ./build/benchmarks/benchmark_runner \
+          ./build/research/benchmarks/benchmark_runner \
             --benchmark_filter='^BM_WeightLoad_' \
             --benchmark_min_time=0.05s \
             --benchmark_format=json \
@@ -86,7 +86,7 @@ jobs:
 
       - name: Run TransformerLayer benchmarks
         run: |
-          ./build/benchmarks/benchmark_runner \
+          ./build/research/benchmarks/benchmark_runner \
             --benchmark_filter='^BM_TransformerLayer' \
             --benchmark_min_time=0.05s \
             --benchmark_format=json \
@@ -264,15 +264,15 @@ jobs:
           ]
 
           out = "\n".join(lines) + "\n"
-          Path("benchmarks/results/inference_comparison.md").write_text(out, encoding="utf-8")
-          print("wrote benchmarks/results/inference_comparison.md")
+          Path("research/benchmarks/results/inference_comparison.md").write_text(out, encoding="utf-8")
+          print("wrote research/benchmarks/results/inference_comparison.md")
           PY
 
       - name: Publish markdown summary
         if: always()
         run: |
-          if [ -f benchmarks/results/inference_comparison.md ]; then
-            cat benchmarks/results/inference_comparison.md >> "$GITHUB_STEP_SUMMARY"
+          if [ -f research/benchmarks/results/inference_comparison.md ]; then
+            cat research/benchmarks/results/inference_comparison.md >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Upload raw JSON and markdown report artifacts
@@ -282,5 +282,5 @@ jobs:
           name: inference-bench-results
           path: |
             bench-*.json
-            benchmarks/results/inference_comparison.md
+            research/benchmarks/results/inference_comparison.md
           retention-days: 30

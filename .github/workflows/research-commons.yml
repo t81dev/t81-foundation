@@ -3,7 +3,7 @@ name: Research Commons discovery contracts
 on:
   pull_request:
     paths:
-      - 'tools/research_commons/**'
+      - 'cli/research_commons/**'
       - 'tests/research_commons/**'
       - 'docs/research/commons/**'
       - 'docs/research/continuity/**'
@@ -36,8 +36,8 @@ jobs:
       - name: Explicit setup of unmerged PR610 proposal evidence (not main)
         run: git fetch origin d1eee548d4658df37b35d0cc3781b5a77cbae96b
       - name: Install schema validator
-        run: python -m pip install -r tools/research_commons/requirements.txt
+        run: python -m pip install -r cli/research_commons/requirements.txt
       - name: Validate immutable discovery index
-        run: python -B tools/research_commons/commons.py --validate
+        run: python -B cli/research_commons/commons.py --validate
       - name: Verify discovery contracts
         run: python -B -m unittest discover -s tests/research_commons -v

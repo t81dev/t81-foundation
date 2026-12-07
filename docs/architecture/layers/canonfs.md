@@ -21,9 +21,9 @@ Provide content-addressed object storage with deterministic write/read behavior,
 - Canon object and reference types (`CanonRef`, `ObjectType`, capability structs)  
   [`include/t81/canonfs/canon_types.hpp`](../../../include/t81/canonfs/canon_types.hpp)
 - Axion policy hook helpers  
-  [`include/t81/canonfs/axion_hook.hpp`](../../../include/t81/canonfs/axion_hook.hpp), [`kernel/axion/canonfs_hook.cpp`](../../../kernel/axion/canonfs_hook.cpp)
+  [`include/t81/canonfs/axion_hook.hpp`](../../../include/t81/canonfs/axion_hook.hpp), [`kernel/axion/canonfs_hook.cpp`](../../../runtime/kernel/axion/canonfs_hook.cpp)
 - Drivers: in-memory and persistent  
-  [`fs/in_memory_driver.cpp`](../../../fs/in_memory_driver.cpp), [`fs/persistent_driver.cpp`](../../../fs/persistent_driver.cpp)
+  [`fs/in_memory_driver.cpp`](../../../runtime/fs/in_memory_driver.cpp), [`fs/persistent_driver.cpp`](../../../runtime/fs/persistent_driver.cpp)
 
 ## Data Flow
 
@@ -70,9 +70,9 @@ Diagram source: [`../diagrams/canonfs-dataflow.mmd`](../diagrams/canonfs-dataflo
 - [`include/t81/canonfs/canon_driver.hpp`](../../../include/t81/canonfs/canon_driver.hpp)
 - [`include/t81/canonfs/canon_types.hpp`](../../../include/t81/canonfs/canon_types.hpp)
 - [`include/t81/canonfs/axion_hook.hpp`](../../../include/t81/canonfs/axion_hook.hpp)
-- [`fs/in_memory_driver.cpp`](../../../fs/in_memory_driver.cpp)
-- [`fs/persistent_driver.cpp`](../../../fs/persistent_driver.cpp)
-- [`fs/canonfs_interchange_ops.cpp`](../../../fs/canonfs_interchange_ops.cpp)
-- [`tools/cli/core/driver.cpp`](../../../tools/cli/core/driver.cpp)
-- [`kernel/axion/canonfs_hook.cpp`](../../../kernel/axion/canonfs_hook.cpp)
+- [`fs/in_memory_driver.cpp`](../../../runtime/fs/in_memory_driver.cpp)
+- [`fs/persistent_driver.cpp`](../../../runtime/fs/persistent_driver.cpp)
+- [`fs/canonfs_interchange_ops.cpp`](../../../runtime/fs/canonfs_interchange_ops.cpp)
+- [`tools/cli/core/driver.cpp`](../../../cli/cli/core/driver.cpp)
+- [`kernel/axion/canonfs_hook.cpp`](../../../runtime/kernel/axion/canonfs_hook.cpp)
 - [`spec/supplemental/canonfs-spec.md`](../../../spec/supplemental/canonfs-spec.md)

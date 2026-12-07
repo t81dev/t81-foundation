@@ -17,10 +17,10 @@ SCAN_ROOTS = [
 ]
 
 EXCLUDED_PREFIXES = [
-    REPO_ROOT / "docs/records",
-    REPO_ROOT / "docs/records/archive",
-    REPO_ROOT / "docs/records/status-history",
-    REPO_ROOT / "docs/records/inventories",
+    REPO_ROOT / "archive/records",
+    REPO_ROOT / "archive/records/archive",
+    REPO_ROOT / "archive/records/status-history",
+    REPO_ROOT / "archive/records/inventories",
 ]
 
 EXCLUDED_FILES = {

@@ -38,7 +38,7 @@ local H04-R01 `def47c680f477bb1a7bb10ebb57e11a0c7b24a6f`.
 **QUESTION / EVIDENCE:** Independent H04-R02 equations, DP optimality, oracle
 independence, comparator domains and actual Base-243 packing. Full inventory,
 prior reports, live PR reviews/status, recovered R01 archive and verification
-logs are in [the integration packet](../../../experiments/h04_r02_adaptive_representation/EVIDENCE_INVENTORY.md).
+logs are in [the integration packet](../../../research/experiments/h04_r02_adaptive_representation/EVIDENCE_INVENTORY.md).
 
 **WHAT WAS REPRODUCED:** C++ and Python ledgers, exact finite exhaustive schedule
 checks, 10-bit control and reversible codec byte counts; clean CMake/CTest,

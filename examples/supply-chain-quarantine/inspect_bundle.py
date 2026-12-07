@@ -61,12 +61,12 @@ def _extract_canonical_payload(raw_text: str) -> str:
 
 
 def _verify_via_stranger_proof(bundle_dir: Path) -> dict[str, Any] | None:
-    """Use `ffi/python/t81/examples/stranger_proof.py::verify_forensic_bundle` if `t81` is installed."""
+    """Use `sdk/python/t81/examples/stranger_proof.py::verify_forensic_bundle` if `t81` is installed."""
     try:
         import t81  # type: ignore  # noqa: F401
     except ImportError:
         return None
-    sp_dir = ROOT / "ffi" / "python" / "t81" / "examples"
+    sp_dir = ROOT / "sdk" / "python" / "t81" / "examples"
     if str(sp_dir) not in sys.path:
         sys.path.insert(0, str(sp_dir))
     try:

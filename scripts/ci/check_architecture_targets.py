@@ -41,8 +41,8 @@ def main() -> int:
     architecture_md = root / "docs/explanation/ARCHITECTURE.md"
     cmake_files = [
         root / "CMakeLists.txt",
-        root / "benchmarks/CMakeLists.txt",
-        *sorted((root / "src").rglob("CMakeLists.txt")),
+        root / "research/benchmarks/CMakeLists.txt",
+        *sorted((root / "runtime/src").rglob("CMakeLists.txt")),
     ]
 
     if not architecture_md.exists():

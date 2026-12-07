@@ -24,7 +24,7 @@ Read these fields before treating a lane as a measurement:
 - `planner.statement`, `planner.checked`, and `planner.matches`
 - `host`, `git_sha`, and `tools`
 
-A present Neural Engine with `executed: false` means the matvec must stay on a lane that has a kernel. The receipt template is [`docs/records/status-history/PACKED_TERNARY_APPLE_M2_DEVICE_PROBE_RECEIPT_TEMPLATE.md`](../../../docs/records/status-history/PACKED_TERNARY_APPLE_M2_DEVICE_PROBE_RECEIPT_TEMPLATE.md). Fill it from `stack_report.py` after the M2 run. Do not invent the timings.
+A present Neural Engine with `executed: false` means the matvec must stay on a lane that has a kernel. The receipt template is [`docs/records/status-history/PACKED_TERNARY_APPLE_M2_DEVICE_PROBE_RECEIPT_TEMPLATE.md`](../../../archive/records/status-history/PACKED_TERNARY_APPLE_M2_DEVICE_PROBE_RECEIPT_TEMPLATE.md). Fill it from `stack_report.py` after the M2 run. Do not invent the timings.
 
 Linux CI runs the oracle and report tests, and skips the Apple backends:
 

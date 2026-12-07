@@ -112,10 +112,10 @@ Research is only useful when unfavorable, negative, and blocked outcomes are pub
 | Area | Status / Outcome | Bounded Takeaway | Reference |
 | :--- | :--- | :--- | :--- |
 | **AVX2 Packed Ternary vs INT8** | Negative (`-1`) | Native INT8 (`17.15 GFLOP/s`) beat packed 2-bit ternary (`12.91 GFLOP/s`) by ~`32.8%` due to SIMD decode overhead. | [Packed Ternary Report](docs/research/PACKED_TERNARY_MATVEC_PERFORMANCE_REPORT.md) |
-| **Carry Propagation (`SCG-08`)** | Option A Closed (`H02-A` Supported / `H02` Limbs Falsified) · Option B Unauthorized | `RFC-00E1` ratified; Markov carry reduction supported over $10^7$ steps, while software multi-precision limb `W_ops` failed the `>2.0×` stopping rule (`12.9×–17.8×` add, `176.8×–203.7×` mul). | [`gate2_option_a/README.md`](experiments/scg08_arithmetic_work/gate2_option_a/README.md) |
+| **Carry Propagation (`SCG-08`)** | Option A Closed (`H02-A` Supported / `H02` Limbs Falsified) · Option B Unauthorized | `RFC-00E1` ratified; Markov carry reduction supported over $10^7$ steps, while software multi-precision limb `W_ops` failed the `>2.0×` stopping rule (`12.9×–17.8×` add, `176.8×–203.7×` mul). | [`gate2_option_a/README.md`](research/experiments/scg08_arithmetic_work/gate2_option_a/README.md) |
 | **Governed Execution (`H07`)** | Closed — Partially Supported (Regime-Bounded) | On Apple M2 vs `Wasmtime 51.0.0 + OPA 1.23.0 + OpenSSL 3.6.2`, T81 won binary footprint (`5.48 MB` vs `83.36 MB`), RSS (`3.38 MiB` vs `40.14 MiB`), `p99` policy tail (`298 µs` vs `446 µs`), and receipt integration; `Wasmtime + OPA` won AOT compute (`18.4×`) and cold-start (`3.1×`). Advantage comes from C++23 single-binary integration, not ternary math. | [H07 Comparison](docs/research/H07_WASMTIME_OPA_COMPARISON.md) |
 | **Cross-Profile Determinism (`CPA-004`/`005`)** | Verified (bounded) | Frozen 351-byte / 17-opcode TISC program matched oracle at all 25 observation boundaries across 3 hosted VM runs and 3 bare-metal AArch64 QEMU boots. | [Determinism Registry](docs/governance/DETERMINISM_SURFACE_REGISTRY.md) |
-| **Adaptive Tiering (`H04-R02`)** | Conditional (`0`) | Modeled cost advantages depend sensitively on workload, metadata, and conversion assumptions; physical speed unresolved. | [H04-R02 Results](experiments/h04_r02_adaptive_representation/RESULTS.md) |
+| **Adaptive Tiering (`H04-R02`)** | Conditional (`0`) | Modeled cost advantages depend sensitively on workload, metadata, and conversion assumptions; physical speed unresolved. | [H04-R02 Results](research/experiments/h04_r02_adaptive_representation/RESULTS.md) |
 | **Pattern Matching (`T81-AIOPT-001`)** | M1 inconclusive / M2 retired-blocked | Passing correctness checks does not establish optimization when a workload collapses to ordinal comparison. | [T81-AIOPT-001](docs/research/aiopt/) |
 | **Physical Ternary Silicon (`H01` / Inv 10A)** | `BLOCKED` | Software emulation on binary CPUs does not settle native ternary hardware; matched device characterization is unavailable. | [Research Charter](docs/research/RESEARCH_CHARTER.md) |
 
@@ -219,7 +219,7 @@ T81 does **not** claim:
 | [`docs/architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md`](docs/architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md) | Control-plane substrate posture across Linux, macOS, and Windows |
 | [`docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md`](docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md) | Stratified Neural-Symbolic AI OS Blueprint (*Planned / Design Target — Horizon D*, `DEC-004`) |
 | [`docs/research/`](docs/research/) | Primary scientific investigations, benchmarks, and continuity records |
-| [`experiments/`](experiments/) | Bounded experimental harnesses and evidence records |
+| [`experiments/`](research/experiments/) | Bounded experimental harnesses and evidence records |
 | [`spec/`](spec/) | Frozen ISA specifications and accepted RFCs (`RFC-00D1`, `RFC-00E1`, `RFC-0030`) |
 | [`docs/governance/`](docs/governance/) | Freeze boundaries, `PUBLIC_API_LOCK.json`, and [Determinism Surface Registry](docs/governance/DETERMINISM_SURFACE_REGISTRY.md) |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Maintenance lanes and active research sequencing |

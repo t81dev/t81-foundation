@@ -18,24 +18,24 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-CORE_SRC_DIRS = ("vm", "fs", "kernel/axion", "tools/cli/core")
+CORE_SRC_DIRS = ("runtime/vm", "runtime/fs", "runtime/kernel/axion", "cli/cli/core")
 
 # Shrink-only baseline of pre-existing unlinked legacy .cpp files (ratcheted 30 -> 17 -> 11 on 2026-11-23).
 # Remaining 11 entries are invoked by vm/run_*_tests.sh, tools/experimental/test_completeness_checker.cpp, or RFC-00D1 docs.
 # Any NEW orphan .cpp file outside this set fails the gate immediately.
 KNOWN_LEGACY_ORPHAN_CPP = frozenset(
     {
-        "vm/advanced_ai_integration.cpp",
-        "vm/csi_integration.cpp",
-        "vm/test_advanced_ai_syntax.cpp",
-        "vm/test_csi_end_to_end.cpp",
-        "vm/test_csi_integration.cpp",
-        "vm/test_csi_syntax.cpp",
-        "vm/test_csi_vm_dispatch.cpp",
-        "fs/canonfs_enhanced_errors.cpp",
-        "fs/canonical_optimization_decision.cpp",
-        "fs/deep_learning_optimizer.cpp",
-        "fs/ternary_optimization.cpp",
+        "runtime/vm/advanced_ai_integration.cpp",
+        "runtime/vm/csi_integration.cpp",
+        "runtime/vm/test_advanced_ai_syntax.cpp",
+        "runtime/vm/test_csi_end_to_end.cpp",
+        "runtime/vm/test_csi_integration.cpp",
+        "runtime/vm/test_csi_syntax.cpp",
+        "runtime/vm/test_csi_vm_dispatch.cpp",
+        "runtime/fs/canonfs_enhanced_errors.cpp",
+        "runtime/fs/canonical_optimization_decision.cpp",
+        "runtime/fs/deep_learning_optimizer.cpp",
+        "runtime/fs/ternary_optimization.cpp",
     }
 )
 
@@ -57,7 +57,7 @@ def check_subscript(rel_path: str, errors: list[str]) -> None:
 def check_orphan_cpp(errors: list[str]) -> None:
     cmake_text = "\n".join(
         p.read_text(encoding="utf-8")
-        for p in [REPO / "CMakeLists.txt", *sorted((REPO / "src").rglob("CMakeLists.txt"))]
+        for p in [REPO / "CMakeLists.txt", *sorted((REPO / "runtime/src").rglob("CMakeLists.txt"))]
     )
     for legacy in sorted(KNOWN_LEGACY_ORPHAN_CPP):
         if not (REPO / legacy).exists():
@@ -75,7 +75,7 @@ def check_orphan_cpp(errors: list[str]) -> None:
 
 
 def check_benchmark_rigor(errors: list[str]) -> None:
-    bm = (REPO / "benchmarks/BM_DualRailMemoryBound.cpp").read_text(encoding="utf-8")
+    bm = (REPO / "research/benchmarks/BM_DualRailMemoryBound.cpp").read_text(encoding="utf-8")
     for marker, label in (
         ("SkipWithError", "exact oracle mismatch guard"),
         ("weight_MB", "working-set footprint counter"),
@@ -87,7 +87,7 @@ def check_benchmark_rigor(errors: list[str]) -> None:
 
 
 def check_mcp_surface_parity(errors: list[str]) -> None:
-    mcp_cpp = (REPO / "tools/cli/core/mcp_server.cpp").read_text(encoding="utf-8")
+    mcp_cpp = (REPO / "cli/cli/core/mcp_server.cpp").read_text(encoding="utf-8")
     mcp_test = (
         REPO / "examples/research/agent-receipt-sidecar/test_native_mcp.py"
     ).read_text(encoding="utf-8")
@@ -120,7 +120,7 @@ def check_mcp_surface_parity(errors: list[str]) -> None:
 
 
 def check_dualrail_non_bypass(errors: list[str]) -> None:
-    th = (REPO / "vm/tensor_helpers.cpp").read_text(encoding="utf-8")
+    th = (REPO / "runtime/vm/tensor_helpers.cpp").read_text(encoding="utf-8")
     for marker, label in (
         ("try_dualrail_ternary_matmul_2d", "Dual-Rail TMatMul fast path"),
         ("try_decode_sbdr1t2d_and_cache", "SBDR1T2D CanonFS direct cache loader"),

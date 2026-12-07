@@ -38,7 +38,7 @@ import tempfile
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-for p in (str(REPO_ROOT / "ffi" / "python"), str(REPO_ROOT)):
+for p in (str(REPO_ROOT / "sdk" / "python"), str(REPO_ROOT)):
     if p not in sys.path:
         sys.path.insert(0, p)
 

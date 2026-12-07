@@ -12,16 +12,16 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 QUEUE_FILE = REPO_ROOT / "docs/status/archive/T81LANG_IMPLEMENTATION_TASK_QUEUE_2026-03.md"
 
 REQUIRED_READMES = [
-    "codec/README.md",
-    "crypto/README.md",
-    "fs/README.md",
-    "isa/README.md",
-    "kernel/README.md",
-    "vm/README.md",
-    "lang/README.md",
-    "experimental/README.md",
-    "experimental/distributed/README.md",
-    "tools/README.md",
+    "runtime/codec/README.md",
+    "runtime/crypto/README.md",
+    "runtime/fs/README.md",
+    "runtime/isa/README.md",
+    "runtime/kernel/README.md",
+    "runtime/vm/README.md",
+    "runtime/lang/README.md",
+    "research/experimental/README.md",
+    "research/experimental/distributed/README.md",
+    "cli/README.md",
     "scripts/architecture/README.md",
     "scripts/governance/README.md",
     "scripts/restructure/README.md",
@@ -36,8 +36,8 @@ REQUIRED_READMES = [
     "docs/migration/README.md",
     "docs/policies/README.md",
     "docs/product/README.md",
-    "docs/records/README.md",
-    "docs/records/inventories/README.md",
+    "archive/records/README.md",
+    "archive/records/inventories/README.md",
     "docs/reference/README.md",
     "docs/releases/README.md",
     "docs/research/README.md",
@@ -90,7 +90,7 @@ def main() -> int:
                 )
 
     # 3) Stale planned markers for completed tasks in status/audit artifacts.
-    scan_dirs = [REPO_ROOT / "docs/status", REPO_ROOT / "docs/records/audits"]
+    scan_dirs = [REPO_ROOT / "docs/status", REPO_ROOT / "archive/records/audits"]
     for task_id, vals in sorted(queue_statuses.items()):
         if not any("Completed" in v for v in vals):
             continue

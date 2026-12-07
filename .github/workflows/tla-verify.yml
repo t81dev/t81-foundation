@@ -4,19 +4,19 @@ on:
   pull_request:
     paths:
       - 'spec/formal/**'
-      - 'kernel/**'
+      - 'runtime/kernel/**'
       - 'runtime/**'
-      - 'tools/cli/core/mcp_server.cpp'
-      - 'tools/cli/core/main.cpp'
+      - 'cli/cli/core/mcp_server.cpp'
+      - 'cli/cli/core/main.cpp'
       - '.github/workflows/tla-verify.yml'
   push:
     branches: [main]
     paths:
       - 'spec/formal/**'
-      - 'kernel/**'
+      - 'runtime/kernel/**'
       - 'runtime/**'
-      - 'tools/cli/core/mcp_server.cpp'
-      - 'tools/cli/core/main.cpp'
+      - 'cli/cli/core/mcp_server.cpp'
+      - 'cli/cli/core/main.cpp'
       - '.github/workflows/tla-verify.yml'
   workflow_dispatch:
 

@@ -20,7 +20,7 @@ No coordination with another implementation or modification of PRs #687–#689.
 - Historical six-program input digest remains
   `86787727b57b249fb6be8285043ffd957d3efba8a2728db12f70397d4142d529`.
 
-The [isolated probe and reproducer](../../../experiments/base01_r75_semantics/README.md)
+The [isolated probe and reproducer](../../../research/experiments/base01_r75_semantics/README.md)
 include the historical builder definitions from the separate audited checkout.
 No measured source, workload builder, frozen artifact, policy text or source pin
 was changed. Additional negative fixtures are explicitly separate correctness
@@ -200,7 +200,7 @@ It checks the unchanged six-program input digest, every PC path, trace transitio
 count projection and publication, not just six learned golden values.
 
 The final evidence under
-[`experiments/base01_r75_semantics/evidence/final/`](../../../experiments/base01_r75_semantics/evidence/final/)
+[`experiments/base01_r75_semantics/evidence/final/`](../../../research/experiments/base01_r75_semantics/evidence/final/)
 contains compressed raw JSONL, the ledger summary, compiler/CMake/compile-command
 records, linked binary/archive hashes and an artifact SHA-256 index. It identifies
 the implementation commit plus per-file hashes; a subsequent evidence-only commit
@@ -225,7 +225,7 @@ runs are the authoritative evidence. No failed run is rewritten as a pass.
 
 ## Reproduction, limits and remaining prerequisites
 
-[README](../../../experiments/base01_r75_semantics/README.md) gives exact clean
+[README](../../../research/experiments/base01_r75_semantics/README.md) gives exact clean
 source/build/run commands. Session paths were `/private/tmp/t81-base01-audited`,
 `/private/tmp/t81-base01-source-build`, `/private/tmp/t81-r75-build` and
 `/private/tmp/t81-r75-final-validation`; only `--validate-only` runs. Existing

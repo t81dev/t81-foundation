@@ -9,7 +9,7 @@
 ## 1. Summary of Findings
 
 ### Positive Results (Verified & Reproducible)
-1. **SIMD Dual-Rail Codec & CPU Kernels** ([benchmarks/BM_DualRailTrit.cpp](../../benchmarks/BM_DualRailTrit.cpp), `cfe7a269a`):
+1. **SIMD Dual-Rail Codec & CPU Kernels** ([benchmarks/BM_DualRailTrit.cpp](../../research/benchmarks/BM_DualRailTrit.cpp), `cfe7a269a`):
    - NEON `vpaddq_u8` bitmask packing cut `int8 -> DualRail64` conversion by **14.4×** (`54.2 µs` → `3.78 µs` at `N = 65536`; **21.3×** faster than `ComputeTritVector::from_trits`).
    - Break-even reuse factor `K*` vs. competent NEON `vdotq_s32` `int8` dropped from `~70` → **`5.4`** (1 dynamic pack, pre-packed weights) or **`10.7`** (2 dynamic packs).
    - Kernel throughput (`N = 65536`): `DualRail64` dot = `76.16 Gops/s` (**`1.82×`** vs. NEON `vdotq_s32` `41.96 Gops/s`); Kleene AND = `157.98 Gops/s` (**`3.80×`** vs. `int8`, **`6.68×`** vs. 2-bit interleaved `ComputeTritVector`).
@@ -24,7 +24,7 @@
    - **Cross-Device Determinism:** `SHA3-512(CPU int8) == SHA3-512(CPU DualRail) == SHA3-512(Fused Metal GPU DualRail)` bit-for-bit on every tested shape.
 3. **Narrowed TISC Tensor + Policy Subgraph** ([examples/research/tisc-subgraph-dispatch/](../../examples/research/tisc-subgraph-dispatch/), `c322ab8e2`):
    - A 55-line static verifier (`9.92 µs` over 65 encoded `t81::tisc::Program` instructions) enforces `WeightsLoad` → `ChkShape` → `AxVerify` → `TMatMul` before execution, fails closed on missing policy or shape checks, dispatches zero-copy to CPU NEON or Fused Metal GPU, and produces the **exact same `SHA3-512` execution receipt** across both backends.
-4. **T81Lang Frontend Lexer** ([lang/frontend/lexer.cpp](../../lang/frontend/lexer.cpp), `dbba8f11a`):
+4. **T81Lang Frontend Lexer** ([lang/frontend/lexer.cpp](../../runtime/lang/frontend/lexer.cpp), `dbba8f11a`):
    - Replacing `std::unordered_map` keyword hashing with a 256-byte ASCII LUT + length-switched matcher accelerated `BM_Lexer_AllTokens` from `197.88` → **`290.23 Mops/s`** (**`1.47×`**) with 6/6 frontend tests passing.
 
 ---

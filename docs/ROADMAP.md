@@ -21,7 +21,7 @@ The purpose of this roadmap is to help contributors identify work that advances 
 - [RFC-00D2 — Target Architecture and Sequencing](../spec/rfcs/RFC-00D2-daios-target-architecture-and-sequencing.md)
 - [Determinism Surface Registry](governance/DETERMINISM_SURFACE_REGISTRY.md)
 - [SCG-08 Phase 0 Research Charter](research/continuity/SCG08_PHASE0_RESEARCH_CHARTER.md)
-- [SCG-08 Phase 1 Gate 1 Implementation Report](../experiments/scg08_arithmetic_work/GATE1_IMPLEMENTATION_REPORT.md)
+- [SCG-08 Phase 1 Gate 1 Implementation Report](../research/experiments/scg08_arithmetic_work/GATE1_IMPLEMENTATION_REPORT.md)
 - [AI Research Continuity Handoff](ai-context/ACTIVE_RESEARCH_HANDOFF.md)
 
 The continuity charter and canonical H01–H08 register remain authoritative for research lineage and hypothesis identity.
@@ -341,7 +341,7 @@ Architecture blueprint: [`docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md`](arch
 
 ## Near-term execution sequence
 
-Observed 2026-12-05 against `origin/main` at `d2047845e` (`v2.3.1`, PR `#939`). `pyproject.toml` and `PUBLIC_API_LOCK.json` are `2.3.1`, and `v2.3.1` is tagged and published to PyPI. Rows are ordered for the next maintenance slice. Scientific holds stay in force: `SCG-08` Campaign Option B remains unauthorized, `H01`/10A remains blocked, `AXION-AI-001` `HD01–HD06` remain open, and `F01` M1–M6 remain stopped. The packet [2026-11-29-hold-reevaluation](records/audits/2026-11-29-hold-reevaluation/README.md) re-reads those holds and leaves every execution block in place.
+Observed 2026-12-05 against `origin/main` at `d2047845e` (`v2.3.1`, PR `#939`). `pyproject.toml` and `PUBLIC_API_LOCK.json` are `2.3.1`, and `v2.3.1` is tagged and published to PyPI. Rows are ordered for the next maintenance slice. Scientific holds stay in force: `SCG-08` Campaign Option B remains unauthorized, `H01`/10A remains blocked, `AXION-AI-001` `HD01–HD06` remain open, and `F01` M1–M6 remain stopped. The packet [2026-11-29-hold-reevaluation](../archive/records/audits/2026-11-29-hold-reevaluation/README.md) re-reads those holds and leaves every execution block in place.
 
 | Order | Work | Completion condition |
 |---|---|---|

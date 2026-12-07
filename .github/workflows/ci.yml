@@ -168,7 +168,7 @@ jobs:
       - name: Verify repository structure
         run: |
           set -euo pipefail
-          required_dirs=("spec" "docs" "include/t81" "vm" "tests")
+          required_dirs=("spec" "docs" "include/t81" "runtime/vm" "tests")
           for d in "${required_dirs[@]}"; do
             [ -d "$d" ] || { echo "::error::Missing required directory: $d"; exit 1; }
           done
@@ -375,7 +375,7 @@ jobs:
             "docs/status/archive/T81LANG_TRACEABILITY_MATRIX.md"
             "docs/status/archive/JIT_EQUIVALENCE_GAP.md"
             "docs/status/archive/GOVERNANCE_BOUNDARIES_CLARIFICATION.md"
-            "docs/records/status-history/AXION_STATUS.md"
+            "archive/records/status-history/AXION_STATUS.md"
           )
 
           for doc in "${docs[@]}"; do
@@ -465,7 +465,7 @@ jobs:
 
       - name: Run VM workload benchmark slice
         run: |
-          ./build/benchmarks/benchmark_runner \
+          ./build/research/benchmarks/benchmark_runner \
             --benchmark_filter='BM_VMSimulation_Dispatch|BM_NativeCall_Loop' \
             --benchmark_min_time=0.02s \
             --benchmark_format=json \
@@ -579,30 +579,21 @@ jobs:
             /CMakeLists.txt
             /CMakePresets.json
             /cmake/**
-            /codec/**
             /include/**
-            /core/**
-            /crypto/**
-            /fs/**
-            /ffi/**
-            /inference/**
-            /isa/**
-            /vm/**
-            /experimental/**
             /runtime/**
-            /kernel/**
-            /ternaryos/**
-            /tooling/**
-            /lang/**
+            /cli/**
+            /sdk/**
+            /research/benchmarks/**
+            /research/experimental/**
+            /research/ternaryos/**
+            /research/experiments/packed_ternary_matvec/matvec_experiment.hpp
             /examples/**
-            /src/**
-            /tools/**
             /tests/**
             /scripts/**
-            /benchmarks/**
             /spec/**
             /third_party/**
-            /archive/development_tests/**
+            /archive/legacy/development_tests/**
+            /archive/records/status-history/PACKED_TERNARY_APPLE_M2_DEVICE_PROBE_RECEIPT_TEMPLATE.md
             /docs/reference/STABLE_BASELINE_CONTRACT.md
             /docs/reference/AI_OS_OBJECT_BUNDLE_CONSUMPTION_CONTRACT.md
             /docs/reference/AI_OS_OBJECT_BUNDLE_VERSIONING_BOUNDARY.md
@@ -610,8 +601,6 @@ jobs:
             /docs/status/BOUNDED_AI_OS_OBJECT_FAMILY_STATUS.md
             /docs/research/proposals/provider-capabilities-v1.schema.json
             /docs/research/proposals/provider-evidence-v1.schema.json
-            /docs/records/status-history/PACKED_TERNARY_APPLE_M2_DEVICE_PROBE_RECEIPT_TEMPLATE.md
-            /experiments/packed_ternary_matvec/matvec_experiment.hpp
             /README.md
             /LICENSE
           sparse-checkout-cone-mode: false
@@ -1427,10 +1416,10 @@ jobs:
           mkdir -p .github/logs
           filter='^BM_Kernel_TAnd_(SWAR|AVX2|NEON)/'
           # List compiled registrations independently of the measured results.
-          ./build/benchmarks/benchmark_runner \
+          ./build/research/benchmarks/benchmark_runner \
             --benchmark_list_tests=true --benchmark_filter="$filter" \
-            | grep '^BM_Kernel_TAnd_' > build/benchmarks/simd-regression-inventory.txt
-          ./build/benchmarks/benchmark_runner \
+            | grep '^BM_Kernel_TAnd_' > build/research/benchmarks/simd-regression-inventory.txt
+          ./build/research/benchmarks/benchmark_runner \
             --benchmark_filter="$filter" \
             --benchmark_format=json --benchmark_out=bench.json 2>&1 | tee .github/logs/benchmark.log
 
@@ -1439,7 +1428,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 scripts/ci/check_simd_regression.py bench.json \
-            --inventory build/benchmarks/simd-regression-inventory.txt 2>&1 | tee -a .github/logs/benchmark.log
+            --inventory build/research/benchmarks/simd-regression-inventory.txt 2>&1 | tee -a .github/logs/benchmark.log
 
       - name: Upload benchmark artifacts
         if: always()
@@ -1448,7 +1437,7 @@ jobs:
           name: ci-benchmarks-linux-x86_64
           path: |
             bench.json
-            build/benchmarks/simd-regression-inventory.txt
+            build/research/benchmarks/simd-regression-inventory.txt
             docs/reference/benchmarks.md
             .github/logs/benchmark.log
           if-no-files-found: warn
@@ -1675,7 +1664,7 @@ jobs:
             cmake_args: "-DCMAKE_BUILD_TYPE=Debug -DT81_BUILD_BENCHMARKS=ON -DBENCHMARK_ENABLE_WERROR=OFF -DT81_BUILD_TESTS=ON -DT81_ENABLE_ASAN=ON -DT81_ENABLE_UBSAN=ON -DCMAKE_CXX_FLAGS=\"-mavx2 -mfma\""
             build_targets: "t81_tritwise_backend_equivalence_test benchmark_runner"
             run_cmd: "./build/t81_tritwise_backend_equivalence_test"
-            smoke_cmd: "./build/benchmarks/benchmark_runner --benchmark_filter=\"BM_MaskApply_Library/256\" --benchmark_min_time=0.01"
+            smoke_cmd: "./build/research/benchmarks/benchmark_runner --benchmark_filter=\"BM_MaskApply_Library/256\" --benchmark_min_time=0.01"
           - name: "no-simd"
             cmake_args: "-DCMAKE_BUILD_TYPE=Debug -DT81_BUILD_TESTS=ON"
             build_targets: "t81_tritwise_backend_equivalence_test"

@@ -65,7 +65,7 @@ Existing contracts reviewed for reuse:
 | [Model manifest](../../../docs/contracts/MODEL_MANIFEST_V1_CONTRACT.md) and [model import](../../../docs/contracts/MODEL_IMPORT_V1_CONTRACT.md) | Describe model intake/tensor inventory, not TISC or operation authorization. Reuse the existing native loader, not a parallel model manifest. |
 | [Program](../../../include/t81/isa/program.hpp) / [weights](../../../include/t81/weights.hpp) | Reuse actual VM and model inspection, preserving their different semantics. |
 | [Artifact families](../../../include/t81/cli/artifact_family.hpp) | Existing bounded result/bundle schemas; no representation/provider contract to reuse here. |
-| [Model authorization helper](../../../kernel/axion/ai_model_loader.cpp) | A model-load boundary, not an automatic guard on native weights loading or a cross-provider discovery interface. |
+| [Model authorization helper](../../../runtime/kernel/axion/ai_model_loader.cpp) | A model-load boundary, not an automatic guard on native weights loading or a cross-provider discovery interface. |
 | [Axion engine](../../../include/t81/axion/policy_engine.hpp) | Reuse final host authorization and the existing VM policy path; storage permission stays separate. |
 
 ## Three arms and encoding

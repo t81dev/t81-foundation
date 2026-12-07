@@ -1,4 +1,4 @@
-#include "../../tools/cli/core/process_capture.hpp"
+#include "../../cli/cli/core/process_capture.hpp"
 #include "t81/cli/driver.hpp"
 #include "t81/frontend/ir_generator.hpp"
 #include "t81/frontend/parser.hpp"

@@ -25,9 +25,9 @@ patterns=(
 search_roots=(README*.md docs scripts tools examples include core kernel lang runtime tooling tests spec pdf)
 
 globs=(
-  '!docs/records/audits/**'
-  '!docs/records/inventories/**'
-  '!docs/records/archive/architecture/**'
+  '!archive/records/audits/**'
+  '!archive/records/inventories/**'
+  '!archive/records/archive/architecture/**'
   '!book/**'
   '!legacy/**'
   '!notebooks/**'

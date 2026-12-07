@@ -20,10 +20,10 @@ def vm_dispatch_text(repo: Path, errors: list[str]) -> tuple[str, list[str]]:
     are the compiled dispatch source; searching only vm/vm.cpp misses arms
     that the monolith split moved out, including QMATMUL and EMBED.
     """
-    vm_cpp_path = repo / "vm" / "vm.cpp"
+    vm_cpp_path = repo / "runtime" / "vm" / "vm.cpp"
     vm_cpp = vm_cpp_path.read_text(encoding="utf-8")
     chunks = [vm_cpp]
-    searched = ["vm/vm.cpp"]
+    searched = ["runtime/vm/vm.cpp"]
     repo_root = repo.resolve()
     for rel in re.findall(r'^\s*#include\s+"([^"]+\.inc)"', vm_cpp, flags=re.MULTILINE):
         inc_path = (vm_cpp_path.parent / rel).resolve()
@@ -50,11 +50,11 @@ def main(repo: Path | None = None) -> int:
     opcodes_h = (repo / "include/t81/isa/opcodes.hpp").read_text(encoding="utf-8")
     vm_dispatch, dispatch_files = vm_dispatch_text(repo, errors)
     dispatch_where = ", ".join(dispatch_files)
-    tensor_helpers = (repo / "vm/tensor_helpers.cpp").read_text(encoding="utf-8")
+    tensor_helpers = (repo / "runtime/vm/tensor_helpers.cpp").read_text(encoding="utf-8")
     axion_reasons = (repo / "include/t81/axion/reasons.hpp").read_text(encoding="utf-8")
-    policy_trace_bridge = (repo / "vm/policy_trace_bridge.cpp").read_text(encoding="utf-8")
+    policy_trace_bridge = (repo / "runtime/vm/policy_trace_bridge.cpp").read_text(encoding="utf-8")
     tensor_native = (repo / "include/t81/tensor/native.hpp").read_text(encoding="utf-8")
-    cmake_files = [repo / "CMakeLists.txt", *sorted((repo / "src").rglob("CMakeLists.txt"))]
+    cmake_files = [repo / "CMakeLists.txt", *sorted((repo / "runtime/src").rglob("CMakeLists.txt"))]
     tests_cmake = repo / "tests/CMakeLists.txt"
     if tests_cmake.is_file():
         cmake_files.append(tests_cmake)

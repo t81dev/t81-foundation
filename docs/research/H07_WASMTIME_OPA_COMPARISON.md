@@ -5,9 +5,9 @@
 **Verdict:** **`PARTIALLY SUPPORTED (REGIME-BOUNDED)`**  
 **Evidence Tier:** `A` (reproduced on pinned source with raw JSON/CSV artifacts)  
 **Harness & Raw Artifacts:**
-- Harness: [`benchmarks/h07_wasmtime_opa/run_h07_benchmark.py`](../../benchmarks/h07_wasmtime_opa/run_h07_benchmark.py)
-- Raw JSON: [`benchmarks/h07_wasmtime_opa/results/m2_arm64_2026-11-27.json`](../../benchmarks/h07_wasmtime_opa/results/m2_arm64_2026-11-27.json)
-- Raw CSV: [`benchmarks/h07_wasmtime_opa/results/m2_arm64_2026-11-27.csv`](../../benchmarks/h07_wasmtime_opa/results/m2_arm64_2026-11-27.csv)
+- Harness: [`benchmarks/h07_wasmtime_opa/run_h07_benchmark.py`](../../research/benchmarks/h07_wasmtime_opa/run_h07_benchmark.py)
+- Raw JSON: [`benchmarks/h07_wasmtime_opa/results/m2_arm64_2026-11-27.json`](../../research/benchmarks/h07_wasmtime_opa/results/m2_arm64_2026-11-27.json)
+- Raw CSV: [`benchmarks/h07_wasmtime_opa/results/m2_arm64_2026-11-27.csv`](../../research/benchmarks/h07_wasmtime_opa/results/m2_arm64_2026-11-27.csv)
 
 ---
 

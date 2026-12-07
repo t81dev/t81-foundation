@@ -25,7 +25,7 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/Compiler.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/Int128.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/Sanitizers.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/Dependencies.cmake)
-add_subdirectory(src)
+add_subdirectory(runtime/src)
 
 # Opt-in research instrumentation; no production decoder or policy changes.
 option(T81_BUILD_INVESTIGATION08_PROBE "Build Investigation 08 differential tensor probe" OFF)
@@ -48,18 +48,18 @@ if(T81_BUILD_PROVENANCE_EXPERIMENT)
   if(NOT T81_STRICT_DETERMINISTIC_FLOAT)
     message(FATAL_ERROR "Provenance experiment requires T81_STRICT_DETERMINISTIC_FLOAT=ON")
   endif()
-  add_executable(t81_provenance_experiment experiments/deterministic_provenance/runner.cpp)
+  add_executable(t81_provenance_experiment research/experiments/deterministic_provenance/runner.cpp)
   target_link_libraries(t81_provenance_experiment PRIVATE t81_vm t81_axion t81_core)
   if(T81_BUILD_TESTS)
     find_package(Python3 COMPONENTS Interpreter REQUIRED)
     add_test(NAME deterministic_provenance_experiment
       COMMAND ${Python3_EXECUTABLE}
-        ${PROJECT_SOURCE_DIR}/experiments/deterministic_provenance/test_experiment.py
+        ${PROJECT_SOURCE_DIR}/research/experiments/deterministic_provenance/test_experiment.py
         --runner $<TARGET_FILE:t81_provenance_experiment>)
     set_tests_properties(deterministic_provenance_experiment PROPERTIES TIMEOUT 120)
     add_test(NAME float_conversion_exact_reference
       COMMAND ${Python3_EXECUTABLE}
-        ${PROJECT_SOURCE_DIR}/experiments/float_conversion_audit/test_oracle.py)
+        ${PROJECT_SOURCE_DIR}/research/experiments/float_conversion_audit/test_oracle.py)
     set_tests_properties(float_conversion_exact_reference PROPERTIES TIMEOUT 60)
   endif()
 endif()
@@ -99,7 +99,7 @@ endif()
 # Stable; disable with -DT81_ENABLE_TERNARYOS=OFF
 # =============================================================================
 if(T81_ENABLE_TERNARYOS)
-  add_subdirectory(ternaryos)
+  add_subdirectory(research/ternaryos)
 endif()
 
 if(T81_BUILD_TESTS OR T81_BUILD_EXAMPLES)
@@ -150,11 +150,11 @@ if(T81_BUILD_PYTHON_BINDINGS)
   set(PYBIND11_FINDPYTHON ON)
   find_package(Python REQUIRED COMPONENTS Interpreter Development.Module)
   find_package(pybind11 REQUIRED)
-  pybind11_add_module(_t81 lang/python/t81_python.cpp)
-  target_include_directories(_t81 PRIVATE ${PROJECT_SOURCE_DIR}/src)
+  pybind11_add_module(_t81 runtime/lang/python/t81_python.cpp)
+  target_include_directories(_t81 PRIVATE ${PROJECT_SOURCE_DIR}/runtime/src)
   target_link_libraries(_t81 PRIVATE t81_core t81_axion t81_lang_frontend t81_isa t81_vm t81_provider t81_provider_adapters t81_crypto)
   # Install the extension and standalone CLI into the t81 package directory so
-  # scikit-build-core bundles both alongside ffi/python/t81/__init__.py.
+  # scikit-build-core bundles both alongside sdk/python/t81/__init__.py.
   install(TARGETS _t81 DESTINATION t81 COMPONENT python)
   if(TARGET t81)
     install(TARGETS t81 RUNTIME DESTINATION t81/bin COMPONENT python)
@@ -165,10 +165,10 @@ endif()
 # Benchmarks
 # =============================================================================
 if(T81_BUILD_BENCHMARKS)
-  if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/benchmarks/CMakeLists.txt")
-    add_subdirectory(benchmarks)
+  if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/research/benchmarks/CMakeLists.txt")
+    add_subdirectory(research/benchmarks)
   else()
-    message(WARNING "T81_BUILD_BENCHMARKS=ON but benchmarks/ is unavailable in this checkout; skipping benchmark targets.")
+    message(WARNING "T81_BUILD_BENCHMARKS=ON but research/benchmarks/ is unavailable in this checkout; skipping benchmark targets.")
   endif()
 endif()
 

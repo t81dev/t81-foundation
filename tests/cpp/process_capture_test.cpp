@@ -1,5 +1,5 @@
-#include "tools/cli/core/process_capture.hpp"
-#include "tools/cli/core/process_capture_detail.hpp"
+#include "cli/cli/core/process_capture.hpp"
+#include "cli/cli/core/process_capture_detail.hpp"
 
 #include <cstdio>
 #include <cstdlib>

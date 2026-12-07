@@ -7,7 +7,7 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "ffi" / "python"))
+sys.path.insert(0, str(ROOT / "sdk" / "python"))
 
 from t81.crypto_agility import (  # noqa: E402
     CryptoEpochPolicy,

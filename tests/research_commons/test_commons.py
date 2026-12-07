@@ -14,7 +14,7 @@ import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location('commons', ROOT / 'tools/research_commons/commons.py')
+spec = importlib.util.spec_from_file_location('commons', ROOT / 'cli/research_commons/commons.py')
 commons = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(commons)
 
@@ -268,7 +268,7 @@ class DiscoveryContract(unittest.TestCase):
         self.assertIn('Repeated model summaries are not independent verification', h08['assumptions'])
 
     def test_fresh_process_h08_discovery_and_unapproved_proposal(self):
-        command = [sys.executable, '-B', str(ROOT / 'tools/research_commons/commons.py')]
+        command = [sys.executable, '-B', str(ROOT / 'cli/research_commons/commons.py')]
         def call(operation, **arguments):
             run = subprocess.run(command + ['--request', commons.canonical(request(operation, **arguments))],
                                  text=True, capture_output=True, check=True)
@@ -301,7 +301,7 @@ class DiscoveryContract(unittest.TestCase):
             self.assertEqual(json.loads(run.stdout)['execution'], 'unavailable')
 
     def test_cli_success_and_fail_closed(self):
-        command = [sys.executable, '-B', str(ROOT / 'tools/research_commons/commons.py')]
+        command = [sys.executable, '-B', str(ROOT / 'cli/research_commons/commons.py')]
         value = commons.canonical(request('get_hypothesis', hypothesis_id='H08'))
         result = subprocess.run(command + ['--request', '-'], input=value,
                                 text=True, capture_output=True, check=True)
