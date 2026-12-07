@@ -20,7 +20,7 @@ T81 is a **functioning research instrument**, not a paper-only concept. Today it
    - **Three-valued gating (`+1 / 0 / -1`):** Routine actions commit atomically (`+1 Allow`), high-risk paths or commands freeze into content-addressed `CanonFS` quarantine without mutating the workspace (`0 Defer`), and forbidden actions fail closed before any side effect (`-1 Deny`).
    - **17-tool native C++ MCP server (`t81 mcp serve`) & `PreToolUse` hook bridge (`t81 hook eval`):** Zero Python runtime dependency, `~5.48 MB` binary, `~3.38 MiB` RSS, `~298 µs` `p99` policy latency (`H07`), `PathJail` confinement, isolated multi-file transactions (`t81.tx_begin`/`tx_commit`/`tx_abort`), dry-run `t81.policy_preflight`, read-set grounding (`expected_read_hashes`), structured `decision_reason` + `minimal_delta`, and read-only `t81.receipt_inspect`.
    - **5-second human review & offline verification:** `t81 receipt diff --quarantine <ref>`, `t81 receipt approve`/`reject` (with `before_sha3_512` CAS drift checks), `t81 receipt export`, and offline `t81 receipt inspect --bundle`.
-   - **Pure-Python control-plane SDK (`pip install t81==2.3.1`):** `t81.McpClient`, `DEC-004` Plane 2 `t81.AdvisoryProposer` (preflight short-circuit + mandatory deterministic fallback), and Second-Frontier `t81.DifficultyRouter` / `t81.compare_providers`.
+   - **Pure-Python control-plane SDK (`pip install t81==3.0.0`):** `t81.McpClient`, `DEC-004` Plane 2 `t81.AdvisoryProposer` (preflight short-circuit + mandatory deterministic fallback), and Second-Frontier `t81.DifficultyRouter` / `t81.compare_providers`.
 
 2. **A Hypothesis-Driven Scientific Research Platform (`H01`–`H08`):**
    - Frozen **Ternary Instruction Set Computer (`TISC v1.9.0`)**, hosted `T81VM` (plus Dual-Rail `(P, N)` `SBDR1T2D` kernels), experimental bare-metal freestanding `Axion OS / TernaryOS` on AArch64 QEMU (`t81 enclave run`), accepted `RFC-00D1` `CanonFS` v1 JSON interchange, and reproducible comparative benchmarks against competent binary baselines.
@@ -35,7 +35,7 @@ T81 is a **functioning research instrument**, not a paper-only concept. Today it
 
 ```bash
 # Python SDK (PyPI)
-pip install t81==2.3.1
+pip install t81==3.0.0
 
 # Or build the native C++23 CLI (`t81`) from source (CMake 3.24+, C++23, Ninja)
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
@@ -157,7 +157,7 @@ T81 organizes its implemented runtime and future Horizon D design target into fo
 | **Axion Kernel** | Stable | Fail-closed pre-side-effect policy engine (`axion_root.apl`, path + command gating); freestanding AArch64 enclave (`t81 enclave run`) is experimental |
 | **Native C++ MCP, Hook & DPE** | Stable (bounded) | 17-tool compact JSON-RPC server (`t81 mcp init`/`serve`), `t81 hook eval`, `DPE`+`MCP` `tx_begin`/`tx_commit`/`tx_abort` isolation (TLA+ `DpeBatchCommit`), KEV/advisory fail-closed gating |
 | **CanonFS & Ed25519 Receipts** | Stable (bounded) | `SHA3-512` storage, **accepted** [`RFC-00D1`](spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md) v1 JSON interchange, native C++23 Ed25519 [`RFC-00D4`](spec/rfcs/RFC-00D4-accountable-decision-bundle.md) bundles, `t81 receipt inspect`/`diff`/`approve`/`reject`/`export` |
-| **T81 Core & Python SDK** | Stable | Frozen C++ headers (`PUBLIC_API_LOCK.json` `v2.3.1`) and `ffi/python/t81/` (`t81==2.3.1` on PyPI; pure-Python `McpClient`, `AdvisoryProposer`, `DifficultyRouter`, `eval_compare`) |
+| **T81 Core & Python SDK** | Stable | Frozen C++ headers (`PUBLIC_API_LOCK.json` `v3.0.0`) and `sdk/python/t81/` (`t81==3.0.0` on PyPI; pure-Python `McpClient`, `AdvisoryProposer`, `DifficultyRouter`, `eval_compare`) |
 | **T81Lang** | Stable | Language frontend, standard library, and compiler targeting TISC |
 | **Stratified AI OS (Horizon D)** | Planned / Design Target | Four-plane neural-symbolic target ([`AI_OS_STRATIFIED_BLUEPRINT.md`](docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md), `DEC-004`); Plane 2 neural OS subsystems are **not implemented** |
 | **Draft Proposals** | Draft (Non-Blocking) | [`RFC-00D4-PQC`](docs/research/proposals/RFC-00D4-PQC-crypto-agility-addendum.md) (crypto agility targeting OpenSSL 3.5+ / `liboqs` `ML-DSA-65` for `v2.5.0`), [`RFC-00D9`](docs/research/proposals/RFC-00D9-receipt-backed-capability-elevation.md) (human-co-signed capability elevation), [`RFC-00D2`](spec/rfcs/RFC-00D2-daios-target-architecture-and-sequencing.md) (DAIOS concept) |

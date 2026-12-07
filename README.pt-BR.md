@@ -151,7 +151,7 @@ Uma implementação funcional ou rascunho de especificação não implica igual 
 | **Kernel Axion** | Estável (Stable) | Motor de políticas em falha fechada antes de efeitos colaterais (`axion_root.apl`); o enclave AArch64 (`t81 enclave run`) é experimental |
 | **MCP nativo em C++ e DPE** | Estável (delimitado) | Servidor JSON-RPC compacto com 17 ferramentas (`t81 mcp serve`; rascunho [`RFC-00D8`](docs/research/proposals/RFC-00D8-mcp-compact-envelope.md)), isolamento transacional `DPE`+`MCP` (`tx_begin`/`tx_commit`/`tx_abort`), gate KEV em falha fechada |
 | **T81Lang** | Estável (Stable) | Frontend de linguagem, biblioteca padrão e compilador para TISC |
-| **T81 Core e SDK Python** | Estável (Stable) | Tipos numéricos canônicos (`PUBLIC_API_LOCK.json` `v2.3.1`) e `ffi/python/t81/` (`t81==2.3.1` na árvore; o PyPI serve `t81==2.3.1` até a tag `v2.3.1`) |
+| **T81 Core e SDK Python** | Estável (Stable) | Tipos numéricos canônicos (`PUBLIC_API_LOCK.json` `v3.0.0`) e `sdk/python/t81/` (`t81==3.0.0` na árvore e no PyPI) |
 | **CanonFS e recibos Ed25519** | Estável (delimitado) | Armazenamento `SHA3-512`, intercâmbio [`RFC-00D1`](spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md), pacotes Ed25519 C++23 [`RFC-00D4`](spec/rfcs/RFC-00D4-accountable-decision-bundle.md) e `t81 receipt export` offline |
 | **AI OS Estratificado (Horizonte D)** | Planejado / Alvo de design | Arquitetura alvo neuro-simbólica em quatro planos ([`AI_OS_STRATIFIED_BLUEPRINT.md`](docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md), `DEC-004`); auxiliares neurais do Plano 2 **não estão implementados** |
 | **DAIOS** | Conceito | Proposta arquitetônica futura (`RFC-00D2`) |
@@ -178,14 +178,14 @@ ctest --test-dir build --output-on-failure
 
 *(Em máquinas com `8 GB` de memória unificada como Apple Silicon M2, prefira compilações direcionadas `cmake --build build --target <target> -j4` e testes filtrados `ctest --test-dir build -R <regex>`.)*
 
-### 2. Prova de 60 segundos (`stranger_proof`, `v2.3.1` nesta árvore)
+### 2. Prova de 60 segundos (`stranger_proof`, `v3.0.0`)
 
 Executa uma prova autocontida de **ingestão em streaming BitNet-2B + sessão MCP governada + verificação Ed25519 offline**.
 
-> **Nota sobre PyPI:** O `pyproject.toml` nesta árvore está em `t81==2.3.1`, que inclui `t81.examples.stranger_proof`. Como a tag `v2.3.1` ainda não foi enviada, o `t81==2.3.1` está publicado no PyPI (anterior a esta prova). Até que as *wheels* `v2.3.1` sejam publicadas, instale a partir de um checkout local:
+> **Nota sobre PyPI:** O `pyproject.toml` nesta árvore está em `t81==3.0.0`, incluindo `t81.examples.stranger_proof`, `McpClient`, `AdvisoryProposer` e `eval_compare` (`pip install t81==3.0.0`). Também é possível instalar a partir de um checkout local:
 
 ```bash
-# A partir de um checkout local (ou `pip install 't81>=2.3.1'` após publicação das wheels v2.3.1)
+# Pelo PyPI (`pip install t81==3.0.0`) ou a partir de um checkout local:
 pip install -e .
 python3 -m t81.examples.stranger_proof --keep-dir ./t81_proof_out
 

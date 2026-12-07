@@ -151,7 +151,7 @@ T81 将已实现的运行时与未来地平线 D 设计目标划分为四个平�
 | **Axion 内核** | 稳定（Stable） | 副作用前默认拒绝策略引擎（`axion_root.apl`）；独立 AArch64 飞地（`t81 enclave run`）属实验性质 |
 | **原生 C++ MCP 与 DPE** | 稳定（有边界） | 17 工具紧凑 JSON-RPC 服务（`t81 mcp serve`；草案提案 [`RFC-00D8`](docs/research/proposals/RFC-00D8-mcp-compact-envelope.md)）、`DPE`+`MCP` `tx_begin`/`tx_commit`/`tx_abort` 事务隔离、KEV/公告默认拒绝门控 |
 | **T81Lang** | 稳定（Stable） | 面向 TISC 的语言前端、标准库与编译器 |
-| **T81 核心与 Python SDK** | 稳定（Stable） | 规范数值类型（`PUBLIC_API_LOCK.json` `v2.3.1`）与 `ffi/python/t81/`（代码树为 `t81==2.3.1`；在推送 `v2.3.1` 标签前 PyPI 仍为 `t81==2.3.1`） |
+| **T81 核心与 Python SDK** | 稳定（Stable） | 规范数值类型（`PUBLIC_API_LOCK.json` `v3.0.0`）与 `sdk/python/t81/`（`t81==3.0.0` 代码树与 PyPI） |
 | **CanonFS 与 Ed25519 回执** | 稳定（有边界） | `SHA3-512` 存储、[`RFC-00D1`](spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md) 互换、原生 C++23 Ed25519 [`RFC-00D4`](spec/rfcs/RFC-00D4-accountable-decision-bundle.md) 回执包及离线 `t81 receipt export` |
 | **分层 AI OS（地平线 D）** | 规划 / 设计目标 | 四平面神经-符号目标架构（[`AI_OS_STRATIFIED_BLUEPRINT.md`](docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md)，`DEC-004`）；Plane 2 神经 OS 辅助模块**尚未实现** |
 | **DAIOS** | 概念（Concept） | 前瞻性架构概念（`RFC-00D2`） |
@@ -178,14 +178,14 @@ ctest --test-dir build --output-on-failure
 
 *（在 `8 GB` 统一内存主机如 Apple Silicon M2 上，建议使用按目标构建 `cmake --build build --target <target> -j4` 与过滤测试 `ctest --test-dir build -R <regex>`。）*
 
-### 2. 60 秒验证（`stranger_proof`，代码树 `v2.3.1`）
+### 2. 60 秒验证（`stranger_proof`，`v3.0.0`）
 
 运行自包含的 **BitNet-2B 流式导入 + 受治理 MCP 会话 + 离线 Ed25519 回执校验** 验证流程。
 
-> **PyPI 说明：** 当前代码树中的 `pyproject.toml` 为 `t81==2.3.1`（包含 `t81.examples.stranger_proof`）。由于 `v2.3.1` 发布标签尚未推送，PyPI 当前仍提供 `t81==2.3.1`（早于该示例）。在 `v2.3.1` 轮子发布前，请从本地检出安装：
+> **PyPI 说明：** 当前代码树中的 `pyproject.toml` 为 `t81==3.0.0`（包含 `t81.examples.stranger_proof`、`McpClient`、`AdvisoryProposer` 和 `eval_compare`，可通过 `pip install t81==3.0.0` 安装）。也可以从本地检出安装：
 
 ```bash
-# 从本地检出安装（待 v2.3.1 发布至 PyPI 后可使用 `pip install 't81>=2.3.1'`）
+# 通过 PyPI（`pip install t81==3.0.0`）或从本地检出安装：
 pip install -e .
 python3 -m t81.examples.stranger_proof --keep-dir ./t81_proof_out
 

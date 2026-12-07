@@ -10,7 +10,7 @@ Use T81 as a compact (`5.48 MB` binary, `3.38 MiB` daemon RSS, `298 µs` `p99` p
 ## 1. Install the Python SDK
 
 ```bash
-pip install t81==2.3.1
+pip install t81==3.0.0
 ```
 
 ## 2. Bootstrap the Native MCP Airlock in One Command (`t81 mcp init`)

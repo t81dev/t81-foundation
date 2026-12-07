@@ -2,7 +2,7 @@
 
 **Document ID:** `docs/ai-context/SYSTEM_ARCHITECTURE.md`
 **Version:** 1.1.0 · **Last Reviewed:** 2026-12-06
-**Source Snapshot:** `main` at `5ed8e5b61` (post-`v2.3.1` consolidation; see also [`docs/architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md`](../architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md))
+**Source Snapshot:** `main` at `v3.0.0` (`db5683ca`, 12-dir repo reorganization + 17-tool MCP control plane + `PUBLIC_API_LOCK.json` `3.0.0`; see also [`docs/architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md`](../architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md))
 **Status:** Non-normative architecture index; not a complete integration trace or production conformance certificate
 
 ---
