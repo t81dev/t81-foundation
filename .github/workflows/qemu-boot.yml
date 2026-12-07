@@ -19,6 +19,8 @@ on:
     paths:
       - 'research/ternaryos/**'
       - 'runtime/drivers/qemu/**'
+      - 'scripts/ci/check_kernelcall_abi_freeze.py'
+      - '.github/workflows/qemu-boot.yml'
   workflow_dispatch:
 
 permissions:
