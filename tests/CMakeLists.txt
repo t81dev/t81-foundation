@@ -1748,6 +1748,18 @@ target_link_libraries(axion_policy_segment_event_test PRIVATE t81_isa t81_vm)
   set_tests_properties(t81_advisory_proposer_test PROPERTIES
     ENVIRONMENT "T81_BIN=$<TARGET_FILE:t81>"
   )
+  add_test(NAME t81_dec004_d1_advisory_test
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/python/test_dec004_d1_advisory.py)
+  set_tests_properties(t81_dec004_d1_advisory_test PROPERTIES
+    ENVIRONMENT "T81_BIN=$<TARGET_FILE:t81>"
+  )
+  add_test(NAME t81_rfc00d9_capability_elevation_test
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/python/test_rfc00d9_capability_elevation.py)
+  set_tests_properties(t81_rfc00d9_capability_elevation_test PROPERTIES
+    ENVIRONMENT "T81_BIN=$<TARGET_FILE:t81>"
+  )
+  add_test(NAME t81_base81_resolver_test
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/python/test_base81_resolver.py)
 
 # --- Post-conformance unit tests ---
   add_executable(t81_graph_test ${CMAKE_SOURCE_DIR}/tests/cpp/test_T81Graph.cpp)

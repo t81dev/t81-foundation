@@ -131,6 +131,14 @@ from .advisory import (  # noqa: E402,F401
     AdvisoryProposer,
 )
 from .mcp_client import McpClient, McpRpcError  # noqa: E402,F401
+from . import base81_resolver  # noqa: E402
+from .base81_resolver import (  # noqa: E402,F401
+    DeterministicResolver,
+    ServiceDescriptor,
+    ServiceEndpoint,
+    derive_base81_service_id,
+    is_valid_base81_service_id,
+)
 
 _COMMON_EXPORTS = [
     "__version__",
@@ -144,6 +152,12 @@ _COMMON_EXPORTS = [
     "CostOutcomeRecord",
     "DifficultyRouter",
     "compare_providers",
+    "base81_resolver",
+    "DeterministicResolver",
+    "ServiceDescriptor",
+    "ServiceEndpoint",
+    "derive_base81_service_id",
+    "is_valid_base81_service_id",
 ]
 
 if _HAS_NATIVE_EXT:
