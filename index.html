@@ -325,12 +325,46 @@
       overflow-x: auto;
     }
 
+    .schematic-wrap svg {
+      min-width: 680px;
+      display: block;
+    }
+
     .schematic-layer {
       cursor: pointer;
       transition: filter 0.12s ease;
     }
 
-    .schematic-layer:hover { filter: brightness(1.18); }
+    .schematic-layer:hover,
+    .schematic-layer:focus {
+      filter: brightness(1.18);
+      outline: none;
+    }
+
+    .terminal-wrap {
+      position: relative;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      appearance: none;
+      border: 0;
+      border-radius: var(--radius-pill);
+      padding: 4px 11px;
+      font-family: var(--font-lcars);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      background: var(--cyan);
+      color: #000;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover { filter: brightness(1.15); }
+    .copy-btn.copied { background: var(--emerald); }
 
     .stdlib-chips {
       display: flex;
@@ -784,8 +818,21 @@
     /* RESPONSIVE */
     @media (max-width: 980px) {
       :root { --rail-w: 100%; }
+      .lcars-shell { overflow-x: hidden; }
       .lcars-top-frame, .lcars-body, .lcars-bottom-frame {
         grid-template-columns: 1fr;
+      }
+      .lcars-top-strip, .lcars-bottom-strip {
+        padding-left: 0;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .lcars-top-strip .seg-peach,
+      .lcars-top-strip .seg-lilac,
+      .lcars-top-strip .seg-grow,
+      .lcars-bottom-strip .seg-lilac,
+      .lcars-bottom-strip .seg-peach {
+        display: none;
       }
       .lcars-elbow-top, .lcars-elbow-bottom {
         min-height: 44px;
@@ -1117,32 +1164,32 @@
               <span class="tag frozen">279 HEADERS · 5,241 FILES</span>
             </div>
             <svg viewBox="0 0 920 278" width="100%" role="img" aria-label="T81 6-Layer Architecture Schematic">
-              <g class="schematic-layer" data-jump="mcp">
+              <g class="schematic-layer" data-jump="mcp" tabindex="0" role="button" aria-label="Layer 5 Interfaces: open Deck 81-05">
                 <rect x="8" y="8" width="904" height="38" rx="14" fill="#ff9900" />
                 <text x="26" y="32" fill="#000" font-family="Antonio, sans-serif" font-weight="700" font-size="16" letter-spacing="1">LAYER 5 // INTERFACES: t81 CLI · 17-TOOL MCP SERVER · PRETOOLUSE HOOK · PYTHON SDK (t81==3.0.0) · TUI · VS CODE</text>
                 <text x="894" y="32" text-anchor="end" fill="#000" font-family="JetBrains Mono, monospace" font-size="11">DECK 81-05 →</text>
               </g>
-              <g class="schematic-layer" data-jump="subsystems">
+              <g class="schematic-layer" data-jump="subsystems" tabindex="0" role="button" aria-label="Layer 4 CanonFS Store: open Deck 81-04">
                 <rect x="8" y="54" width="904" height="38" rx="14" fill="#cc99cc" />
                 <text x="26" y="78" fill="#000" font-family="Antonio, sans-serif" font-weight="700" font-size="16" letter-spacing="1">LAYER 4 // CANONFS STORE: SHA3-512 &amp; CANONHASH81 CONTENT ADDRESSING · RFC-00D1 ACCEPTED JSON INTERCHANGE</text>
                 <text x="894" y="78" text-anchor="end" fill="#000" font-family="JetBrains Mono, monospace" font-size="11">DECK 81-04 →</text>
               </g>
-              <g class="schematic-layer" data-jump="airlock">
+              <g class="schematic-layer" data-jump="airlock" tabindex="0" role="button" aria-label="Layer 3 Axion Policy and Crypto: open Deck 81-02">
                 <rect x="8" y="100" width="904" height="38" rx="14" fill="#ff7733" />
                 <text x="26" y="124" fill="#000" font-family="Antonio, sans-serif" font-weight="700" font-size="16" letter-spacing="1">LAYER 3 // AXION POLICY &amp; CRYPTO: {-1, 0, +1} GATE · TRIT=0 QUARANTINE · NATIVE C++23 ED25519 (RFC-00D4/00D6)</text>
                 <text x="894" y="124" text-anchor="end" fill="#000" font-family="JetBrains Mono, monospace" font-size="11">DECK 81-02 →</text>
               </g>
-              <g class="schematic-layer" data-jump="assurance">
+              <g class="schematic-layer" data-jump="assurance" tabindex="0" role="button" aria-label="Layer 2 T81VM and DPE Engine: open Deck 81-09">
                 <rect x="8" y="146" width="904" height="38" rx="14" fill="#ffcc66" />
                 <text x="26" y="170" fill="#000" font-family="Antonio, sans-serif" font-weight="700" font-size="16" letter-spacing="1">LAYER 2 // T81VM &amp; DPE ENGINE: DETERMINISTIC EXECUTION · DPE BATCH COMMIT (TLA+) · REPLAY TRACES · DUAL-RAIL TMATMUL</text>
                 <text x="894" y="170" text-anchor="end" fill="#000" font-family="JetBrains Mono, monospace" font-size="11">DECK 81-09 →</text>
               </g>
-              <g class="schematic-layer" data-jump="lang">
+              <g class="schematic-layer" data-jump="lang" tabindex="0" role="button" aria-label="Layer 1 T81Lang and TISC ISA: open Deck 81-08">
                 <rect x="8" y="192" width="904" height="38" rx="14" fill="#66dd88" />
                 <text x="26" y="216" fill="#000" font-family="Antonio, sans-serif" font-weight="700" font-size="16" letter-spacing="1">LAYER 1 // T81LANG &amp; TISC ISA: LEXER → PARSER → SEMANTIC → IR → FROZEN TISC v1.9.0 (209 OPCODES) · 13 STDLIB MODULES</text>
                 <text x="894" y="216" text-anchor="end" fill="#000" font-family="JetBrains Mono, monospace" font-size="11">DECK 81-08 →</text>
               </g>
-              <g class="schematic-layer" data-jump="ternary">
+              <g class="schematic-layer" data-jump="ternary" tabindex="0" role="button" aria-label="Layer 0 Representation and Codec: open Deck 81-06">
                 <rect x="8" y="238" width="904" height="34" rx="14" fill="#66ccff" />
                 <text x="26" y="260" fill="#000" font-family="Antonio, sans-serif" font-weight="700" font-size="16" letter-spacing="1">LAYER 0 // REPRESENTATION &amp; CODEC: BALANCED TERNARY {-1, 0, +1} · BASE-81 / BASE-243 · SOFT-MATH · TRIT PACKING</text>
                 <text x="894" y="260" text-anchor="end" fill="#000" font-family="JetBrains Mono, monospace" font-size="11">DECK 81-06 →</text>
@@ -1187,7 +1234,10 @@
                 <button class="sim-btn" data-qtab="hook" type="button">PreToolUse Hook</button>
               </div>
             </div>
-            <pre class="lcars-terminal" id="quickstart-code"></pre>
+            <div class="terminal-wrap">
+              <button class="copy-btn" data-copy-target="quickstart-code" type="button">Copy</button>
+              <pre class="lcars-terminal" id="quickstart-code"></pre>
+            </div>
           </div>
 
           <div class="lcars-search-row">
@@ -1318,11 +1368,14 @@
 
           <div class="lcars-card lilac">
             <h3>Research Commons Offline CLI (6 Read-Only Discovery Operations)</h3>
-            <pre class="lcars-terminal">python3 cli/research_commons/commons.py summary
+            <div class="terminal-wrap">
+              <button class="copy-btn" data-copy-target="commons-cli-code" type="button">Copy</button>
+              <pre class="lcars-terminal" id="commons-cli-code">python3 cli/research_commons/commons.py summary
 python3 cli/research_commons/commons.py list-hypotheses
 python3 cli/research_commons/commons.py show H04
 python3 cli/research_commons/commons.py list-discrepancies
 python3 cli/research_commons/commons.py verify-manifest</pre>
+            </div>
           </div>
         </section>
 
@@ -1437,7 +1490,7 @@ t81 determinism verify-run app.tisc --json</pre>
           <div class="grid-3">
             <div class="lcars-card emerald">
               <h3>Freeze &amp; Lock Gates</h3>
-              <p>• <code>PUBLIC_API_LOCK.json</code> (`3.0.0`): SHA-256 digest over all <code>include/t81/**/*.hpp</code><br/>
+              <p>• <code>PUBLIC_API_LOCK.json</code> (<code>3.0.0</code>): SHA-256 digest over all <code>include/t81/**/*.hpp</code><br/>
                  • <code>check_tisc_freeze_integrity.py</code>: locks 209 TISC opcodes &amp; reserved range<br/>
                  • <code>runtime-contract.json</code>: cross-repo VM compatibility pin</p>
               <span class="tag frozen">CI HARD GATE</span>
@@ -1569,21 +1622,65 @@ t81 determinism verify-run app.tisc --json</pre>
       });
 
       // =====================================================================
-      // DECK NAVIGATION
+      // DECK NAVIGATION + URL HASH DEEP-LINKING + KEYBOARD ACCESSIBILITY
       // =====================================================================
       const railBtns = document.querySelectorAll(".rail-btn[data-deck]");
       const decks = document.querySelectorAll(".deck-panel");
+      const validDecks = new Set(Array.from(decks).map((d) => d.id.replace("deck-", "")));
 
-      function openDeck(id) {
+      function openDeck(id, updateHash = true) {
+        if (!validDecks.has(id)) return;
         railBtns.forEach((b) => b.classList.toggle("active", b.dataset.deck === id));
         decks.forEach((d) => d.classList.toggle("active", d.id === "deck-" + id));
+        if (updateHash && window.location.hash !== "#" + id) {
+          history.replaceState(null, "", "#" + id);
+        }
         chirp(740, 0.05);
       }
 
       railBtns.forEach((btn) => btn.addEventListener("click", () => openDeck(btn.dataset.deck)));
-      document.querySelectorAll("[data-jump]").forEach((btn) => {
-        btn.addEventListener("click", () => openDeck(btn.dataset.jump));
+      document.querySelectorAll("[data-jump]").forEach((el) => {
+        el.addEventListener("click", () => openDeck(el.dataset.jump));
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openDeck(el.dataset.jump);
+          }
+        });
       });
+
+      window.addEventListener("hashchange", () => {
+        const h = window.location.hash.replace(/^#/, "");
+        if (validDecks.has(h)) openDeck(h, false);
+      });
+      const initialHash = window.location.hash.replace(/^#/, "");
+      if (validDecks.has(initialHash)) openDeck(initialHash, false);
+
+      // Copy-to-clipboard buttons for code terminals
+      document.querySelectorAll("[data-copy-target]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const pre = document.getElementById(btn.dataset.copyTarget);
+          if (!pre) return;
+          try {
+            await navigator.clipboard.writeText(pre.textContent || "");
+            btn.textContent = "Copied";
+            btn.classList.add("copied");
+            chirp(1120, 0.05);
+            setTimeout(() => {
+              btn.textContent = "Copy";
+              btn.classList.remove("copied");
+            }, 1400);
+          } catch (_) {}
+        });
+      });
+
+      function formatInlineCode(str) {
+        return str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/`([^`]+)`/g, "<code>$1</code>");
+      }
 
       // =====================================================================
       // DECK 02: 6-SCENARIO AIRLOCK SIMULATOR
@@ -1768,8 +1865,8 @@ t81 determinism verify-run app.tisc --json</pre>
         badge.textContent = s.badge;
         badge.className = "tag " + s.badgeClass;
         document.getElementById("sim-exit").textContent = s.exit;
-        document.getElementById("sim-desc").textContent = s.desc;
-        document.getElementById("sim-explain").textContent = s.explain;
+        document.getElementById("sim-desc").innerHTML = formatInlineCode(s.desc);
+        document.getElementById("sim-explain").innerHTML = formatInlineCode(s.explain);
         document.getElementById("sim-req").textContent = typeof s.req === "string" ? s.req : JSON.stringify(s.req, null, 2);
         document.getElementById("sim-res").textContent = JSON.stringify(s.res, null, 2);
         chirp(idx % 2 === 0 ? 820 : 620, 0.045);
@@ -1818,7 +1915,7 @@ t81 determinism verify-run app.tisc --json</pre>
                 <h3 style="font-family:var(--font-mono);">${d.name}</h3>
                 <span class="tag ${d.status}">${d.label}</span>
               </div>
-              <p>${d.desc}</p>
+              <p>${formatInlineCode(d.desc)}</p>
               <div style="margin-top:auto;padding-top:6px;">
                 <a href="https://github.com/t81dev/t81-foundation/tree/main/${d.name}" target="_blank" rel="noopener">Inspect on GitHub →</a>
               </div>`;
@@ -2006,30 +2103,33 @@ echo '{"tool":"Bash","command":"rm -rf /"}' \\
         ["H08", "AI-assisted iteration improves research trustworthiness or discovery under an independently auditable process.", "IN PROGRESS — Research Commons records source claims, independent probes, and negative findings separately."]
       ];
 
+      const REPO_BLOB = "https://github.com/t81dev/t81-foundation/blob/main/";
+      const HYP_REG_URL = REPO_BLOB + "docs/research/continuity/HYPOTHESIS_REGISTER_v1.json";
+
       const RFCS = [
-        ["RFC-0026", "Accepted", "Phase-1 AI native opcodes (ATTN, QMATMUL, EMBED, WLOAD) & VM coherence"],
-        ["RFC-0030", "Accepted", "Deterministic soft-math floating-point conversion & arithmetic profile"],
-        ["RFC-0048", "Accepted", "Deterministic surface definition and governance boundaries"],
-        ["RFC-0049", "Accepted", "Balanced ternary arithmetic conformance & edge-case semantics"],
-        ["RFC-0054", "Accepted", "CanonFS object identity, CanonHash81, and persistence contract"],
-        ["RFC-00D0", "Design-Led", "Base-81-aware TCP/IP stack (wire-compatible, trace-replayable)"],
-        ["RFC-00D1", "Accepted", "CanonFS foreign-filesystem v1 JSON interchange contract (import/export)"],
-        ["RFC-00D4", "Accepted", "Native C++23 Ed25519 signed agent execution receipts & DAG"],
-        ["RFC-00D4-PQC", "Draft", "Crypto-agility addendum (ML-DSA-65 via OpenSSL 3.5+ / liboqs, deferred)"],
-        ["RFC-00D6", "Accepted", "TISC v1.9.0-Stable frozen core & offline receipt sealing"],
-        ["RFC-00D8", "Draft", "Compact JSON-RPC envelope framing for 17-tool native C++ MCP server"],
-        ["RFC-00D9", "Draft", "Receipt-backed capability elevation proposal"],
-        ["RFC-00E1", "Accepted", "Balanced ternary multi-precision arithmetic contract (SCG-08 Option A)"]
+        ["RFC-0026", "Accepted", "Phase-1 AI native opcodes (ATTN, QMATMUL, EMBED, WLOAD) & VM coherence", "spec/rfcs/RFC-0026-ai-native-inference-opcodes.md"],
+        ["RFC-0030", "Accepted", "Deterministic soft-math floating-point conversion & arithmetic profile", "spec/rfcs/RFC-0030-deterministic-math-subsystem.md"],
+        ["RFC-0048", "Accepted", "Deterministic surface definition and governance boundaries", "spec/rfcs/RFC-0048-deterministic-surface-definition-and-governance-boundaries.md"],
+        ["RFC-0049", "Accepted", "Balanced ternary arithmetic conformance & edge-case semantics", "spec/rfcs/RFC-0049-canonical-ternary-arithmetic-semantics.md"],
+        ["RFC-0054", "Accepted", "CanonFS object identity, CanonHash81, and persistence contract", "spec/rfcs/RFC-0054-canonfs-object-identity-and-persistence-contract.md"],
+        ["RFC-00D0", "Design-Led", "Base-81-aware TCP/IP stack (wire-compatible, trace-replayable)", "spec/rfcs/RFC-00D0-base81-aware-tcp-ip-stack.md"],
+        ["RFC-00D1", "Accepted", "CanonFS foreign-filesystem v1 JSON interchange contract (import/export)", "spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md"],
+        ["RFC-00D4", "Accepted", "Native C++23 Ed25519 signed agent execution receipts & DAG", "spec/rfcs/RFC-00D4-accountable-decision-bundle.md"],
+        ["RFC-00D4-PQC", "Draft", "Crypto-agility addendum (ML-DSA-65 via OpenSSL 3.5+ / liboqs, deferred)", "docs/research/proposals/RFC-00D4-PQC-crypto-agility-addendum.md"],
+        ["RFC-00D6", "Accepted", "TISC v1.9.0-Stable frozen core & offline receipt sealing", "spec/rfcs/RFC-00D6-versioned-tisc-state-transition-contract.md"],
+        ["RFC-00D8", "Draft", "Compact JSON-RPC envelope framing for 17-tool native C++ MCP server", "docs/research/proposals/RFC-00D8-mcp-compact-envelope.md"],
+        ["RFC-00D9", "Draft", "Receipt-backed capability elevation proposal", "docs/research/proposals/RFC-00D9-receipt-backed-capability-elevation.md"],
+        ["RFC-00E1", "Accepted", "Balanced ternary multi-precision arithmetic contract (SCG-08 Option A)", "spec/rfcs/RFC-00E1-balanced-ternary-multi-precision-arithmetic-contract.md"]
       ];
 
       const ADRS = [
-        ["ADR-0001", "Dependency Firewall as Governance Boundary"],
-        ["ADR-0002", "Deterministic Core Profile Product Boundary"],
-        ["ADR-0003", "Public API Boundary at include/t81/**"],
-        ["ADR-0004", "Determinism Surface Registry as Release Gate Artifact"],
-        ["ADR-0005", "Additive Checked Float Conversion with Explicit Numerical Profile"],
-        ["ADR-0006", "Read-Only Research Commons Discovery"],
-        ["ADR-0007", "AXION-AI-001 — Isolated Interchangeable AI Workers"]
+        ["ADR-0001", "Dependency Firewall as Governance Boundary", "docs/architecture/adr/ADR-0001-dependency-firewall.md"],
+        ["ADR-0002", "Deterministic Core Profile Product Boundary", "docs/architecture/adr/ADR-0002-deterministic-core-profile.md"],
+        ["ADR-0003", "Public API Boundary at include/t81/**", "docs/architecture/adr/ADR-0003-public-api-boundary.md"],
+        ["ADR-0004", "Determinism Surface Registry as Release Gate Artifact", "docs/architecture/adr/ADR-0004-determinism-surface-registry.md"],
+        ["ADR-0005", "Additive Checked Float Conversion with Explicit Numerical Profile", "docs/architecture/adr/ADR-0005-checked-float-conversion.md"],
+        ["ADR-0006", "Read-Only Research Commons Discovery", "docs/architecture/adr/ADR-0006-research-commons-discovery.md"],
+        ["ADR-0007", "AXION-AI-001 — Isolated Interchangeable AI Workers", "docs/architecture/adr/ADR-0007-axion-ai-001-governance-broker.md"]
       ];
 
       const hypBody = document.getElementById("hyp-table-body");
@@ -2043,22 +2143,22 @@ echo '{"tool":"Bash","command":"rm -rf /"}' \\
         HYPOTHESES.filter((r) => !term || r.join(" ").toLowerCase().includes(term)).forEach(([id, claim, disp]) => {
           const tr = document.createElement("tr");
           const cls = disp.startsWith("CLOSED") ? "stable" : disp.startsWith("BLOCKED") ? "hold" : disp.startsWith("SPLIT") ? "experimental" : "research";
-          tr.innerHTML = `<td><strong><code>${id}</code></strong></td><td>${claim}</td><td><span class="tag ${cls}" style="margin-bottom:4px;">${disp.split("—")[0].trim()}</span><div class="muted">${disp}</div></td>`;
+          tr.innerHTML = `<td><a href="${HYP_REG_URL}" target="_blank" rel="noopener"><strong><code>${id}</code></strong></a></td><td>${claim}</td><td><span class="tag ${cls}" style="margin-bottom:4px;">${disp.split("—")[0].trim()}</span><div class="muted">${disp}</div></td>`;
           hypBody.appendChild(tr);
         });
 
         rfcBody.innerHTML = "";
-        RFCS.filter((r) => !term || r.join(" ").toLowerCase().includes(term)).forEach(([id, status, scope]) => {
+        RFCS.filter((r) => !term || r.join(" ").toLowerCase().includes(term)).forEach(([id, status, scope, path]) => {
           const tr = document.createElement("tr");
           const cls = status === "Accepted" ? "stable" : status === "Draft" ? "experimental" : "planned";
-          tr.innerHTML = `<td><code>${id}</code></td><td><span class="tag ${cls}">${status}</span></td><td>${scope}</td>`;
+          tr.innerHTML = `<td><a href="${REPO_BLOB + path}" target="_blank" rel="noopener"><code>${id}</code></a></td><td><span class="tag ${cls}">${status}</span></td><td>${scope}</td>`;
           rfcBody.appendChild(tr);
         });
 
         adrBody.innerHTML = "";
-        ADRS.filter((r) => !term || r.join(" ").toLowerCase().includes(term)).forEach(([id, title]) => {
+        ADRS.filter((r) => !term || r.join(" ").toLowerCase().includes(term)).forEach(([id, title, path]) => {
           const tr = document.createElement("tr");
-          tr.innerHTML = `<td><code>${id}</code></td><td>${title}</td>`;
+          tr.innerHTML = `<td><a href="${REPO_BLOB + path}" target="_blank" rel="noopener"><code>${id}</code></a></td><td>${title}</td>`;
           adrBody.appendChild(tr);
         });
       }
