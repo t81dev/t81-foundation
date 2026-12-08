@@ -674,6 +674,51 @@ def main() -> int:
             assert r2_route["m16_plus"] == "CPU_4T_INT8W"
             assert r2_route["avoid_cpu_dualrail_unpack"] is True
 
+            # 14. Full 17/17 coverage: t81.policy_preflight + t81.receipt_inspect
+            preflight_pol = tmp / "preflight.apl"
+            preflight_pol.write_text(
+                '(policy\n'
+                '  (require-axion-event (reason "allow-path:src/**"))\n'
+                '  (require-axion-event (reason "defer-path:config/**"))\n'
+                '  (require-axion-event (reason "deny-path:secrets/**"))\n'
+                '  (require-axion-event (reason "allow-cmd:pytest*"))\n'
+                '  (require-axion-event (reason "deny-cmd:rm -rf *"))\n'
+                ')\n',
+                encoding="utf-8",
+            )
+            pf = rpc(
+                "tools/call",
+                {
+                    "name": "t81.policy_preflight",
+                    "arguments": {
+                        "policy_path": str(preflight_pol),
+                        "paths": ["src/app.py", "config/prod.yaml", "secrets/key.pem"],
+                        "commands": ["pytest -q", "rm -rf /"],
+                        "compact": True,
+                    },
+                },
+            )["result"]["structured"]
+            assert pf["ok"] and pf["dry_run"], pf
+            path_trits = {entry["path"]: entry["trit"] for entry in pf["results"]}
+            assert path_trits["src/app.py"] == 1
+            assert path_trits["config/prod.yaml"] == 0
+            assert path_trits["secrets/key.pem"] == -1
+            cmd_trits = {entry["command"]: entry["trit"] for entry in pf["command_results"]}
+            assert cmd_trits["pytest -q"] == 1
+            assert cmd_trits["rm -rf /"] == -1
+
+            ledger_dir = tmp / ".t81_empty_ledger"
+            (ledger_dir / "objects").mkdir(parents=True, exist_ok=True)
+            ri = rpc(
+                "tools/call",
+                {
+                    "name": "t81.receipt_inspect",
+                    "arguments": {"ledger_dir": str(ledger_dir), "limit": 10, "compact": True},
+                },
+            )["result"]["structured"]
+            assert ri["ok"] and ri["schema"] == "t81.receipt-inspect.v1", ri
+            assert ri["receipts"] == [] and ri["quarantines"] == [], ri
+
             print(json.dumps({
                 "native_cpp_mcp_tools": len(tools),
                 "all_checks_passed": True,
