@@ -75,13 +75,12 @@ int main() {
     assert(!jail.resolve("../outside_escape_probe", resolved));
 
     // mcp_policy_eval: comment-injection resistance, glob precedence, immutable boundary
-    const std::string pol =
-        "; action-policy:deploy=observe-only\n"
-        "(policy\n"
-        "  (require-axion-event (reason \"allow-cmd:pytest*\"))\n"
-        "  (require-axion-event (reason \"defer-cmd:pytest --slow*\"))\n"
-        "  (require-axion-event (reason \"deny-cmd:rm -rf *\"))\n"
-        ")\n";
+    const std::string pol = "; action-policy:deploy=observe-only\n"
+                            "(policy\n"
+                            "  (require-axion-event (reason \"allow-cmd:pytest*\"))\n"
+                            "  (require-axion-event (reason \"defer-cmd:pytest --slow*\"))\n"
+                            "  (require-axion-event (reason \"deny-cmd:rm -rf *\"))\n"
+                            ")\n";
     assert(resolve_floor(pol, "deploy") == "fail-closed");
     assert(glob_match_path("src/**/*.cpp", "src/a/b/c.cpp"));
     assert(!glob_match_path("src/*.cpp", "src/a/b/c.cpp"));
