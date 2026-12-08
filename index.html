@@ -282,6 +282,76 @@
     .rail-c5 { background: var(--peach); }
     .rail-c6 { background: var(--cyan); }
     .rail-c7 { background: var(--violet); color: #000; }
+    .rail-c8 { background: var(--emerald); color: #000; }
+    .rail-c9 { background: var(--gold); color: #000; }
+    .rail-c10 { background: var(--crimson); color: #fff; }
+
+    /* PIPELINE & SCHEMATIC */
+    .pipeline-strip {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .pipe-node {
+      background: var(--panel-2);
+      border-top: 4px solid var(--cyan);
+      border-radius: 6px 6px 12px 12px;
+      padding: 10px 10px;
+      text-align: center;
+    }
+
+    .pipe-node strong {
+      display: block;
+      font-family: var(--font-lcars);
+      font-size: 1rem;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .pipe-node span {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .schematic-wrap {
+      background: #05060b;
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--cyan);
+      border-radius: 4px 16px 16px 4px;
+      padding: 12px 14px;
+      overflow-x: auto;
+    }
+
+    .schematic-layer {
+      cursor: pointer;
+      transition: filter 0.12s ease;
+    }
+
+    .schematic-layer:hover { filter: brightness(1.18); }
+
+    .stdlib-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .stdlib-chip {
+      background: #141728;
+      border: 1px solid #30375a;
+      border-left: 4px solid var(--emerald);
+      border-radius: 6px 12px 12px 6px;
+      padding: 6px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--peach);
+    }
+
+    @media (max-width: 980px) {
+      .pipeline-strip { grid-template-columns: repeat(2, 1fr); }
+    }
 
     .rail-telemetry {
       flex: 1;
@@ -796,6 +866,15 @@
         <button class="rail-btn rail-c7" data-deck="research" type="button">
           <span class="code">81-07</span><span>Evidence &amp; Commons</span>
         </button>
+        <button class="rail-btn rail-c8" data-deck="lang" type="button">
+          <span class="code">81-08</span><span>T81Lang &amp; Types</span>
+        </button>
+        <button class="rail-btn rail-c9" data-deck="assurance" type="button">
+          <span class="code">81-09</span><span>Formal &amp; Assurance</span>
+        </button>
+        <button class="rail-btn rail-c10" data-deck="encyclopedia" type="button">
+          <span class="code">81-10</span><span>RFC / ADR / H01-H08</span>
+        </button>
 
         <div class="rail-telemetry" aria-label="System Telemetry">
           <div>
@@ -1031,6 +1110,45 @@
               T81 is an OS-independent control-plane substrate and research platform — not a production operating system.
             </p>
           </div>
+
+          <div class="schematic-wrap">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+              <strong style="font-family:var(--font-lcars);letter-spacing:0.07em;color:var(--gold);font-size:1.1rem;">CLICKABLE 6-LAYER RUNTIME SCHEMATIC (CLICK ANY LAYER TO INSPECT ITS DECK)</strong>
+              <span class="tag frozen">279 HEADERS · 5,241 FILES</span>
+            </div>
+            <svg viewBox="0 0 920 278" width="100%" role="img" aria-label="T81 6-Layer Architecture Schematic">
+              <g class="schematic-layer" data-jump="mcp">
+                <rect x="8" y="8" width="904" height="38" rx="14" fill="#ff9900" />
+                <text x="26" y="32" fill="#000" font-family="Antonio, sans-serif" font-weight="700" font-size="16" letter-spacing="1">LAYER 5 // INTERFACES: t81 CLI · 17-TOOL MCP SERVER · PRETOOLUSE HOOK · PYTHON SDK (t81==3.0.0) · TUI · VS CODE</text>
+                <text x="894" y="32" text-anchor="end" fill="#000" font-family="JetBrains Mono, monospace" font-size="11">DECK 81-05 →</text>
+              </g>
+              <g class="schematic-layer" data-jump="subsystems">
+                <rect x="8" y="54" width="904" height="38" rx="14" fill="#cc99cc" />
+                <text x="26" y="78" fill="#000" font-family="Antonio, sans-serif" font-weight="700" font-size="16" letter-spacing="1">LAYER 4 // CANONFS STORE: SHA3-512 &amp; CANONHASH81 CONTENT ADDRESSING · RFC-00D1 ACCEPTED JSON INTERCHANGE</text>
+                <text x="894" y="78" text-anchor="end" fill="#000" font-family="JetBrains Mono, monospace" font-size="11">DECK 81-04 →</text>
+              </g>
+              <g class="schematic-layer" data-jump="airlock">
+                <rect x="8" y="100" width="904" height="38" rx="14" fill="#ff7733" />
+                <text x="26" y="124" fill="#000" font-family="Antonio, sans-serif" font-weight="700" font-size="16" letter-spacing="1">LAYER 3 // AXION POLICY &amp; CRYPTO: {-1, 0, +1} GATE · TRIT=0 QUARANTINE · NATIVE C++23 ED25519 (RFC-00D4/00D6)</text>
+                <text x="894" y="124" text-anchor="end" fill="#000" font-family="JetBrains Mono, monospace" font-size="11">DECK 81-02 →</text>
+              </g>
+              <g class="schematic-layer" data-jump="assurance">
+                <rect x="8" y="146" width="904" height="38" rx="14" fill="#ffcc66" />
+                <text x="26" y="170" fill="#000" font-family="Antonio, sans-serif" font-weight="700" font-size="16" letter-spacing="1">LAYER 2 // T81VM &amp; DPE ENGINE: DETERMINISTIC EXECUTION · DPE BATCH COMMIT (TLA+) · REPLAY TRACES · DUAL-RAIL TMATMUL</text>
+                <text x="894" y="170" text-anchor="end" fill="#000" font-family="JetBrains Mono, monospace" font-size="11">DECK 81-09 →</text>
+              </g>
+              <g class="schematic-layer" data-jump="lang">
+                <rect x="8" y="192" width="904" height="38" rx="14" fill="#66dd88" />
+                <text x="26" y="216" fill="#000" font-family="Antonio, sans-serif" font-weight="700" font-size="16" letter-spacing="1">LAYER 1 // T81LANG &amp; TISC ISA: LEXER → PARSER → SEMANTIC → IR → FROZEN TISC v1.9.0 (209 OPCODES) · 13 STDLIB MODULES</text>
+                <text x="894" y="216" text-anchor="end" fill="#000" font-family="JetBrains Mono, monospace" font-size="11">DECK 81-08 →</text>
+              </g>
+              <g class="schematic-layer" data-jump="ternary">
+                <rect x="8" y="238" width="904" height="34" rx="14" fill="#66ccff" />
+                <text x="26" y="260" fill="#000" font-family="Antonio, sans-serif" font-weight="700" font-size="16" letter-spacing="1">LAYER 0 // REPRESENTATION &amp; CODEC: BALANCED TERNARY {-1, 0, +1} · BASE-81 / BASE-243 · SOFT-MATH · TRIT PACKING</text>
+                <text x="894" y="260" text-anchor="end" fill="#000" font-family="JetBrains Mono, monospace" font-size="11">DECK 81-06 →</text>
+              </g>
+            </svg>
+          </div>
         </section>
 
         <!-- ===============================================================
@@ -1205,6 +1323,192 @@ python3 cli/research_commons/commons.py list-hypotheses
 python3 cli/research_commons/commons.py show H04
 python3 cli/research_commons/commons.py list-discrepancies
 python3 cli/research_commons/commons.py verify-manifest</pre>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             DECK 08: T81LANG COMPILER, TYPE SYSTEM & STDLIB
+        =============================================================== -->
+        <section class="deck-panel" id="deck-lang">
+          <div class="lcars-section-head">
+            <span class="pill" style="background:var(--emerald);">DECK 81-08</span>
+            <h2>T81Lang Compiler Pipeline, Type Hierarchy &amp; 13-Module Stdlib</h2>
+            <div class="bar" style="background:var(--emerald);"></div>
+          </div>
+
+          <div class="lcars-card emerald">
+            <h3>Deterministic Compilation Pipeline (<code>runtime/lang/</code> — 32 Source Files)</h3>
+            <p>
+              <code>T81Lang</code> compiles statically typed ternary programs with explicit cognitive-tier annotations
+              and foreign-policy blocks down to frozen <code>TISC v1.9.0</code> bytecode, producing reproducible
+              execution traces verified across x86_64 and ARM64 in CI.
+            </p>
+            <div class="pipeline-strip" style="margin-top:8px;">
+              <div class="pipe-node"><strong>1. Lexer</strong><span>lexer.cpp</span></div>
+              <div class="pipe-node"><strong>2. Parser</strong><span>parser.cpp</span></div>
+              <div class="pipe-node"><strong>3. Semantic</strong><span>semantic_analyzer.cpp</span></div>
+              <div class="pipe-node"><strong>4. IR Gen</strong><span>ir_generator.cpp</span></div>
+              <div class="pipe-node"><strong>5. TISC Emit</strong><span>binary_emitter.cpp</span></div>
+              <div class="pipe-node"><strong>6. T81VM</strong><span>vm.cpp + trace</span></div>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="lcars-card cyan">
+              <h3>Scalar &amp; Exact Types</h3>
+              <p>• <code>T81Int</code> &amp; <code>T81BigInt</code>: canonical balanced-ternary integers<br/>
+                 • <code>T81Fraction</code>: normalized exact rational arithmetic<br/>
+                 • <code>T81Float</code>: deterministic soft-math profile (<code>RFC-0030</code>)<br/>
+                 • <code>T81Symbol</code>: canonical interned symbolic identity</p>
+              <span class="tag frozen">INCLUDE/T81/TYPES/</span>
+            </div>
+            <div class="lcars-card blue">
+              <h3>Tensor &amp; AI Primitives</h3>
+              <p>• <code>T81Tensor</code>: canonical multi-dimensional ternary tensors<br/>
+                 • <code>DualRail (P, N)</code>: bit-plane positive/negative rails for <code>TMatMul</code><br/>
+                 • <code>SBDR1T2D</code>: sparse-block dual-rail CanonFS weight cache<br/>
+                 • Phase-1 AI opcodes: <code>QMATMUL</code>, <code>EMBED</code>, <code>ATTN</code>, <code>WLOAD</code></p>
+              <span class="tag stable">RFC-0026 + SBDR1T2D</span>
+            </div>
+            <div class="lcars-card tangerine">
+              <h3>CLI Compiler Workflow</h3>
+              <pre class="lcars-terminal" style="font-size:0.74rem;">t81 code check app.t81
+t81 code build app.t81 -o app.tisc
+t81 code run app.tisc -o run.trace
+t81 trace replay app.tisc run.trace --json
+t81 determinism verify-run app.tisc --json</pre>
+            </div>
+          </div>
+
+          <div class="lcars-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <h3>Standard Library Surface (13 Validated Modules — <code>docs/reference/standards/standard-library.md</code>)</h3>
+              <span class="tag stable">CI BASELINE ENFORCED</span>
+            </div>
+            <div class="stdlib-chips">
+              <div class="stdlib-chip">std.core</div>
+              <div class="stdlib-chip">std.math</div>
+              <div class="stdlib-chip">std.io</div>
+              <div class="stdlib-chip">std.collections</div>
+              <div class="stdlib-chip">std.text</div>
+              <div class="stdlib-chip">std.bytes</div>
+              <div class="stdlib-chip">std.symbol</div>
+              <div class="stdlib-chip">std.sys</div>
+              <div class="stdlib-chip">std.async</div>
+              <div class="stdlib-chip">std.tensor</div>
+              <div class="stdlib-chip">std.agent</div>
+              <div class="stdlib-chip">std.polynomial</div>
+              <div class="stdlib-chip">std.symbolic</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             DECK 09: FORMAL VERIFICATION, ASSURANCE & DETERMINISM
+        =============================================================== -->
+        <section class="deck-panel" id="deck-assurance">
+          <div class="lcars-section-head">
+            <span class="pill" style="background:var(--gold);">DECK 81-09</span>
+            <h2>Formal Verification, Fuzzing &amp; Determinism Assurance</h2>
+            <div class="bar" style="background:var(--gold);"></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="lcars-card">
+              <h3>TLA+ Formal Models (<code>spec/formal/</code>)</h3>
+              <p>
+                • <code>TernaryOSTransactions.tla</code> — TLC-verified in CI (<code>14,227,489</code> states, <code>0</code> errors): verifies <code>DpeBatchCommit</code> atomic commit/abort isolation and the <code>PlaneTransitionInvariant</code> (<code>ERR_PLANE_BYPASS_DENIED</code>).<br/><br/>
+                • <code>TernaryOSQuarantineResolution.tla</code> — Verifies closed-loop <code>trit=0</code> quarantine approve/reject custody, multi-file CAS <code>before_sha3_512</code> drift checks, and distinct-approver Ed25519 enforcement.
+              </p>
+              <span class="tag stable">TLC VERIFIED IN CI</span>
+            </div>
+
+            <div class="lcars-card cyan">
+              <h3>Continuous Fuzzing &amp; Sanitizers (<code>.github/workflows/ci.yml</code>)</h3>
+              <p>
+                • <strong>libFuzzer + ASan/UBSan:</strong> Runs <code>fuzz_parser</code>, <code>fuzz_vm</code>, and <code>fuzz_mcp_jsonrpc</code> on every PR.<br/>
+                • <strong>ThreadSanitizer (TSAN):</strong> Dedicated <code>T81_ENABLE_TSAN</code> CI job exercising <code>dpe</code>, <code>canonfs</code>, and <code>mcp</code> concurrency.<br/>
+                • <strong>CodeQL &amp; clang-tidy:</strong> Static analysis + strict warning gates across GCC 14, Clang 18, Apple Clang, MSVC, and <code>clang-cl</code>.
+              </p>
+              <span class="tag stable">ASAN · UBSAN · TSAN · LIBFUZZER</span>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="lcars-card emerald">
+              <h3>Freeze &amp; Lock Gates</h3>
+              <p>• <code>PUBLIC_API_LOCK.json</code> (`3.0.0`): SHA-256 digest over all <code>include/t81/**/*.hpp</code><br/>
+                 • <code>check_tisc_freeze_integrity.py</code>: locks 209 TISC opcodes &amp; reserved range<br/>
+                 • <code>runtime-contract.json</code>: cross-repo VM compatibility pin</p>
+              <span class="tag frozen">CI HARD GATE</span>
+            </div>
+            <div class="lcars-card blue">
+              <h3>Cross-Platform Bit Identity</h3>
+              <p>• <code>t3k-cross-arch-bit-identity</code> &amp; <code>t81lang-cross-arch-bit-identity</code><br/>
+                 • Explicit deterministic RNG seeding across <code>runtime/fs/</code> &amp; <code>runtime/codec/</code><br/>
+                 • Linux x86_64/ARM64, macOS ARM64/x86_64, Windows MSVC/clang-cl</p>
+              <span class="tag stable">CROSS-ARCH VERIFIED</span>
+            </div>
+            <div class="lcars-card lilac">
+              <h3>Governance Hygiene (24+ Scripts)</h3>
+              <p>• Overclaim guardrails (blocks unverified claims in active docs)<br/>
+                 • 100% SHA-pinned GitHub Actions (<code>123/123</code> pinned, <code>0</code> floating tags)<br/>
+                 • Root structure (<code>42</code> entries), docs structure, and translation sync checks</p>
+              <span class="tag stable">ZERO FLOATING ACTIONS</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             DECK 10: RFC / ADR & CANONICAL H01-H08 ENCYCLOPEDIA
+        =============================================================== -->
+        <section class="deck-panel" id="deck-encyclopedia">
+          <div class="lcars-section-head">
+            <span class="pill" style="background:var(--crimson);color:#fff;">DECK 81-10</span>
+            <h2>Specification Encyclopedia // 115 RFCs, 7 ADRs &amp; H01–H08 Register</h2>
+            <div class="bar" style="background:var(--crimson);"></div>
+          </div>
+
+          <div class="lcars-search-row">
+            <input class="lcars-input" id="enc-search" type="search" placeholder="Search RFCs, ADRs, or H01–H08 hypotheses (e.g. RFC-00D1, ADR-0003, H07, Ed25519)..." />
+          </div>
+
+          <div class="lcars-card">
+            <h3>Canonical Scientific Hypothesis Register (<code>H01–H08</code> — Protected Continuity Lineage)</h3>
+            <div class="lcars-table-wrap">
+              <table class="lcars-table">
+                <thead>
+                  <tr><th>ID</th><th>Formal Claim</th><th>Current Evidence / Disposition</th></tr>
+                </thead>
+                <tbody id="hyp-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="lcars-card blue">
+              <h3>Key RFCs &amp; Draft Proposals (of 115 in <code>spec/rfcs/</code>)</h3>
+              <div class="lcars-table-wrap">
+                <table class="lcars-table">
+                  <thead>
+                    <tr><th>RFC</th><th>Status</th><th>Scope</th></tr>
+                  </thead>
+                  <tbody id="rfc-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="lcars-card lilac">
+              <h3>Architecture Decision Records (<code>docs/architecture/adr/</code>)</h3>
+              <div class="lcars-table-wrap">
+                <table class="lcars-table">
+                  <thead>
+                    <tr><th>ADR</th><th>Decision</th></tr>
+                  </thead>
+                  <tbody id="adr-table-body"></tbody>
+                </table>
+              </div>
+            </div>
           </div>
         </section>
       </main>
@@ -1687,6 +1991,79 @@ echo '{"tool":"Bash","command":"rm -rf /"}' \\
         });
       });
       renderTernary();
+
+      // =====================================================================
+      // DECK 10: RFC / ADR / H01-H08 ENCYCLOPEDIA DATA & FILTER
+      // =====================================================================
+      const HYPOTHESES = [
+        ["H01", "Equal-information ternary storage can have lower total physical cost than binary storage under stated device assumptions.", "BLOCKED / Inv 10A — Ideal threshold derived; current RTL uses 2 binary bits/trit; physical cost untested."],
+        ["H02", "Balanced ternary can improve a specified signed arithmetic or rounding task at equal semantics and cost accounting.", "SPLIT (SCG-08 Option A) — Tier 1 Markov carry reduction SUPPORTED; Tier 2 software limb work FALSIFIED (12.9x–203.7x); Option B UNAUTHORIZED."],
+        ["H03", "Grouping four trits as Base-81 can provide a workload-specific interface or execution benefit beyond equivalent binary.", "UNVERIFIED — Four-trit grouping implemented; no grouping-specific performance advantage established."],
+        ["H04", "An explicitly defined adaptive ternary representation policy can beat fixed ternary and an equally capable adaptive binary policy.", "SCOPED / OPEN — Adaptive scheduler & reversible packing audited in CTest; no general comparative advantage established."],
+        ["H05", "A specified three-state primitive can reduce circuit or system cost against an equivalent Boolean implementation.", "UNVERIFIED — Hardware repo implements 8 ops over 2-bit trit signals; no Boolean cost advantage proven."],
+        ["H06", "Ternary weights or activations can improve accuracy-constrained inference versus equally optimized binary low-bit baselines.", "SCOPED LOCAL — Dual-Rail/AVX2/Metal/ANE kernels measured locally; no independent full-model accuracy/energy benchmark."],
+        ["H07", "Representation-independent governed execution can improve a defined auditability property.", "CLOSED — PARTIALLY SUPPORTED (REGIME-BOUNDED) on Apple M2 arm64 vs Wasmtime 51.0.0 + OPA 1.23.0."],
+        ["H08", "AI-assisted iteration improves research trustworthiness or discovery under an independently auditable process.", "IN PROGRESS — Research Commons records source claims, independent probes, and negative findings separately."]
+      ];
+
+      const RFCS = [
+        ["RFC-0026", "Accepted", "Phase-1 AI native opcodes (ATTN, QMATMUL, EMBED, WLOAD) & VM coherence"],
+        ["RFC-0030", "Accepted", "Deterministic soft-math floating-point conversion & arithmetic profile"],
+        ["RFC-0048", "Accepted", "Deterministic surface definition and governance boundaries"],
+        ["RFC-0049", "Accepted", "Balanced ternary arithmetic conformance & edge-case semantics"],
+        ["RFC-0054", "Accepted", "CanonFS object identity, CanonHash81, and persistence contract"],
+        ["RFC-00D0", "Design-Led", "Base-81-aware TCP/IP stack (wire-compatible, trace-replayable)"],
+        ["RFC-00D1", "Accepted", "CanonFS foreign-filesystem v1 JSON interchange contract (import/export)"],
+        ["RFC-00D4", "Accepted", "Native C++23 Ed25519 signed agent execution receipts & DAG"],
+        ["RFC-00D4-PQC", "Draft", "Crypto-agility addendum (ML-DSA-65 via OpenSSL 3.5+ / liboqs, deferred)"],
+        ["RFC-00D6", "Accepted", "TISC v1.9.0-Stable frozen core & offline receipt sealing"],
+        ["RFC-00D8", "Draft", "Compact JSON-RPC envelope framing for 17-tool native C++ MCP server"],
+        ["RFC-00D9", "Draft", "Receipt-backed capability elevation proposal"],
+        ["RFC-00E1", "Accepted", "Balanced ternary multi-precision arithmetic contract (SCG-08 Option A)"]
+      ];
+
+      const ADRS = [
+        ["ADR-0001", "Dependency Firewall as Governance Boundary"],
+        ["ADR-0002", "Deterministic Core Profile Product Boundary"],
+        ["ADR-0003", "Public API Boundary at include/t81/**"],
+        ["ADR-0004", "Determinism Surface Registry as Release Gate Artifact"],
+        ["ADR-0005", "Additive Checked Float Conversion with Explicit Numerical Profile"],
+        ["ADR-0006", "Read-Only Research Commons Discovery"],
+        ["ADR-0007", "AXION-AI-001 — Isolated Interchangeable AI Workers"]
+      ];
+
+      const hypBody = document.getElementById("hyp-table-body");
+      const rfcBody = document.getElementById("rfc-table-body");
+      const adrBody = document.getElementById("adr-table-body");
+      const encSearch = document.getElementById("enc-search");
+
+      function renderEncyclopedia(q = "") {
+        const term = q.trim().toLowerCase();
+        hypBody.innerHTML = "";
+        HYPOTHESES.filter((r) => !term || r.join(" ").toLowerCase().includes(term)).forEach(([id, claim, disp]) => {
+          const tr = document.createElement("tr");
+          const cls = disp.startsWith("CLOSED") ? "stable" : disp.startsWith("BLOCKED") ? "hold" : disp.startsWith("SPLIT") ? "experimental" : "research";
+          tr.innerHTML = `<td><strong><code>${id}</code></strong></td><td>${claim}</td><td><span class="tag ${cls}" style="margin-bottom:4px;">${disp.split("—")[0].trim()}</span><div class="muted">${disp}</div></td>`;
+          hypBody.appendChild(tr);
+        });
+
+        rfcBody.innerHTML = "";
+        RFCS.filter((r) => !term || r.join(" ").toLowerCase().includes(term)).forEach(([id, status, scope]) => {
+          const tr = document.createElement("tr");
+          const cls = status === "Accepted" ? "stable" : status === "Draft" ? "experimental" : "planned";
+          tr.innerHTML = `<td><code>${id}</code></td><td><span class="tag ${cls}">${status}</span></td><td>${scope}</td>`;
+          rfcBody.appendChild(tr);
+        });
+
+        adrBody.innerHTML = "";
+        ADRS.filter((r) => !term || r.join(" ").toLowerCase().includes(term)).forEach(([id, title]) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td><code>${id}</code></td><td>${title}</td>`;
+          adrBody.appendChild(tr);
+        });
+      }
+      renderEncyclopedia();
+      encSearch.addEventListener("input", (e) => renderEncyclopedia(e.target.value));
     })();
   </script>
 </body>
