@@ -1,6 +1,6 @@
 # RFC-00D9: Receipt-Backed Capability Elevation (Draft / Design-Led)
 
-- **Status:** Draft Proposal (TLA+ model, offline CLI, and `t81.policy_preflight`/`t81.tx_commit` integration implemented in `v3.1.0` wave; pending `spec/rfcs/` promotion)
+- **Status:** Superseded by Accepted Spec [`spec/rfcs/RFC-00D9-receipt-backed-capability-elevation.md`](../../../spec/rfcs/RFC-00D9-receipt-backed-capability-elevation.md) (ratified 2026-12-08; this file is retained as the historical draft seed)
 - **Date:** 2026-12-08
 - **Related:** `RFC-00D4` (Ed25519 Receipts), `RFC-00D8` (Accepted MCP Envelope), `DEC-004` (Advisory-Only Agent Boundary)
 - **Implementation & Verification:** `cli/cli/core/cmd_receipt_elevation.{hpp,cpp}`, `cli/cli/core/mcp_server.cpp` (`t81.policy_preflight`, `t81.tx_commit`), `spec/formal/TernaryOSCapabilityElevation.tla`, and CTest `t81_rfc00d9_capability_elevation_test`.
