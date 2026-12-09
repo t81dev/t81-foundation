@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT / "sdk" / "python"))
 
 from t81.crypto_agility import (  # noqa: E402
     CryptoEpochPolicy,
+    OpenSslPqcBackend,
     SCHEMA_SIG_ENVELOPE_V1,
     SignatureEntry,
     SignatureEnvelope,
@@ -91,6 +92,40 @@ class TestCryptoAgility(unittest.TestCase):
         # Unapproved hash algorithm rejected at envelope construction
         with self.assertRaises(ValueError):
             SignatureEnvelope(payload_sha3_512=SAMPLE_SHA, signatures=(), hash_alg="sha1")
+
+    def test_real_openssl_hybrid_ml_dsa_65_and_slh_dsa_256f(self) -> None:
+        backend = OpenSslPqcBackend()
+        avail = backend.available_algorithms()
+        if not {"ed25519", "ml-dsa-65", "slh-dsa-shake-256f"}.issubset(avail):
+            self.skipTest(f"OpenSSL 3.5+ FIPS 204/205 not available (found: {sorted(avail)})")
+
+        payload = b'{"meaning":{"action":"tx_commit"},"evidence":{"ok":true},"authority":{"verdict":"Allow"}}'
+        kp_ed = backend.generate_keypair("ed25519")
+        kp_ml = backend.generate_keypair("ml-dsa-65")
+        kp_slh = backend.generate_keypair("slh-dsa-shake-256f")
+        pubs = {
+            kp_ed.key_id: kp_ed.public_key_pem,
+            kp_ml.key_id: kp_ml.public_key_pem,
+            kp_slh.key_id: kp_slh.public_key_pem,
+        }
+
+        # 1. Real Ed25519 + ML-DSA-65 hybrid envelope passes require-hybrid-pqc (+1)
+        env_ml = backend.sign_hybrid_envelope(payload, [kp_ed, kp_ml])
+        ver_ml = backend.verify_hybrid_envelope(payload, env_ml, pubs)
+        res_ml = CryptoEpochPolicy("require-hybrid-pqc").evaluate(ver_ml)
+        self.assertEqual(res_ml.verdict_trit, 1)
+        self.assertEqual(res_ml.verified_algs, ("ed25519", "ml-dsa-65"))
+
+        # 2. Tampering 1 byte of payload fails closed (-1)
+        bad_ml = backend.verify_hybrid_envelope(payload + b" ", env_ml, pubs)
+        self.assertEqual(CryptoEpochPolicy("require-hybrid-pqc").evaluate(bad_ml).verdict_trit, -1)
+
+        # 3. Real Ed25519 + SLH-DSA-SHAKE-256f passes require-hash-based-pqc (+1)
+        env_slh = backend.sign_hybrid_envelope(payload, [kp_ed, kp_slh])
+        ver_slh = backend.verify_hybrid_envelope(payload, env_slh, pubs)
+        res_slh = CryptoEpochPolicy("require-hash-based-pqc").evaluate(ver_slh)
+        self.assertEqual(res_slh.verdict_trit, 1)
+        self.assertEqual(res_slh.verified_algs, ("ed25519", "slh-dsa-shake-256f"))
 
 
 if __name__ == "__main__":

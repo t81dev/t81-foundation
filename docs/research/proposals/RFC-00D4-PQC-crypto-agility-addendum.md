@@ -38,7 +38,7 @@ Unapproved or custom algorithms fail closed (`verdict_trit = -1`).
 ## 3. PQC Backend Roadmap (`v2.5.0`, Non-Blocking for `v2.4.0`)
 
 1. **Phase A (Draft / Non-Blocking in `v2.4.0`):** `sdk/python/t81/crypto_agility.py` defines the additive `SignatureEnvelope` (`t81.sig-envelope.v1`) and `CryptoEpochPolicy` (`{-1, 0, +1}` migration gate) without changing `docs/governance/PUBLIC_API_LOCK.json` or blocking `v2.4.0` external adoption.
-2. **Phase B (`v2.5.0` — Established Library Integration, Not Custom In-Tree PQC):** Integrate NIST **FIPS 204 (`ML-DSA-65`)** (and optionally **FIPS 205 (`SLH-DSA`)**) via an established, NIST ACVP KAT-verified cryptographic library (**OpenSSL 3.5+** or **`liboqs`**) rather than writing a new PQC primitive from scratch in-tree, minimizing side-channel and maintenance risk while preserving compact signature sizes and fast verification.
+2. **Phase B (`v3.2.0` — Implemented via OpenSSL 3.5+ Default Provider, Zero Custom PQC):** `OpenSslPqcBackend` in `sdk/python/t81/crypto_agility.py` integrates NIST **FIPS 204 (`ML-DSA-65`, `ML-DSA-87`)** and **FIPS 205 (`SLH-DSA-SHAKE-256f`, `SLH-DSA-SHAKE-256s`)** alongside `Ed25519` via OpenSSL 3.5+ (`openssl genpkey` / `pkeyutl -sign` / `-verify`), verified locally on OpenSSL 3.6.2 (`t81_crypto_agility_test` with real `Ed25519 + ML-DSA-65` and `Ed25519 + SLH-DSA-SHAKE-256f` hybrid envelopes and 1-byte tamper rejection; gracefully skipped on legacy OpenSSL < 3.5 runners).
 3. **Phase C (`v2.5.0` — Hybrid `verify_dag` & `Axion` Epoch Enforcement):** Wire hybrid `Ed25519 + ML-DSA-65` verification into `t81 receipt export/inspect` and `axion_root.apl`.
 
 ## 4. `Axion` `{-1, 0, +1}` Crypto-Epoch Policy
