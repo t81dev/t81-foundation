@@ -385,7 +385,9 @@ int handle_verify_elevation(const Args& args) {
               << json_escape_mcp(vres.agent_id) << "\",\"approver_id\":\""
               << json_escape_mcp(vres.approver_id) << "\",\"scope_glob\":\""
               << json_escape_mcp(vres.scope_glob) << "\",\"parent_policy_sha3_512\":\""
-              << json_escape_mcp(vres.parent_policy_sha3_512) << "\",\"revoked\":false}\n";
+              << json_escape_mcp(vres.parent_policy_sha3_512)
+              << "\",\"uses_consumed\":" << vres.uses_consumed
+              << ",\"max_uses\":" << vres.max_uses << ",\"revoked\":false}\n";
   } else {
     std::cout << "Elevation grant VALID: " << grant_ref_hex << " (agent=" << vres.agent_id
               << ", scope=" << vres.scope_glob << ")\n";
@@ -445,6 +447,11 @@ ElevationVerifyResult verify_elevation_grant_in_ledger(
   out.approver_id = arg_str(a_it->second, "approver_id");
   out.parent_policy_sha3_512 = arg_str(e_it->second, "parent_policy_sha3_512");
   const std::string expires_utc = arg_str(e_it->second, "expires_utc");
+  if (!arg_int64_strict(e_it->second, "max_uses", out.max_uses, 1) || out.max_uses < 1) {
+    out.code = "ERR_ELEVATION_MALFORMED";
+    out.error = "grant payload has invalid max_uses";
+    return out;
+  }
 
   if (out.agent_id.empty() || out.approver_id.empty() || out.agent_id == out.approver_id) {
     out.code = "ERR_SELF_MINT_DENIED";
@@ -480,20 +487,42 @@ ElevationVerifyResult verify_elevation_grant_in_ledger(
       std::vector<uint8_t> obytes;
       if (!read_plain_file(entry.path(), obytes)) continue;
       const std::string oraw(obytes.begin(), obytes.end());
-      if (oraw.find("t81.capability-revocation.v1") == std::string::npos) continue;
       if (oraw.find(grant_ref_hex) == std::string::npos) continue;
-      JsonNode rroot, rpayload;
-      if (verify_sealed_object(oraw, rroot, rpayload) &&
-          arg_str(rroot, "schema") == "t81.capability-revocation.v1") {
-        const auto rm_it = rpayload.obj.find("meaning");
-        if (rm_it != rpayload.obj.end() &&
-            arg_str(rm_it->second, "grant_canonfs_ref") == grant_ref_hex) {
-          out.code = "ERR_ELEVATION_REVOKED";
-          out.error = "grant has been permanently revoked by a signed revocation receipt";
-          return out;
+      if (oraw.find("t81.capability-revocation.v1") != std::string::npos) {
+        JsonNode rroot, rpayload;
+        if (verify_sealed_object(oraw, rroot, rpayload) &&
+            arg_str(rroot, "schema") == "t81.capability-revocation.v1") {
+          const auto rm_it = rpayload.obj.find("meaning");
+          if (rm_it != rpayload.obj.end() &&
+              arg_str(rm_it->second, "grant_canonfs_ref") == grant_ref_hex) {
+            out.code = "ERR_ELEVATION_REVOKED";
+            out.error = "grant has been permanently revoked by a signed revocation receipt";
+            return out;
+          }
+        }
+      } else if (oraw.find("t81.provider.evidence.v1") != std::string::npos &&
+                 oraw.find("elevation_grant_ref") != std::string::npos) {
+        JsonNode eroot, epayload;
+        if (verify_sealed_object(oraw, eroot, epayload) &&
+            arg_str(eroot, "schema") == "t81.provider.evidence.v1") {
+          const auto ev_it = epayload.obj.find("evidence");
+          if (ev_it != epayload.obj.end() &&
+              arg_str(ev_it->second, "elevation_grant_ref") == grant_ref_hex) {
+            int64_t trit_val = 0;
+            if (arg_int64_strict(ev_it->second, "transition_verdict_trit", trit_val, 0) &&
+                trit_val == 1) {
+              ++out.uses_consumed;
+            }
+          }
         }
       }
     }
+  }
+
+  if (out.uses_consumed >= out.max_uses) {
+    out.code = "ERR_ELEVATION_BUDGET_EXHAUSTED";
+    out.error = "grant max_uses budget has been exhausted";
+    return out;
   }
 
   out.valid = true;

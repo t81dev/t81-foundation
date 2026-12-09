@@ -303,12 +303,106 @@ bool glob_match_cmd(std::string_view pat, std::string_view text) {
   return p == pat.size();
 }
 
+namespace {
+
+bool has_shell_substitution_hazard(std::string_view cmd) {
+  bool in_single = false;
+  bool in_double = false;
+  bool escaped = false;
+  for (size_t i = 0; i < cmd.size(); ++i) {
+    const char c = cmd[i];
+    if (c == '\n' || c == '\r') return true;
+    if (escaped) {
+      escaped = false;
+      continue;
+    }
+    if (in_single) {
+      if (c == '\'') in_single = false;
+      continue;
+    }
+    if (c == '\\') {
+      escaped = true;
+      continue;
+    }
+    if (c == '"') {
+      in_double = !in_double;
+      continue;
+    }
+    if (!in_double && c == '\'') {
+      in_single = true;
+      continue;
+    }
+    // Backticks and $(...) expand both unquoted and inside double quotes in POSIX shells.
+    if (c == '`') return true;
+    if (c == '$' && i + 1 < cmd.size() && cmd[i + 1] == '(') return true;
+    // Process substitution <(...) and >(...) outside quotes.
+    if (!in_double && (c == '<' || c == '>') && i + 1 < cmd.size() && cmd[i + 1] == '(') {
+      return true;
+    }
+  }
+  return false;
+}
+
+std::string_view trim_sv(std::string_view sv) {
+  while (!sv.empty() && std::isspace(static_cast<unsigned char>(sv.front()))) sv.remove_prefix(1);
+  while (!sv.empty() && std::isspace(static_cast<unsigned char>(sv.back()))) sv.remove_suffix(1);
+  return sv;
+}
+
+std::vector<std::string_view> split_shell_subcommands(std::string_view cmd) {
+  std::vector<std::string_view> parts;
+  bool in_single = false;
+  bool in_double = false;
+  bool escaped = false;
+  size_t seg_start = 0;
+  for (size_t i = 0; i < cmd.size(); ++i) {
+    const char c = cmd[i];
+    if (escaped) {
+      escaped = false;
+      continue;
+    }
+    if (in_single) {
+      if (c == '\'') in_single = false;
+      continue;
+    }
+    if (c == '\\') {
+      escaped = true;
+      continue;
+    }
+    if (c == '"') {
+      in_double = !in_double;
+      continue;
+    }
+    if (!in_double && c == '\'') {
+      in_single = true;
+      continue;
+    }
+    if (!in_double) {
+      if (c == ';' || c == '|' || c == '&') {
+        const std::string_view seg = trim_sv(cmd.substr(seg_start, i - seg_start));
+        if (!seg.empty()) parts.push_back(seg);
+        if ((c == '|' || c == '&') && i + 1 < cmd.size() && cmd[i + 1] == c) {
+          ++i;
+        }
+        seg_start = i + 1;
+      }
+    }
+  }
+  const std::string_view tail = trim_sv(cmd.substr(seg_start));
+  if (!tail.empty()) parts.push_back(tail);
+  return parts;
+}
+
+}  // namespace
+
 CmdCapResult evaluate_command_capability(const std::string& policy_text, const std::string& cmd) {
   CmdCapResult out;
   const auto deny_pats = extract_reason_values(policy_text, "deny-cmd:", true);
   const auto defer_pats = extract_reason_values(policy_text, "defer-cmd:", true);
   const auto allow_pats = extract_reason_values(policy_text, "allow-cmd:", true);
   out.has_allow_rules = !allow_pats.empty();
+
+  // 1. Explicit full-command deny always wins.
   for (const auto& pat : deny_pats) {
     if (glob_match_cmd(pat, cmd)) {
       out.verdict = PathCapVerdict::Deny;
@@ -316,19 +410,84 @@ CmdCapResult evaluate_command_capability(const std::string& policy_text, const s
       return out;
     }
   }
-  for (const auto& pat : defer_pats) {
-    if (glob_match_cmd(pat, cmd)) {
-      out.verdict = PathCapVerdict::Defer;
-      out.matched_rule = "defer-cmd:" + pat;
-      return out;
+
+  // 2. Reject unquoted/double-quoted shell command substitution or newlines fail-closed.
+  if (has_shell_substitution_hazard(cmd)) {
+    out.verdict = PathCapVerdict::Deny;
+    out.matched_rule = "shell-meta:command-substitution";
+    return out;
+  }
+
+  // 3. Evaluate each shell-chained subcommand independently under the worst-verdict lattice:
+  //    Deny > Unmatched (when allow-cmd rules exist) > Defer > Allow.
+  const auto subcmds = split_shell_subcommands(cmd);
+  if (subcmds.empty()) return out;
+
+  bool any_defer = false;
+  std::string first_defer_rule;
+  bool any_unmatched = false;
+  bool all_allowed = true;
+  std::string first_allow_rule;
+
+  for (const std::string_view sub : subcmds) {
+    bool matched_sub = false;
+    for (const auto& pat : deny_pats) {
+      if (glob_match_cmd(pat, sub)) {
+        out.verdict = PathCapVerdict::Deny;
+        out.matched_rule = "deny-cmd:" + pat;
+        return out;
+      }
+    }
+    for (const auto& pat : defer_pats) {
+      if (glob_match_cmd(pat, sub)) {
+        if (!any_defer) {
+          any_defer = true;
+          first_defer_rule = "defer-cmd:" + pat;
+        }
+        all_allowed = false;
+        matched_sub = true;
+        break;
+      }
+    }
+    if (matched_sub) continue;
+    for (const auto& pat : allow_pats) {
+      if (glob_match_cmd(pat, sub)) {
+        if (first_allow_rule.empty()) first_allow_rule = "allow-cmd:" + pat;
+        matched_sub = true;
+        break;
+      }
+    }
+    if (!matched_sub) {
+      any_unmatched = true;
+      all_allowed = false;
     }
   }
-  for (const auto& pat : allow_pats) {
-    if (glob_match_cmd(pat, cmd)) {
-      out.verdict = PathCapVerdict::Allow;
-      out.matched_rule = "allow-cmd:" + pat;
-      return out;
+
+  // Also honor full-command defer-cmd rules if no subcommand triggered deny/unmatched.
+  if (!any_defer) {
+    for (const auto& pat : defer_pats) {
+      if (glob_match_cmd(pat, cmd)) {
+        any_defer = true;
+        first_defer_rule = "defer-cmd:" + pat;
+        all_allowed = false;
+        break;
+      }
     }
+  }
+
+  if (any_unmatched && out.has_allow_rules) {
+    out.verdict = PathCapVerdict::None;
+    return out;
+  }
+  if (any_defer) {
+    out.verdict = PathCapVerdict::Defer;
+    out.matched_rule = first_defer_rule;
+    return out;
+  }
+  if (all_allowed && !first_allow_rule.empty()) {
+    out.verdict = PathCapVerdict::Allow;
+    out.matched_rule = first_allow_rule;
+    return out;
   }
   return out;
 }

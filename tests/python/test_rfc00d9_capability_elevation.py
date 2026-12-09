@@ -157,6 +157,12 @@ class TestRfc00D9CapabilityElevation(unittest.TestCase):
             self.assertEqual(rc, 1)
             self.assertEqual(post_rev.get("code"), "ERR_ELEVATION_REVOKED")
 
+            # 8. Interop: `t81 receipt inspect` accepts verified RFC-00D9 objects cleanly
+            rc_insp, insp = _run_t81("receipt", "inspect", "--ledger", str(ledger), "--json")
+            self.assertEqual(rc_insp, 0, insp)
+            self.assertTrue(insp.get("ok"), insp)
+            self.assertEqual(insp["summary"]["tamper_errors"], 0)
+
     def test_mcp_policy_preflight_with_verified_and_revoked_grant(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             ws = Path(td)
@@ -178,6 +184,7 @@ class TestRfc00D9CapabilityElevation(unittest.TestCase):
                 "--scope-glob", "config/staging/**",
                 "--policy", str(pol),
                 "--ledger", str(ledger),
+                "--max-uses", "3",
                 "--expires-utc", "2027-01-01T00:00:00Z",
                 "--json",
             )
@@ -269,6 +276,7 @@ class TestRfc00D9CapabilityElevation(unittest.TestCase):
                 "--scope-glob", "config/staging/**",
                 "--policy", str(pol),
                 "--ledger", str(ledger),
+                "--max-uses", "3",
                 "--expires-utc", "2027-01-01T00:00:00Z",
                 "--json",
             )
@@ -327,6 +335,104 @@ class TestRfc00D9CapabilityElevation(unittest.TestCase):
                 self.assertFalse(c2["committed"])
                 self.assertEqual(c2.get("trit"), 0)
                 self.assertEqual(cfg.read_text(encoding="utf-8"), "mode: v2\n")
+
+    def test_mcp_tx_commit_max_uses_budget_exhaustion(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            ws = Path(td)
+            ledger = ws / ".t81_receipt_ledger"
+            pol = ws / "axion_root.apl"
+            pol.write_text(
+                '(policy\n'
+                '  (require-axion-event (reason "allow-path:src/**"))\n'
+                '  (require-axion-event (reason "defer-path:config/**"))\n'
+                ')\n',
+                encoding="utf-8",
+            )
+            cfg = ws / "config" / "staging" / "budget.yaml"
+            cfg.parent.mkdir(parents=True, exist_ok=True)
+            cfg.write_text("rev: 0\n", encoding="utf-8")
+
+            rc, grant = _run_t81(
+                "receipt", "grant-elevation",
+                "--agent-id", "agent-alpha",
+                "--approver", "operator-1",
+                "--scope-glob", "config/staging/**",
+                "--policy", str(pol),
+                "--ledger", str(ledger),
+                "--max-uses", "2",
+                "--json",
+            )
+            self.assertEqual(rc, 0, grant)
+            grant_ref = grant["grant_canonfs_ref"]
+
+            with McpClient(root=ws, binary=T81_BIN) as client:
+                bk = ws / ".t81_bk"
+                bk.mkdir(exist_ok=True)
+                # Uses 1 and 2 succeed and are counted in the CanonFS ledger
+                for rev_num in (1, 2):
+                    tx = client.tx_begin(
+                        target_path=cfg, backup_dir=bk, agent_id="agent-alpha", isolated=True
+                    )
+                    self.assertTrue(tx["ok"], tx)
+                    Path(tx["staging_path"]).write_text(f"rev: {rev_num}\n", encoding="utf-8")
+                    res = client.call(
+                        "t81.tx_commit",
+                        {
+                            "tx_id": tx["tx_id"],
+                            "policy_path": str(pol),
+                            "agent_id": "agent-alpha",
+                            "elevation_grant_ref": grant_ref,
+                            "ledger_dir": str(ledger),
+                        },
+                    )
+                    self.assertTrue(res["ok"] and res["committed"], res)
+
+                # Verify CLI and MCP preflight both report ERR_ELEVATION_BUDGET_EXHAUSTED
+                rc_v, ver = _run_t81(
+                    "receipt", "verify-elevation",
+                    "--grant-ref", grant_ref,
+                    "--policy", str(pol),
+                    "--ledger", str(ledger),
+                    "--json",
+                )
+                self.assertEqual(rc_v, 1)
+                self.assertEqual(ver.get("code"), "ERR_ELEVATION_BUDGET_EXHAUSTED")
+
+                pf = client.call(
+                    "t81.policy_preflight",
+                    {
+                        "policy_path": str(pol),
+                        "paths": ["config/staging/budget.yaml"],
+                        "elevation_grant_ref": grant_ref,
+                        "ledger_dir": str(ledger),
+                        "agent_id": "agent-alpha",
+                    },
+                )
+                self.assertFalse(pf["elevation_status"]["valid"])
+                self.assertEqual(pf["elevation_status"]["code"], "ERR_ELEVATION_BUDGET_EXHAUSTED")
+                self.assertEqual(pf["elevation_status"]["uses_consumed"], 2)
+                self.assertEqual(pf["elevation_status"]["max_uses"], 2)
+                self.assertEqual(pf["results"][0]["trit"], 0)
+
+                # Use 3 fails closed (defers with zero workspace mutation)
+                tx3 = client.tx_begin(
+                    target_path=cfg, backup_dir=bk, agent_id="agent-alpha", isolated=True
+                )
+                self.assertTrue(tx3["ok"], tx3)
+                Path(tx3["staging_path"]).write_text("rev: 3\n", encoding="utf-8")
+                c3 = client.call(
+                    "t81.tx_commit",
+                    {
+                        "tx_id": tx3["tx_id"],
+                        "policy_path": str(pol),
+                        "agent_id": "agent-alpha",
+                        "elevation_grant_ref": grant_ref,
+                        "ledger_dir": str(ledger),
+                    },
+                )
+                self.assertFalse(c3["ok"] or c3["committed"])
+                self.assertEqual(c3.get("trit"), 0)
+                self.assertEqual(cfg.read_text(encoding="utf-8"), "rev: 2\n")
 
 
 if __name__ == "__main__":
