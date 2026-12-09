@@ -1,7 +1,12 @@
 #include "cli/cli/core/mcp_server.hpp"
 
 #include "cli/cli/core/cmd_receipt.hpp"
+#include "cli/cli/core/cmd_receipt_elevation.hpp"
 
+#include "cli/cli/core/mcp_internal/mcp_io_jail.hpp"
+#include "cli/cli/core/mcp_internal/mcp_json.hpp"
+#include "cli/cli/core/mcp_internal/mcp_policy_eval.hpp"
+#include "cli/cli/core/mcp_internal/mcp_tisc_subgraph.hpp"
 #include "crypto/ed25519_bundle.hpp"
 #include "provider/provider_governor.hpp"
 #include "t81/axion/ai_hooks.hpp"
@@ -41,1017 +46,7 @@ namespace t81::cli {
 namespace {
 
 namespace fs = std::filesystem;
-
-struct TxEntry {
-  fs::path target_path;
-  fs::path backup_path;
-  fs::path staging_path;
-  std::string before_sha3_512;
-};
-
-struct ActiveTx {
-  std::string tx_id;
-  std::string agent_id;
-  fs::path target_path;
-  fs::path backup_path;
-  fs::path staging_path;
-  std::string before_sha3_512;
-  bool isolated = false;
-  bool is_group = false;
-  std::vector<TxEntry> entries;
-};
-
-std::string json_escape_mcp(std::string_view input) {
-  static constexpr char kHex[] = "0123456789abcdef";
-  std::string out;
-  out.reserve(input.size() + 8);
-  for (char ch : input) {
-    const auto uc = static_cast<unsigned char>(ch);
-    switch (ch) {
-      case '"':
-        out += "\\\"";
-        break;
-      case '\\':
-        out += "\\\\";
-        break;
-      case '\b':
-        out += "\\b";
-        break;
-      case '\f':
-        out += "\\f";
-        break;
-      case '\n':
-        out += "\\n";
-        break;
-      case '\r':
-        out += "\\r";
-        break;
-      case '\t':
-        out += "\\t";
-        break;
-      default:
-        if (uc < 0x20U) {
-          out += "\\u00";
-          out.push_back(kHex[(uc >> 4U) & 0x0FU]);
-          out.push_back(kHex[uc & 0x0FU]);
-        } else {
-          out.push_back(ch);
-        }
-        break;
-    }
-  }
-  return out;
-}
-
-void append_utf8_codepoint(std::string& out, uint32_t cp) {
-  if (cp <= 0x7FU) {
-    out.push_back(static_cast<char>(cp));
-  } else if (cp <= 0x7FFU) {
-    out.push_back(static_cast<char>(0xC0U | ((cp >> 6U) & 0x1FU)));
-    out.push_back(static_cast<char>(0x80U | (cp & 0x3FU)));
-  } else if (cp <= 0xFFFFU) {
-    out.push_back(static_cast<char>(0xE0U | ((cp >> 12U) & 0x0FU)));
-    out.push_back(static_cast<char>(0x80U | ((cp >> 6U) & 0x3FU)));
-    out.push_back(static_cast<char>(0x80U | (cp & 0x3FU)));
-  } else if (cp <= 0x10FFFFU) {
-    out.push_back(static_cast<char>(0xF0U | ((cp >> 18U) & 0x07U)));
-    out.push_back(static_cast<char>(0x80U | ((cp >> 12U) & 0x3FU)));
-    out.push_back(static_cast<char>(0x80U | ((cp >> 6U) & 0x3FU)));
-    out.push_back(static_cast<char>(0x80U | (cp & 0x3FU)));
-  }
-}
-
-struct JsonNode {
-  enum class Kind { Null, Bool, Number, String, Array, Object } kind = Kind::Null;
-  std::string str;  // decoded string for String; raw token for Number/Bool/Null
-  std::string raw;  // exact raw JSON slice (useful for preserving JSON-RPC id)
-  std::unordered_map<std::string, JsonNode> obj;
-  std::vector<JsonNode> arr;
-};
-
-class ScopedJsonParser {
-public:
-  explicit ScopedJsonParser(std::string_view src) : s_(src) {}
-
-  bool parse(JsonNode& out) {
-    skip_ws();
-    if (!parse_val(out)) return false;
-    skip_ws();
-    return i_ == s_.size();
-  }
-
-private:
-  void skip_ws() {
-    while (i_ < s_.size() &&
-           (s_[i_] == ' ' || s_[i_] == '\t' || s_[i_] == '\r' || s_[i_] == '\n')) {
-      ++i_;
-    }
-  }
-
-  bool parse_hex4(uint16_t& out) {
-    if (i_ + 4 > s_.size()) return false;
-    uint16_t val = 0;
-    for (int k = 0; k < 4; ++k) {
-      const char h = s_[i_++];
-      val <<= 4U;
-      if (h >= '0' && h <= '9') {
-        val |= static_cast<uint16_t>(h - '0');
-      } else if (h >= 'a' && h <= 'f') {
-        val |= static_cast<uint16_t>(10 + (h - 'a'));
-      } else if (h >= 'A' && h <= 'F') {
-        val |= static_cast<uint16_t>(10 + (h - 'A'));
-      } else {
-        return false;
-      }
-    }
-    out = val;
-    return true;
-  }
-
-  bool parse_string(std::string& decoded, std::string& raw) {
-    if (i_ >= s_.size() || s_[i_] != '"') return false;
-    const size_t start = i_++;
-    decoded.clear();
-    while (i_ < s_.size()) {
-      const char c = s_[i_++];
-      if (static_cast<unsigned char>(c) < 0x20U) return false;
-      if (c == '"') {
-        raw.assign(s_.substr(start, i_ - start));
-        return true;
-      }
-      if (c == '\\') {
-        if (i_ >= s_.size()) return false;
-        const char e = s_[i_++];
-        switch (e) {
-          case '"':
-            decoded.push_back('"');
-            break;
-          case '\\':
-            decoded.push_back('\\');
-            break;
-          case '/':
-            decoded.push_back('/');
-            break;
-          case 'b':
-            decoded.push_back('\b');
-            break;
-          case 'f':
-            decoded.push_back('\f');
-            break;
-          case 'n':
-            decoded.push_back('\n');
-            break;
-          case 'r':
-            decoded.push_back('\r');
-            break;
-          case 't':
-            decoded.push_back('\t');
-            break;
-          case 'u': {
-            uint16_t u1 = 0;
-            if (!parse_hex4(u1)) return false;
-            uint32_t cp = u1;
-            if (u1 >= 0xD800U && u1 <= 0xDBFFU) {
-              if (i_ + 2 > s_.size() || s_[i_] != '\\' || s_[i_ + 1] != 'u') return false;
-              i_ += 2;
-              uint16_t u2 = 0;
-              if (!parse_hex4(u2) || u2 < 0xDC00U || u2 > 0xDFFFU) return false;
-              cp = 0x10000U + ((static_cast<uint32_t>(u1 - 0xD800U) << 10U) |
-                               static_cast<uint32_t>(u2 - 0xDC00U));
-            } else if (u1 >= 0xDC00U && u1 <= 0xDFFFU) {
-              return false;
-            }
-            append_utf8_codepoint(decoded, cp);
-            break;
-          }
-          default:
-            return false;
-        }
-      } else {
-        decoded.push_back(c);
-      }
-    }
-    return false;
-  }
-
-  bool parse_val(JsonNode& out, int depth = 0) {
-    static constexpr int kMaxDepth = 64;
-    if (depth > kMaxDepth) return false;
-    skip_ws();
-    if (i_ >= s_.size()) return false;
-    const char c = s_[i_];
-    if (c == '"') {
-      out.kind = JsonNode::Kind::String;
-      return parse_string(out.str, out.raw);
-    }
-    if (c == '{') {
-      out.kind = JsonNode::Kind::Object;
-      const size_t start = i_++;
-      skip_ws();
-      if (i_ < s_.size() && s_[i_] == '}') {
-        ++i_;
-        out.raw.assign(s_.substr(start, i_ - start));
-        return true;
-      }
-      while (true) {
-        skip_ws();
-        std::string k, kraw;
-        if (!parse_string(k, kraw)) return false;
-        if (out.obj.contains(k)) return false;
-        skip_ws();
-        if (i_ >= s_.size() || s_[i_] != ':') return false;
-        ++i_;
-        JsonNode val;
-        if (!parse_val(val, depth + 1)) return false;
-        out.obj.emplace(std::move(k), std::move(val));
-        skip_ws();
-        if (i_ < s_.size() && s_[i_] == ',') {
-          ++i_;
-          continue;
-        }
-        if (i_ < s_.size() && s_[i_] == '}') {
-          ++i_;
-          out.raw.assign(s_.substr(start, i_ - start));
-          return true;
-        }
-        return false;
-      }
-    }
-    if (c == '[') {
-      out.kind = JsonNode::Kind::Array;
-      const size_t start = i_++;
-      skip_ws();
-      if (i_ < s_.size() && s_[i_] == ']') {
-        ++i_;
-        out.raw.assign(s_.substr(start, i_ - start));
-        return true;
-      }
-      while (true) {
-        JsonNode elem;
-        if (!parse_val(elem, depth + 1)) return false;
-        out.arr.push_back(std::move(elem));
-        skip_ws();
-        if (i_ < s_.size() && s_[i_] == ',') {
-          ++i_;
-          continue;
-        }
-        if (i_ < s_.size() && s_[i_] == ']') {
-          ++i_;
-          out.raw.assign(s_.substr(start, i_ - start));
-          return true;
-        }
-        return false;
-      }
-    }
-    const size_t start = i_;
-    while (i_ < s_.size() && s_[i_] != ',' && s_[i_] != '}' && s_[i_] != ']' && s_[i_] != ' ' &&
-           s_[i_] != '\t' && s_[i_] != '\r' && s_[i_] != '\n') {
-      ++i_;
-    }
-    if (i_ == start) return false;
-    out.raw.assign(s_.substr(start, i_ - start));
-    out.str = out.raw;
-    if (out.raw == "null") {
-      out.kind = JsonNode::Kind::Null;
-    } else if (out.raw == "true" || out.raw == "false") {
-      out.kind = JsonNode::Kind::Bool;
-    } else {
-      out.kind = JsonNode::Kind::Number;
-    }
-    return true;
-  }
-
-  std::string_view s_;
-  size_t i_ = 0;
-};
-
-std::string arg_str(const JsonNode& obj, const std::string& key) {
-  if (obj.kind != JsonNode::Kind::Object) return {};
-  auto it = obj.obj.find(key);
-  if (it == obj.obj.end() || it->second.kind != JsonNode::Kind::String) return {};
-  return it->second.str;
-}
-
-bool arg_bool(const JsonNode& obj, const std::string& key, bool default_val = false) {
-  if (obj.kind != JsonNode::Kind::Object) return default_val;
-  auto it = obj.obj.find(key);
-  if (it == obj.obj.end() || it->second.kind != JsonNode::Kind::Bool) return default_val;
-  return it->second.str == "true";
-}
-
-bool arg_int64_strict(const JsonNode& obj, const std::string& key, int64_t& out,
-                      int64_t default_val = 0) {
-  out = default_val;
-  if (obj.kind != JsonNode::Kind::Object) return true;
-  auto it = obj.obj.find(key);
-  if (it == obj.obj.end()) return true;
-  if (it->second.kind != JsonNode::Kind::Number) return false;
-  try {
-    std::size_t pos = 0;
-    const long long parsed = std::stoll(it->second.raw, &pos, 10);
-    if (pos != it->second.raw.size()) return false;
-    out = static_cast<int64_t>(parsed);
-    return true;
-  } catch (...) {
-    return false;
-  }
-}
-
-bool env_compact_mode() {
-  const char* v = std::getenv("T81_MCP_COMPACT");
-  return v != nullptr && (std::strcmp(v, "1") == 0 || std::strcmp(v, "true") == 0);
-}
-
-const char* trap_name_str(t81::vm::Trap t) {
-  using t81::vm::Trap;
-  switch (t) {
-    case Trap::None:
-      return "None";
-    case Trap::DecodeFault:
-      return "DecodeFault";
-    case Trap::TypeFault:
-      return "TypeFault";
-    case Trap::BoundsFault:
-      return "BoundsFault";
-    case Trap::StackFault:
-      return "StackFault";
-    case Trap::DivisionFault:
-      return "DivisionFault";
-    case Trap::SecurityFault:
-      return "SecurityFault";
-    case Trap::TierFault:
-      return "TierFault";
-    case Trap::ShapeFault:
-      return "ShapeFault";
-    case Trap::TrapInstruction:
-      return "TrapInstruction";
-    case Trap::Unimplemented:
-      return "Unimplemented";
-    case Trap::AssertionFailed:
-      return "AssertionFailed";
-    case Trap::EthicsViolation:
-      return "EthicsViolation";
-    case Trap::CapabilityDenied:
-      return "CapabilityDenied";
-    case Trap::ActivationFault:
-      return "ActivationFault";
-    case Trap::FFIPolicyDenied:
-      return "FFIPolicyDenied";
-    default:
-      return "UnknownTrap";
-  }
-}
-
-bool arg_double(const JsonNode& obj, const std::string& key, double default_val, double& out) {
-  out = default_val;
-  if (obj.kind != JsonNode::Kind::Object) return true;
-  auto it = obj.obj.find(key);
-  if (it == obj.obj.end() || it->second.kind == JsonNode::Kind::Null) return true;
-  if (it->second.kind != JsonNode::Kind::Number && it->second.kind != JsonNode::Kind::String) {
-    return false;
-  }
-  const std::string& s = it->second.str;
-  if (s.empty() || std::isspace(static_cast<unsigned char>(s.front()))) return false;
-  errno = 0;
-  char* endp = nullptr;
-  const double v = std::strtod(s.c_str(), &endp);
-  if (errno == ERANGE || endp == s.c_str() || *endp != '\0') return false;
-  out = v;
-  return true;
-}
-
-bool arg_u64(const JsonNode& obj, const std::string& key, uint64_t default_val, uint64_t& out) {
-  out = default_val;
-  if (obj.kind != JsonNode::Kind::Object) return true;
-  auto it = obj.obj.find(key);
-  if (it == obj.obj.end() || it->second.kind == JsonNode::Kind::Null) return true;
-  if (it->second.kind != JsonNode::Kind::Number && it->second.kind != JsonNode::Kind::String) {
-    return false;
-  }
-  const std::string& s = it->second.str;
-  if (s.empty() || !std::isdigit(static_cast<unsigned char>(s.front()))) return false;
-  errno = 0;
-  char* endp = nullptr;
-  const unsigned long long v = std::strtoull(s.c_str(), &endp, 10);
-  if (errno == ERANGE || endp == s.c_str() || *endp != '\0') return false;
-  out = static_cast<uint64_t>(v);
-  return true;
-}
-
-struct PathJail {
-  std::vector<fs::path> roots;
-  mutable std::string last_error;
-  static constexpr std::uintmax_t kMaxReadBytes = 64ull * 1024ull * 1024ull;
-
-  bool within(const fs::path& canonical) const {
-    const fs::path canon = canonical.lexically_normal();
-    for (const auto& root : roots) {
-      if (canon == root) return true;
-      const fs::path rel = canon.lexically_relative(root);
-      if (rel.empty() || rel.is_absolute()) continue;
-      bool escapes = false;
-      for (const auto& part : rel) {
-        if (part == "..") {
-          escapes = true;
-          break;
-        }
-      }
-      if (!escapes) return true;
-    }
-    return false;
-  }
-
-  // Relative paths resolve under the first root. Absolute paths must land inside any root
-  // after symlink and ".." canonicalization.
-  bool resolve(const fs::path& input, fs::path& canonical) const {
-    last_error.clear();
-    if (input.empty()) {
-      last_error = "empty path";
-      return false;
-    }
-    const auto native = input.native();
-    if (std::find(native.begin(), native.end(), fs::path::value_type{}) != native.end()) {
-      last_error = "could not resolve path";
-      return false;
-    }
-    std::error_code ec;
-    fs::path abs = input;
-    if (abs.is_relative()) {
-      if (roots.empty()) {
-        last_error = "MCP filesystem root is not configured";
-        return false;
-      }
-      abs = roots.front() / abs;
-    }
-    const fs::path canon = fs::weakly_canonical(abs, ec);
-    if (ec) {
-      last_error = "could not resolve path";
-      return false;
-    }
-    if (!within(canon)) {
-      last_error = "path is outside the MCP filesystem root";
-      return false;
-    }
-    canonical = canon;
-    return true;
-  }
-
-  bool resolve(const std::string& input, fs::path& canonical) const {
-    if (input.find('\0') != std::string::npos) {
-      last_error = "could not resolve path";
-      return false;
-    }
-    return resolve(fs::path(input), canonical);
-  }
-
-  std::string relative_posix(const fs::path& canonical) const {
-    const fs::path canon = canonical.lexically_normal();
-    for (const auto& root : roots) {
-      if (canon == root) return ".";
-      const fs::path rel = canon.lexically_relative(root);
-      if (rel.empty() || rel.is_absolute()) continue;
-      bool escapes = false;
-      for (const auto& part : rel) {
-        if (part == "..") {
-          escapes = true;
-          break;
-        }
-      }
-      if (!escapes) return rel.generic_string();
-    }
-    return canon.generic_string();
-  }
-};
-
-bool write_file_bytes_atomic(const PathJail& jail, const fs::path& path,
-                             const std::vector<uint8_t>& data) {
-  fs::path canonical;
-  if (!jail.resolve(path, canonical)) return false;
-  fs::path tmp = canonical;
-  tmp += ".tmp.t81";
-  std::ofstream ofs(tmp, std::ios::binary | std::ios::trunc);
-  if (!ofs) {
-    jail.last_error = "could not write file";
-    return false;
-  }
-  if (!data.empty()) {
-    ofs.write(reinterpret_cast<const char*>(data.data()),
-              static_cast<std::streamsize>(data.size()));
-  }
-  ofs.flush();
-  const bool ok = static_cast<bool>(ofs);
-  ofs.close();
-  if (!ok) {
-    std::error_code ec;
-    fs::remove(tmp, ec);
-    jail.last_error = "could not write file";
-    return false;
-  }
-  std::error_code ec;
-  fs::rename(tmp, canonical, ec);
-  if (ec) {
-    fs::remove(tmp, ec);
-    jail.last_error = "could not write file";
-    return false;
-  }
-  return true;
-}
-
-std::string sha3_512_hex(const std::vector<uint8_t>& bytes) {
-  const auto digest = t81::crypto::sha3_512(bytes);
-  static const char* kHex = "0123456789abcdef";
-  std::string hex;
-  hex.reserve(digest.size() * 2);
-  for (uint8_t b : digest) {
-    hex.push_back(kHex[(b >> 4) & 0xF]);
-    hex.push_back(kHex[b & 0xF]);
-  }
-  return "sha3-512:" + hex;
-}
-
-bool read_file_bytes(const PathJail& jail, const fs::path& path, std::vector<uint8_t>& out) {
-  fs::path canonical;
-  if (!jail.resolve(path, canonical)) return false;
-  std::ifstream ifs(canonical, std::ios::binary);
-  if (!ifs) {
-    jail.last_error = "could not open file";
-    return false;
-  }
-  out.clear();
-  char buf[8192];
-  while (ifs) {
-    ifs.read(buf, sizeof(buf));
-    const auto n = static_cast<std::size_t>(ifs.gcount());
-    if (n == 0) break;
-    if (out.size() + n > PathJail::kMaxReadBytes) {
-      out.clear();
-      jail.last_error = "file exceeds MCP read limit";
-      return false;
-    }
-    out.insert(out.end(), buf, buf + n);
-  }
-  if (ifs.bad()) {
-    out.clear();
-    jail.last_error = "could not open file";
-    return false;
-  }
-  return true;
-}
-
-bool write_file_bytes(const PathJail& jail, const fs::path& path,
-                      const std::vector<uint8_t>& data) {
-  fs::path canonical;
-  if (!jail.resolve(path, canonical)) return false;
-  std::ofstream ofs(canonical, std::ios::binary | std::ios::trunc);
-  if (!ofs) {
-    jail.last_error = "could not write file";
-    return false;
-  }
-  if (!data.empty()) {
-    ofs.write(reinterpret_cast<const char*>(data.data()),
-              static_cast<std::streamsize>(data.size()));
-  }
-  if (!ofs.good()) {
-    jail.last_error = "could not write file";
-    return false;
-  }
-  return true;
-}
-
-bool path_text_has_nul(const std::string& path) { return path.find('\0') != std::string::npos; }
-
-bool read_file_bytes(const PathJail& jail, const std::string& path, std::vector<uint8_t>& out) {
-  if (path_text_has_nul(path)) {
-    jail.last_error = "could not resolve path";
-    return false;
-  }
-  return read_file_bytes(jail, fs::path(path), out);
-}
-
-bool write_file_bytes_atomic(const PathJail& jail, const std::string& path,
-                             const std::vector<uint8_t>& data) {
-  if (path_text_has_nul(path)) {
-    jail.last_error = "could not resolve path";
-    return false;
-  }
-  return write_file_bytes_atomic(jail, fs::path(path), data);
-}
-
-std::string io_failure_json(const PathJail& jail, std::string_view fallback) {
-  const std::string& err = jail.last_error.empty() ? std::string(fallback) : jail.last_error;
-  return "{\"ok\":false,\"error\":\"" + json_escape_mcp(err) + "\"}";
-}
-
-bool policy_admits_hash(const t81::axion::Policy& policy, const std::string& hash) {
-  for (const auto& h : policy.allowed_tensor_hashes) {
-    if (h == hash) return true;
-  }
-  for (const auto& h : policy.allowed_ternary_model_hashes) {
-    if (h == hash) return true;
-  }
-  return false;
-}
-
-size_t policy_allowed_hash_count(const t81::axion::Policy& policy) {
-  return policy.allowed_tensor_hashes.size() + policy.allowed_ternary_model_hashes.size();
-}
-
-int mode_rank(const std::string& m) {
-  if (m == "observe-only") return 0;
-  if (m == "warn") return 1;
-  if (m == "fail-closed") return 2;
-  return -1;
-}
-
-bool action_type_token(std::string_view text) {
-  if (text.empty() || text.size() > 128) return false;
-  for (unsigned char c : text) {
-    if (std::isalnum(c) || c == '_' || c == '.' || c == ':' || c == '-') continue;
-    return false;
-  }
-  return true;
-}
-
-void skip_policy_ws(std::string_view text, size_t& index) {
-  while (index < text.size() && std::isspace(static_cast<unsigned char>(text[index]))) {
-    ++index;
-  }
-}
-
-bool consume_literal(std::string_view text, size_t& index, std::string_view literal) {
-  if (text.substr(index).starts_with(literal)) {
-    index += literal.size();
-    return true;
-  }
-  return false;
-}
-
-// First structured `(require-axion-event (reason "<prefix><mode>"))` clause wins.
-// A bare mention of `enforcement-mode:observe-only` in a comment or another string does not.
-std::optional<std::string> match_reason_mode(std::string_view text,
-                                             std::string_view reason_prefix) {
-  static constexpr std::string_view kHead = "(require-axion-event";
-  static constexpr std::string_view kModes[] = {"observe-only", "fail-closed", "warn"};
-  size_t search = 0;
-  while (search < text.size()) {
-    const size_t found = text.find(kHead, search);
-    if (found == std::string_view::npos) return std::nullopt;
-    size_t index = found + kHead.size();
-    skip_policy_ws(text, index);
-    if (!consume_literal(text, index, "(reason")) {
-      search = found + 1;
-      continue;
-    }
-    skip_policy_ws(text, index);
-    if (!consume_literal(text, index, "\"")) {
-      search = found + 1;
-      continue;
-    }
-    if (!consume_literal(text, index, reason_prefix)) {
-      search = found + 1;
-      continue;
-    }
-    std::optional<std::string> mode;
-    for (const std::string_view candidate : kModes) {
-      if (text.substr(index).starts_with(candidate) && index + candidate.size() < text.size() &&
-          text[index + candidate.size()] == '"') {
-        mode = std::string(candidate);
-        index += candidate.size();
-        break;
-      }
-    }
-    if (!mode) {
-      search = found + 1;
-      continue;
-    }
-    if (!consume_literal(text, index, "\"")) {
-      search = found + 1;
-      continue;
-    }
-    skip_policy_ws(text, index);
-    if (!consume_literal(text, index, ")")) {
-      search = found + 1;
-      continue;
-    }
-    skip_policy_ws(text, index);
-    if (!consume_literal(text, index, ")")) {
-      search = found + 1;
-      continue;
-    }
-    return mode;
-  }
-  return std::nullopt;
-}
-
-std::string resolve_floor(const std::string& policy_text, const std::string& action_type) {
-  if (action_type_token(action_type)) {
-    const std::string prefix = "action-policy:" + action_type + "=";
-    if (const auto mode = match_reason_mode(policy_text, prefix)) return *mode;
-  }
-  if (const auto mode = match_reason_mode(policy_text, "enforcement-mode:")) return *mode;
-  return "fail-closed";
-}
-
-// KEV / Advisory containment helper: matches exact `(reason "<prefix><advisory_id>")` clauses.
-bool policy_has_reason_literal(const std::string& policy_text, const std::string& literal) {
-  if (literal.empty()) return false;
-  const std::string needle = "(reason \"" + literal + "\")";
-  return policy_text.find(needle) != std::string::npos;
-}
-
-int evaluate_advisory_trit(const std::string& policy_text, const std::string& advisory_id) {
-  if (advisory_id.empty()) return 1;
-  if (policy_has_reason_literal(policy_text, "block-advisory:" + advisory_id) ||
-      policy_has_reason_literal(policy_text, "kev-block:" + advisory_id)) {
-    return -1;
-  }
-  if (policy_has_reason_literal(policy_text, "defer-advisory:" + advisory_id)) {
-    return 0;
-  }
-  return 1;
-}
-
-// Extracts all structured `(require-axion-event (reason "<prefix><value>"))`
-// clauses from policy text without altering frozen public C++ headers.
-std::vector<std::string> extract_reason_values(std::string_view text, std::string_view prefix,
-                                               bool allow_spaces = false) {
-  static constexpr std::string_view kHead = "(require-axion-event";
-  std::vector<std::string> out;
-  size_t search = 0;
-  while (search < text.size()) {
-    const size_t found = text.find(kHead, search);
-    if (found == std::string_view::npos) break;
-    size_t index = found + kHead.size();
-    skip_policy_ws(text, index);
-    if (!consume_literal(text, index, "(reason")) {
-      search = found + 1;
-      continue;
-    }
-    skip_policy_ws(text, index);
-    if (!consume_literal(text, index, "\"") || !consume_literal(text, index, prefix)) {
-      search = found + 1;
-      continue;
-    }
-    const size_t val_start = index;
-    while (index < text.size() && text[index] != '"' &&
-           (allow_spaces || !std::isspace(static_cast<unsigned char>(text[index])))) {
-      ++index;
-    }
-    const std::string_view val = text.substr(val_start, index - val_start);
-    if (val.empty() || !consume_literal(text, index, "\"")) {
-      search = found + 1;
-      continue;
-    }
-    skip_policy_ws(text, index);
-    if (!consume_literal(text, index, ")")) {
-      search = found + 1;
-      continue;
-    }
-    skip_policy_ws(text, index);
-    if (!consume_literal(text, index, ")")) {
-      search = found + 1;
-      continue;
-    }
-    out.emplace_back(val);
-    search = index;
-  }
-  return out;
-}
-
-std::vector<std::string> extract_required_prog_hashes(std::string_view text) {
-  return extract_reason_values(text, "require-prog-sha3-512:");
-}
-
-bool glob_match_segment(std::string_view pat, std::string_view seg) {
-  size_t pi = 0, si = 0;
-  size_t star_p = std::string_view::npos, star_s = 0;
-  while (si < seg.size()) {
-    if (pi < pat.size() && (pat[pi] == '?' || pat[pi] == seg[si])) {
-      ++pi;
-      ++si;
-    } else if (pi < pat.size() && pat[pi] == '*') {
-      star_p = pi++;
-      star_s = si;
-    } else if (star_p != std::string_view::npos) {
-      pi = star_p + 1;
-      si = ++star_s;
-    } else {
-      return false;
-    }
-  }
-  while (pi < pat.size() && pat[pi] == '*') ++pi;
-  return pi == pat.size();
-}
-
-std::vector<std::string_view> split_posix_segments(std::string_view s) {
-  std::vector<std::string_view> segs;
-  size_t pos = 0;
-  while (pos < s.size()) {
-    while (pos < s.size() && s[pos] == '/') ++pos;
-    if (pos >= s.size()) break;
-    size_t end = s.find('/', pos);
-    if (end == std::string_view::npos) end = s.size();
-    const std::string_view seg = s.substr(pos, end - pos);
-    if (seg != ".") segs.push_back(seg);
-    pos = end;
-  }
-  return segs;
-}
-
-// Segment-aware POSIX glob matcher supporting `*`, `?`, and `**` (zero or more segments).
-bool glob_match_path(std::string_view pattern, std::string_view rel_path) {
-  if (pattern.empty() || pattern.size() > 4096 || rel_path.size() > 4096) return false;
-  const auto p_segs = split_posix_segments(pattern);
-  const auto t_segs = split_posix_segments(rel_path);
-  const size_t P = p_segs.size();
-  const size_t T = t_segs.size();
-  if (P > 256 || T > 256) return false;
-  std::vector<uint8_t> dp((P + 1) * (T + 1), 0);
-  auto at = [&](size_t pi, size_t ti) -> uint8_t& { return dp[pi * (T + 1) + ti]; };
-  at(P, T) = 1;
-  for (size_t pi = P; pi > 0; --pi) {
-    if (p_segs[pi - 1] == "**") {
-      at(pi - 1, T) = at(pi, T);
-    }
-  }
-  for (size_t pi = P; pi > 0; --pi) {
-    const size_t i = pi - 1;
-    for (size_t ti = T; ti > 0; --ti) {
-      const size_t j = ti - 1;
-      if (p_segs[i] == "**") {
-        at(i, j) = (at(i + 1, j) || at(i, j + 1)) ? 1 : 0;
-      } else if (glob_match_segment(p_segs[i], t_segs[j])) {
-        at(i, j) = at(i + 1, j + 1);
-      }
-    }
-  }
-  return at(0, 0) != 0;
-}
-
-enum class PathCapVerdict { None, Allow, Defer, Deny };
-
-struct PathCapResult {
-  PathCapVerdict verdict = PathCapVerdict::None;
-  std::string matched_rule;
-  std::string rel_path;
-  bool has_allow_rules = false;
-};
-
-// Evaluates path-scoped capability clauses in `.apl`:
-//   `(require-axion-event (reason "deny-path:<glob>"))`  -> -1 (highest precedence)
-//   `(require-axion-event (reason "defer-path:<glob>"))` ->  0
-//   `(require-axion-event (reason "allow-path:<glob>"))` -> +1
-PathCapResult evaluate_path_capability(const std::string& policy_text, const PathJail& jail,
-                                       const fs::path& target_canon) {
-  PathCapResult out;
-  out.rel_path = jail.relative_posix(target_canon);
-  const auto deny_pats = extract_reason_values(policy_text, "deny-path:");
-  const auto defer_pats = extract_reason_values(policy_text, "defer-path:");
-  const auto allow_pats = extract_reason_values(policy_text, "allow-path:");
-  out.has_allow_rules = !allow_pats.empty();
-  for (const auto& pat : deny_pats) {
-    if (glob_match_path(pat, out.rel_path)) {
-      out.verdict = PathCapVerdict::Deny;
-      out.matched_rule = "deny-path:" + pat;
-      return out;
-    }
-  }
-  for (const auto& pat : defer_pats) {
-    if (glob_match_path(pat, out.rel_path)) {
-      out.verdict = PathCapVerdict::Defer;
-      out.matched_rule = "defer-path:" + pat;
-      return out;
-    }
-  }
-  for (const auto& pat : allow_pats) {
-    if (glob_match_path(pat, out.rel_path)) {
-      out.verdict = PathCapVerdict::Allow;
-      out.matched_rule = "allow-path:" + pat;
-      return out;
-    }
-  }
-  return out;
-}
-
-struct CmdCapResult {
-  PathCapVerdict verdict = PathCapVerdict::None;
-  std::string matched_rule;
-  bool has_allow_rules = false;
-};
-
-bool glob_match_cmd(std::string_view pat, std::string_view text) {
-  size_t p = 0, t = 0, star_p = std::string_view::npos, star_t = 0;
-  while (t < text.size()) {
-    if (p < pat.size() && (pat[p] == '?' || pat[p] == text[t])) {
-      ++p;
-      ++t;
-    } else if (p < pat.size() && pat[p] == '*') {
-      star_p = p++;
-      star_t = t;
-    } else if (star_p != std::string_view::npos) {
-      p = star_p + 1;
-      t = ++star_t;
-    } else {
-      return false;
-    }
-  }
-  while (p < pat.size() && pat[p] == '*') ++p;
-  return p == pat.size();
-}
-
-// Evaluates command/action-intent capability clauses in `.apl`:
-//   `(require-axion-event (reason "deny-cmd:<glob>"))`  -> -1 (highest precedence)
-//   `(require-axion-event (reason "defer-cmd:<glob>"))` ->  0
-//   `(require-axion-event (reason "allow-cmd:<glob>"))` -> +1
-CmdCapResult evaluate_command_capability(const std::string& policy_text, const std::string& cmd) {
-  CmdCapResult out;
-  const auto deny_pats = extract_reason_values(policy_text, "deny-cmd:", true);
-  const auto defer_pats = extract_reason_values(policy_text, "defer-cmd:", true);
-  const auto allow_pats = extract_reason_values(policy_text, "allow-cmd:", true);
-  out.has_allow_rules = !allow_pats.empty();
-  for (const auto& pat : deny_pats) {
-    if (glob_match_cmd(pat, cmd)) {
-      out.verdict = PathCapVerdict::Deny;
-      out.matched_rule = "deny-cmd:" + pat;
-      return out;
-    }
-  }
-  for (const auto& pat : defer_pats) {
-    if (glob_match_cmd(pat, cmd)) {
-      out.verdict = PathCapVerdict::Defer;
-      out.matched_rule = "defer-cmd:" + pat;
-      return out;
-    }
-  }
-  for (const auto& pat : allow_pats) {
-    if (glob_match_cmd(pat, cmd)) {
-      out.verdict = PathCapVerdict::Allow;
-      out.matched_rule = "allow-cmd:" + pat;
-      return out;
-    }
-  }
-  return out;
-}
-
-std::string build_decision_reason_json(const std::string& code, const std::string& matched_rule,
-                                       const std::string& rel_path, int trit) {
-  const bool immutable = (code == "ERR_AXION_POLICY_IMMUTABLE" ||
-                          code == "ERR_PATH_JAIL_VIOLATION" || rel_path == "axion_root.apl");
-  const std::string constraint = !matched_rule.empty() ? matched_rule : code;
-  if (immutable) {
-    return "{\"fired_constraint\":\"" + json_escape_mcp(constraint) +
-           "\",\"flippable\":false,\"minimal_delta\":{\"kind\":\"immutable_boundary\","
-           "\"message\":\"cannot be flipped within current agent authority\"}}";
-  }
-  if (trit == 1) {
-    return "{\"fired_constraint\":\"" + json_escape_mcp(constraint) +
-           "\",\"flippable\":true,\"minimal_delta\":{\"kind\":\"none\"}}";
-  }
-  if (!rel_path.empty() &&
-      (trit == 0 || matched_rule.rfind("defer-path:", 0) == 0 ||
-       matched_rule.rfind("deny-path:", 0) == 0 || code == "ERR_POLICY_PATH_DENIED" ||
-       code == "ERR_POLICY_PATH_DEFERRED")) {
-    const std::string suggested = "(require-axion-event (reason \"allow-path:" + rel_path + "\"))";
-    return "{\"fired_constraint\":\"" + json_escape_mcp(constraint) +
-           "\",\"flippable\":true,\"minimal_delta\":{\"kind\":\"policy_rule\","
-           "\"suggested_clause\":\"" +
-           json_escape_mcp(suggested) + "\"}}";
-  }
-  return "{\"fired_constraint\":\"" + json_escape_mcp(constraint) +
-         "\",\"flippable\":true,\"minimal_delta\":{\"kind\":\"policy_or_input_change\",\"code\":"
-         "\"" +
-         json_escape_mcp(code) + "\"}}";
-}
-
-std::string trim_ws(std::string s) {
-  while (!s.empty() && (s.back() == '\n' || s.back() == '\r' || s.back() == ' ')) s.pop_back();
-  return s;
-}
-
-std::string read_git_head_sha(const PathJail& jail, const fs::path& repo_root,
-                              std::string& ref_out) {
-  fs::path head_path;
-  if (!jail.resolve(repo_root / ".git" / "HEAD", head_path)) return "unknown";
-  std::ifstream ifs(head_path);
-  if (!ifs) return "unknown";
-  std::string line;
-  std::getline(ifs, line);
-  line = trim_ws(line);
-  if (line.rfind("ref: ", 0) == 0) {
-    ref_out = line.substr(5);
-    fs::path ref_path;
-    if (!jail.resolve(repo_root / ".git" / ref_out, ref_path)) return "ref-unpacked";
-    std::ifstream rfs(ref_path);
-    if (rfs) {
-      std::string sha;
-      std::getline(rfs, sha);
-      return trim_ws(sha);
-    }
-    return "ref-unpacked";
-  }
-  ref_out = "detached";
-  return line;
-}
+using namespace t81::cli::mcp_detail;
 
 std::string build_tools_list_json() {
   return "["
@@ -1140,6 +135,9 @@ std::string build_tools_list_json() {
          "\"expected_read_hashes\":{\"type\":\"object\"},"
          "\"justification\":{\"type\":\"string\"},"
          "\"alternatives\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},"
+         "\"elevation_grant_ref\":{\"type\":\"string\"},"
+         "\"ledger_dir\":{\"type\":\"string\"},"
+         "\"now_utc\":{\"type\":\"string\"},"
          "\"compact\":{\"type\":\"boolean\"}}}},"
 
          "{\"name\":\"t81.tx_abort\","
@@ -1219,6 +217,10 @@ std::string build_tools_list_json() {
          "\"properties\":{\"policy_path\":{\"type\":\"string\"},"
          "\"paths\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},"
          "\"commands\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},"
+         "\"elevation_grant_ref\":{\"type\":\"string\"},"
+         "\"ledger_dir\":{\"type\":\"string\"},"
+         "\"agent_id\":{\"type\":\"string\"},"
+         "\"now_utc\":{\"type\":\"string\"},"
          "\"compact\":{\"type\":\"boolean\"}}}}"
          "]";
 }
@@ -1253,230 +255,6 @@ std::string detect_host_capabilities_json() {
          "\"avoid_cpu_dualrail_unpack\":true}}}";
 }
 
-bool decode_hex_bytes(std::string_view hex, std::vector<uint8_t>& out) {
-  if (hex.size() % 2 != 0) return false;
-  out.clear();
-  out.reserve(hex.size() / 2);
-  auto nibble = [](char c) -> int {
-    if (c >= '0' && c <= '9') return c - '0';
-    if (c >= 'a' && c <= 'f') return 10 + (c - 'a');
-    if (c >= 'A' && c <= 'F') return 10 + (c - 'A');
-    return -1;
-  };
-  for (size_t i = 0; i < hex.size(); i += 2) {
-    int hi = nibble(hex[i]);
-    int lo = nibble(hex[i + 1]);
-    if (hi < 0 || lo < 0) return false;
-    out.push_back(static_cast<uint8_t>((hi << 4) | lo));
-  }
-  return true;
-}
-
-bool try_load_tisc_archive_bytes(const PathJail& jail, const std::vector<uint8_t>& raw,
-                                 t81::tisc::Program& out_prog) {
-  if (raw.size() < 88) return false;
-  uint64_t ic = 0;
-  std::memcpy(&ic, raw.data(), sizeof(uint64_t));
-  if (ic == 0 || ic > 10'000'000ULL) return false;
-  if (ic > (raw.size() - 8ULL) / 18ULL) return false;
-  if (8ULL + ic * 18ULL + 80ULL > raw.size()) return false;
-  std::error_code ec;
-  const fs::path tmp_dir = !jail.roots.empty() ? jail.roots.front() : fs::temp_directory_path(ec);
-  if (ec || tmp_dir.empty()) return false;
-  static std::atomic<uint64_t> g_tmp_seq{0};
-  const uint64_t seq = ++g_tmp_seq;
-  const std::string full_sha = sha3_512_hex(raw);
-  const size_t colon_pos = full_sha.rfind(':');
-  const std::string hex_only =
-      (colon_pos != std::string::npos) ? full_sha.substr(colon_pos + 1) : full_sha;
-  const std::string tag =
-      hex_only.substr(0, std::min<size_t>(16, hex_only.size())) + "_" + std::to_string(seq);
-  const fs::path tmp_in = tmp_dir / (".t81_mcp_in_" + tag + ".tisc");
-  const fs::path tmp_rt = tmp_dir / (".t81_mcp_rt_" + tag + ".tisc");
-  auto cleanup = [&]() {
-    std::error_code rm_ec;
-    fs::remove(tmp_in, rm_ec);
-    fs::remove(tmp_rt, rm_ec);
-  };
-  try {
-    {
-      std::ofstream os(tmp_in, std::ios::binary | std::ios::trunc);
-      if (!os) {
-        cleanup();
-        return false;
-      }
-      os.write(reinterpret_cast<const char*>(raw.data()), static_cast<std::streamsize>(raw.size()));
-      if (!os.good()) {
-        cleanup();
-        return false;
-      }
-    }
-    auto prog = t81::tisc::load_program(tmp_in.string());
-    t81::tisc::save_program(prog, tmp_rt.string());
-    std::vector<uint8_t> rt_bytes;
-    {
-      std::ifstream rt(tmp_rt, std::ios::binary);
-      rt_bytes.assign(std::istreambuf_iterator<char>(rt), std::istreambuf_iterator<char>());
-    }
-    cleanup();
-    if (rt_bytes != raw) return false;
-    out_prog = std::move(prog);
-    return true;
-  } catch (...) {
-    cleanup();
-    return false;
-  }
-}
-
-bool decode_tisc_program_payload(const PathJail& jail, const std::vector<uint8_t>& raw,
-                                 t81::tisc::Program& out_prog, std::string& err_code) {
-  if (raw.empty()) {
-    err_code = "REJECT_TRUNCATED_BYTECODE";
-    return false;
-  }
-  if (try_load_tisc_archive_bytes(jail, raw, out_prog)) {
-    return true;
-  }
-  std::vector<std::byte> bvec(raw.size());
-  std::memcpy(bvec.data(), raw.data(), raw.size());
-  auto dec = t81::tisc::decode(bvec);
-  if (!dec.has_value()) {
-    err_code = dec.error() == t81::tisc::EncodingError::Truncated ? "REJECT_TRUNCATED_BYTECODE"
-                                                                  : "REJECT_INVALID_OPCODE";
-    return false;
-  }
-  out_prog = std::move(dec.value());
-  return true;
-}
-
-bool program_uses_canonfs_opcodes(const t81::tisc::Program& program) {
-  return std::any_of(program.insns.begin(), program.insns.end(), [](const t81::tisc::Insn& insn) {
-    using Op = t81::tisc::Opcode;
-    return insn.opcode == Op::TLoadHash || insn.opcode == Op::WLOAD ||
-           insn.opcode == Op::WeightsLoad || insn.opcode == Op::AxRead || insn.opcode == Op::AxSet;
-  });
-}
-
-struct SubgraphVerifyResult {
-  bool ok = false;
-  std::string verdict;
-  size_t matmul_count = 0;
-};
-
-SubgraphVerifyResult verify_tisc_subgraph(const t81::tisc::Program& prog) {
-  using t81::tisc::Opcode;
-  if (prog.insns.empty()) return {false, "REJECT_EMPTY_PROGRAM", 0};
-  std::unordered_set<int32_t> loaded, shaped, verified, computed;
-  bool saw_halt = false;
-  size_t matmuls = 0;
-  size_t pure_compute_ops = 0;
-  for (const auto& insn : prog.insns) {
-    if (saw_halt) return {false, "REJECT_TRAILING_CODE_AFTER_HALT", matmuls};
-    switch (insn.opcode) {
-      case Opcode::Nop:
-        break;
-      case Opcode::LoadImm:
-      case Opcode::Mov:
-      case Opcode::Add:
-      case Opcode::Sub:
-      case Opcode::Mul:
-      case Opcode::Div:
-      case Opcode::Mod:
-      case Opcode::Inc:
-      case Opcode::Dec:
-      case Opcode::Cmp:
-      case Opcode::Less:
-      case Opcode::LessEqual:
-      case Opcode::Greater:
-      case Opcode::GreaterEqual:
-      case Opcode::Equal:
-      case Opcode::NotEqual:
-      case Opcode::I2F:
-      case Opcode::F2I:
-      case Opcode::FAdd:
-      case Opcode::FSub:
-      case Opcode::FMul:
-      case Opcode::FDiv:
-      case Opcode::TVecAdd:
-      case Opcode::TVecSub:
-      case Opcode::TVecMul:
-      case Opcode::TTranspose:
-      case Opcode::TRMSNorm:
-      case Opcode::TRoPE:
-      case Opcode::TSiLU:
-      case Opcode::TSoftmax:
-      case Opcode::TExp:
-      case Opcode::TSqrt:
-      case Opcode::TTenDot:
-      case Opcode::TATTN:
-      case Opcode::EMBED:
-      case Opcode::TWEMBED:
-      case Opcode::GATHER:
-      case Opcode::SCATTER:
-      case Opcode::TQUANT:
-      case Opcode::TACT:
-      case Opcode::TERNACCUM:
-      case Opcode::TGet:
-      case Opcode::TShape:
-      case Opcode::TNew:
-        computed.insert(insn.a);
-        ++pure_compute_ops;
-        break;
-      case Opcode::TSet:
-      case Opcode::Print:
-        ++pure_compute_ops;
-        break;
-      case Opcode::Jump:
-      case Opcode::JumpIfZero:
-      case Opcode::JumpIfNotZero:
-        if (insn.a < 0 || static_cast<size_t>(insn.a) >= prog.insns.size()) {
-          return {false, "REJECT_JUMP_OUT_OF_BOUNDS", matmuls};
-        }
-        ++pure_compute_ops;
-        break;
-      case Opcode::WeightsLoad:
-      case Opcode::TLoadHash:
-      case Opcode::WLOAD:
-        loaded.insert(insn.a);
-        computed.insert(insn.a);
-        break;
-      case Opcode::ChkShape:
-        if (loaded.contains(insn.b)) {
-          shaped.insert(insn.b);
-          computed.insert(insn.a);
-        } else if (loaded.contains(insn.a)) {
-          shaped.insert(insn.a);
-        } else {
-          return {false, "REJECT_SHAPE_BEFORE_LOAD", matmuls};
-        }
-        break;
-      case Opcode::AxVerify:
-        if (!loaded.contains(insn.b)) return {false, "REJECT_POLICY_BEFORE_LOAD", matmuls};
-        verified.insert(insn.b);
-        computed.insert(insn.a);
-        break;
-      case Opcode::TMatMul:
-      case Opcode::TWMATMUL:
-        if (loaded.contains(insn.c)) {
-          if (!shaped.contains(insn.c)) return {false, "REJECT_UNCHECKED_SHAPE", matmuls};
-          if (!verified.contains(insn.c)) return {false, "REJECT_UNVERIFIED_POLICY", matmuls};
-        } else if (!computed.contains(insn.c)) {
-          return {false, "REJECT_UNLOADED_WEIGHT", matmuls};
-        }
-        computed.insert(insn.a);
-        ++matmuls;
-        break;
-      case Opcode::Halt:
-        saw_halt = true;
-        break;
-      default:
-        return {false, "REJECT_DISALLOWED_OPCODE", matmuls};
-    }
-  }
-  if (!saw_halt) return {false, "REJECT_MISSING_HALT", matmuls};
-  if (matmuls == 0 && pure_compute_ops == 0) return {false, "REJECT_NO_COMPUTE", 0};
-  return {true, "VERIFIED_OK", matmuls};
-}
 
 }  // namespace
 
@@ -1484,7 +262,7 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                   const std::function<int(const std::string&)>& run_canonfs_fsck_json) {
   if (command_args.empty() || command_args[0] != "serve") {
     std::cerr << "Usage: t81 mcp serve [--root PATH]...\n"
-              << "Run 't81 help mcp' to list all 15 native MCP tools.\n";
+              << "Run 't81 help mcp' to list all 17 native MCP tools.\n";
     return 1;
   }
 
@@ -2317,6 +1095,9 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
         const bool hybrid_trit_valid =
             arg_int64_strict(args, "hybrid_verdict_trit", hybrid_verdict_trit, 1);
         const std::string state_a_ref_arg = arg_str(args, "state_a_ref");
+        const std::string tx_elev_ref = arg_str(args, "elevation_grant_ref");
+        const std::string tx_elev_ledger = arg_str(args, "ledger_dir");
+        const std::string tx_elev_now = arg_str(args, "now_utc");
         const std::string source_plane = src_plane_arg.empty() ? "deterministic" : src_plane_arg;
         const std::string target_plane = dst_plane_arg.empty() ? "deterministic" : dst_plane_arg;
         const std::string transition_kind =
@@ -2584,6 +1365,18 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                   } else {
                     // Evaluate path-scoped capability rules and hash allowlists across all entries.
                     // Worst-verdict lattice: Deny (-1) > Defer (0) > Allow (+1).
+                    ElevationVerifyResult tx_elev_res;
+                    if (!tx_elev_ref.empty()) {
+                      fs::path ledger_canon;
+                      const std::string lpath =
+                          tx_elev_ledger.empty() ? ".t81_receipt_ledger" : tx_elev_ledger;
+                      const std::string eff_agent = !req_agent.empty() ? req_agent : tx.agent_id;
+                      if (jail.resolve(lpath, ledger_canon)) {
+                        tx_elev_res = verify_elevation_grant_in_ledger(
+                            ledger_canon, tx_elev_ref, sha3_512_hex(pbytes), eff_agent,
+                            tx_elev_now);
+                      }
+                    }
                     bool any_deny = false;
                     bool any_defer = false;
                     std::string first_deny_code;
@@ -2595,6 +1388,9 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                     for (size_t idx = 0; idx < tx.entries.size(); ++idx) {
                       const auto pcap =
                           evaluate_path_capability(ptext, jail, tx.entries[idx].target_path);
+                      const bool elevated_allow =
+                          (pcap.verdict != PathCapVerdict::Deny && tx_elev_res.valid &&
+                           glob_match_path(tx_elev_res.scope_glob, pcap.rel_path));
                       if (pcap.verdict == PathCapVerdict::Deny) {
                         if (!any_deny) {
                           any_deny = true;
@@ -2603,6 +1399,11 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                                            pcap.matched_rule + ")";
                           first_deny_rule = pcap.matched_rule;
                           first_deny_rel = pcap.rel_path;
+                        }
+                      } else if (elevated_allow) {
+                        if (matched_path_rule.empty()) {
+                          matched_path_rule = "elevation-grant:" + tx_elev_ref;
+                          matched_rel_path = pcap.rel_path;
                         }
                       } else if (pcap.verdict == PathCapVerdict::Defer) {
                         if (!any_defer) {
@@ -3857,6 +2658,24 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                            "(require-axion-event (reason \\\"allow-path:src/**\\\"))\"}";
             } else {
               const std::string policy_sha = sha3_512_hex(pbytes);
+              const std::string elev_ref = arg_str(args, "elevation_grant_ref");
+              const std::string elev_ledger_arg = arg_str(args, "ledger_dir");
+              const std::string elev_agent = arg_str(args, "agent_id");
+              const std::string elev_now = arg_str(args, "now_utc");
+              ElevationVerifyResult elev_res;
+              if (!elev_ref.empty()) {
+                fs::path ledger_canon;
+                const std::string lpath =
+                    elev_ledger_arg.empty() ? ".t81_receipt_ledger" : elev_ledger_arg;
+                if (!jail.resolve(lpath, ledger_canon)) {
+                  elev_res.valid = false;
+                  elev_res.code = "ERR_PATH_JAIL_VIOLATION";
+                  elev_res.error = "ledger_dir is outside MCP filesystem root";
+                } else {
+                  elev_res = verify_elevation_grant_in_ledger(
+                      ledger_canon, elev_ref, policy_sha, elev_agent, elev_now);
+                }
+              }
               int allow_cnt = 0, defer_cnt = 0, deny_cnt = 0;
               std::string results_json = "[";
               bool first = true;
@@ -3887,16 +2706,22 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                         p_verdict = "Deny";
                         p_code = "ERR_POLICY_PATH_DENIED";
                         ++deny_cnt;
-                      } else if (pcap.verdict == PathCapVerdict::Defer) {
-                        p_trit = 0;
-                        p_verdict = "Defer";
-                        p_code = "ERR_POLICY_PATH_DEFERRED";
-                        ++defer_cnt;
                       } else if (pcap.verdict == PathCapVerdict::Allow || !pcap.has_allow_rules) {
                         p_trit = 1;
                         p_verdict = "Allow";
                         p_code = "OK";
                         ++allow_cnt;
+                      } else if (elev_res.valid && glob_match_path(elev_res.scope_glob, p_rel)) {
+                        p_trit = 1;
+                        p_verdict = "Allow";
+                        p_code = "OK_ELEVATED";
+                        p_rule = "elevation-grant:" + elev_ref;
+                        ++allow_cnt;
+                      } else if (pcap.verdict == PathCapVerdict::Defer) {
+                        p_trit = 0;
+                        p_verdict = "Defer";
+                        p_code = "ERR_POLICY_PATH_DEFERRED";
+                        ++defer_cnt;
                       } else {
                         p_trit = -1;
                         p_verdict = "Deny";
@@ -3953,6 +2778,13 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                 }
               }
               cmd_results_json += "]";
+              const std::string elev_suffix =
+                  elev_ref.empty()
+                      ? ""
+                      : (",\"elevation_status\":{\"requested\":true,\"valid\":" +
+                         std::string(elev_res.valid ? "true" : "false") + ",\"code\":\"" +
+                         json_escape_mcp(elev_res.code) + "\",\"scope_glob\":\"" +
+                         json_escape_mcp(elev_res.scope_glob) + "\"}");
               structured =
                   "{\"ok\":true,\"dry_run\":true,\"policy_sha3_512\":\"" + policy_sha +
                   "\",\"summary\":{\"total\":" + std::to_string(allow_cnt + defer_cnt + deny_cnt) +
@@ -3961,7 +2793,7 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                   ",\"deny_count\":" + std::to_string(deny_cnt) +
                   ",\"all_allow\":" + (defer_cnt == 0 && deny_cnt == 0 ? "true" : "false") +
                   "},\"results\":" + results_json + ",\"command_results\":" + cmd_results_json +
-                  "}";
+                  elev_suffix + "}";
             }
           }
         }

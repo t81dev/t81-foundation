@@ -1,4 +1,5 @@
 #include "cli/cli/core/cmd_receipt.hpp"
+#include "cli/cli/core/cmd_receipt_elevation.hpp"
 
 #include <algorithm>
 #include <array>
@@ -447,6 +448,12 @@ InspectedReceipt parse_and_verify_receipt(const std::string& ref_hex, const std:
 }  // namespace
 
 int run_receipt_command(const Args& args) {
+  if (!args.command_args.empty() &&
+      (args.command_args[0] == "grant-elevation" ||
+       args.command_args[0] == "revoke-elevation" ||
+       args.command_args[0] == "verify-elevation")) {
+    return t81::cli::run_receipt_elevation_command(args);
+  }
   if (args.command_args.empty() ||
       (args.command_args[0] != "export" && args.command_args[0] != "inspect" &&
        args.command_args[0] != "diff" && args.command_args[0] != "approve" &&
@@ -462,7 +469,14 @@ int run_receipt_command(const Args& args) {
               << "                      [--require-distinct-approver] [--json]\n"
               << "  t81 receipt reject  --quarantine <hex_ref> [--ledger <dir>]\n"
               << "                      [--key <priv.pem>] [--approver <id>] [--reason <text>]\n"
-              << "                      [--require-distinct-approver] [--json]\n";
+              << "                      [--require-distinct-approver] [--json]\n"
+              << "  t81 receipt grant-elevation  --agent-id <id> --scope-glob <glob> --policy <apl>\n"
+              << "                               [--ledger <dir>] [--key <priv.pem>] [--approver <id>]\n"
+              << "                               [--max-uses <N>] [--expires-utc <iso>] [--json]\n"
+              << "  t81 receipt revoke-elevation --grant-ref <hex_ref> [--ledger <dir>] [--key <priv.pem>]\n"
+              << "                               [--approver <id>] [--reason <text>] [--json]\n"
+              << "  t81 receipt verify-elevation --grant-ref <hex_ref> --policy <apl> [--ledger <dir>]\n"
+              << "                               [--now-utc <iso>] [--json]\n";
     return 1;
   }
   auto parse_hex_ref = [](const std::string& hex, t81::canonfs::CanonRef& out_ref) -> bool {

@@ -1,8 +1,9 @@
 # RFC-00D9: Receipt-Backed Capability Elevation (Draft / Design-Led)
 
-- **Status:** Draft Proposal (Non-Blocking; Target `v2.5.0`)
-- **Date:** 2026-12-06
-- **Related:** `RFC-00D4` (Ed25519 Receipts), `DEC-004` (Advisory-Only Agent Boundary)
+- **Status:** Draft Proposal (TLA+ model, offline CLI, and `t81.policy_preflight`/`t81.tx_commit` integration implemented in `v3.1.0` wave; pending `spec/rfcs/` promotion)
+- **Date:** 2026-12-08
+- **Related:** `RFC-00D4` (Ed25519 Receipts), `RFC-00D8` (Accepted MCP Envelope), `DEC-004` (Advisory-Only Agent Boundary)
+- **Implementation & Verification:** `cli/cli/core/cmd_receipt_elevation.{hpp,cpp}`, `cli/cli/core/mcp_server.cpp` (`t81.policy_preflight`, `t81.tx_commit`), `spec/formal/TernaryOSCapabilityElevation.tla`, and CTest `t81_rfc00d9_capability_elevation_test`.
 
 ## 1. Problem Statement
 
@@ -25,4 +26,4 @@ Autonomous agents operating under `Axion` `.apl` policies start in a default-den
 1. Agent calls read-only `t81.policy_preflight` and `t81.receipt_inspect` to assemble a bounded elevation proposal referencing verified `receipt_canonfs_ref`s.
 2. Human operator reviews and signs offline via `t81 receipt grant-elevation ... --key operator.pem --require-distinct-approver`.
 3. `Axion` evaluates the grant only when its `parent_policy_sha3_512` matches the active `axion_root.apl`, the expiry/use budget is unexpired, and no revocation receipt exists in the CanonFS ledger.
-4. Formal verification: add a TLA+ safety invariant (`NoSelfMintedElevation`, `RevocationMonotonicity`) alongside `TernaryOSQuarantineResolution.tla` prior to runtime implementation.
+4. Formal verification: TLA+ safety specification [`spec/formal/TernaryOSCapabilityElevation.tla`](../../../spec/formal/TernaryOSCapabilityElevation.tla) (`NoSelfMintedElevation`, `RevocationMonotonicity`, `ImmutablePolicyRootScope`, `PolicyBindingAndBudget`) authored and wired into [`.github/workflows/tla-verify.yml`](../../../.github/workflows/tla-verify.yml) prior to runtime implementation.

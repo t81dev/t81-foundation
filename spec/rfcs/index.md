@@ -20,9 +20,9 @@ Auxiliary note:
 - `docs/rfcs/RFC-00D4-agent-receipt-handoff.md` is a draft companion profile of
   accepted `spec/rfcs/RFC-00D4-accountable-decision-bundle.md`. It reuses the
   parent id. The catalog row for `RFC-00D4` is the accepted spec file.
-- `docs/research/proposals/RFC-00D8-mcp-compact-envelope.md` is a draft proposal
-  outside this catalog. Number `00D8` has no `spec/rfcs` record and no catalog
-  row. References to `RFC-00D8` in architecture notes name that proposal.
+- `docs/research/proposals/RFC-00D8-mcp-compact-envelope.md` is the historical
+  draft seed superseded by accepted `spec/rfcs/RFC-00D8-mcp-compact-envelope.md`
+  (2026-12-08). The catalog row for `RFC-00D8` tracks the accepted spec file.
 
 ## RFC Catalog
 
@@ -123,6 +123,7 @@ Auxiliary note:
 | RFC-00D4 | Accountable Decision Bundle & Detached Evidence Verification | accepted | Accepted / Normative (Governed non-DCP): verified by native C++ RFC 8032 Ed25519 & `verify_dag` (`t81_ed25519_bundle_test`, `< 0.5 ms` warm verify), `M1` `ProviderGovernor` (`AT-01..AT-10`), and `M2` persistent MCP receipt ledger (`23/23` `ai_usability_eval.py`). |
 | RFC-00D5 | Checked Floating-Point Conversion | draft | [Proposed numerical contract](RFC-00D5-checked-floating-point-conversion.md): checked binary64 bridges, finite representation, exact/rounded/error outcomes and migration decisions. No production or ISA changes; maintainer approval pending. |
 | RFC-00D6 | Versioned TISC State-Transition Contract | accepted | Accepted / Normative (Governed non-DCP): [state-transition contract and profile matrix](RFC-00D6-versioned-tisc-state-transition-contract.md) preserving frozen `0–173` core and `tisc-cpa-v1.0` historical profile. |
+| RFC-00D8 | Compact Canonical MCP Error & State-Diff Envelope | accepted | Accepted / Normative (Governed non-DCP, ratified 2026-12-08): [MCP compact envelope & error contract](RFC-00D8-mcp-compact-envelope.md) covering all 17 native MCP tools (`compact: true`, structured `isError`, `ERR_*` codes, `decision_reason`/`minimal_delta`, trap diagnostics, fail-closed `resolve_floor`, and atomic staging). |
 | RFC-00E1 | Balanced-Ternary Multi-Precision Arithmetic Evaluation Contract & Accounting Model | accepted | Accepted (Governed research evaluation contract, ratified 2026-12-02): [multi-precision arithmetic evaluation contract](RFC-00E1-balanced-ternary-multi-precision-arithmetic-contract.md) for `EXP-SCG08-01` (`W_ops` proxy, signed `[-2^(B-1), 2^(B-1)-1]` bands, 5-dimensional `ExactBigIntOracle` validation, and Gate 1/2 separation). |
 
 ## Series Planning

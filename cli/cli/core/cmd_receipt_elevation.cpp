@@ -1,0 +1,513 @@
+#include "cli/cli/core/cmd_receipt_elevation.hpp"
+
+#include "cli/cli/core/mcp_internal/mcp_json.hpp"
+#include "cli/cli/core/mcp_internal/mcp_policy_eval.hpp"
+#include "crypto/ed25519_bundle.hpp"
+#include "t81/canonfs/canon_driver.hpp"
+#include "t81/crypto/sha3.hpp"
+
+#include <algorithm>
+#include <cstdint>
+#include <filesystem>
+#include <fstream>
+#include <iomanip>
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <vector>
+
+namespace t81::cli {
+
+namespace {
+
+namespace fs = std::filesystem;
+using namespace t81::cli::mcp_detail;
+
+bool parse_hex64_ref(const std::string& hex, t81::canonfs::CanonRef& out_ref) {
+  if (hex.size() != 64) return false;
+  auto nib = [](char c) -> int {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return 10 + (c - 'a');
+    if (c >= 'A' && c <= 'F') return 10 + (c - 'A');
+    return -1;
+  };
+  for (size_t i = 0; i < 32; ++i) {
+    const int hi = nib(hex[2 * i]);
+    const int lo = nib(hex[2 * i + 1]);
+    if (hi < 0 || lo < 0) return false;
+    out_ref.hash.h.bytes[i] = static_cast<uint8_t>((hi << 4) | lo);
+  }
+  return true;
+}
+
+std::string canonref_to_hex(const t81::canonfs::CanonRef& ref) {
+  std::ostringstream oss;
+  oss << std::hex << std::setfill('0');
+  for (uint8_t b : ref.hash.h.bytes) {
+    oss << std::setw(2) << static_cast<unsigned>(b);
+  }
+  return oss.str();
+}
+
+bool read_plain_file(const fs::path& p, std::vector<uint8_t>& out) {
+  std::ifstream ifs(p, std::ios::binary);
+  if (!ifs) return false;
+  out.assign(std::istreambuf_iterator<char>(ifs), std::istreambuf_iterator<char>());
+  return !ifs.bad();
+}
+
+bool scope_glob_is_safe(const std::string& glob) {
+  if (glob.empty() || glob.size() > 512) return false;
+  if (glob.front() == '/' || glob.front() == '\\') return false;
+  if (glob.find("..") != std::string::npos) return false;
+  if (glob.find('\0') != std::string::npos) return false;
+  // ImmutablePolicyRootScope: scope must never match axion_root.apl.
+  if (glob_match_path(glob, "axion_root.apl")) return false;
+  return true;
+}
+
+bool load_or_generate_keypair(const fs::path& key_path, t81::crypto::Ed25519KeyPair& out_kp,
+                              std::string& err_out) {
+  if (key_path.empty()) {
+    out_kp = t81::crypto::ed25519_generate_keypair();
+    return true;
+  }
+  std::ifstream kfs(key_path);
+  if (!kfs) {
+    err_out = "could not open --key file";
+    return false;
+  }
+  std::ostringstream ss;
+  ss << kfs.rdbuf();
+  auto seed_opt = t81::crypto::import_private_key_pem(ss.str());
+  if (!seed_opt.has_value()) {
+    err_out = "failed to parse Ed25519 private key PEM";
+    return false;
+  }
+  out_kp = t81::crypto::ed25519_keypair_from_seed(*seed_opt);
+  return true;
+}
+
+int emit_err(bool json_out, const std::string& schema, const std::string& code,
+             const std::string& msg) {
+  if (json_out) {
+    std::cout << "{\"schema\":\"" << schema << "\",\"ok\":false,\"trit\":-1,\"verdict\":\"Deny\","
+              << "\"code\":\"" << json_escape_mcp(code) << "\",\"error\":\""
+              << json_escape_mcp(msg) << "\"}\n";
+  } else {
+    std::cerr << "Error [" << code << "]: " << msg << "\n";
+  }
+  return 1;
+}
+
+bool verify_sealed_object(const std::string& raw, JsonNode& root_out, JsonNode& payload_out) {
+  ScopedJsonParser parser(raw);
+  if (!parser.parse(root_out) || root_out.kind != JsonNode::Kind::Object) return false;
+  const auto pay_it = root_out.obj.find("payload");
+  if (pay_it == root_out.obj.end() || pay_it->second.kind != JsonNode::Kind::Object) return false;
+  const std::string sig_b64 = arg_str(root_out, "ed25519_signature_b64");
+  const std::string pub_pem = arg_str(root_out, "public_key_pem");
+  if (sig_b64.empty() || pub_pem.empty()) return false;
+  auto pub_opt = t81::crypto::import_public_key_pem(pub_pem);
+  if (!pub_opt.has_value()) return false;
+  if (!t81::crypto::verify_rfc00d4_payload_b64(*pub_opt, pay_it->second.raw, sig_b64)) return false;
+  payload_out = pay_it->second;
+  return true;
+}
+
+int handle_grant_elevation(const Args& args) {
+  const std::string schema = "t81.capability-elevation.v1";
+  fs::path ledger_dir = ".t81_receipt_ledger";
+  fs::path policy_path = args.policy.value_or(fs::path{});
+  fs::path key_path;
+  std::string agent_id;
+  std::string approver_id = "operator";
+  std::string scope_glob;
+  std::string expires_utc;
+  std::string reason_text = "operator-approved bounded capability elevation";
+  std::vector<std::string> supporting_refs;
+  int64_t max_uses = 1;
+  bool json_out = false;
+
+  for (size_t i = 1; i < args.command_args.size(); ++i) {
+    const std::string& tok = args.command_args[i];
+    if (tok == "--agent-id" && i + 1 < args.command_args.size()) {
+      agent_id = args.command_args[++i];
+    } else if (tok == "--scope-glob" && i + 1 < args.command_args.size()) {
+      scope_glob = args.command_args[++i];
+    } else if (tok == "--policy" && i + 1 < args.command_args.size()) {
+      policy_path = args.command_args[++i];
+    } else if (tok == "--ledger" && i + 1 < args.command_args.size()) {
+      ledger_dir = args.command_args[++i];
+    } else if (tok == "--key" && i + 1 < args.command_args.size()) {
+      key_path = args.command_args[++i];
+    } else if (tok == "--approver" && i + 1 < args.command_args.size()) {
+      approver_id = args.command_args[++i];
+    } else if (tok == "--max-uses" && i + 1 < args.command_args.size()) {
+      try {
+        max_uses = std::stoll(args.command_args[++i]);
+      } catch (...) {
+        return emit_err(true, schema, "ERR_INVALID_ARG", "--max-uses must be a positive integer");
+      }
+    } else if (tok == "--expires-utc" && i + 1 < args.command_args.size()) {
+      expires_utc = args.command_args[++i];
+    } else if (tok == "--supporting-ref" && i + 1 < args.command_args.size()) {
+      supporting_refs.push_back(args.command_args[++i]);
+    } else if (tok == "--reason" && i + 1 < args.command_args.size()) {
+      reason_text = args.command_args[++i];
+    } else if (tok == "--require-distinct-approver") {
+      // Enforced unconditionally per RFC-00D9 NoSelfMintedElevation.
+    } else if (tok == "--json") {
+      json_out = true;
+    }
+  }
+
+  if (agent_id.empty()) {
+    return emit_err(json_out, schema, "ERR_MISSING_ARG", "--agent-id is required");
+  }
+  if (policy_path.empty()) {
+    return emit_err(json_out, schema, "ERR_MISSING_ARG", "--policy <axion_root.apl> is required");
+  }
+  if (approver_id.empty() || approver_id == agent_id) {
+    return emit_err(json_out, schema, "ERR_SELF_MINT_DENIED",
+                    "RFC-00D9 NoSelfMintedElevation: approver must be distinct from agent_id");
+  }
+  if (!scope_glob_is_safe(scope_glob)) {
+    return emit_err(json_out, schema, "ERR_UNSAFE_SCOPE_GLOB",
+                    "scope_glob must be relative, bounded, and never match axion_root.apl");
+  }
+  if (max_uses < 1 || max_uses > 10000) {
+    return emit_err(json_out, schema, "ERR_INVALID_ARG", "--max-uses must be in [1, 10000]");
+  }
+
+  std::vector<uint8_t> policy_bytes;
+  if (!read_plain_file(policy_path, policy_bytes)) {
+    return emit_err(json_out, schema, "ERR_POLICY_IO", "could not read --policy file");
+  }
+  const std::string parent_policy_sha = sha3_512_hex(policy_bytes);
+
+  t81::crypto::Ed25519KeyPair kp{};
+  std::string key_err;
+  if (!load_or_generate_keypair(key_path, kp, key_err)) {
+    return emit_err(json_out, schema, "ERR_KEY_LOAD_FAILED", key_err);
+  }
+
+  std::string sup_json = "[";
+  for (size_t i = 0; i < supporting_refs.size(); ++i) {
+    if (i > 0) sup_json += ",";
+    sup_json += "\"" + json_escape_mcp(supporting_refs[i]) + "\"";
+  }
+  sup_json += "]";
+
+  const std::string meaning_json = "{\"action\":\"capability_elevation_grant\",\"agent_id\":\"" +
+                                   json_escape_mcp(agent_id) + "\",\"scope_glob\":\"" +
+                                   json_escape_mcp(scope_glob) + "\"}";
+  const std::string evidence_json =
+      "{\"expires_utc\":\"" + json_escape_mcp(expires_utc) + "\",\"max_uses\":" +
+      std::to_string(max_uses) + ",\"parent_policy_sha3_512\":\"" +
+      json_escape_mcp(parent_policy_sha) + "\",\"reason\":\"" + json_escape_mcp(reason_text) +
+      "\",\"supporting_receipt_refs\":" + sup_json + "}";
+  const std::string authority_json =
+      "{\"approver_id\":\"" + json_escape_mcp(approver_id) +
+      "\",\"distinct_approver\":true,\"verdict\":\"Allow\"}";
+
+  const std::string payload =
+      t81::crypto::rfc00d4_canonical_signing_payload(meaning_json, evidence_json, authority_json);
+  const std::string sig_b64 =
+      t81::crypto::sign_rfc00d4_payload_b64(kp.seed, kp.public_key, payload);
+  const std::string pub_pem = t81::crypto::export_public_key_pem(kp.public_key);
+  const std::string sealed = "{\"schema\":\"" + schema + "\",\"payload\":" + payload +
+                             ",\"ed25519_signature_b64\":\"" + sig_b64 +
+                             "\",\"public_key_pem\":\"" + json_escape_mcp(pub_pem) + "\"}";
+
+  std::error_code ec;
+  fs::create_directories(ledger_dir, ec);
+  auto drv = t81::canonfs::make_persistent_driver(ledger_dir);
+  if (!drv) {
+    return emit_err(json_out, schema, "ERR_LEDGER_OPEN", "could not open CanonFS receipt ledger");
+  }
+  std::vector<std::byte> raw_bytes(sealed.size());
+  for (size_t i = 0; i < sealed.size(); ++i) {
+    raw_bytes[i] = static_cast<std::byte>(static_cast<unsigned char>(sealed[i]));
+  }
+  auto wres = drv->write_object(t81::canonfs::ObjectType::RawBlock, raw_bytes);
+  if (!wres.has_value()) {
+    return emit_err(json_out, schema, "ERR_LEDGER_WRITE", "failed to write grant to CanonFS");
+  }
+  const std::string grant_ref = canonref_to_hex(wres.value());
+
+  if (json_out) {
+    std::cout << "{\"schema\":\"" << schema << "\",\"ok\":true,\"trit\":1,\"verdict\":\"Allow\","
+              << "\"grant_canonfs_ref\":\"" << grant_ref << "\",\"agent_id\":\""
+              << json_escape_mcp(agent_id) << "\",\"approver_id\":\""
+              << json_escape_mcp(approver_id) << "\",\"scope_glob\":\""
+              << json_escape_mcp(scope_glob) << "\",\"max_uses\":" << max_uses
+              << ",\"expires_utc\":\"" << json_escape_mcp(expires_utc)
+              << "\",\"parent_policy_sha3_512\":\"" << json_escape_mcp(parent_policy_sha)
+              << "\",\"ed25519_signature_b64\":\"" << sig_b64 << "\"}\n";
+  } else {
+    std::cout << "Granted capability elevation: " << grant_ref << " (agent=" << agent_id
+              << ", scope=" << scope_glob << ", approver=" << approver_id << ")\n";
+  }
+  return 0;
+}
+
+int handle_revoke_elevation(const Args& args) {
+  const std::string schema = "t81.capability-revocation.v1";
+  fs::path ledger_dir = ".t81_receipt_ledger";
+  fs::path key_path;
+  std::string grant_ref_hex;
+  std::string approver_id = "operator";
+  std::string reason_text = "operator-revoked capability elevation";
+  bool json_out = false;
+
+  for (size_t i = 1; i < args.command_args.size(); ++i) {
+    const std::string& tok = args.command_args[i];
+    if (tok == "--grant-ref" && i + 1 < args.command_args.size()) {
+      grant_ref_hex = args.command_args[++i];
+    } else if (tok == "--ledger" && i + 1 < args.command_args.size()) {
+      ledger_dir = args.command_args[++i];
+    } else if (tok == "--key" && i + 1 < args.command_args.size()) {
+      key_path = args.command_args[++i];
+    } else if (tok == "--approver" && i + 1 < args.command_args.size()) {
+      approver_id = args.command_args[++i];
+    } else if (tok == "--reason" && i + 1 < args.command_args.size()) {
+      reason_text = args.command_args[++i];
+    } else if (tok == "--json") {
+      json_out = true;
+    }
+  }
+
+  t81::canonfs::CanonRef grant_ref{};
+  if (!parse_hex64_ref(grant_ref_hex, grant_ref)) {
+    return emit_err(json_out, schema, "ERR_INVALID_GRANT_REF",
+                    "--grant-ref must be a 64-char hex CanonFS reference");
+  }
+  auto drv = t81::canonfs::make_persistent_driver(ledger_dir);
+  if (!drv) {
+    return emit_err(json_out, schema, "ERR_LEDGER_OPEN", "could not open CanonFS receipt ledger");
+  }
+  auto existing = drv->read_object_bytes(grant_ref);
+  if (!existing.has_value()) {
+    return emit_err(json_out, schema, "ERR_GRANT_NOT_FOUND",
+                    "target grant_ref not found in CanonFS ledger");
+  }
+
+  t81::crypto::Ed25519KeyPair kp{};
+  std::string key_err;
+  if (!load_or_generate_keypair(key_path, kp, key_err)) {
+    return emit_err(json_out, schema, "ERR_KEY_LOAD_FAILED", key_err);
+  }
+
+  const std::string meaning_json =
+      "{\"action\":\"capability_elevation_revoke\",\"grant_canonfs_ref\":\"" + grant_ref_hex +
+      "\"}";
+  const std::string evidence_json = "{\"grant_canonfs_ref\":\"" + grant_ref_hex +
+                                    "\",\"reason\":\"" + json_escape_mcp(reason_text) + "\"}";
+  const std::string authority_json =
+      "{\"approver_id\":\"" + json_escape_mcp(approver_id) + "\",\"verdict\":\"Revoked\"}";
+
+  const std::string payload =
+      t81::crypto::rfc00d4_canonical_signing_payload(meaning_json, evidence_json, authority_json);
+  const std::string sig_b64 =
+      t81::crypto::sign_rfc00d4_payload_b64(kp.seed, kp.public_key, payload);
+  const std::string pub_pem = t81::crypto::export_public_key_pem(kp.public_key);
+  const std::string sealed = "{\"schema\":\"" + schema + "\",\"payload\":" + payload +
+                             ",\"ed25519_signature_b64\":\"" + sig_b64 +
+                             "\",\"public_key_pem\":\"" + json_escape_mcp(pub_pem) + "\"}";
+
+  std::vector<std::byte> raw_bytes(sealed.size());
+  for (size_t i = 0; i < sealed.size(); ++i) {
+    raw_bytes[i] = static_cast<std::byte>(static_cast<unsigned char>(sealed[i]));
+  }
+  auto wres = drv->write_object(t81::canonfs::ObjectType::RawBlock, raw_bytes);
+  if (!wres.has_value()) {
+    return emit_err(json_out, schema, "ERR_LEDGER_WRITE", "failed to write revocation to CanonFS");
+  }
+  const std::string rev_ref = canonref_to_hex(wres.value());
+
+  if (json_out) {
+    std::cout << "{\"schema\":\"" << schema << "\",\"ok\":true,\"trit\":-1,\"verdict\":\"Revoked\","
+              << "\"grant_canonfs_ref\":\"" << grant_ref_hex << "\",\"revocation_canonfs_ref\":\""
+              << rev_ref << "\",\"approver_id\":\"" << json_escape_mcp(approver_id)
+              << "\",\"ed25519_signature_b64\":\"" << sig_b64 << "\"}\n";
+  } else {
+    std::cout << "Revoked capability elevation " << grant_ref_hex << " -> " << rev_ref << "\n";
+  }
+  return 0;
+}
+
+int handle_verify_elevation(const Args& args) {
+  const std::string schema = "t81.capability-elevation-verify.v1";
+  fs::path ledger_dir = ".t81_receipt_ledger";
+  fs::path policy_path = args.policy.value_or(fs::path{});
+  std::string grant_ref_hex;
+  std::string now_utc;
+  bool json_out = false;
+
+  for (size_t i = 1; i < args.command_args.size(); ++i) {
+    const std::string& tok = args.command_args[i];
+    if (tok == "--grant-ref" && i + 1 < args.command_args.size()) {
+      grant_ref_hex = args.command_args[++i];
+    } else if (tok == "--policy" && i + 1 < args.command_args.size()) {
+      policy_path = args.command_args[++i];
+    } else if (tok == "--ledger" && i + 1 < args.command_args.size()) {
+      ledger_dir = args.command_args[++i];
+    } else if (tok == "--now-utc" && i + 1 < args.command_args.size()) {
+      now_utc = args.command_args[++i];
+    } else if (tok == "--json") {
+      json_out = true;
+    }
+  }
+
+  t81::canonfs::CanonRef grant_ref{};
+  if (!parse_hex64_ref(grant_ref_hex, grant_ref)) {
+    return emit_err(json_out, schema, "ERR_INVALID_GRANT_REF",
+                    "--grant-ref must be a 64-char hex CanonFS reference");
+  }
+  if (policy_path.empty()) {
+    return emit_err(json_out, schema, "ERR_MISSING_ARG", "--policy <axion_root.apl> is required");
+  }
+  std::vector<uint8_t> policy_bytes;
+  if (!read_plain_file(policy_path, policy_bytes)) {
+    return emit_err(json_out, schema, "ERR_POLICY_IO", "could not read --policy file");
+  }
+  const std::string active_policy_sha = sha3_512_hex(policy_bytes);
+  const ElevationVerifyResult vres =
+      verify_elevation_grant_in_ledger(ledger_dir, grant_ref_hex, active_policy_sha, "", now_utc);
+  if (!vres.valid) {
+    return emit_err(json_out, schema, vres.code, vres.error);
+  }
+
+  if (json_out) {
+    std::cout << "{\"schema\":\"" << schema << "\",\"ok\":true,\"trit\":1,\"verdict\":\"Allow\","
+              << "\"grant_canonfs_ref\":\"" << grant_ref_hex << "\",\"agent_id\":\""
+              << json_escape_mcp(vres.agent_id) << "\",\"approver_id\":\""
+              << json_escape_mcp(vres.approver_id) << "\",\"scope_glob\":\""
+              << json_escape_mcp(vres.scope_glob) << "\",\"parent_policy_sha3_512\":\""
+              << json_escape_mcp(vres.parent_policy_sha3_512) << "\",\"revoked\":false}\n";
+  } else {
+    std::cout << "Elevation grant VALID: " << grant_ref_hex << " (agent=" << vres.agent_id
+              << ", scope=" << vres.scope_glob << ")\n";
+  }
+  return 0;
+}
+
+}  // namespace
+
+ElevationVerifyResult verify_elevation_grant_in_ledger(
+    const std::filesystem::path& ledger_dir, const std::string& grant_ref_hex,
+    const std::string& active_policy_sha3_512, const std::string& expected_agent_id,
+    const std::string& now_utc) {
+  ElevationVerifyResult out;
+  t81::canonfs::CanonRef grant_ref{};
+  if (!parse_hex64_ref(grant_ref_hex, grant_ref)) {
+    out.code = "ERR_INVALID_GRANT_REF";
+    out.error = "--grant-ref must be a 64-char hex CanonFS reference";
+    return out;
+  }
+  auto drv = t81::canonfs::make_persistent_driver(ledger_dir);
+  if (!drv) {
+    out.code = "ERR_LEDGER_OPEN";
+    out.error = "could not open CanonFS receipt ledger";
+    return out;
+  }
+  auto obj_res = drv->read_object_bytes(grant_ref);
+  if (!obj_res.has_value()) {
+    out.code = "ERR_GRANT_NOT_FOUND";
+    out.error = "grant object not found in ledger";
+    return out;
+  }
+  const std::string raw(reinterpret_cast<const char*>(obj_res.value().data()),
+                        obj_res.value().size());
+
+  JsonNode root, payload;
+  if (!verify_sealed_object(raw, root, payload)) {
+    out.code = "ERR_ELEVATION_BAD_SIGNATURE";
+    out.error = "grant Ed25519 signature or payload verification failed";
+    return out;
+  }
+  if (arg_str(root, "schema") != "t81.capability-elevation.v1") {
+    out.code = "ERR_ELEVATION_WRONG_SCHEMA";
+    out.error = "referenced object is not a t81.capability-elevation.v1 grant";
+    return out;
+  }
+  const auto m_it = payload.obj.find("meaning");
+  const auto e_it = payload.obj.find("evidence");
+  const auto a_it = payload.obj.find("authority");
+  if (m_it == payload.obj.end() || e_it == payload.obj.end() || a_it == payload.obj.end()) {
+    out.code = "ERR_ELEVATION_MALFORMED";
+    out.error = "grant payload missing sections";
+    return out;
+  }
+  out.agent_id = arg_str(m_it->second, "agent_id");
+  out.scope_glob = arg_str(m_it->second, "scope_glob");
+  out.approver_id = arg_str(a_it->second, "approver_id");
+  out.parent_policy_sha3_512 = arg_str(e_it->second, "parent_policy_sha3_512");
+  const std::string expires_utc = arg_str(e_it->second, "expires_utc");
+
+  if (out.agent_id.empty() || out.approver_id.empty() || out.agent_id == out.approver_id) {
+    out.code = "ERR_SELF_MINT_DENIED";
+    out.error = "grant violates NoSelfMintedElevation";
+    return out;
+  }
+  if (!expected_agent_id.empty() && out.agent_id != expected_agent_id) {
+    out.code = "ERR_ELEVATION_AGENT_MISMATCH";
+    out.error = "grant agent_id does not match requesting agent_id";
+    return out;
+  }
+  if (!scope_glob_is_safe(out.scope_glob)) {
+    out.code = "ERR_UNSAFE_SCOPE_GLOB";
+    out.error = "grant violates ImmutablePolicyRootScope";
+    return out;
+  }
+  if (out.parent_policy_sha3_512 != active_policy_sha3_512) {
+    out.code = "ERR_ELEVATION_POLICY_DRIFT";
+    out.error = "axion_root.apl hash changed since grant issuance";
+    return out;
+  }
+  if (!expires_utc.empty() && !now_utc.empty() && now_utc > expires_utc) {
+    out.code = "ERR_ELEVATION_EXPIRED";
+    out.error = "grant expires_utc has elapsed";
+    return out;
+  }
+
+  const fs::path objs_dir = ledger_dir / "objects";
+  std::error_code ec;
+  if (fs::exists(objs_dir, ec)) {
+    for (const auto& entry : fs::recursive_directory_iterator(objs_dir, ec)) {
+      if (!entry.is_regular_file(ec)) continue;
+      std::vector<uint8_t> obytes;
+      if (!read_plain_file(entry.path(), obytes)) continue;
+      const std::string oraw(obytes.begin(), obytes.end());
+      if (oraw.find("t81.capability-revocation.v1") == std::string::npos) continue;
+      if (oraw.find(grant_ref_hex) == std::string::npos) continue;
+      JsonNode rroot, rpayload;
+      if (verify_sealed_object(oraw, rroot, rpayload) &&
+          arg_str(rroot, "schema") == "t81.capability-revocation.v1") {
+        const auto rm_it = rpayload.obj.find("meaning");
+        if (rm_it != rpayload.obj.end() &&
+            arg_str(rm_it->second, "grant_canonfs_ref") == grant_ref_hex) {
+          out.code = "ERR_ELEVATION_REVOKED";
+          out.error = "grant has been permanently revoked by a signed revocation receipt";
+          return out;
+        }
+      }
+    }
+  }
+
+  out.valid = true;
+  out.code = "OK";
+  return out;
+}
+
+int run_receipt_elevation_command(const Args& args) {
+  if (args.command_args.empty()) return 1;
+  const std::string& sub = args.command_args[0];
+  if (sub == "grant-elevation") return handle_grant_elevation(args);
+  if (sub == "revoke-elevation") return handle_revoke_elevation(args);
+  if (sub == "verify-elevation") return handle_verify_elevation(args);
+  return 1;
+}
+
+}  // namespace t81::cli
