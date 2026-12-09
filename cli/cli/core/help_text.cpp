@@ -361,7 +361,7 @@ Examples:
 
 void print_help_doctor() {
   std::cerr << R"(
-Usage: t81 env doctor [toolchain|canonfs|vm] [--json]
+Usage: t81 env doctor [toolchain|canonfs|vm|smoke] [--smoke] [--json]
 
 Runs local environment readiness checks and reports actionable diagnostics.
 
@@ -369,9 +369,11 @@ Scopes:
   toolchain     Compiler/build/test tool availability
   canonfs       CanonFS root/store readiness
   vm            Build/runtime readiness for VM workflows
+  smoke         Fast in-process substrate self-test (VM, CanonFS, Axion, Ed25519)
 
 Examples:
   t81 env doctor
+  t81 env doctor --smoke --json
   t81 env doctor canonfs
   t81 env doctor --json
 )";

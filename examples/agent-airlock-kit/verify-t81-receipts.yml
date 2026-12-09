@@ -1,0 +1,41 @@
+name: Verify T81 Receipt Bundles
+
+on:
+  pull_request:
+    paths:
+      - '.t81/bundles/**'
+      - 'axion_root.apl'
+
+permissions:
+  contents: read
+
+jobs:
+  verify-receipts:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install T81 SDK + CLI
+        run: pip install "t81>=3.0.0"
+
+      - name: Run T81 substrate smoke check
+        run: t81 env doctor --smoke --json
+
+      - name: Validate axion_root.apl policy
+        if: hashFiles('axion_root.apl') != ''
+        run: t81 policy validate axion_root.apl --json
+
+      - name: Verify exported RFC-00D4 forensic receipt bundles
+        run: |
+          set -euo pipefail
+          if [ ! -d ".t81/bundles" ]; then
+            echo "No .t81/bundles directory present; skipping bundle verification."
+            exit 0
+          fi
+          for bundle in .t81/bundles/*; do
+            if [ -d "$bundle" ]; then
+              echo "Verifying $bundle..."
+              t81 receipt inspect --bundle "$bundle" --json
+            fi
+          done
