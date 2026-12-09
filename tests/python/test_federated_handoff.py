@@ -3,11 +3,16 @@
 from __future__ import annotations
 
 import copy
+import json
+import os
 from pathlib import Path
+import subprocess
 import sys
+import tempfile
 import unittest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+T81_BIN = Path(os.environ.get("T81_BIN", str(REPO_ROOT / "build" / "t81")))
 SDK_PYTHON = REPO_ROOT / "sdk" / "python"
 if str(SDK_PYTHON) not in sys.path:
     sys.path.insert(0, str(SDK_PYTHON))
@@ -103,6 +108,51 @@ class TestFederatedHandoff(unittest.TestCase):
             backend=backend,
         )
         self.assertEqual(d_res.trit, -1)
+
+        # 5. Native C++ CLI `t81 receipt verify-handoff` cross-verification
+        if T81_BIN.exists():
+            with tempfile.TemporaryDirectory() as td:
+                hybrid_f = Path(td) / "hybrid.json"
+                hybrid_f.write_text(json.dumps(bundle), encoding="utf-8")
+                c_ok = subprocess.run(
+                    [
+                        str(T81_BIN), "receipt", "verify-handoff",
+                        "--bundle", str(hybrid_f),
+                        "--policy-mode", "require-hybrid-pqc",
+                        "--json",
+                    ],
+                    capture_output=True, text=True, check=False,
+                )
+                self.assertEqual(c_ok.returncode, 0, (c_ok.stdout, c_ok.stderr))
+                out_ok = json.loads(c_ok.stdout)
+                self.assertTrue(out_ok["ok"] and out_ok["trit"] == 1)
+                self.assertEqual(out_ok["source_service_id"], self.src_desc.service_id)
+
+                classical_f = Path(td) / "classical.json"
+                classical_f.write_text(json.dumps(classical_bundle), encoding="utf-8")
+                c_q = subprocess.run(
+                    [
+                        str(T81_BIN), "receipt", "verify-handoff",
+                        "--bundle", str(classical_f),
+                        "--policy-mode", "quarantine-classical",
+                        "--json",
+                    ],
+                    capture_output=True, text=True, check=False,
+                )
+                self.assertEqual(c_q.returncode, 2, c_q.stdout)
+                self.assertEqual(json.loads(c_q.stdout)["trit"], 0)
+
+                c_d = subprocess.run(
+                    [
+                        str(T81_BIN), "receipt", "verify-handoff",
+                        "--bundle", str(classical_f),
+                        "--policy-mode", "require-hybrid-pqc",
+                        "--json",
+                    ],
+                    capture_output=True, text=True, check=False,
+                )
+                self.assertEqual(c_d.returncode, 1, c_d.stdout)
+                self.assertEqual(json.loads(c_d.stdout)["trit"], -1)
 
     def test_malformed_and_tampered_descriptor_fail_closed(self) -> None:
         res = verify_federated_handoff({"schema": "wrong"}, public_keys={})

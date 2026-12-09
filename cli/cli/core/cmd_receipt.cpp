@@ -451,7 +451,8 @@ int run_receipt_command(const Args& args) {
   if (!args.command_args.empty() &&
       (args.command_args[0] == "grant-elevation" ||
        args.command_args[0] == "revoke-elevation" ||
-       args.command_args[0] == "verify-elevation")) {
+       args.command_args[0] == "verify-elevation" ||
+       args.command_args[0] == "verify-handoff")) {
     return t81::cli::run_receipt_elevation_command(args);
   }
   if (args.command_args.empty() ||
