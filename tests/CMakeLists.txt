@@ -1765,6 +1765,8 @@ target_link_libraries(axion_policy_segment_event_test PRIVATE t81_isa t81_vm)
   set_tests_properties(t81_doctor_smoke_and_airlock_kit_test PROPERTIES
     ENVIRONMENT "T81_BIN=$<TARGET_FILE:t81>"
   )
+  add_test(NAME t81_federated_handoff_test
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/python/test_federated_handoff.py)
 
 # --- Post-conformance unit tests ---
   add_executable(t81_graph_test ${CMAKE_SOURCE_DIR}/tests/cpp/test_T81Graph.cpp)

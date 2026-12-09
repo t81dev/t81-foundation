@@ -139,6 +139,12 @@ from .base81_resolver import (  # noqa: E402,F401
     derive_base81_service_id,
     is_valid_base81_service_id,
 )
+from . import federated_handoff  # noqa: E402
+from .federated_handoff import (  # noqa: E402,F401
+    FederatedHandoffVerification,
+    create_federated_handoff,
+    verify_federated_handoff,
+)
 
 _COMMON_EXPORTS = [
     "__version__",
@@ -158,6 +164,10 @@ _COMMON_EXPORTS = [
     "ServiceEndpoint",
     "derive_base81_service_id",
     "is_valid_base81_service_id",
+    "federated_handoff",
+    "FederatedHandoffVerification",
+    "create_federated_handoff",
+    "verify_federated_handoff",
 ]
 
 if _HAS_NATIVE_EXT:
