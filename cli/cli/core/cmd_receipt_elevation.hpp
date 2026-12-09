@@ -15,6 +15,8 @@ struct ElevationVerifyResult {
   std::string approver_id;
   std::string scope_glob;
   std::string parent_policy_sha3_512;
+  int64_t uses_consumed = 0;
+  int64_t max_uses = 0;
 };
 
 // Fail-closed verification of a signed RFC-00D9 t81.capability-elevation.v1 grant

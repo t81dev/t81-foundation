@@ -1206,6 +1206,8 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
             std::string policy_err;
             std::string matched_path_rule;
             std::string matched_rel_path;
+            bool tx_used_elevation = false;
+            fs::path tx_elev_ledger_canon;
             std::string parsed_policy_sha;
             std::string sbdr_sha;
             std::string vm_exec_receipt;
@@ -1367,13 +1369,12 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                     // Worst-verdict lattice: Deny (-1) > Defer (0) > Allow (+1).
                     ElevationVerifyResult tx_elev_res;
                     if (!tx_elev_ref.empty()) {
-                      fs::path ledger_canon;
                       const std::string lpath =
                           tx_elev_ledger.empty() ? ".t81_receipt_ledger" : tx_elev_ledger;
                       const std::string eff_agent = !req_agent.empty() ? req_agent : tx.agent_id;
-                      if (jail.resolve(lpath, ledger_canon)) {
+                      if (jail.resolve(lpath, tx_elev_ledger_canon)) {
                         tx_elev_res = verify_elevation_grant_in_ledger(
-                            ledger_canon, tx_elev_ref, sha3_512_hex(pbytes), eff_agent,
+                            tx_elev_ledger_canon, tx_elev_ref, sha3_512_hex(pbytes), eff_agent,
                             tx_elev_now);
                       }
                     }
@@ -1401,6 +1402,7 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                           first_deny_rel = pcap.rel_path;
                         }
                       } else if (elevated_allow) {
+                        tx_used_elevation = true;
                         if (matched_path_rule.empty()) {
                           matched_path_rule = "elevation-grant:" + tx_elev_ref;
                           matched_rel_path = pcap.rel_path;
@@ -1946,12 +1948,17 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                   json_escape_mcp(target_plane) + "\",\"transition_kind\":\"" +
                   json_escape_mcp(transition_kind) + "\",\"tx_id\":\"" + json_escape_mcp(tx_id) +
                   "\"}";
+              const std::string elev_ev_field =
+                  tx_used_elevation
+                      ? (",\"elevation_grant_ref\":\"" + json_escape_mcp(tx_elev_ref) + "\"")
+                      : "";
               const std::string evidence_json =
                   "{\"after_sha3_512\":\"" + after_sha + "\",\"before_sha3_512\":\"" + before_sha +
-                  "\",\"commit_receipt\":\"" + commit_receipt + "\",\"parent_receipt_ref\":\"" +
-                  json_escape_mcp(parent_receipt_ref) + "\",\"reproducibility_class\":\"" +
-                  json_escape_mcp(repro_class) + "\",\"state_a_ref\":\"" + before_sha +
-                  "\",\"state_c_ref\":\"" + after_sha + "\",\"transition_verdict_trit\":1}";
+                  "\",\"commit_receipt\":\"" + commit_receipt + "\"" + elev_ev_field +
+                  ",\"parent_receipt_ref\":\"" + json_escape_mcp(parent_receipt_ref) +
+                  "\",\"reproducibility_class\":\"" + json_escape_mcp(repro_class) +
+                  "\",\"state_a_ref\":\"" + before_sha + "\",\"state_c_ref\":\"" + after_sha +
+                  "\",\"transition_verdict_trit\":1}";
               const std::string authority_json =
                   "{\"policy_sha3_512\":\"" + policy_sha + "\",\"verdict\":\"Allow\"}";
 
@@ -1959,9 +1966,11 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
               std::string sig_b64;
               std::string persist_code;
               std::string persist_err;
-              const bool sealed_ok =
-                  persist_and_sign_receipt(fs::path{}, meaning_json, evidence_json, authority_json,
-                                           evidence_ref_hex, sig_b64, persist_code, persist_err);
+              const fs::path receipt_ledger_override =
+                  tx_used_elevation ? tx_elev_ledger_canon : fs::path{};
+              const bool sealed_ok = persist_and_sign_receipt(
+                  receipt_ledger_override, meaning_json, evidence_json, authority_json,
+                  evidence_ref_hex, sig_b64, persist_code, persist_err);
               if (!sealed_ok) {
                 const bool cleaned = cleanup_tx_files(tx);
                 if (cleaned) {
@@ -2784,7 +2793,9 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
                       : (",\"elevation_status\":{\"requested\":true,\"valid\":" +
                          std::string(elev_res.valid ? "true" : "false") + ",\"code\":\"" +
                          json_escape_mcp(elev_res.code) + "\",\"scope_glob\":\"" +
-                         json_escape_mcp(elev_res.scope_glob) + "\"}");
+                         json_escape_mcp(elev_res.scope_glob) +
+                         "\",\"uses_consumed\":" + std::to_string(elev_res.uses_consumed) +
+                         ",\"max_uses\":" + std::to_string(elev_res.max_uses) + "}");
               structured =
                   "{\"ok\":true,\"dry_run\":true,\"policy_sha3_512\":\"" + policy_sha +
                   "\",\"summary\":{\"total\":" + std::to_string(allow_cnt + defer_cnt + deny_cnt) +

@@ -850,6 +850,25 @@ int run_receipt_command(const Args& args) {
             parent_receipt = std::move(rec);
           }
         }
+      } else if (schema == "t81.capability-elevation.v1" ||
+                 schema == "t81.capability-revocation.v1") {
+        const auto pay_it = obj_node.obj.find("payload");
+        const std::string sig_b64 = rjson_str(obj_node, "ed25519_signature_b64");
+        const std::string pub_pem = rjson_str(obj_node, "public_key_pem");
+        bool elev_sig_ok = false;
+        if (pay_it != obj_node.obj.end() && pay_it->second.kind == ReceiptJsonNode::Kind::Object &&
+            !sig_b64.empty() && !pub_pem.empty()) {
+          if (auto pub = t81::crypto::import_public_key_pem(pub_pem)) {
+            elev_sig_ok =
+                t81::crypto::verify_rfc00d4_payload_b64(*pub, pay_it->second.raw, sig_b64);
+          }
+        }
+        if (!elev_sig_ok) {
+          return emit_resolve_err(
+              "ERR_LEDGER_CORRUPT",
+              "Ed25519 signature verification failed for capability elevation object in ledger: " +
+                  ref_hex);
+        }
       } else {
         return emit_resolve_err("ERR_LEDGER_CORRUPT",
                                 "unexpected object schema in receipt ledger: " + ref_hex);
@@ -1489,6 +1508,28 @@ int run_receipt_command(const Args& args) {
               }
               candidate_quarantines.push_back(
                   AuthenticatedQuarantine{ref_hex, std::move(raw), std::move(obj_node)});
+            } else if (schema == "t81.capability-elevation.v1" ||
+                       schema == "t81.capability-revocation.v1") {
+              const auto pay_it = obj_node.obj.find("payload");
+              const std::string sig_b64 = rjson_str(obj_node, "ed25519_signature_b64");
+              const std::string pub_pem = rjson_str(obj_node, "public_key_pem");
+              bool elev_sig_ok = false;
+              if (pay_it != obj_node.obj.end() &&
+                  pay_it->second.kind == ReceiptJsonNode::Kind::Object && !sig_b64.empty() &&
+                  !pub_pem.empty()) {
+                if (auto pub = t81::crypto::import_public_key_pem(pub_pem)) {
+                  elev_sig_ok =
+                      t81::crypto::verify_rfc00d4_payload_b64(*pub, pay_it->second.raw, sig_b64);
+                }
+              }
+              if (!elev_sig_ok) {
+                ++tamper_errors;
+                if (fail_reason.empty()) {
+                  fail_reason =
+                      "Ed25519 signature verification failed for RFC-00D9 object in ledger: " +
+                      ref_hex;
+                }
+              }
             } else {
               ++tamper_errors;
               if (fail_reason.empty()) {
@@ -2067,6 +2108,27 @@ ReceiptLedgerInspectResult inspect_receipt_ledger_readonly(const std::filesystem
             continue;
           }
           candidate_quarantines.push_back(AuthenticatedQuarantine{ref_hex, std::move(raw)});
+        } else if (schema == "t81.capability-elevation.v1" ||
+                   schema == "t81.capability-revocation.v1") {
+          const auto pay_it = obj_node.obj.find("payload");
+          const std::string sig_b64 = rjson_str(obj_node, "ed25519_signature_b64");
+          const std::string pub_pem = rjson_str(obj_node, "public_key_pem");
+          bool elev_sig_ok = false;
+          if (pay_it != obj_node.obj.end() &&
+              pay_it->second.kind == ReceiptJsonNode::Kind::Object && !sig_b64.empty() &&
+              !pub_pem.empty()) {
+            if (auto pub = t81::crypto::import_public_key_pem(pub_pem)) {
+              elev_sig_ok =
+                  t81::crypto::verify_rfc00d4_payload_b64(*pub, pay_it->second.raw, sig_b64);
+            }
+          }
+          if (!elev_sig_ok) {
+            ++tamper_errors;
+            if (fail_reason.empty()) {
+              fail_reason =
+                  "Ed25519 signature verification failed for RFC-00D9 object in ledger: " + ref_hex;
+            }
+          }
         } else {
           ++tamper_errors;
           if (fail_reason.empty()) {

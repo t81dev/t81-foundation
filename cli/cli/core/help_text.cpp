@@ -84,7 +84,7 @@ Examples:
   t81 policy compile policy.apl -o policy.axionb
   t81 policy validate policy.apl --json
   t81 policy run policy.apl --json
-  t81 policy test policy.apl --model-hash sha3-256:...
+  t81 policy test policy.apl --model-hash sha3-512:...
 )";
 }
 
@@ -114,6 +114,19 @@ Actions:
           [--key <priv.pem>] [--approver <id>] [--reason <text>]
           [--require-distinct-approver] [--json]
           Reject a trit=0 deferred quarantine and seal a signed rejection receipt
+
+  grant-elevation  --agent-id <id> --scope-glob <glob> --policy <apl> [--ledger <dir>]
+                   [--key <priv.pem>] [--approver <id>] [--max-uses <N>]
+                   [--expires-utc <iso>] [--require-distinct-approver] [--json]
+                   Seal an offline RFC-00D9 capability elevation grant into CanonFS
+
+  revoke-elevation --grant-ref <hex_ref> [--ledger <dir>] [--key <priv.pem>]
+                   [--approver <id>] [--reason <text>] [--json]
+                   Permanently revoke an RFC-00D9 capability elevation grant
+
+  verify-elevation --grant-ref <hex_ref> --policy <apl> [--ledger <dir>]
+                   [--now-utc <iso>] [--json]
+                   Verify signature, policy binding, expiry, budget, and revocation status
 
 Examples:
   t81 receipt inspect --ledger .t81_receipt_ledger --json
