@@ -98,6 +98,29 @@ int main() {
         build_decision_reason_json("ERR_AXION_POLICY_IMMUTABLE", "", "axion_root.apl", -1);
     assert(imm_dr.find("\"flippable\":false") != std::string::npos);
 
+    // RFC-00D4-PQC Phase C: crypto-epoch policy resolution & monotonic floor
+    assert(crypto_epoch_rank("permissive-classical") == 0);
+    assert(crypto_epoch_rank("quarantine-classical") == 1);
+    assert(crypto_epoch_rank("require-hybrid-pqc") == 2);
+    assert(crypto_epoch_rank("require-hash-based-pqc") == 3);
+    assert(crypto_epoch_rank("bogus-mode") == -1);
+    const std::string pqc_pol =
+        "(policy\n"
+        "  (require-axion-event (reason \"crypto-epoch:quarantine-classical\"))\n"
+        "  (require-axion-event (reason \"crypto-epoch:require-hybrid-pqc\"))\n"
+        ")\n";
+    const auto pqc_res = resolve_crypto_epoch(pqc_pol);
+    assert(pqc_res.ok && pqc_res.present && pqc_res.mode == "require-hybrid-pqc");
+    assert(stricter_crypto_epoch("require-hybrid-pqc", "permissive-classical") ==
+           "require-hybrid-pqc");
+    assert(stricter_crypto_epoch("quarantine-classical", "require-hash-based-pqc") ==
+           "require-hash-based-pqc");
+    const std::string bad_pqc_pol =
+        "(policy (require-axion-event (reason \"crypto-epoch:not-a-real-mode\")))\n";
+    const auto bad_pqc_res = resolve_crypto_epoch(bad_pqc_pol);
+    assert(!bad_pqc_res.ok && bad_pqc_res.present &&
+           bad_pqc_res.invalid_value == "not-a-real-mode");
+
     // mcp_tisc_subgraph: static verifier & trap names
     t81::tisc::Program empty_prog;
     assert(!verify_tisc_subgraph(empty_prog).ok);

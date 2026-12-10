@@ -24,6 +24,17 @@ std::vector<std::string> extract_reason_values(std::string_view text, std::strin
                                                bool allow_spaces = false);
 std::vector<std::string> extract_required_prog_hashes(std::string_view text);
 
+struct CryptoEpochResolution {
+  bool ok = true;
+  bool present = false;
+  std::string mode;
+  std::string invalid_value;
+};
+
+int crypto_epoch_rank(std::string_view mode);
+CryptoEpochResolution resolve_crypto_epoch(const std::string& policy_text);
+std::string stricter_crypto_epoch(std::string_view a, std::string_view b);
+
 bool glob_match_segment(std::string_view pat, std::string_view seg);
 std::vector<std::string_view> split_posix_segments(std::string_view s);
 bool glob_match_path(std::string_view pattern, std::string_view rel_path);

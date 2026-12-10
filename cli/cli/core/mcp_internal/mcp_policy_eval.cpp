@@ -186,6 +186,45 @@ std::vector<std::string> extract_required_prog_hashes(std::string_view text) {
   return extract_reason_values(text, "require-prog-sha3-512:");
 }
 
+int crypto_epoch_rank(std::string_view mode) {
+  if (mode == "permissive-classical") return 0;
+  if (mode == "quarantine-classical") return 1;
+  if (mode == "require-hybrid-pqc") return 2;
+  if (mode == "require-hash-based-pqc") return 3;
+  return -1;
+}
+
+CryptoEpochResolution resolve_crypto_epoch(const std::string& policy_text) {
+  CryptoEpochResolution out;
+  const auto values = extract_reason_values(policy_text, "crypto-epoch:");
+  if (values.empty()) return out;
+  out.present = true;
+  int best_rank = -1;
+  for (const auto& val : values) {
+    const int rank = crypto_epoch_rank(val);
+    if (rank < 0) {
+      out.ok = false;
+      out.invalid_value = val;
+      out.mode.clear();
+      return out;
+    }
+    if (rank > best_rank) {
+      best_rank = rank;
+      out.mode = val;
+    }
+  }
+  return out;
+}
+
+std::string stricter_crypto_epoch(std::string_view a, std::string_view b) {
+  const int ra = crypto_epoch_rank(a);
+  const int rb = crypto_epoch_rank(b);
+  if (ra < 0 && rb < 0) return "require-hash-based-pqc";
+  if (ra < 0) return std::string(b);
+  if (rb < 0) return std::string(a);
+  return (ra >= rb) ? std::string(a) : std::string(b);
+}
+
 bool glob_match_segment(std::string_view pat, std::string_view seg) {
   size_t pi = 0, si = 0;
   size_t star_p = std::string_view::npos, star_s = 0;

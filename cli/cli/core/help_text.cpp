@@ -128,8 +128,11 @@ Actions:
                    [--now-utc <iso>] [--json]
                    Verify signature, policy binding, expiry, budget, and revocation status
 
-  verify-handoff   --bundle <handoff.json> [--policy-mode <mode>] [--json]
+  verify-handoff   --bundle <handoff.json> [--policy <apl>] [--policy-mode <mode>] [--json]
                    Verify an offline RFC-00D0 + RFC-00D4-PQC federated handoff bundle
+
+  verify-envelope  --envelope <sig_envelope.json> [--policy <apl>] [--policy-mode <mode>] [--json]
+                   Verify a standalone RFC-00D4-PQC t81.sig-envelope.v1 against CryptoEpochPolicy
 
 Examples:
   t81 receipt inspect --ledger .t81_receipt_ledger --json

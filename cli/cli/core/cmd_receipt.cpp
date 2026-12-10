@@ -452,7 +452,8 @@ int run_receipt_command(const Args& args) {
       (args.command_args[0] == "grant-elevation" ||
        args.command_args[0] == "revoke-elevation" ||
        args.command_args[0] == "verify-elevation" ||
-       args.command_args[0] == "verify-handoff")) {
+       args.command_args[0] == "verify-handoff" ||
+       args.command_args[0] == "verify-envelope")) {
     return t81::cli::run_receipt_elevation_command(args);
   }
   if (args.command_args.empty() ||
@@ -477,7 +478,11 @@ int run_receipt_command(const Args& args) {
               << "  t81 receipt revoke-elevation --grant-ref <hex_ref> [--ledger <dir>] [--key <priv.pem>]\n"
               << "                               [--approver <id>] [--reason <text>] [--json]\n"
               << "  t81 receipt verify-elevation --grant-ref <hex_ref> --policy <apl> [--ledger <dir>]\n"
-              << "                               [--now-utc <iso>] [--json]\n";
+              << "                               [--now-utc <iso>] [--json]\n"
+              << "  t81 receipt verify-handoff   --bundle <handoff.json> [--policy <apl>]\n"
+              << "                               [--policy-mode <mode>] [--json]\n"
+              << "  t81 receipt verify-envelope  --envelope <sig_envelope.json> [--policy <apl>]\n"
+              << "                               [--policy-mode <mode>] [--json]\n";
     return 1;
   }
   auto parse_hex_ref = [](const std::string& hex, t81::canonfs::CanonRef& out_ref) -> bool {

@@ -154,6 +154,82 @@ class TestFederatedHandoff(unittest.TestCase):
                 self.assertEqual(c_d.returncode, 1, c_d.stdout)
                 self.assertEqual(json.loads(c_d.stdout)["trit"], -1)
 
+                # 6. RFC-00D4-PQC Phase C: axion_root.apl crypto-epoch floor & verify-envelope CLI
+                apl_hybrid = Path(td) / "axion_root.apl"
+                apl_hybrid.write_text(
+                    '(policy (require-axion-event (reason "crypto-epoch:require-hybrid-pqc")))\n',
+                    encoding="utf-8",
+                )
+                # --policy-mode permissive-classical must NOT weaken axion_root.apl floor
+                c_floor = subprocess.run(
+                    [
+                        str(T81_BIN), "receipt", "verify-handoff",
+                        "--bundle", str(classical_f),
+                        "--policy", str(apl_hybrid),
+                        "--policy-mode", "permissive-classical",
+                        "--json",
+                    ],
+                    capture_output=True, text=True, check=False,
+                )
+                self.assertEqual(c_floor.returncode, 1, c_floor.stdout)
+                floor_out = json.loads(c_floor.stdout)
+                self.assertEqual(floor_out["trit"], -1)
+                self.assertEqual(floor_out["policy_mode"], "require-hybrid-pqc")
+                self.assertEqual(floor_out["policy_source"], "axion_root.apl(floor)")
+
+                # Standalone `t81 receipt verify-envelope` on hybrid + classical envelopes
+                env_hybrid_f = Path(td) / "env_hybrid.json"
+                env_hybrid_f.write_text(
+                    json.dumps(bundle["signature_envelope"]), encoding="utf-8"
+                )
+                c_env_ok = subprocess.run(
+                    [
+                        str(T81_BIN), "receipt", "verify-envelope",
+                        "--envelope", str(env_hybrid_f),
+                        "--policy", str(apl_hybrid),
+                        "--json",
+                    ],
+                    capture_output=True, text=True, check=False,
+                )
+                self.assertEqual(c_env_ok.returncode, 0, (c_env_ok.stdout, c_env_ok.stderr))
+                env_ok = json.loads(c_env_ok.stdout)
+                self.assertTrue(env_ok["ok"] and env_ok["trit"] == 1)
+                self.assertEqual(env_ok["schema"], "t81.sig-envelope-verify.v1")
+                self.assertEqual(env_ok["policy_source"], "axion_root.apl")
+
+                env_classical_f = Path(td) / "env_classical.json"
+                env_classical_f.write_text(
+                    json.dumps(classical_bundle["signature_envelope"]), encoding="utf-8"
+                )
+                c_env_q = subprocess.run(
+                    [
+                        str(T81_BIN), "receipt", "verify-envelope",
+                        "--envelope", str(env_classical_f),
+                        "--json",
+                    ],
+                    capture_output=True, text=True, check=False,
+                )
+                self.assertEqual(c_env_q.returncode, 2, c_env_q.stdout)
+                self.assertEqual(json.loads(c_env_q.stdout)["trit"], 0)
+
+                # Invalid crypto-epoch directive in axion_root.apl must fail closed
+                apl_bad = Path(td) / "axion_bad.apl"
+                apl_bad.write_text(
+                    '(policy (require-axion-event (reason "crypto-epoch:invalid-epoch")))\n',
+                    encoding="utf-8",
+                )
+                c_bad = subprocess.run(
+                    [
+                        str(T81_BIN), "receipt", "verify-envelope",
+                        "--envelope", str(env_hybrid_f),
+                        "--policy", str(apl_bad),
+                        "--json",
+                    ],
+                    capture_output=True, text=True, check=False,
+                )
+                self.assertEqual(c_bad.returncode, 1, c_bad.stdout)
+                self.assertEqual(json.loads(c_bad.stdout)["code"], "ERR_INVALID_POLICY_MODE")
+
     def test_malformed_and_tampered_descriptor_fail_closed(self) -> None:
         res = verify_federated_handoff({"schema": "wrong"}, public_keys={})
         self.assertFalse(res.ok)
