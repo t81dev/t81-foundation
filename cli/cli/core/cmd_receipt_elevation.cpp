@@ -530,18 +530,169 @@ ElevationVerifyResult verify_elevation_grant_in_ledger(
   return out;
 }
 
+struct EffectiveCryptoEpoch {
+  bool ok = false;
+  std::string mode;
+  std::string source;
+  std::string err_code;
+  std::string err_msg;
+};
+
+EffectiveCryptoEpoch resolve_effective_crypto_epoch(const fs::path& policy_path,
+                                                    const std::string& cli_mode,
+                                                    const std::string& default_mode) {
+  EffectiveCryptoEpoch out;
+  std::string mode = cli_mode.empty() ? default_mode : cli_mode;
+  if (crypto_epoch_rank(mode) < 0) {
+    out.err_code = "ERR_INVALID_POLICY_MODE";
+    out.err_msg = "unsupported --policy-mode (expected permissive-classical, "
+                  "quarantine-classical, require-hybrid-pqc, or require-hash-based-pqc)";
+    return out;
+  }
+  std::string source = cli_mode.empty() ? "default" : "cli";
+
+  if (!policy_path.empty()) {
+    std::vector<uint8_t> policy_bytes;
+    if (!read_plain_file(policy_path, policy_bytes)) {
+      out.err_code = "ERR_POLICY_IO";
+      out.err_msg = "could not read --policy file";
+      return out;
+    }
+    const std::string policy_text(policy_bytes.begin(), policy_bytes.end());
+    const CryptoEpochResolution pol = resolve_crypto_epoch(policy_text);
+    if (!pol.ok) {
+      out.err_code = "ERR_INVALID_POLICY_MODE";
+      out.err_msg = "unsupported crypto-epoch directive in --policy: " + pol.invalid_value;
+      return out;
+    }
+    if (pol.present) {
+      if (cli_mode.empty()) {
+        mode = pol.mode;
+        source = "axion_root.apl";
+      } else {
+        mode = stricter_crypto_epoch(pol.mode, cli_mode);
+        source = (mode == pol.mode && pol.mode != cli_mode) ? "axion_root.apl(floor)"
+                                                            : "axion_root.apl+cli";
+      }
+    }
+  }
+
+  out.ok = true;
+  out.mode = mode;
+  out.source = source;
+  return out;
+}
+
+struct SigEnvelopeEval {
+  bool ok = false;
+  int trit = -1;
+  std::string verdict = "deny";
+  std::string reason = "policy_denied";
+  std::string err_code;
+  std::string err_msg;
+  std::vector<std::string> verified_algs;
+};
+
+SigEnvelopeEval evaluate_sig_envelope_node(const JsonNode& env, const std::string& policy_mode) {
+  SigEnvelopeEval out;
+  if (env.kind != JsonNode::Kind::Object || arg_str(env, "schema") != "t81.sig-envelope.v1" ||
+      arg_str(env, "hash_alg") != "sha3-512") {
+    out.err_code = "ERR_INVALID_SIGNATURE_ENVELOPE";
+    out.err_msg = "signature_envelope must be t81.sig-envelope.v1 with hash_alg=sha3-512";
+    return out;
+  }
+  const auto sigs_it = env.obj.find("signatures");
+  if (sigs_it == env.obj.end() || sigs_it->second.kind != JsonNode::Kind::Array ||
+      sigs_it->second.arr.empty()) {
+    out.err_code = "ERR_MISSING_SIGNATURES";
+    out.err_msg = "signature_envelope contains no signatures";
+    return out;
+  }
+
+  bool has_classical = false;
+  bool has_pqc = false;
+  bool has_hash_pqc = false;
+  for (const auto& s : sigs_it->second.arr) {
+    if (s.kind != JsonNode::Kind::Object) {
+      out.err_code = "ERR_MALFORMED_SIGNATURE";
+      out.err_msg = "signature entry not an object";
+      return out;
+    }
+    const std::string alg = arg_str(s, "alg");
+    const bool is_classical = (alg == "ed25519");
+    const bool is_lattice = (alg == "ml-dsa-65" || alg == "ml-dsa-87");
+    const bool is_hash_pqc = (alg == "slh-dsa-shake-256f" || alg == "slh-dsa-shake-256s");
+    if (!is_classical && !is_lattice && !is_hash_pqc) {
+      out.err_code = "ERR_UNAPPROVED_ALGORITHM";
+      out.err_msg = "unapproved signature algorithm: " + alg;
+      return out;
+    }
+    if (!arg_bool(s, "verified", false) || arg_str(s, "sig_b64").empty() ||
+        arg_str(s, "key_id").empty()) {
+      out.err_code = "ERR_SIGNATURE_UNVERIFIED";
+      out.err_msg = "signature entry failed verification or is incomplete: " + alg;
+      return out;
+    }
+    if (is_classical) has_classical = true;
+    if (is_lattice || is_hash_pqc) has_pqc = true;
+    if (is_hash_pqc) has_hash_pqc = true;
+    out.verified_algs.push_back(alg);
+  }
+
+  out.ok = true;
+  if (policy_mode == "permissive-classical") {
+    out.trit = 1;
+    out.verdict = "allow";
+    out.reason = "verified_approved_signature";
+  } else if (policy_mode == "quarantine-classical") {
+    if (has_pqc) {
+      out.trit = 1;
+      out.verdict = "allow";
+      out.reason = "verified_pqc_signature";
+    } else {
+      out.trit = 0;
+      out.verdict = "quarantine";
+      out.reason = "classical_only_signature_quarantined";
+    }
+  } else if (policy_mode == "require-hybrid-pqc") {
+    if (has_classical && has_pqc) {
+      out.trit = 1;
+      out.verdict = "allow";
+      out.reason = "verified_hybrid_classical_and_pqc";
+    } else {
+      out.trit = -1;
+      out.verdict = "deny";
+      out.reason = "missing_hybrid_classical_and_pqc_pair";
+    }
+  } else if (policy_mode == "require-hash-based-pqc") {
+    if (has_hash_pqc) {
+      out.trit = 1;
+      out.verdict = "allow";
+      out.reason = "verified_fips205_hash_based_pqc";
+    } else {
+      out.trit = -1;
+      out.verdict = "deny";
+      out.reason = "missing_fips205_hash_based_pqc";
+    }
+  }
+  return out;
+}
+
 int handle_verify_handoff(const Args& args) {
   const std::string schema = "t81.handoff-verify.v1";
   fs::path bundle_path;
-  std::string policy_mode = "require-hybrid-pqc";
+  fs::path policy_path = args.policy.value_or(fs::path{});
+  std::string cli_policy_mode;
   bool json_out = false;
 
   for (size_t i = 1; i < args.command_args.size(); ++i) {
     const std::string& tok = args.command_args[i];
     if (tok == "--bundle" && i + 1 < args.command_args.size()) {
       bundle_path = args.command_args[++i];
+    } else if (tok == "--policy" && i + 1 < args.command_args.size()) {
+      policy_path = args.command_args[++i];
     } else if (tok == "--policy-mode" && i + 1 < args.command_args.size()) {
-      policy_mode = args.command_args[++i];
+      cli_policy_mode = args.command_args[++i];
     } else if (tok == "--json") {
       json_out = true;
     }
@@ -550,12 +701,12 @@ int handle_verify_handoff(const Args& args) {
   if (bundle_path.empty()) {
     return emit_err(json_out, schema, "ERR_MISSING_ARG", "--bundle <handoff.json> is required");
   }
-  if (policy_mode != "permissive-classical" && policy_mode != "quarantine-classical" &&
-      policy_mode != "require-hybrid-pqc" && policy_mode != "require-hash-based-pqc") {
-    return emit_err(json_out, schema, "ERR_INVALID_POLICY_MODE",
-                    "unsupported --policy-mode (expected permissive-classical, "
-                    "quarantine-classical, require-hybrid-pqc, or require-hash-based-pqc)");
+  const EffectiveCryptoEpoch eff =
+      resolve_effective_crypto_epoch(policy_path, cli_policy_mode, "require-hybrid-pqc");
+  if (!eff.ok) {
+    return emit_err(json_out, schema, eff.err_code, eff.err_msg);
   }
+  const std::string& policy_mode = eff.mode;
 
   std::vector<uint8_t> raw_bytes;
   if (!read_plain_file(bundle_path, raw_bytes)) {
@@ -608,104 +759,105 @@ int handle_verify_handoff(const Args& args) {
   }
 
   const auto env_it = root.obj.find("signature_envelope");
-  if (env_it == root.obj.end() || env_it->second.kind != JsonNode::Kind::Object ||
-      arg_str(env_it->second, "schema") != "t81.sig-envelope.v1" ||
-      arg_str(env_it->second, "hash_alg") != "sha3-512") {
+  if (env_it == root.obj.end()) {
     return emit_err(json_out, schema, "ERR_INVALID_SIGNATURE_ENVELOPE",
                     "signature_envelope must be t81.sig-envelope.v1 with hash_alg=sha3-512");
   }
-  const auto sigs_it = env_it->second.obj.find("signatures");
-  if (sigs_it == env_it->second.obj.end() || sigs_it->second.kind != JsonNode::Kind::Array ||
-      sigs_it->second.arr.empty()) {
-    return emit_err(json_out, schema, "ERR_MISSING_SIGNATURES",
-                    "signature_envelope contains no signatures");
-  }
-
-  bool has_classical = false;
-  bool has_pqc = false;
-  bool has_hash_pqc = false;
-  std::vector<std::string> algs;
-  for (const auto& s : sigs_it->second.arr) {
-    if (s.kind != JsonNode::Kind::Object) {
-      return emit_err(json_out, schema, "ERR_MALFORMED_SIGNATURE", "signature entry not an object");
-    }
-    const std::string alg = arg_str(s, "alg");
-    const bool is_classical = (alg == "ed25519");
-    const bool is_lattice = (alg == "ml-dsa-65" || alg == "ml-dsa-87");
-    const bool is_hash_pqc = (alg == "slh-dsa-shake-256f" || alg == "slh-dsa-shake-256s");
-    if (!is_classical && !is_lattice && !is_hash_pqc) {
-      return emit_err(json_out, schema, "ERR_UNAPPROVED_ALGORITHM",
-                      "unapproved signature algorithm: " + alg);
-    }
-    if (!arg_bool(s, "verified", false) || arg_str(s, "sig_b64").empty() ||
-        arg_str(s, "key_id").empty()) {
-      return emit_err(json_out, schema, "ERR_SIGNATURE_UNVERIFIED",
-                      "signature entry failed verification or is incomplete: " + alg);
-    }
-    if (is_classical) has_classical = true;
-    if (is_lattice || is_hash_pqc) has_pqc = true;
-    if (is_hash_pqc) has_hash_pqc = true;
-    algs.push_back(alg);
-  }
-
-  int trit = -1;
-  std::string verdict = "deny";
-  std::string reason = "policy_denied";
-  if (policy_mode == "permissive-classical") {
-    trit = 1;
-    verdict = "allow";
-    reason = "verified_approved_signature";
-  } else if (policy_mode == "quarantine-classical") {
-    if (has_pqc) {
-      trit = 1;
-      verdict = "allow";
-      reason = "verified_pqc_signature";
-    } else {
-      trit = 0;
-      verdict = "quarantine";
-      reason = "classical_only_signature_quarantined";
-    }
-  } else if (policy_mode == "require-hybrid-pqc") {
-    if (has_classical && has_pqc) {
-      trit = 1;
-      verdict = "allow";
-      reason = "verified_hybrid_classical_and_pqc";
-    } else {
-      trit = -1;
-      verdict = "deny";
-      reason = "missing_hybrid_classical_and_pqc_pair";
-    }
-  } else if (policy_mode == "require-hash-based-pqc") {
-    if (has_hash_pqc) {
-      trit = 1;
-      verdict = "allow";
-      reason = "verified_fips205_hash_based_pqc";
-    } else {
-      trit = -1;
-      verdict = "deny";
-      reason = "missing_fips205_hash_based_pqc";
-    }
+  const SigEnvelopeEval ev = evaluate_sig_envelope_node(env_it->second, policy_mode);
+  if (!ev.ok) {
+    return emit_err(json_out, schema, ev.err_code, ev.err_msg);
   }
 
   if (json_out) {
     std::string algs_json = "[";
-    for (size_t i = 0; i < algs.size(); ++i) {
+    for (size_t i = 0; i < ev.verified_algs.size(); ++i) {
       if (i > 0) algs_json += ",";
-      algs_json += "\"" + json_escape_mcp(algs[i]) + "\"";
+      algs_json += "\"" + json_escape_mcp(ev.verified_algs[i]) + "\"";
     }
     algs_json += "]";
-    std::cout << "{\"schema\":\"" << schema << "\",\"ok\":" << (trit == 1 ? "true" : "false")
-              << ",\"trit\":" << trit << ",\"verdict\":\"" << verdict << "\",\"reason\":\""
-              << reason << "\",\"policy_mode\":\"" << policy_mode
-              << "\",\"source_service_id\":\"" << json_escape_mcp(src_sid)
-              << "\",\"target_service_id\":\"" << json_escape_mcp(dst_sid)
-              << "\",\"verified_algs\":" << algs_json << ",\"handoff_sha3_512\":\""
-              << json_escape_mcp(handoff_sha) << "\"}\n";
+    std::cout << "{\"schema\":\"" << schema << "\",\"ok\":" << (ev.trit == 1 ? "true" : "false")
+              << ",\"trit\":" << ev.trit << ",\"verdict\":\"" << ev.verdict << "\",\"reason\":\""
+              << ev.reason << "\",\"policy_mode\":\"" << policy_mode << "\",\"policy_source\":\""
+              << json_escape_mcp(eff.source) << "\",\"source_service_id\":\""
+              << json_escape_mcp(src_sid) << "\",\"target_service_id\":\""
+              << json_escape_mcp(dst_sid) << "\",\"verified_algs\":" << algs_json
+              << ",\"handoff_sha3_512\":\"" << json_escape_mcp(handoff_sha) << "\"}\n";
   } else {
-    std::cout << "Federated handoff [" << verdict << ", trit=" << trit << "]: " << src_sid
-              << " -> " << dst_sid << " (" << reason << ")\n";
+    std::cout << "Federated handoff [" << ev.verdict << ", trit=" << ev.trit << "]: " << src_sid
+              << " -> " << dst_sid << " (" << ev.reason << ")\n";
   }
-  return trit == 1 ? 0 : (trit == 0 ? 2 : 1);
+  return ev.trit == 1 ? 0 : (ev.trit == 0 ? 2 : 1);
+}
+
+int handle_verify_envelope(const Args& args) {
+  const std::string schema = "t81.sig-envelope-verify.v1";
+  fs::path envelope_path;
+  fs::path policy_path = args.policy.value_or(fs::path{});
+  std::string cli_policy_mode;
+  bool json_out = false;
+
+  for (size_t i = 1; i < args.command_args.size(); ++i) {
+    const std::string& tok = args.command_args[i];
+    if (tok == "--envelope" && i + 1 < args.command_args.size()) {
+      envelope_path = args.command_args[++i];
+    } else if (tok == "--policy" && i + 1 < args.command_args.size()) {
+      policy_path = args.command_args[++i];
+    } else if (tok == "--policy-mode" && i + 1 < args.command_args.size()) {
+      cli_policy_mode = args.command_args[++i];
+    } else if (tok == "--json") {
+      json_out = true;
+    }
+  }
+
+  if (envelope_path.empty()) {
+    return emit_err(json_out, schema, "ERR_MISSING_ARG",
+                    "--envelope <sig_envelope.json> is required");
+  }
+  const EffectiveCryptoEpoch eff =
+      resolve_effective_crypto_epoch(policy_path, cli_policy_mode, "quarantine-classical");
+  if (!eff.ok) {
+    return emit_err(json_out, schema, eff.err_code, eff.err_msg);
+  }
+  const std::string& policy_mode = eff.mode;
+
+  std::vector<uint8_t> raw_bytes;
+  if (!read_plain_file(envelope_path, raw_bytes)) {
+    return emit_err(json_out, schema, "ERR_ENVELOPE_IO", "could not read --envelope file");
+  }
+  const std::string raw(raw_bytes.begin(), raw_bytes.end());
+  JsonNode root;
+  ScopedJsonParser parser(raw);
+  if (!parser.parse(root) || root.kind != JsonNode::Kind::Object) {
+    return emit_err(json_out, schema, "ERR_MALFORMED_JSON", "signature envelope is not valid JSON");
+  }
+  const std::string payload_sha = arg_str(root, "payload_sha3_512");
+  if (payload_sha.rfind("sha3-512:", 0) != 0 || payload_sha.size() != 137) {
+    return emit_err(json_out, schema, "ERR_INVALID_DIGEST",
+                    "payload_sha3_512 must be a valid sha3-512:<128-hex> digest");
+  }
+
+  const SigEnvelopeEval ev = evaluate_sig_envelope_node(root, policy_mode);
+  if (!ev.ok) {
+    return emit_err(json_out, schema, ev.err_code, ev.err_msg);
+  }
+
+  if (json_out) {
+    std::string algs_json = "[";
+    for (size_t i = 0; i < ev.verified_algs.size(); ++i) {
+      if (i > 0) algs_json += ",";
+      algs_json += "\"" + json_escape_mcp(ev.verified_algs[i]) + "\"";
+    }
+    algs_json += "]";
+    std::cout << "{\"schema\":\"" << schema << "\",\"ok\":" << (ev.trit == 1 ? "true" : "false")
+              << ",\"trit\":" << ev.trit << ",\"verdict\":\"" << ev.verdict << "\",\"reason\":\""
+              << ev.reason << "\",\"policy_mode\":\"" << policy_mode << "\",\"policy_source\":\""
+              << json_escape_mcp(eff.source) << "\",\"verified_algs\":" << algs_json
+              << ",\"payload_sha3_512\":\"" << json_escape_mcp(payload_sha) << "\"}\n";
+  } else {
+    std::cout << "Signature envelope [" << ev.verdict << ", trit=" << ev.trit << "] (" << ev.reason
+              << ", policy=" << policy_mode << ")\n";
+  }
+  return ev.trit == 1 ? 0 : (ev.trit == 0 ? 2 : 1);
 }
 
 int run_receipt_elevation_command(const Args& args) {
@@ -715,6 +867,7 @@ int run_receipt_elevation_command(const Args& args) {
   if (sub == "revoke-elevation") return handle_revoke_elevation(args);
   if (sub == "verify-elevation") return handle_verify_elevation(args);
   if (sub == "verify-handoff") return handle_verify_handoff(args);
+  if (sub == "verify-envelope") return handle_verify_envelope(args);
   return 1;
 }
 
