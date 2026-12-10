@@ -2,7 +2,7 @@
 
 **Engineering Maintenance, Experimental Validation, and Research Priorities**
 
-**Updated:** 2026-12-08. Observed against `origin/main` (`b74d33f9`, post-`v3.0.0` tag `db5683ca` and follow-up docs/web PRs `#957`–`#960`). `pyproject.toml` and `PUBLIC_API_LOCK.json` are `3.0.0`. This refresh does not authorize `SCG-08` Campaign Option B, close `H01`/10A, adopt `F01`, or redefine `H01–H08`.
+**Updated:** 2026-12-09. Observed against `origin/main` (`0131ebc3`, `v3.1.0` release train `#961` + `#966`: MCP modularization, ratified `RFC-00D8` & `RFC-00D9`, P0 `allow-cmd:` chaining guard, `t81 env doctor --smoke`, `examples/agent-airlock-kit`, `DEC-004` D1 prototype, and `RFC-00D0` Base-81 resolver seed). `pyproject.toml` and `PUBLIC_API_LOCK.json` are `3.1.0`. This refresh does not authorize `SCG-08` Campaign Option B, close `H01`/10A, adopt `F01`, or redefine `H01–H08`.
 
 This roadmap connects the engineering maintenance program to T81's active scientific research.
 
