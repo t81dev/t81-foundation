@@ -6,7 +6,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "t81"
-version = "3.1.0"
+version = "3.2.0"
 description = "Experimental computing and systems research: alternative representations, deterministic execution, and policy-governed artifacts"
 readme = "sdk/python/README.md"
 license = { text = "Apache-2.0" }
