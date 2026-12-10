@@ -1,8 +1,8 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-02",
+  "generated_at": "2026-12-09",
   "purpose": "Non-normative operational index; never grants authorization",
-  "selected_view": "2026-12-02-v231-release-train",
+  "selected_view": "2026-12-09-v320-substrate-wave",
   "operational_views": {
     "2026-11-02": {
       "view_date": "2026-11-02",
@@ -2546,6 +2546,187 @@
           "next": "Maintain F01 M1-M6 STOP, SCG-08 Option B unauthorized, H01/10A BLOCKED, AXION-AI-001 HD01-HD06 (#789-#791), and T81-AIOPT-001 M2 EXECUTION_BLOCKED holds."
         }
       ]
+    },
+    "2026-12-09-v320-substrate-wave": {
+      "view_date": "2026-12-09",
+      "freshness": "Dated operational view for the v3.1.0 tagged release (2249a45d) and v3.2.0 cryptographic-agility & federated-handoff substrate wave on origin/main at b487e009 (#961 affe9d59, #966 0131ebc3, #970 c32ccb4a, #969 2249a45d, #971 35427de8, #972 b487e009), with #973 (RFC-00D4-PQC Phase C) and #974 (DEC-004 local advisor & evidence packet) open. Preserves all prior views, frozen TISC v1.9.0, and active research holds.",
+      "coverage": {
+        "inventory_scope": "v310_release_and_v320_pqc_federation_wave",
+        "coverage_state": "local_and_github_api_observation_of_origin_main",
+        "open_pr_count": 7
+      },
+      "repository_observation": {
+        "envelope": {
+          "subject": "t81dev/t81-foundation origin/main at b487e009 following v3.1.0 tag (2249a45d)",
+          "observed_at": "2026-12-09T21:35:00-05:00",
+          "source_revision": {
+            "commit_sha": "b487e0098deb88a6dc4450a1fef60468e6b86877"
+          },
+          "collector": "local_git_and_github_cli_inspection",
+          "retained_receipt": "origin/main commit b487e009; tag v3.1.0 at 2249a45dc3640a23c3c5a17bbda266eca4b8d4ab"
+        },
+        "name": "t81dev/t81-foundation",
+        "base_branch": "main",
+        "observed_head": "b487e0098deb88a6dc4450a1fef60468e6b86877"
+      },
+      "scientific_observations": [
+        {
+          "envelope": {
+            "subject": "Active research holds and frozen contracts at v3.1.0 / v3.2.0 prep",
+            "observed_at": "2026-12-09T21:35:00-05:00",
+            "source_revision": {
+              "inherit_from": "repository_observation"
+            },
+            "collector": "local_git_and_governance_validator_inspection",
+            "retained_receipt": "docs/releases/v3.1.0.md"
+          },
+          "id": "ACTIVE-HOLDS-2026-12-09-V320",
+          "status": "holds_intact",
+          "verification": "source_reported",
+          "claims_boundary": "F01-HOST-BOLQ-v1 NOT ADOPTED (M1-M6 STOP); SCG-08 Option B unauthorized; H01/Investigation 10A PHYSICAL EVALUATION BLOCKED; AXION-AI-001 HD01-HD06 open; T81-AIOPT-001 M2 EXECUTION_BLOCKED; DEC-004 D1/Second-Frontier harness tests governance and fallback invariants (modeled cost/latency controls until real local model packets undergo human review). Frozen TISC v1.9.0 (209 opcodes) untouched."
+        },
+        {
+          "envelope": {
+            "subject": "EXP-SCG08-01 Gate 2 Campaign Option A execution and scientific closure (RFC-00E1 accepted)",
+            "observed_at": "2026-12-02T17:45:00-05:00",
+            "source_revision": {
+              "commit_sha": "fe65bd2e6b6235ec0e18bfc3a44731de8f7ee68c"
+            },
+            "collector": "preregistered_gate2_option_a_runner_and_ci_validator",
+            "retained_receipt": "experiments/scg08_arithmetic_work/GATE2_OPTION_A_RESULTS.md"
+          },
+          "id": "H02-SCG08-OPTION-A",
+          "status": "tier1_h02a_supported_tier2_software_limbs_falsified",
+          "verification": "source_reported",
+          "claims_boundary": "Pre-execution authorization committed at 24c8022a389e1911391fdc5f274f2b8bc5e83ee2 before executing run_gate2_option_a.cpp (seed 0x5C608001ULL, bit-identical replay SHA-256 7d166233a79791f682625b6e15daa90acfb144c60afa4b2fafae3a7d21863ae1). Tier 1 H02-A mathematical 3-state Markov carry chain (10^7 contiguous steps, c_0=0) is SUPPORTED across all 5/5 preregistered intervals (f_occ=0.25003 vs binary 0.50058; mean run length 1.4998 trits vs binary 4.0022 bits). Tier 2 H02 software multi-precision limb work (1,285 operand pairs across 64-1024 bits, 5,142/6,000 trials, 100% ExactBigIntOracle 5-D verified) is FALSIFIED under the >2.0x universal stopping rule (12.92x-17.83x add and 176.83x-203.66x mul W_ops ratio). Software limb counts do not falsify physical 3-state silicon; Campaign Option B remains unauthorized."
+        },
+        {
+          "envelope": {
+            "subject": "T81-AIOPT-001 M1 fixed-catalog pattern filtering (preserved negative finding)",
+            "observed_at": "2026-11-02T00:00:00Z",
+            "source_revision": {
+              "commit_sha": "b2b9d3c73df96d6b4227ee0061c56bc2ee04a8fe"
+            },
+            "collector": "Jules_AI_assisted_source_assessment_not_independent_experimental_replication",
+            "retained_receipt": "docs/research/aiopt/T81-AIOPT-001-SCIENTIFIC-REVIEW.md"
+          },
+          "id": "AIOPT-001-M1",
+          "status": "redesign_required",
+          "verification": "falsified",
+          "claims_boundary": "Preserved negative mathematical critique of C40 equality filtering: scalar lookup/index controls invalidate an optimization claim. No ternary speedup is accepted."
+        }
+      ],
+      "pr_observations": [
+        {
+          "envelope": {
+            "subject": "PR #969 v3.1.0 release prep and tag",
+            "observed_at": "2026-12-09T18:23:00-05:00",
+            "source_revision": {
+              "commit_sha": "2249a45dc3640a23c3c5a17bbda266eca4b8d4ab"
+            },
+            "collector": "github_api_pr_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/969"
+          },
+          "pr_number": 969,
+          "title": "chore(release): bump version to 3.1.0, sync PUBLIC_API_LOCK.json, and add v3.1.0 release notes",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/969",
+          "state": "merged",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "c32ccb4acdd6abb676d9db35cb0d938c3d28133f",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "2249a45dc3640a23c3c5a17bbda266eca4b8d4ab",
+          "merge_sha": {
+            "commit_sha": "2249a45dc3640a23c3c5a17bbda266eca4b8d4ab"
+          },
+          "scientific_acceptance": "54/54 CI checks green; tagged v3.1.0 on origin/main.",
+          "integration_readiness": "merged_and_tagged_v310",
+          "authorization_status": "maintainer_merged"
+        },
+        {
+          "envelope": {
+            "subject": "PR #973 RFC-00D4-PQC Phase C axion_root.apl crypto-epoch floor & verify-envelope CLI",
+            "observed_at": "2026-12-09T21:35:00-05:00",
+            "source_revision": {
+              "commit_sha": "7de000ffacb7819a429ff92b68cc48ab1c52cbd6"
+            },
+            "collector": "github_api_pr_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/973"
+          },
+          "pr_number": 973,
+          "title": "feat(v3.2.0): RFC-00D4-PQC Phase C axion_root.apl crypto-epoch floor & verify-envelope CLI",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/973",
+          "state": "open",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "b487e0098deb88a6dc4450a1fef60468e6b86877",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "7de000ffacb7819a429ff92b68cc48ab1c52cbd6",
+          "merge_sha": {
+            "value": null,
+            "reason": "ci_in_progress"
+          },
+          "scientific_acceptance": "Adds axion_root.apl crypto-epoch floor and standalone t81 receipt verify-envelope CLI.",
+          "integration_readiness": "ci_in_progress",
+          "authorization_status": "pending_ci_and_merge"
+        },
+        {
+          "envelope": {
+            "subject": "PR #974 DEC-004 pluggable local advisor adapters & SHA3-512 evidence packet emitter",
+            "observed_at": "2026-12-09T21:35:00-05:00",
+            "source_revision": {
+              "commit_sha": "1907026888b6d4519183127fd4a999b4250b0013"
+            },
+            "collector": "github_api_pr_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/974"
+          },
+          "pr_number": 974,
+          "title": "feat(v3.3.0): DEC-004 pluggable local advisor adapters & SHA3-512 evidence packet emitter",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/974",
+          "state": "open",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "b487e0098deb88a6dc4450a1fef60468e6b86877",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "1907026888b6d4519183127fd4a999b4250b0013",
+          "merge_sha": {
+            "value": null,
+            "reason": "ci_in_progress"
+          },
+          "scientific_acceptance": "Adds SubprocessLocalModelAdvisor, OpenAICompatibleLocalAdvisor, and SHA3-512 evidence packet emitter/verifier.",
+          "integration_readiness": "ci_in_progress",
+          "authorization_status": "pending_ci_and_merge"
+        }
+      ],
+      "ci_observations": [
+        {
+          "envelope": {
+            "subject": "T81 Foundation CI on v3.1.0 (#969) and #971/#972 merges",
+            "observed_at": "2026-12-09T21:35:00-05:00",
+            "source_revision": {
+              "commit_sha": "2249a45dc3640a23c3c5a17bbda266eca4b8d4ab"
+            },
+            "collector": "github_actions_run_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/969"
+          },
+          "suite_name": "t81_foundation_ci_main",
+          "status": "passing",
+          "known_baseline_failures": []
+        }
+      ],
+      "workstreams": [
+        {
+          "id": "v320_pqc_federation_and_release",
+          "priority": "P0",
+          "state": "in_progress_release_v320_prep",
+          "source": "docs/releases/v3.2.0.md",
+          "next": "Merge #973 (RFC-00D4-PQC Phase C), #974 (DEC-004 local advisor packet), and release/v3.2.0-prep, then tag v3.2.0 on main."
+        },
+        {
+          "id": "F01-HOST-BOLQ-v1",
+          "priority": "P0",
+          "state": "NOT ADOPTED; residual risks NOT ACCEPTED; M1-M6 STOP; linux_relock_required=true",
+          "source": "docs/research/proposals/RFC-00D7-F01-BOLQ-MIGRATION/REVIEW_PLAN.md",
+          "next": "Maintain F01 M1-M6 STOP, SCG-08 Option B unauthorized, H01/10A BLOCKED, AXION-AI-001 HD01-HD06, and T81-AIOPT-001 M2 EXECUTION_BLOCKED holds."
+        }
+      ]
     }
   },
   "historical_snapshots": {
@@ -2634,5 +2815,5 @@
     "performance_measurement": false,
     "production_activation": false
   },
-  "next_gate": "2026-12-02 unified v2.3.1 release train: origin/main reached 57fbb04c5 (#925 fc1c8800b, #931 c08b321f8, #935 f6a90d760, #934 b6994753a, #933 57fbb04c5), and release/v2.3.1-train integrates #927 (62f9919f7), #937 (bb70ccb10), #926 (72a185957), #936 (a3c4c813b quarterly AI KMS rotation 2026q2/2026q3), #923 (0907daeea), #915 (3acfd549e), #938 (fe65bd2e6 on pre-execution authorization 24c8022a3: RFC-00E1 accepted, SCG-08 Option A Tier 1 H02-A SUPPORTED and Tier 2 H02 software limb work FALSIFIED), and #922 (390a6556b v2.3.1 release records). Active holds (F01 M1-M6 STOP, SCG-08 Option B unauthorized, H01/10A BLOCKED, AXION-AI-001 HD01-HD06, T81-AIOPT-001 M2 EXECUTION_BLOCKED) and frozen TISC v1.9.0 / PUBLIC_API_LOCK.json v2.3.1 remain intact. This index grants no execution, merge, or protocol-amendment authority."
+  "next_gate": "2026-12-09 v3.2.0 substrate wave: v3.1.0 tagged at 2249a45d; origin/main at b487e009 with #970 (RFC-00D4-PQC Phase B + federated handoffs + JIT UBSan fix), #971 (DEC-004 3-arm harness), and #972 (GCC Ed25519 radix 2^51 fix) merged. Merge #973 (RFC-00D4-PQC Phase C), #974 (DEC-004 local advisor & evidence packet), and release/v3.2.0-prep, then tag v3.2.0. Active holds and frozen TISC v1.9.0 remain intact. This index grants no execution, merge, or protocol-amendment authority."
 }
