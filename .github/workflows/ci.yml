@@ -203,6 +203,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 scripts/ci/audit_workflow_actions.py --max-tagged 0 --max-unknown 0 2>&1 | tee -a .github/logs/spec-and-docs.log
+          python3 tests/ci/check_macos_intel_ccache_install_test.py 2>&1 | tee -a .github/logs/spec-and-docs.log
 
       - name: Enforce workflow permissions policy
         shell: bash
@@ -625,10 +626,31 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           set -eo pipefail
-          brew install ccache googletest
-          if [ "${{ matrix.compiler }}" = "gcc" ]; then
-            brew install gcc@14
-            echo "/opt/homebrew/bin" >> "$GITHUB_PATH"
+          # Homebrew no longer publishes Intel x86_64 bottles (Tier 3 since
+          # September 2026). On macos-15-intel, `brew install ccache` builds
+          # ccache plus cmake, LLVM, Rust, Python, and z3 from source and
+          # exceeds this job's timeout before configure. The runner image
+          # already provides gcc-14. Apple Silicon still uses bottles.
+          if [ "${{ matrix.platform }}" = "macos-x86_64" ]; then
+            bash scripts/ci/install_ccache_darwin_universal.sh
+            if ! command -v gcc-14 >/dev/null 2>&1 || ! command -v g++-14 >/dev/null 2>&1; then
+              echo "gcc-14 is not on PATH; installing the existing Homebrew bottle without upgrading other formulae"
+              HOMEBREW_NO_AUTO_UPDATE=1 \
+              HOMEBREW_NO_INSTALL_UPGRADE=1 \
+              HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1 \
+                brew install gcc@14
+            fi
+            gcc-14 --version
+            g++-14 --version
+            if [ -d /usr/local/bin ]; then
+              echo "/usr/local/bin" >> "$GITHUB_PATH"
+            fi
+            if [ -d /opt/homebrew/bin ]; then
+              echo "/opt/homebrew/bin" >> "$GITHUB_PATH"
+            fi
+            echo "${RUNNER_TEMP}/ccache-darwin" >> "$GITHUB_PATH"
+          else
+            brew install ccache googletest
           fi
 
       - name: Install Dependencies (Windows)
