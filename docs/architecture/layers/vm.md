@@ -33,6 +33,7 @@ Primary interface: [`include/t81/vm/vm.hpp`](../../../include/t81/vm/vm.hpp) (`I
   [`vm/internal/`](../../../runtime/vm/internal), [`vm/tensor_helpers.cpp`](../../../runtime/vm/tensor_helpers.cpp)
 - Trace JIT compiler (`Experimental` / non-DCP)  
   [`vm/jit/jit_compiler.cpp`](../../../runtime/vm/jit/jit_compiler.cpp)
+- Pure Dual-Rail reference (`sdk/python/t81/discrete_process.py`): integer accumulator and 128-trit zero-block skip. This is not the interpreter path and does not certify `max_abs_err`.
 
 ## Internal Structure (Interpreter)
 

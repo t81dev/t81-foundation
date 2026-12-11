@@ -1,8 +1,8 @@
 # T81 Research Continuity — SYSTEM_ARCHITECTURE
 
 **Document ID:** `docs/ai-context/SYSTEM_ARCHITECTURE.md`
-**Version:** 1.1.0 · **Last Reviewed:** 2026-12-06
-**Source Snapshot:** `main` at `v3.0.0` (`db5683ca`, 12-dir repo reorganization + 17-tool MCP control plane + `PUBLIC_API_LOCK.json` `3.0.0`; see also [`docs/architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md`](../architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md))
+**Version:** 1.2.0 · **Last Reviewed:** 2026-12-11
+**Source Snapshot:** `main` at `d9d27885` (tag `v4.0.0`; PyPI `t81==4.0.0`). Canonical layer snapshot: [`docs/architecture/OVERVIEW.md`](../architecture/OVERVIEW.md). Substrate/ecosystem split: [`docs/architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md`](../architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md). Control-plane substrate: [`docs/architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md`](../architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md).
 **Status:** Non-normative architecture index; not a complete integration trace or production conformance certificate
 
 ---
@@ -33,8 +33,8 @@ graph TD
         FreestandingHAL --> BareMetal[Bare-Metal AArch64 / QEMU Virt Post-ExitBootServices]
     end
 
-    CanonFS --> Evidence[Accepted RFC-00D4 Ed25519 Receipts & Draft PQC Agility t81.sig-envelope.v1]
-    Evidence --> SecondFrontier[SDK Layer: PyProviderGovernor · t81.eval_compare · t81.crypto_agility · 15-Tool MCP]
+    CanonFS --> Evidence[RFC-00D4 Ed25519 receipts and offline t81 receipt verify-packet]
+    Evidence --> SecondFrontier[Python SDK t81==4.0.0 and 17-tool MCP, RFC-00D8 accepted]
 
     subgraph "Independent Research Direction: DAIOS Target Layers (RFC-00D2)"
         L1[1. Deterministic Execution Substrate - REAL]
@@ -176,5 +176,25 @@ The reported ADM-2 M1 local branch is not an admitted production layer or a veri
 - **MCP Control Plane Modularization & Accepted `RFC-00D8`:** `cli/cli/core/mcp_server.cpp` extracted its JSON parser/escaping, `PathJail`/atomic I/O, Axion policy/glob evaluation, and TISC static subgraph verification into `cli/cli/core/mcp_internal/{mcp_json,mcp_io_jail,mcp_policy_eval,mcp_tisc_subgraph}.{hpp,cpp}` with direct unit coverage in `tests/cpp/mcp_jsonrpc_fuzz_smoke_test.cpp`. [`spec/rfcs/RFC-00D8-mcp-compact-envelope.md`](../../spec/rfcs/RFC-00D8-mcp-compact-envelope.md) is now **Accepted** (`17/17` tools verified in `test_native_mcp.py`, `check_agent_synthesis_gate.py` PASSED).
 - **`RFC-00D9` Receipt-Backed Capability Elevation:** Formal TLA+ safety specification [`spec/formal/TernaryOSCapabilityElevation.tla`](../../spec/formal/TernaryOSCapabilityElevation.tla) (`NoSelfMintedElevation`, `RevocationMonotonicity`, `ImmutablePolicyRootScope`, `PolicyBindingAndBudget`) is wired into `.github/workflows/tla-verify.yml`. Offline Ed25519 grant/revocation/verification CLI (`cli/cli/core/cmd_receipt_elevation.{hpp,cpp}`: `t81 receipt grant-elevation`/`revoke-elevation`/`verify-elevation`) and optional `elevation_grant_ref` enforcement in `t81.policy_preflight` and `t81.tx_commit` are verified end-to-end (`t81_rfc00d9_capability_elevation_test`).
 - **Bounded `DEC-004` D1 Prototype & Narrow `RFC-00D0` Resolver Seed:** `examples/research/dec004-d1-advisory-prototype/d1_regime_advisor.py` (`t81_dec004_d1_advisory_test`) demonstrates a `< 1 KB` Plane 2 advisory scorer strictly behind `t81.AdvisoryProposer` with mandatory deterministic fallback and `t81.eval_compare` evaluation. `sdk/python/t81/base81_resolver.py` (`t81_base81_resolver_test`, re-exported from `t81`) provides a zero-network deterministic `RFC-00D0` Base-81 service descriptor and resolution-trace seed.
+
+---
+
+## 2026-12-11 Substrate / Ecosystem Boundary (`v4.0.0` on `main`)
+
+**Status:** Non-normative topology refresh against `origin/main` `d9d27885`, which is tag `v4.0.0`. `PUBLIC_API_LOCK.json`, `pyproject.toml`, and `SUBSTRATE_CONTRACTS.json` are `4.0.0`. PyPI serves `t81==4.0.0`. Frozen `TISC v1.9.0` and the active holds are unchanged. Older sections above stay as dated snapshots.
+
+- **Bedrock inside this repository:** TISC, T81VM, Axion, CanonFS, Ed25519/PQC receipt custody, the 17-tool MCP core, `include/t81/`, `sdk/python/t81/`, and `docs/governance/SUBSTRATE_CONTRACTS.json`. The written boundary is [`SUBSTRATE_ECOSYSTEM_BOUNDARY.md`](../architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md). The layer snapshot is [`OVERVIEW.md`](../architecture/OVERVIEW.md).
+- **Outside this repository:** IDE and editor integrations, reusable CI actions, multi-agent orchestrators and dashboards, external model-evaluation campaigns, and experimental hardware or OS targets. They depend on `t81>=4.0.0,<5.0.0`. The in-repo starter is `examples/external-consumer-template/`.
+- **Offline packet verification:** `t81 receipt verify-packet --packet <dir> [--json]` (`cli/cli/core/cmd_receipt_elevation.cpp`, contract id `t81.eval-packet-verify.v1`) is locked in `SUBSTRATE_CONTRACTS.json` and checked by `tests/python/test_substrate_contracts.py` against `examples/research/dec004-second-frontier-eval/sample_packet`.
+- **Release:** tag `v4.0.0` is `d9d27885`. [Release run 48816009214](https://github.com/t81dev/t81-foundation/actions/runs/48816009214) published the GitHub release. [Python Wheels run 48816009302](https://github.com/t81dev/t81-foundation/actions/runs/48816009302) published `t81==4.0.0` to PyPI. [Docker run 48816009754](https://github.com/t81dev/t81-foundation/actions/runs/48816009754) failed because `Dockerfile` copied `tools/docker`; those scripts now live in `cli/docker/`.
+
+## 2026-12-11 Discrete reference and process-linear-algebra boundary
+
+**Status:** Non-normative. The Python functions are a pure reference. They do not move the DCP boundary, the frozen ISA, or the VM telemetry gates.
+
+- **Finite discrete reference:** `sdk/python/t81/discrete.py` and the `discrete_*.py` modules beside it implement finite checks for the standard subjects (logic through computability). `SECTION_COVERAGE` names one function per subject section. Search procedures keep their stated caps (Hamilton 12 nodes, chromatic number and isomorphism 8 nodes, Quine–McCluskey exact cover 20 primes, resolution 128 clauses).
+- **Process step:** `sdk/python/t81/discrete_process.py` packs a trit as disjoint rails `(positive, negative)` and accumulates `rail_dot` in the integers. `rail_dot_blocked` uses the 128-trit block and skips a block only when the skip matches the dense sum. `trit_matrix_multiply` is the lattice product and is a different operation.
+- **What this reference does not do:** It does not parse `SBDR1T2D`, write CanonFS, select an `R1`/`R2` kernel, or report `max_abs_err`, `dualrail_fallback_count`, or `repeat_sha3_identical`. Those remain the governed VM path in `vm/` and CanonFS. Int8-activation Dual-Rail unpack remains the locked negative `cpu_dualrail_unpack`.
+- **Plane 2 scaffold:** `sdk/python/t81/plane2.py` covers the five Horizon D roles (scheduler, storage, semantic lookup, security monitor, adapter proposal). Each record has `commit_authority: false` and `promoted: false`. The executed trit is the meet of the advisory trit and the guardrail, so a denial cannot be relaxed. The neural helpers themselves remain *Planned / Design Target*.
 
 
