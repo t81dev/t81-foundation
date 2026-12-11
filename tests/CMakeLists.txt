@@ -1775,6 +1775,11 @@ target_link_libraries(axion_policy_segment_event_test PRIVATE t81_isa t81_vm)
   set_tests_properties(t81_dec004_second_frontier_eval_test PROPERTIES
     ENVIRONMENT "T81_BIN=$<TARGET_FILE:t81>"
   )
+  add_test(NAME t81_substrate_contracts_test
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/python/test_substrate_contracts.py)
+  set_tests_properties(t81_substrate_contracts_test PROPERTIES
+    ENVIRONMENT "T81_BIN=$<TARGET_FILE:t81>"
+  )
 
 # --- Post-conformance unit tests ---
   add_executable(t81_graph_test ${CMAKE_SOURCE_DIR}/tests/cpp/test_T81Graph.cpp)

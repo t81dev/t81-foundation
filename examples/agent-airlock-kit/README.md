@@ -39,4 +39,8 @@ t81 receipt approve --quarantine <64-hex> --root . --ledger .t81_receipt_ledger 
 t81 receipt grant-elevation --agent-id coding-agent --approver human-op \
   --scope-glob "config/staging/**" --policy axion_root.apl \
   --max-uses 3 --expires-utc 2027-01-01T00:00:00Z --require-distinct-approver --json
+
+# Verify offline RFC-00D0 + RFC-00D4-PQC federated handoffs & signature envelopes against axion_root.apl
+t81 receipt verify-handoff --bundle .t81/handoffs/handoff.json --policy axion_root.apl --json
+t81 receipt verify-envelope --envelope .t81/envelopes/sig.json --policy axion_root.apl --json
 ```
