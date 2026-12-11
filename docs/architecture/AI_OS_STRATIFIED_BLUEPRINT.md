@@ -15,7 +15,7 @@ T81 does **not** compete with binary ALUs on scalar arithmetic, nor does it clai
 flowchart TD
     P1["Plane 1: Deterministic Policy & Context\nAxion .apl · TISC v1.9.0 · {-1, 0, +1} Epistemic Lattice"]
     P2["Plane 2: Stochastic & Neural Subsystems (Advisory Only — Planned)\nPredictors · Retrievers · Anomaly Scorers\n(seeded_probabilistic / external_probabilistic)"]
-    P3["Plane 3: Hybrid Reconciliation & Regime Plane\n15-Tool C++ MCP Airlock · DPE+MCP tx_begin/commit/abort\nRegimeSelector R0-R4 · t81.diff_check · t81.adapter_apply"]
+    P3["Plane 3: Hybrid Reconciliation & Regime Plane\n17-Tool C++ MCP Airlock · DPE+MCP tx_begin/commit/abort\nRegimeSelector R0-R4 · t81.diff_check · t81.adapter_apply"]
     P0["Plane 0: Deterministic Foundation & Enclave Base\nCanonFS SHA3-512 · Native C++23 Ed25519 RFC-00D4\nTernaryOS AArch64 TTBR0 Enclave · Binary SIMD/Metal"]
 
     P1 -->|"1. Frame (State A + Policy)"| P2
@@ -33,7 +33,7 @@ flowchart TD
 | :--- | :--- | :--- | :--- | :--- |
 | **Plane 1** | **Deterministic Policy & Context** | Implemented (Frozen / Stable bounded) | `Axion` `.apl` policy engine (`axion_root.apl`), frozen `TISC v1.9.0` (`0–173` core opcodes), balanced-ternary epistemic lattice (`-1` Deny/Veto, `0` Defer/Abstain/Inert, `+1` Allow/Commit). | Frames immutable policy and `State A` `CanonRef`; never mutated by agents. |
 | **Plane 2** | **Stochastic & Neural Subsystems** | **Planned / Design Target** (Advisory only) | Compact learned predictors, semantic retrievers, trajectory/anomaly scorers, external LLM agents. Must declare `reproducibility_class` (`seeded_probabilistic` or `external_probabilistic`, or `deterministic` only for pinned-weight integer/ternary forward passes). | **Zero direct commit authority.** Cannot write to `CanonFS`, `axion_root.apl`, or enclave state directly. |
-| **Plane 3** | **Hybrid Reconciliation & Regime Plane** | Implemented (Stable bounded; learned controllers Planned) | 15-tool native C++ MCP Airlock (`t81 mcp serve`), `DPE`+`MCP` transactional isolation (`tx_begin` / `tx_commit` / `tx_abort`), `RegimeSelector` (`R0`–`R4`), Hamming weight-flip auditor (`t81.diff_check`), saturated ternary adapter composition (`t81.adapter_apply`). | Sole reconciliation airlock; rejects direct `Plane 2 → Plane 0` bypass fail-closed and emits `{-1, 0, +1}` verdict. |
+| **Plane 3** | **Hybrid Reconciliation & Regime Plane** | Implemented (Stable bounded; learned controllers Planned) | 17-tool native C++ MCP Airlock (`t81 mcp serve`), `DPE`+`MCP` transactional isolation (`tx_begin` / `tx_commit` / `tx_abort`), `RegimeSelector` (`R0`–`R4`), Hamming weight-flip auditor (`t81.diff_check`), saturated ternary adapter composition (`t81.adapter_apply`). | Sole reconciliation airlock; rejects direct `Plane 2 → Plane 0` bypass fail-closed and emits `{-1, 0, +1}` verdict. |
 | **Plane 0** | **Deterministic Foundation & Enclave Base** | Implemented (Stable bounded / Experimental enclave) | `CanonFS` `SHA3-512` content-addressed store, native C++23 Ed25519 `RFC-00D4` receipt sealing & DAG verification, `TernaryOS` headless AArch64 `TTBR0` security enclave, binary host SIMD (`NEON`/`AVX2`) & Apple Metal unified memory. | Persists sealed `State C` artifacts and receipts atomically (`0` orphan `.stage`/`.bak` files) only on `+1` verdict. |
 
 ---

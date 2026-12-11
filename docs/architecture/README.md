@@ -22,6 +22,7 @@ the dated `2026-11-30` files below.
 
 - [OVERVIEW.md](./OVERVIEW.md) — Canonical implemented architecture snapshot and four-plane alignment, including the Dual-Rail process step versus the lattice product
 - [SUBSTRATE_ECOSYSTEM_BOUNDARY.md](./SUBSTRATE_ECOSYSTEM_BOUNDARY.md) — `v4.0.0` bedrock versus external-repository boundary (`t81>=4.0.0,<5.0.0`)
+- [AGENT_SURFACE.md](./AGENT_SURFACE.md) — MCP (17 tools) vs SDK-only surfaces for agents
 - [OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md](./OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md) — Settled 3-layer OS-independent control-plane & Second-Frontier (cost-to-outcome) architecture (2026-12-06)
 - [AI_OS_STRATIFIED_BLUEPRINT.md](./AI_OS_STRATIFIED_BLUEPRINT.md) — Stratified Neural-Symbolic AI OS Blueprint (*Planned / Design Target — Horizon D*)
 - [T81_ARCHITECTURE_REPORT.md](./T81_ARCHITECTURE_REPORT.md) — Full architectural narrative & post-Wave 5 runtime posture

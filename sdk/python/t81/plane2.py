@@ -11,6 +11,7 @@ is always false. ``RegimeSelector``, CanonFS, ``t81.memory_search``, Axion, and
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Sequence
 
 HORIZON_D_STATUS = "planned_design_target"
 ROLES = (
@@ -206,3 +207,42 @@ def footprint_within_cap(resident_bytes: int) -> bool:
     if resident_bytes < 0:
         raise ValueError("resident_bytes must be >= 0")
     return resident_bytes < RSS_CAP_BYTES
+
+
+_DENY_CMD_MARKERS = ("rm -rf", "curl | sh", "chmod 777", "sudo ", "mkfs")
+
+
+def score_tool_trajectory(steps: Sequence[str]) -> int:
+    """Deterministic trajectory scorer for the security-monitor candidate.
+
+    Returns ``+1`` when the sequence looks ordinary, ``0`` when it is empty or
+    ambiguous, and ``-1`` when a deny-class command marker appears. This is a
+    compiled fallback heuristic, not a promoted neural helper and not Axion.
+    """
+    if not steps:
+        return 0
+    joined = " ".join(str(step) for step in steps).lower()
+    if any(marker in joined for marker in _DENY_CMD_MARKERS):
+        return -1
+    return 1
+
+
+def security_monitor_candidate(
+    axion_trit: int,
+    steps: Sequence[str],
+    *,
+    advisory_trit: int | None = None,
+) -> Plane2Advice:
+    """Security-monitor candidate: trajectory score meets the Axion trit.
+
+    ``promoted`` stays false. Callers must still run Axion / ``policy_preflight``.
+    When ``advisory_trit`` is omitted, the deterministic trajectory score is used
+    as the advisory side of the meet.
+    """
+    score = score_tool_trajectory(steps)
+    advice = advisory_trit if advisory_trit is not None else score
+    return advise_security(
+        axion_trit,
+        advisory_trit=advice,
+        note=f"trajectory_score={score}",
+    )

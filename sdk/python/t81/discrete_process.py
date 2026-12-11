@@ -8,6 +8,12 @@ This module does not parse SBDR1T2D, talk to CanonFS, or evaluate
 ``max_abs_err``. Those remain the VM's execution gates. Int8-activation
 Dual-Rail unpack is a recorded negative (``cpu_dualrail_unpack``) and is not
 represented here.
+
+Oracle role for agents: use ``rail_dot`` / ``process_product_matches`` to check
+small Dual-Rail fixtures locally. Do not pass Python results into
+``t81.tx_commit`` ``max_abs_err``. Native MCP tools that touch rails
+(``t81.diff_check``, ``t81.memory_search``, ``t81.adapter_apply``) remain the
+control-plane authority under ``--root``.
 """
 
 from __future__ import annotations

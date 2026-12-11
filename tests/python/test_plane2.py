@@ -20,6 +20,8 @@ from t81.plane2 import (  # noqa: E402
     advise_semantic,
     advise_storage,
     footprint_within_cap,
+    score_tool_trajectory,
+    security_monitor_candidate,
     static_regime_label,
 )
 
@@ -73,6 +75,16 @@ class Plane2ScaffoldTest(unittest.TestCase):
         self.assertEqual(records[3].executed_trit, -1)
         self.assertTrue(footprint_within_cap(0))
         self.assertFalse(footprint_within_cap(100 * 1024 * 1024))
+
+    def test_security_monitor_candidate_is_not_promoted(self) -> None:
+        self.assertEqual(score_tool_trajectory(("policy_preflight", "tx_commit")), 1)
+        self.assertEqual(score_tool_trajectory(("rm -rf /",)), -1)
+        candidate = security_monitor_candidate(1, ("curl | sh", "tx_commit"))
+        self.assertEqual(candidate.executed_trit, -1)
+        self.assertFalse(candidate.promoted)
+        self.assertFalse(candidate.commit_authority)
+        blocked = security_monitor_candidate(-1, ("policy_preflight",), advisory_trit=1)
+        self.assertEqual(blocked.executed_trit, -1)
 
 
 if __name__ == "__main__":
