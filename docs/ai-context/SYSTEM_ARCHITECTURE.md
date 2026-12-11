@@ -188,4 +188,12 @@ The reported ADM-2 M1 local branch is not an admitted production layer or a veri
 - **Offline packet verification:** `t81 receipt verify-packet --packet <dir> [--json]` (`cli/cli/core/cmd_receipt_elevation.cpp`, contract id `t81.eval-packet-verify.v1`) is locked in `SUBSTRATE_CONTRACTS.json` and checked by `tests/python/test_substrate_contracts.py` against `examples/research/dec004-second-frontier-eval/sample_packet`.
 - **Release:** tag `v4.0.0` is `d9d27885`. [Release run 48816009214](https://github.com/t81dev/t81-foundation/actions/runs/48816009214) published the GitHub release. [Python Wheels run 48816009302](https://github.com/t81dev/t81-foundation/actions/runs/48816009302) published `t81==4.0.0` to PyPI. [Docker run 48816009754](https://github.com/t81dev/t81-foundation/actions/runs/48816009754) failed because `Dockerfile` copied `tools/docker`; those scripts now live in `cli/docker/`.
 
+## 2026-12-11 Discrete reference and process-linear-algebra boundary
+
+**Status:** Non-normative. The Python functions are a pure reference. They do not move the DCP boundary, the frozen ISA, or the VM telemetry gates.
+
+- **Finite discrete reference:** `sdk/python/t81/discrete.py` and the `discrete_*.py` modules beside it implement finite checks for the standard subjects (logic through computability). `SECTION_COVERAGE` names one function per subject section. Search procedures keep their stated caps (Hamilton 12 nodes, chromatic number and isomorphism 8 nodes, Quine–McCluskey exact cover 20 primes, resolution 128 clauses).
+- **Process step:** `sdk/python/t81/discrete_process.py` packs a trit as disjoint rails `(positive, negative)` and accumulates `rail_dot` in the integers. `rail_dot_blocked` uses the 128-trit block and skips a block only when the skip matches the dense sum. `trit_matrix_multiply` is the lattice product and is a different operation.
+- **What this reference does not do:** It does not parse `SBDR1T2D`, write CanonFS, select an `R1`/`R2` kernel, or report `max_abs_err`, `dualrail_fallback_count`, or `repeat_sha3_identical`. Those remain the governed VM path in `vm/` and CanonFS. Int8-activation Dual-Rail unpack remains the locked negative `cpu_dualrail_unpack`.
+
 

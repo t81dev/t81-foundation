@@ -17,7 +17,10 @@ search to 12 nodes, chromatic number and isomorphism to 8 nodes, and
 Quine-McCluskey's exact minimum to 20 remaining primes (larger covers are
 still correct DNFs). Resolution search defaults to 128 clauses. Turing machines
 stop at a step limit. `rsa_encrypt` and `affine_encrypt` are modular arithmetic,
-not custody or security implementations. Infinite carriers are outside this module.
+not custody or security implementations. Infinite carriers are outside this
+module. `rail_dot` is the integer Dual-Rail accumulator. It is a different
+operation from the lattice product, and it does not evaluate the VM's
+`max_abs_err` gate.
 """
 
 from __future__ import annotations
@@ -617,6 +620,7 @@ from t81.discrete_logic import *  # noqa: E402,F403
 from t81.discrete_machines import *  # noqa: E402,F403
 from t81.discrete_number import *  # noqa: E402,F403
 from t81.discrete_order import *  # noqa: E402,F403
+from t81.discrete_process import *  # noqa: E402,F403
 from t81.discrete_trees import *  # noqa: E402,F403
 
 SECTION_COVERAGE: dict[str, str] = {

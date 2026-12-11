@@ -20,7 +20,7 @@ the dated `2026-11-30` files below.
 
 ## Navigation
 
-- [OVERVIEW.md](./OVERVIEW.md) — Canonical implemented architecture snapshot and four-plane alignment
+- [OVERVIEW.md](./OVERVIEW.md) — Canonical implemented architecture snapshot and four-plane alignment, including the Dual-Rail process step versus the lattice product
 - [SUBSTRATE_ECOSYSTEM_BOUNDARY.md](./SUBSTRATE_ECOSYSTEM_BOUNDARY.md) — `v4.0.0` bedrock versus external-repository boundary (`t81>=4.0.0,<5.0.0`)
 - [OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md](./OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md) — Settled 3-layer OS-independent control-plane & Second-Frontier (cost-to-outcome) architecture (2026-12-06)
 - [AI_OS_STRATIFIED_BLUEPRINT.md](./AI_OS_STRATIFIED_BLUEPRINT.md) — Stratified Neural-Symbolic AI OS Blueprint (*Planned / Design Target — Horizon D*)

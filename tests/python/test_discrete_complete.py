@@ -383,5 +383,28 @@ class DiscreteFinishTest(unittest.TestCase):
         self.assertEqual(discrete.pumping_length(even), 2)
 
 
+class ProcessLinearAlgebraTest(unittest.TestCase):
+    def test_rails_round_trip_and_reject_overlap(self) -> None:
+        trits = (-1, 0, 1, 1, -1)
+        positive, negative = discrete.pack_rails(trits)
+        self.assertEqual(discrete.unpack_rails(positive, negative), trits)
+        self.assertTrue(all(pos & neg == 0 for pos, neg in zip(positive, negative)))
+        with self.assertRaises(ValueError):
+            discrete.trit_from_rails(1, 1)
+
+    def test_blocked_sum_matches_dense_and_differs_from_the_lattice_product(self) -> None:
+        block = discrete.PROCESS_BLOCK_TRITS
+        left = (1,) * block + (0,) * block
+        right = (1,) * (block * 2)
+        self.assertEqual(discrete.rail_dot(left, right), block)
+        self.assertEqual(discrete.rail_dot_blocked(left, right), block)
+        self.assertTrue(discrete.process_product_matches(left, right))
+        self.assertEqual(discrete.rail_dot((-1, 0, 1), (1, 1, -1)), -2)
+        lattice = discrete.trit_matrix_multiply(((1, -1),), ((1,), (1,)))
+        process = discrete.rail_matrix_multiply(((1, -1),), ((1,), (1,)))
+        self.assertEqual(lattice, ((1,),))
+        self.assertEqual(process, ((0,),))
+
+
 if __name__ == "__main__":
     unittest.main()
