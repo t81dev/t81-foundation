@@ -120,6 +120,22 @@ class TestSubstrateContracts(unittest.TestCase):
         self.assertEqual(ext.returncode, 0, (ext.stdout, ext.stderr))
         self.assertTrue(json.loads(ext.stdout)["ok"])
 
+        # 4. Native C++ `t81 receipt verify-packet` against checked-in sample_packet
+        pkt_spec = self.contracts["cli_json_contracts"]["dec004_eval_packet"]
+        sample_pkt = (
+            REPO_ROOT / "examples" / "research" / "dec004-second-frontier-eval" / "sample_packet"
+        )
+        pkt_res = subprocess.run(
+            [str(T81_BIN), "receipt", "verify-packet", "--packet", str(sample_pkt), "--json"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(pkt_res.returncode, 0, (pkt_res.stdout, pkt_res.stderr))
+        pkt_json = json.loads(pkt_res.stdout)
+        self.assertEqual(pkt_json["schema"], pkt_spec["verify_schema"])
+        self.assertTrue(pkt_json["ok"] and pkt_json["trit"] == 1)
+
 
 if __name__ == "__main__":
     unittest.main()

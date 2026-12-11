@@ -35,7 +35,7 @@ import shutil as _shutil
 try:
     __version__ = _importlib_metadata.version("t81")
 except _importlib_metadata.PackageNotFoundError:
-    __version__ = "3.3.0"
+    __version__ = "4.0.0"
 
 try:
     from ._t81 import (  # noqa: F401  (re-exported as public API)
