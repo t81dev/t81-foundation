@@ -109,6 +109,11 @@ class TestDec004SecondFrontierEval(unittest.TestCase):
         adv = OpenAICompatibleLocalAdvisor(base_url="http://127.0.0.1:11434/v1/chat/completions")
         self.assertEqual(adv.evidence_class, "local_http_measured")
 
+    def test_checked_in_sample_packet_verifies_offline(self) -> None:
+        sample_pkt = EVAL_DIR / "sample_packet"
+        ok, code = _MOD.verify_evidence_packet(sample_pkt)
+        self.assertTrue(ok, code)
+
 
 if __name__ == "__main__":
     unittest.main()

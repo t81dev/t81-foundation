@@ -860,6 +860,114 @@ int handle_verify_envelope(const Args& args) {
   return ev.trit == 1 ? 0 : (ev.trit == 0 ? 2 : 1);
 }
 
+int handle_verify_packet(const Args& args) {
+  const std::string schema = "t81.eval-packet-verify.v1";
+  fs::path packet_dir;
+  bool json_out = false;
+
+  for (size_t i = 1; i < args.command_args.size(); ++i) {
+    const std::string& tok = args.command_args[i];
+    if (tok == "--packet" && i + 1 < args.command_args.size()) {
+      packet_dir = args.command_args[++i];
+    } else if (tok == "--json") {
+      json_out = true;
+    }
+  }
+
+  if (packet_dir.empty()) {
+    return emit_err(json_out, schema, "ERR_MISSING_ARG", "--packet <dir> is required");
+  }
+  const fs::path manifest_path = packet_dir / "packet_manifest.json";
+  std::vector<uint8_t> raw_bytes;
+  if (!read_plain_file(manifest_path, raw_bytes)) {
+    return emit_err(json_out, schema, "ERR_MISSING_MANIFEST",
+                    "could not read packet_manifest.json in --packet directory");
+  }
+  const std::string raw(raw_bytes.begin(), raw_bytes.end());
+  JsonNode root;
+  ScopedJsonParser parser(raw);
+  if (!parser.parse(root) || root.kind != JsonNode::Kind::Object) {
+    return emit_err(json_out, schema, "ERR_MALFORMED_MANIFEST",
+                    "packet_manifest.json is not valid JSON");
+  }
+  if (arg_str(root, "schema") != "t81.eval-packet-manifest.v1") {
+    return emit_err(json_out, schema, "ERR_UNSUPPORTED_MANIFEST_SCHEMA",
+                    "expected schema t81.eval-packet-manifest.v1");
+  }
+  const std::string manifest_sha = arg_str(root, "manifest_sha3_512");
+  if (manifest_sha.rfind("sha3-512:", 0) != 0 || manifest_sha.size() != 137) {
+    return emit_err(json_out, schema, "ERR_INVALID_DIGEST",
+                    "manifest_sha3_512 must be a valid sha3-512:<128-hex> digest");
+  }
+
+  const auto art_it = root.obj.find("artifacts");
+  if (art_it == root.obj.end() || art_it->second.kind != JsonNode::Kind::Object ||
+      art_it->second.obj.empty()) {
+    return emit_err(json_out, schema, "ERR_MISSING_ARTIFACTS",
+                    "packet_manifest.json has no artifacts map");
+  }
+
+  // Pass 1: validate all artifact names and digest formats before touching disk.
+  for (const auto& [rel_name, digest_node] : art_it->second.obj) {
+    if (rel_name.empty() || rel_name.find('/') != std::string::npos ||
+        rel_name.find('\\') != std::string::npos || rel_name.find("..") != std::string::npos) {
+      return emit_err(json_out, schema, "ERR_UNSAFE_ARTIFACT_PATH",
+                      "artifact name must be a safe single-segment filename: " + rel_name);
+    }
+    if (digest_node.kind != JsonNode::Kind::String ||
+        digest_node.str.rfind("sha3-512:", 0) != 0 || digest_node.str.size() != 137) {
+      return emit_err(json_out, schema, "ERR_INVALID_DIGEST",
+                      "artifact digest must be sha3-512:<128-hex>: " + rel_name);
+    }
+  }
+
+  // Pass 2: verify every artifact file's canonical LF SHA3-512 digest.
+  std::vector<std::string> verified_names;
+  for (const auto& [rel_name, digest_node] : art_it->second.obj) {
+    std::vector<uint8_t> art_bytes;
+    if (!read_plain_file(packet_dir / rel_name, art_bytes)) {
+      return emit_err(json_out, schema, "ERR_MISSING_ARTIFACT",
+                      "missing artifact file: " + rel_name);
+    }
+    std::vector<uint8_t> lf_bytes;
+    lf_bytes.reserve(art_bytes.size());
+    for (size_t j = 0; j < art_bytes.size(); ++j) {
+      if (art_bytes[j] == '\r' && j + 1 < art_bytes.size() && art_bytes[j + 1] == '\n') {
+        continue;
+      }
+      lf_bytes.push_back(art_bytes[j]);
+    }
+    const std::string actual_digest = sha3_512_hex(lf_bytes);
+    if (actual_digest != digest_node.str) {
+      return emit_err(json_out, schema, "ERR_ARTIFACT_DIGEST_MISMATCH",
+                      "SHA3-512 mismatch for artifact: " + rel_name);
+    }
+    verified_names.push_back(rel_name);
+  }
+  std::sort(verified_names.begin(), verified_names.end());
+
+  const std::string evidence_class = arg_str(root, "evidence_class");
+  const std::string promo_status = arg_str(root, "promotion_gate_status");
+  if (json_out) {
+    std::string arts_json = "[";
+    for (size_t i = 0; i < verified_names.size(); ++i) {
+      if (i > 0) arts_json += ",";
+      arts_json += "\"" + json_escape_mcp(verified_names[i]) + "\"";
+    }
+    arts_json += "]";
+    std::cout << "{\"schema\":\"" << schema << "\",\"ok\":true,\"trit\":1,\"verdict\":\"allow\","
+              << "\"evidence_class\":\"" << json_escape_mcp(evidence_class)
+              << "\",\"promotion_gate_status\":\"" << json_escape_mcp(promo_status)
+              << "\",\"verified_artifacts\":" << arts_json << ",\"manifest_sha3_512\":\""
+              << json_escape_mcp(manifest_sha) << "\"}\n";
+  } else {
+    std::cout << "Evidence packet VALID (" << verified_names.size()
+              << " artifacts, evidence_class=" << evidence_class << ", status=" << promo_status
+              << ")\n";
+  }
+  return 0;
+}
+
 int run_receipt_elevation_command(const Args& args) {
   if (args.command_args.empty()) return 1;
   const std::string& sub = args.command_args[0];
@@ -868,6 +976,7 @@ int run_receipt_elevation_command(const Args& args) {
   if (sub == "verify-elevation") return handle_verify_elevation(args);
   if (sub == "verify-handoff") return handle_verify_handoff(args);
   if (sub == "verify-envelope") return handle_verify_envelope(args);
+  if (sub == "verify-packet") return handle_verify_packet(args);
   return 1;
 }
 

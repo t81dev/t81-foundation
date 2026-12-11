@@ -35,7 +35,7 @@ import shutil as _shutil
 try:
     __version__ = _importlib_metadata.version("t81")
 except _importlib_metadata.PackageNotFoundError:
-    __version__ = "3.1.0"
+    __version__ = "4.0.0"
 
 try:
     from ._t81 import (  # noqa: F401  (re-exported as public API)
@@ -139,6 +139,13 @@ from .base81_resolver import (  # noqa: E402,F401
     derive_base81_service_id,
     is_valid_base81_service_id,
 )
+from . import crypto_agility  # noqa: E402
+from .crypto_agility import (  # noqa: E402,F401
+    CryptoEpochPolicy,
+    OpenSslPqcBackend,
+    SignatureEntry,
+    SignatureEnvelope,
+)
 from . import federated_handoff  # noqa: E402
 from .federated_handoff import (  # noqa: E402,F401
     FederatedHandoffVerification,
@@ -164,6 +171,11 @@ _COMMON_EXPORTS = [
     "ServiceEndpoint",
     "derive_base81_service_id",
     "is_valid_base81_service_id",
+    "crypto_agility",
+    "CryptoEpochPolicy",
+    "OpenSslPqcBackend",
+    "SignatureEntry",
+    "SignatureEnvelope",
     "federated_handoff",
     "FederatedHandoffVerification",
     "create_federated_handoff",

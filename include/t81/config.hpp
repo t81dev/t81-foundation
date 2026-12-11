@@ -1,10 +1,10 @@
 #pragma once
 
 // ---------- Version ----------
-#define T81_VERSION_MAJOR 3
-#define T81_VERSION_MINOR 1
+#define T81_VERSION_MAJOR 4
+#define T81_VERSION_MINOR 0
 #define T81_VERSION_PATCH 0
-#define T81_VERSION_STR "3.1.0"
+#define T81_VERSION_STR "4.0.0"
 
 // ---------- Feature toggles (edit as needed) ----------
 // Enable lightweight internal assertions in headers (abort on failure)

@@ -1,0 +1,11 @@
+(policy
+  (tier 1)
+  (require-axion-event (reason "enforcement-mode:fail-closed"))
+  (require-axion-event (reason "crypto-epoch:quarantine-classical"))
+  (require-axion-event (reason "allow-path:src/**"))
+  (require-axion-event (reason "allow-path:tests/**"))
+  (require-axion-event (reason "defer-path:config/**"))
+  (require-axion-event (reason "deny-path:secrets/**"))
+  (require-axion-event (reason "allow-cmd:pytest*"))
+  (require-axion-event (reason "deny-cmd:rm -rf *"))
+)
