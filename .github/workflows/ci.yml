@@ -604,6 +604,7 @@ jobs:
             /docs/status/BOUNDED_AI_OS_OBJECT_FAMILY_STATUS.md
             /docs/research/proposals/provider-capabilities-v1.schema.json
             /docs/research/proposals/provider-evidence-v1.schema.json
+            /AGENTS.md
             /README.md
             /LICENSE
           sparse-checkout-cone-mode: false
