@@ -1,0 +1,77 @@
+{
+  "schema": "t81.substrate-contracts.v1",
+  "substrate_version": "3.2.0",
+  "purpose": "Machine-verifiable public contract manifest for external repositories building on t81-foundation (v3.2+ / v4.x ecosystem boundary).",
+  "public_api_lock": "docs/governance/PUBLIC_API_LOCK.json",
+  "frozen_core_isa": {
+    "name": "TISC",
+    "version": "1.9.0",
+    "opcode_count": 209
+  },
+  "ternary_exit_codes": {
+    "allow_trit_plus_1": 0,
+    "quarantine_or_defer_trit_0": 2,
+    "deny_or_error_trit_minus_1": 1
+  },
+  "cli_json_contracts": {
+    "doctor_smoke": {
+      "command": "t81 env doctor --smoke --json",
+      "schema": "t81.doctor.v1",
+      "required_checks": [
+        "smoke_vm_determinism",
+        "smoke_canonfs_roundtrip",
+        "smoke_axion_policy_and_cmd_guard",
+        "smoke_ed25519_receipt_seal"
+      ]
+    },
+    "sig_envelope_verify": {
+      "command": "t81 receipt verify-envelope --envelope <file> [--policy <apl>] [--policy-mode <mode>] --json",
+      "input_schema": "t81.sig-envelope.v1",
+      "output_schema": "t81.sig-envelope-verify.v1",
+      "policy_modes": [
+        "permissive-classical",
+        "quarantine-classical",
+        "require-hybrid-pqc",
+        "require-hash-based-pqc"
+      ]
+    },
+    "federated_handoff_verify": {
+      "command": "t81 receipt verify-handoff --bundle <file> [--policy <apl>] [--policy-mode <mode>] --json",
+      "input_schema": "t81.federated-handoff.v1",
+      "output_schema": "t81.handoff-verify.v1",
+      "descriptor_schema": "t81.rfc00d0-service-descriptor.v1"
+    },
+    "capability_elevation": {
+      "rfc": "RFC-00D9",
+      "grant_schema": "t81.capability-elevation.v1",
+      "revocation_schema": "t81.capability-revocation.v1",
+      "verify_schema": "t81.capability-elevation-verify.v1"
+    },
+    "dec004_eval_packet": {
+      "eval_schema": "t81.dec004-second-frontier-eval.v1",
+      "manifest_schema": "t81.eval-packet-manifest.v1",
+      "maturity": "research_evaluation_instrument"
+    }
+  },
+  "python_sdk_exports": [
+    "McpClient",
+    "AdvisoryProposal",
+    "AdvisoryProposer",
+    "CostOutcomeRecord",
+    "compare_providers",
+    "ServiceDescriptor",
+    "DeterministicResolver",
+    "SignatureEntry",
+    "SignatureEnvelope",
+    "CryptoEpochPolicy",
+    "OpenSslPqcBackend",
+    "create_federated_handoff",
+    "verify_federated_handoff"
+  ],
+  "active_scientific_holds": [
+    "F01-HOST-BOLQ-v1:STOP",
+    "H01-Investigation-10A:BLOCKED",
+    "SCG-08-Option-B:UNAUTHORIZED",
+    "T81-AIOPT-001-M2:EXECUTION_BLOCKED"
+  ]
+}

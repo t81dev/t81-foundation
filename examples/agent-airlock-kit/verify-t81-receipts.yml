@@ -1,9 +1,11 @@
-name: Verify T81 Receipt Bundles
+name: Verify T81 Receipt Bundles & Handoffs
 
 on:
   pull_request:
     paths:
       - '.t81/bundles/**'
+      - '.t81/handoffs/**'
+      - '.t81/envelopes/**'
       - 'axion_root.apl'
 
 permissions:
@@ -17,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install T81 SDK + CLI
-        run: pip install "t81>=3.0.0"
+        run: pip install "t81>=3.2.0"
 
       - name: Run T81 substrate smoke check
         run: t81 env doctor --smoke --json
@@ -38,4 +40,30 @@ jobs:
               echo "Verifying $bundle..."
               t81 receipt inspect --bundle "$bundle" --json
             fi
+          done
+
+      - name: Verify RFC-00D0 + RFC-00D4-PQC federated handoff bundles
+        run: |
+          set -euo pipefail
+          if [ ! -d ".t81/handoffs" ]; then
+            echo "No .t81/handoffs directory present; skipping handoff verification."
+            exit 0
+          fi
+          for handoff in .t81/handoffs/*.json; do
+            [ -e "$handoff" ] || continue
+            echo "Verifying handoff $handoff..."
+            t81 receipt verify-handoff --bundle "$handoff" --policy axion_root.apl --json
+          done
+
+      - name: Verify standalone RFC-00D4-PQC signature envelopes
+        run: |
+          set -euo pipefail
+          if [ ! -d ".t81/envelopes" ]; then
+            echo "No .t81/envelopes directory present; skipping envelope verification."
+            exit 0
+          fi
+          for env in .t81/envelopes/*.json; do
+            [ -e "$env" ] || continue
+            echo "Verifying envelope $env..."
+            t81 receipt verify-envelope --envelope "$env" --policy axion_root.apl --json
           done
