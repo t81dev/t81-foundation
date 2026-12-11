@@ -383,6 +383,69 @@ def dnf_covers(implicants: Sequence[Sequence[int | None]], bits: Sequence[int]) 
     return False
 
 
+def proof_by_cases(
+    cases: Sequence[Callable[..., Trit]],
+    conclusion: Callable[..., Trit],
+    arity: int,
+    *,
+    limit: int = 8,
+) -> bool:
+    """True when the cases cover every assignment and each case forces the conclusion."""
+    if arity > limit:
+        raise ValueError(f"case check is limited to {limit} variables")
+    for row in _rows(arity, TRITS):
+        if not any(_trit(case(*row)) == 1 for case in cases):
+            return False
+        if _trit(conclusion(*row)) != 1:
+            return False
+    return True
+
+
+def resolution_refutation(clauses: Iterable[Iterable[str]], *, limit: int = 128) -> bool:
+    """True when resolution derives the empty clause from the given clauses."""
+    known: list[frozenset[str]] = []
+    seen: set[frozenset[str]] = set()
+    for clause in clauses:
+        parsed = frozenset(clause)
+        if not parsed:
+            return True
+        if parsed not in seen:
+            seen.add(parsed)
+            known.append(parsed)
+    index = 0
+    while index < len(known):
+        for earlier in range(index):
+            resolvent = resolve(known[index], known[earlier])
+            if resolvent is None:
+                continue
+            if not resolvent:
+                return True
+            if resolvent not in seen:
+                if len(seen) >= limit:
+                    raise ValueError(f"resolution search exceeds {limit} clauses")
+                seen.add(resolvent)
+                known.append(resolvent)
+        index += 1
+    return False
+
+
+def maxterms(formula: Callable[..., int], arity: int, *, limit: int = 12) -> tuple[int, ...]:
+    """Integer indexes of the rows where a Boolean formula is 0."""
+    if arity < 0 or arity > limit:
+        raise ValueError(f"maxterm enumeration is limited to {limit} variables")
+    found = []
+    for row in _rows(arity, (0, 1)):
+        value = formula(*row)
+        if value not in (0, 1):
+            raise ValueError("Boolean formula must return 0 or 1")
+        if value == 0:
+            index = 0
+            for bit in row:
+                index = (index << 1) | bit
+            found.append(index)
+    return tuple(found)
+
+
 def eval_gates(
     inputs: Mapping[str, int],
     gates: Sequence[tuple[str, str, tuple[str, ...]]],

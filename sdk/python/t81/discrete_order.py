@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Hashable, Iterable, Sequence, TypeVar
+from typing import Callable, Hashable, Iterable, Sequence, TypeVar
 
 Element = TypeVar("Element", bound=Hashable)
 Pair = tuple[Element, Element]
@@ -116,6 +116,69 @@ def maximal_elements(domain: Iterable[Element], pairs: Iterable[Pair[Element]]) 
         for item in carrier
         if not any(other != item and (item, other) in relation for other in carrier)
     )
+
+
+def select_relation(
+    rows: Iterable[Sequence[Element]], predicate: Callable[[tuple[Element, ...]], bool]
+) -> frozenset[tuple[Element, ...]]:
+    """Rows that satisfy `predicate`."""
+    chosen = []
+    for row in rows:
+        parsed = tuple(row)
+        if predicate(parsed):
+            chosen.append(parsed)
+    return frozenset(chosen)
+
+
+def equijoin(
+    left_rows: Iterable[Sequence[Element]],
+    left_index: int,
+    right_rows: Iterable[Sequence[Element]],
+    right_index: int,
+) -> frozenset[tuple[Element, ...]]:
+    """Concatenated rows whose chosen columns are equal."""
+    joined = []
+    for left in left_rows:
+        for right in right_rows:
+            if left[left_index] == right[right_index]:
+                joined.append(tuple(left) + tuple(right))
+    return frozenset(joined)
+
+
+def _bounds(domain: Iterable[Element], pairs: Iterable[Pair[Element]], left: Element, right: Element, lower: bool) -> Element | None:
+    carrier = tuple(dict.fromkeys(domain))
+    relation = _pair_set(pairs)
+    if lower:
+        candidates = [item for item in carrier if (item, left) in relation and (item, right) in relation]
+        greatest = [item for item in candidates if all((other, item) in relation for other in candidates)]
+    else:
+        candidates = [item for item in carrier if (left, item) in relation and (right, item) in relation]
+        greatest = [item for item in candidates if all((item, other) in relation for other in candidates)]
+    if len(greatest) != 1:
+        return None
+    return greatest[0]
+
+
+def meet(domain: Iterable[Element], pairs: Iterable[Pair[Element]], left: Element, right: Element) -> Element | None:
+    """Greatest lower bound, or None when the pair has none."""
+    return _bounds(domain, pairs, left, right, True)
+
+
+def join(domain: Iterable[Element], pairs: Iterable[Pair[Element]], left: Element, right: Element) -> Element | None:
+    """Least upper bound, or None when the pair has none."""
+    return _bounds(domain, pairs, left, right, False)
+
+
+def is_lattice(domain: Iterable[Element], pairs: Iterable[Pair[Element]]) -> bool:
+    """True when every pair of a finite partial order has a meet and a join."""
+    carrier = tuple(dict.fromkeys(domain))
+    if not is_partial_order(carrier, pairs):
+        return False
+    for index, left in enumerate(carrier):
+        for right in carrier[index:]:
+            if meet(carrier, pairs, left, right) is None or join(carrier, pairs, left, right) is None:
+                return False
+    return True
 
 
 def linear_extension(domain: Iterable[Element], pairs: Iterable[Pair[Element]]) -> tuple[Element, ...]:

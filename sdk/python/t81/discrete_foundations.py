@@ -268,3 +268,86 @@ def partial_correctness(
     if not invariant(pre_state) or not invariant_holds(states, invariant):
         return False
     return bool(post(states[-1]))
+
+
+def big_o_witness(
+    left: Callable[[int], int],
+    right: Callable[[int], int],
+    start: int,
+    stop: int,
+    *,
+    c_limit: int = 1_000_000,
+) -> tuple[int, int] | None:
+    """A witness (C, n0) for |left(n)| <= C |right(n)| on start..stop, or None.
+
+    This is the finite form of the big-O definition on a closed integer interval.
+    """
+    if stop < start or start < 0:
+        raise ValueError("require 0 <= start <= stop")
+    needed = 0
+    for value in range(start, stop + 1):
+        numerator = abs(left(value))
+        denominator = abs(right(value))
+        if denominator == 0:
+            if numerator != 0:
+                return None
+            continue
+        needed = max(needed, (numerator + denominator - 1) // denominator)
+    if needed > c_limit:
+        return None
+    return needed, start
+
+
+def big_theta_witness(
+    left: Callable[[int], int],
+    right: Callable[[int], int],
+    start: int,
+    stop: int,
+) -> tuple[tuple[int, int], tuple[int, int]] | None:
+    """Witnesses that left and right bound each other on start..stop."""
+    forward = big_o_witness(left, right, start, stop)
+    backward = big_o_witness(right, left, start, stop)
+    if forward is None or backward is None:
+        return None
+    return forward, backward
+
+
+def master_theorem(branches: int, shrink: int, polynomial_degree: int) -> tuple[str, int, int]:
+    """Classify T(n) = branches * T(n/shrink) + Theta(n**polynomial_degree).
+
+    Returns ("case1", branches, shrink) for Theta(n**log_shrink(branches)),
+    ("case2", polynomial_degree, 1) for Theta(n**k log n), or
+    ("case3", polynomial_degree, 1) for Theta(n**k).
+    """
+    if branches < 1 or shrink < 2 or polynomial_degree < 0:
+        raise ValueError("require branches >= 1, shrink >= 2, and degree >= 0")
+    critical = shrink**polynomial_degree
+    if branches > critical:
+        return ("case1", branches, shrink)
+    if branches == critical:
+        return ("case2", polynomial_degree, 1)
+    return ("case3", polynomial_degree, 1)
+
+
+def while_invariant(
+    state: object,
+    guard: Callable[[object], bool],
+    body: Callable[[object], object],
+    invariant: Callable[[object], bool],
+    *,
+    limit: int = 1000,
+) -> bool:
+    """Run a loop and require `invariant` before and after every iteration."""
+    if limit < 0:
+        raise ValueError("limit must be >= 0")
+    steps = 0
+    while guard(state):
+        if not invariant(state):
+            return False
+        if steps >= limit:
+            raise ValueError("loop exceeded the step limit")
+        state = body(state)
+        steps += 1
+        if not invariant(state):
+            return False
+    return True

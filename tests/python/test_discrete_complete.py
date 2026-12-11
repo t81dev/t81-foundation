@@ -288,5 +288,100 @@ class DiscreteCompleteTest(unittest.TestCase):
         self.assertEqual(tape, ("0", "0", "_"))
 
 
+class DiscreteFinishTest(unittest.TestCase):
+    def test_closed_forms_series_and_counting(self) -> None:
+        self.assertEqual(discrete.recurrence_closed_form((3, -2), (1, 3), 4), 31)
+        self.assertEqual(discrete.recurrence_closed_form((2, -1), (1, 3), 4), 9)
+        self.assertEqual(
+            [discrete.recurrence_closed_form((1, 1), (0, 1), index) for index in range(7)],
+            [0, 1, 1, 2, 3, 5, 8],
+        )
+        self.assertEqual(discrete.rational_series((0, 1), (1, -1, -1), 7), (0, 1, 1, 2, 3, 5, 8))
+        self.assertEqual(discrete.derangement_count(4), 9)
+        self.assertEqual(discrete.stirling_second(4, 2), 7)
+        self.assertEqual(discrete.master_theorem(2, 2, 1), ("case2", 1, 1))
+        witness = discrete.big_o_witness(lambda n: n * n, lambda n: n * n, 1, 12)
+        self.assertEqual(witness, (1, 1))
+
+    def test_proofs_ciphers_orders_and_loops(self) -> None:
+        self.assertTrue(
+            discrete.proof_by_cases(
+                (lambda value: 1 if value == 1 else -1, lambda value: 1 if value != 1 else -1),
+                lambda _value: 1,
+                1,
+            )
+        )
+        self.assertTrue(discrete.resolution_refutation(({"p"}, {"~p"})))
+        self.assertFalse(discrete.resolution_refutation(({"p", "q"},)))
+        for symbol in range(26):
+            cipher = discrete.affine_encrypt(symbol, 3, 4, 26)
+            self.assertEqual(discrete.affine_decrypt(cipher, 3, 4, 26), symbol)
+        self.assertTrue(
+            discrete.while_invariant(0, lambda n: n < 4, lambda n: n + 1, lambda n: 0 <= n <= 4)
+        )
+        self.assertFalse(discrete.while_invariant(0, lambda n: n < 4, lambda n: n + 1, lambda n: n < 2))
+        domain = (1, 2, 3, 6)
+        pairs = [(left, right) for left in domain for right in domain if right % left == 0]
+        self.assertTrue(discrete.is_lattice(domain, pairs))
+        self.assertEqual(discrete.meet(domain, pairs, 2, 3), 1)
+        self.assertEqual(discrete.join(domain, pairs, 2, 3), 6)
+        joined = discrete.equijoin(((1, "a"),), 0, ((1, "b"),), 0)
+        self.assertEqual(joined, frozenset({(1, "a", 1, "b")}))
+
+    def test_paths_euler_and_trees(self) -> None:
+        distances = discrete.floyd_warshall((0, 1, 2), ((0, 1, 1), (1, 2, 1), (0, 2, 5)))
+        self.assertEqual(distances[(0, 2)], 2)
+        self.assertEqual(discrete.bellman_ford((0, 1, 2), ((0, 1, -2), (1, 2, 3)), 0)[2], 1)
+        with self.assertRaises(ValueError):
+            discrete.bellman_ford((0, 1), ((0, 1, 1), (1, 0, -2)), 0)
+        self.assertEqual(discrete.euler_characteristic(cycle_graph(4)), 2)
+        self.assertEqual(discrete.euler_characteristic(complete_graph(4)), 2)
+        bowtie = Graph((0, 1, 2, 3, 4), ((0, 1), (1, 2), (2, 0), (0, 3), (3, 4), (4, 0)))
+        self.assertEqual(discrete.euler_characteristic(bowtie), 2)
+        with self.assertRaises(ValueError):
+            discrete.euler_characteristic(complete_graph(5))
+        codes = discrete.huffman_code((("a", 1), ("b", 1), ("c", 2)))
+        self.assertEqual(set(codes), {"a", "b", "c"})
+        encoded = list(codes.values())
+        for left in encoded:
+            for right in encoded:
+                if left != right:
+                    self.assertFalse(right.startswith(left) or left.startswith(right))
+        tree = discrete.BinarySearchTree()
+        for key in (2, 1, 3):
+            tree.insert(key)
+        self.assertEqual(tree.inorder(), (1, 2, 3))
+        self.assertTrue(tree.search(3))
+        self.assertFalse(tree.search(4))
+        shape = discrete.RootedTree({1: (2,), 2: ()}, 1)
+        self.assertTrue(discrete.structural_induction_holds(shape, lambda node: node > 0))
+        self.assertFalse(discrete.structural_induction_holds(shape, lambda node: node > 1))
+
+    def test_grammars_and_automata(self) -> None:
+        binary, terminal, start = discrete.to_chomsky_normal_form(
+            (("S", ("a", "S", "b")), ("S", ("a", "b"))),
+            "S",
+            ("a", "b"),
+        )
+        self.assertTrue(discrete.cyk_accepts(binary, terminal, start, "aabb"))
+        self.assertFalse(discrete.cyk_accepts(binary, terminal, start, "abba"))
+        pattern = discrete.regex_to_automaton(
+            ("concat", ("star", ("union", ("symbol", "a"), ("symbol", "b"))), ("symbol", "a"))
+        )
+        self.assertTrue(pattern.accepts("a"))
+        self.assertTrue(pattern.accepts("bba"))
+        self.assertFalse(pattern.accepts("b"))
+        self.assertFalse(pattern.accepts(""))
+        even = FiniteAutomaton(
+            ("e", "o"),
+            ("0", "1"),
+            {("e", "0"): ("e",), ("e", "1"): ("o",), ("o", "0"): ("o",), ("o", "1"): ("e",)},
+            "e",
+            ("e",),
+        )
+        self.assertTrue(discrete.automata_equivalent(even, even))
+        self.assertEqual(discrete.pumping_length(even), 2)
+
+
 if __name__ == "__main__":
     unittest.main()

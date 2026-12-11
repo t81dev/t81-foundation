@@ -223,3 +223,112 @@ def polynomial_multiply(left: Sequence[int], right: Sequence[int]) -> tuple[int,
         for j, coef_b in enumerate(right):
             out[i + j] += coef_a * coef_b
     return tuple(out)
+
+
+def polynomial_add(left: Sequence[int], right: Sequence[int]) -> tuple[int, ...]:
+    width = max(len(left), len(right), 0)
+    return tuple(
+        (left[index] if index < len(left) else 0) + (right[index] if index < len(right) else 0)
+        for index in range(width)
+    )
+
+
+def _perfect_square(value: int) -> int | None:
+    if value < 0:
+        return None
+    root = int(value**0.5)
+    while (root + 1) ** 2 <= value:
+        root += 1
+    return root if root * root == value else None
+
+
+def _rational_term(coefficients: Sequence[int], initial: Sequence[int], index: int) -> int | None:
+    """Term of a linear recurrence when the characteristic roots are rational."""
+    if len(coefficients) == 1:
+        return int(initial[0] * (coefficients[0] ** index))
+    if len(coefficients) != 2:
+        return None
+    first, second = coefficients
+    discriminant = first * first + 4 * second
+    root = _perfect_square(discriminant)
+    if root is None or (first + root) % 2 != 0:
+        return None
+    left = _Fraction(first + root, 2)
+    right = _Fraction(first - root, 2)
+    a0 = _Fraction(initial[0])
+    a1 = _Fraction(initial[1])
+    if left == right:
+        if left == 0:
+            return 0 if index >= 2 else int(initial[index])
+        slope = a1 / left - a0
+        value = (a0 + slope * index) * (left**index)
+    else:
+        scale = (a1 - a0 * right) / (left - right)
+        other = a0 - scale
+        value = scale * (left**index) + other * (right**index)
+    if value.denominator != 1:
+        return None
+    return int(value)
+
+
+def recurrence_closed_form(coefficients: Sequence[int], initial: Sequence[int], index: int) -> int:
+    """Term `index` by a rational closed form when one exists, otherwise by iteration."""
+    if index < 0:
+        raise ValueError("index must be >= 0")
+    if len(coefficients) != len(initial):
+        raise ValueError("coefficients and initial terms must have the same length")
+    if not coefficients:
+        raise ValueError("recurrence order must be positive")
+    if index < len(initial):
+        return initial[index]
+    closed = _rational_term(coefficients, initial, index)
+    if closed is not None:
+        return closed
+    return linear_recurrence(coefficients, initial, index + 1)[-1]
+
+
+def rational_series(
+    numerator: Sequence[int], denominator: Sequence[int], count: int
+) -> tuple[int, ...] | tuple[tuple[int, int], ...]:
+    """Power-series coefficients of a rational generating function, lowest degree first.
+
+    Integer series stay integers. Otherwise each coefficient is a reduced (numerator, denominator).
+    """
+    if count < 0:
+        raise ValueError("count must be >= 0")
+    if not denominator or denominator[0] == 0:
+        raise ValueError("denominator must have a non-zero constant term")
+    num = [_Fraction(coef) for coef in numerator]
+    den = [_Fraction(coef) for coef in denominator]
+    series: list[_Fraction] = []
+    for degree in range(count):
+        acc = num[degree] if degree < len(num) else _Fraction(0)
+        for lag in range(1, min(degree, len(den) - 1) + 1):
+            acc -= den[lag] * series[degree - lag]
+        series.append(acc / den[0])
+    if all(coef.denominator == 1 for coef in series):
+        return tuple(int(coef) for coef in series)
+    return tuple((coef.numerator, coef.denominator) for coef in series)
+
+
+def derangement_count(items: int) -> int:
+    """Number of permutations with no fixed point."""
+    if items < 0:
+        raise ValueError("items must be >= 0")
+    total = 0
+    for omitted in range(items + 1):
+        sign = 1 if omitted % 2 == 0 else -1
+        total += sign * _factorial(items) // _factorial(omitted)
+    return total
+
+
+def stirling_second(items: int, boxes: int) -> int:
+    """Stirling number of the second kind: partitions of `items` into `boxes` non-empty unlabeled sets."""
+    if items < 0 or boxes < 0:
+        raise ValueError("items and boxes must be >= 0")
+    table = [[0 for _ in range(boxes + 1)] for _ in range(items + 1)]
+    table[0][0] = 1
+    for count in range(1, items + 1):
+        for parts in range(1, min(count, boxes) + 1):
+            table[count][parts] = parts * table[count - 1][parts] + table[count - 1][parts - 1]
+    return table[items][boxes]

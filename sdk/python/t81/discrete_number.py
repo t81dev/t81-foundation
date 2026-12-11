@@ -221,3 +221,18 @@ def rsa_encrypt(message: int, exponent: int, modulus: int) -> int:
 def rsa_decrypt(cipher: int, exponent: int, modulus: int) -> int:
     """Modular exponentiation of an integer cipher. Not a security implementation."""
     return rsa_encrypt(cipher, exponent, modulus)
+
+
+def affine_encrypt(value: int, multiplier: int, shift: int, modulus: int) -> int:
+    """(multiplier * value + shift) mod modulus. Arithmetic on residue symbols, not a security primitive."""
+    if modulus <= 0 or value < 0 or value >= modulus:
+        raise ValueError("value must lie in 0..modulus-1")
+    return (multiplier * value + shift) % modulus
+
+
+def affine_decrypt(value: int, multiplier: int, shift: int, modulus: int) -> int:
+    """Inverse of `affine_encrypt` when `multiplier` is coprime to the modulus."""
+    if modulus <= 0 or value < 0 or value >= modulus:
+        raise ValueError("value must lie in 0..modulus-1")
+    inverse = _inverse(multiplier, modulus)
+    return (inverse * ((value - shift) % modulus)) % modulus

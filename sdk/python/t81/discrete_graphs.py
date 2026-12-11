@@ -647,16 +647,20 @@ def _fragment_path(
     return None
 
 
-def _component_planar(adj: dict[Node, set[Node]]) -> bool:
+def _component_planar(adj: dict[Node, set[Node]]) -> list[tuple[Node, ...]] | None:
+    """Face boundaries of a biconnected component, or None when it is nonplanar.
+
+    An acyclic block returns an empty face list. A cyclic block returns one tuple per face.
+    """
     nodes = list(adj)
     edge_count = sum(len(nbrs) for nbrs in adj.values()) // 2
     if len(nodes) >= 3 and edge_count > 3 * len(nodes) - 6:
-        return False
+        return None
     if len(nodes) <= 2:
-        return True
+        return []
     cycle = _find_cycle(adj)
     if cycle is None:
-        return True
+        return []
     used = {frozenset((cycle[index], cycle[(index + 1) % len(cycle)])) for index in range(len(cycle))}
     embedded = set(cycle)
     faces = [tuple(cycle), tuple(reversed(cycle))]
@@ -667,17 +671,17 @@ def _component_planar(adj: dict[Node, set[Node]]) -> bool:
             raise RuntimeError("planarity embedding did not finish")
         fragments = _fragments(adj, embedded, used)
         if not fragments:
-            return True
+            return faces
         ranked = []
         for fragment in fragments:
             contacts: tuple[Node, ...] = fragment["contacts"]  # type: ignore[assignment]
             if len(contacts) < 2:
-                return False
+                return None
             admissible = [
                 index for index, face in enumerate(faces) if all(contact in face for contact in contacts)
             ]
             if not admissible:
-                return False
+                return None
             ranked.append((len(admissible), admissible, fragment))
         ranked.sort(key=lambda item: item[0])
         _count, admissible, fragment = ranked[0]
@@ -707,7 +711,7 @@ def _component_planar(adj: dict[Node, set[Node]]) -> bool:
             if placed:
                 break
         if not placed:
-            return False
+            return None
 
 
 def graph_is_planar(graph: object) -> bool:
@@ -719,6 +723,134 @@ def graph_is_planar(graph: object) -> bool:
         for src, dst in component:
             comp_adj.setdefault(src, set()).add(dst)
             comp_adj.setdefault(dst, set()).add(src)
-        if not _component_planar(comp_adj):
+        if _component_planar(comp_adj) is None:
             return False
     return True
+
+
+def _undirected_components(adj: dict[Node, set[Node]]) -> list[list[Node]]:
+    seen: set[Node] = set()
+    components: list[list[Node]] = []
+    for start in adj:
+        if start in seen:
+            continue
+        stack = [start]
+        seen.add(start)
+        component: list[Node] = []
+        while stack:
+            node = stack.pop()
+            component.append(node)
+            for nxt in adj[node]:
+                if nxt not in seen:
+                    seen.add(nxt)
+                    stack.append(nxt)
+        components.append(component)
+    return components
+
+
+def euler_characteristic(graph: object) -> int:
+    """v - e + f for a planar undirected graph, counting one shared outer face."""
+    _require_undirected(graph)
+    adj = {node: _neighbors(graph, node) for node in _nodes(graph)}
+    if not adj:
+        return 0
+    components = _undirected_components(adj)
+    node_component = {}
+    for index, component in enumerate(components):
+        for node in component:
+            node_component[node] = index
+    bounded = [0 for _ in components]
+    for block in _biconnected_edges(adj):
+        comp_adj: dict[Node, set[Node]] = {}
+        for src, dst in block:
+            comp_adj.setdefault(src, set()).add(dst)
+            comp_adj.setdefault(dst, set()).add(src)
+        faces = _component_planar(comp_adj)
+        if faces is None:
+            raise ValueError("Euler characteristic here requires a planar graph")
+        if not faces:
+            continue
+        owner = node_component[next(iter(comp_adj))]
+        bounded[owner] += len(faces) - 1
+    faces = 1 + sum(bounded)
+    vertices = len(adj)
+    edges = sum(len(neighbors) for neighbors in adj.values()) // 2
+    return vertices - edges + faces
+
+
+def floyd_warshall(
+    nodes: Iterable[Node],
+    weighted_edges: Iterable[tuple[Node, Node, int]],
+    *,
+    directed: bool = False,
+) -> dict[tuple[Node, Node], int]:
+    """All-pairs distances. Missing pairs are unreachable. Rejects a negative cycle."""
+    order = list(dict.fromkeys(nodes))
+    index = {node: pos for pos, node in enumerate(order)}
+    size = len(order)
+    dist: list[list[int | None]] = [[None for _ in range(size)] for _ in range(size)]
+    for pos in range(size):
+        dist[pos][pos] = 0
+    for src, dst, weight in weighted_edges:
+        if src not in index or dst not in index:
+            raise ValueError("edge endpoint is not in the node set")
+        i, j = index[src], index[dst]
+        if dist[i][j] is None or weight < dist[i][j]:
+            dist[i][j] = weight
+        if not directed and (dist[j][i] is None or weight < dist[j][i]):
+            dist[j][i] = weight
+    for mid in range(size):
+        for src in range(size):
+            for dst in range(size):
+                left, right = dist[src][mid], dist[mid][dst]
+                if left is None or right is None:
+                    continue
+                candidate = left + right
+                if dist[src][dst] is None or candidate < dist[src][dst]:
+                    dist[src][dst] = candidate
+    for pos in range(size):
+        if dist[pos][pos] is not None and dist[pos][pos] < 0:
+            raise ValueError("negative cycle")
+    return {
+        (order[src], order[dst]): value
+        for src in range(size)
+        for dst in range(size)
+        if (value := dist[src][dst]) is not None
+    }
+
+
+def bellman_ford(
+    nodes: Iterable[Node],
+    weighted_edges: Iterable[tuple[Node, Node, int]],
+    start: Node,
+    *,
+    directed: bool = True,
+) -> dict[Node, int]:
+    """Single-source distances allowing negative weights. Raises on a reachable negative cycle."""
+    order = list(dict.fromkeys(nodes))
+    if start not in order:
+        raise ValueError("start is not in the node set")
+    edges: list[tuple[Node, Node, int]] = []
+    node_set = set(order)
+    for src, dst, weight in weighted_edges:
+        if src not in node_set or dst not in node_set:
+            raise ValueError("edge endpoint is not in the node set")
+        edges.append((src, dst, weight))
+        if not directed:
+            edges.append((dst, src, weight))
+    distances: dict[Node, int] = {start: 0}
+    for _ in range(max(len(order) - 1, 0)):
+        updated = False
+        for src, dst, weight in edges:
+            if src not in distances:
+                continue
+            candidate = distances[src] + weight
+            if dst not in distances or candidate < distances[dst]:
+                distances[dst] = candidate
+                updated = True
+        if not updated:
+            break
+    for src, dst, weight in edges:
+        if src in distances and distances[src] + weight < distances.get(dst, distances[src] + weight + 1):
+            raise ValueError("negative cycle")
+    return distances

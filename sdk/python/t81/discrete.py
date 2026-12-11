@@ -15,9 +15,9 @@ Bounds, stated on the functions that use them: propositional checks default
 to 8 variables, quantifier expansion defaults to 4096 assignments, Hamilton
 search to 12 nodes, chromatic number and isomorphism to 8 nodes, and
 Quine-McCluskey's exact minimum to 20 remaining primes (larger covers are
-still correct DNFs). Turing machines stop at a step limit. `rsa_encrypt` is
-modular exponentiation, not a custody or security implementation. Infinite
-carriers and prose proofs are outside this module.
+still correct DNFs). Resolution search defaults to 128 clauses. Turing machines
+stop at a step limit. `rsa_encrypt` and `affine_encrypt` are modular arithmetic,
+not custody or security implementations. Infinite carriers are outside this module.
 """
 
 from __future__ import annotations
@@ -627,7 +627,7 @@ SECTION_COVERAGE: dict[str, str] = {
     "1.5": "quantify",
     "1.6": "modus_ponens",
     "1.7": "argument_valid",
-    "1.8": "contradictory",
+    "1.8": "proof_by_cases",
     "2.1": "cardinality",
     "2.2": "set_union",
     "2.3": "is_bijective",
@@ -635,7 +635,7 @@ SECTION_COVERAGE: dict[str, str] = {
     "2.5": "same_cardinality",
     "2.6": "matrix_power",
     "3.1": "insertion_sort",
-    "3.2": "grows_at_least_as_fast",
+    "3.2": "big_o_witness",
     "3.3": "step_count_within",
     "4.1": "divides",
     "4.2": "integer_digits",
@@ -645,9 +645,9 @@ SECTION_COVERAGE: dict[str, str] = {
     "4.6": "rsa_encrypt",
     "5.1": "induction_holds",
     "5.2": "strong_induction_holds",
-    "5.3": "recursive_sequence",
+    "5.3": "structural_induction_holds",
     "5.4": "mergesort",
-    "5.5": "invariant_holds",
+    "5.5": "while_invariant",
     "6.1": "product_rule",
     "6.2": "pigeonhole_minimum",
     "6.3": "permutations",
@@ -659,11 +659,11 @@ SECTION_COVERAGE: dict[str, str] = {
     "7.3": "bayes",
     "7.4": "expected_value",
     "8.1": "recurrence_sequence",
-    "8.2": "linear_recurrence",
-    "8.3": "mergesort",
-    "8.4": "polynomial_multiply",
+    "8.2": "recurrence_closed_form",
+    "8.3": "master_theorem",
+    "8.4": "rational_series",
     "8.5": "inclusion_exclusion",
-    "8.6": "surjection_count",
+    "8.6": "derangement_count",
     "9.1": "is_reflexive",
     "9.2": "project_relation",
     "9.3": "relation_matrix",
@@ -675,11 +675,11 @@ SECTION_COVERAGE: dict[str, str] = {
     "10.3": "graphs_isomorphic",
     "10.4": "articulation_points",
     "10.5": "euler_circuit",
-    "10.6": "dijkstra",
-    "10.7": "graph_is_planar",
+    "10.6": "floyd_warshall",
+    "10.7": "euler_characteristic",
     "10.8": "chromatic_number",
     "11.1": "is_tree",
-    "11.2": "eval_expression",
+    "11.2": "huffman_code",
     "11.3": "tree_preorder",
     "11.4": "spanning_tree",
     "11.5": "kruskal",
@@ -687,9 +687,9 @@ SECTION_COVERAGE: dict[str, str] = {
     "12.2": "minterms",
     "12.3": "eval_gates",
     "12.4": "minimize_dnf",
-    "13.1": "cyk_accepts",
+    "13.1": "to_chomsky_normal_form",
     "13.2": "moore_transduce",
     "13.3": "FiniteAutomaton",
-    "13.4": "recognizes",
+    "13.4": "automata_equivalent",
     "13.5": "run_turing",
 }

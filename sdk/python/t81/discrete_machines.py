@@ -226,3 +226,230 @@ def run_turing(
         head += move
         steps += 1
     return ("halt", tuple(cells), steps, head, state)
+
+
+def to_chomsky_normal_form(
+    productions: Sequence[tuple[str, tuple[str, ...]]],
+    start: str,
+    terminals: Iterable[str],
+) -> tuple[tuple[tuple[str, str, str], ...], tuple[tuple[str, str], ...], str]:
+    """Convert a context-free grammar to Chomsky normal form.
+
+    Returns (binary productions A->BC, terminal productions A->a, new start).
+    The empty word is dropped; membership of non-empty words is unchanged.
+    """
+    terminal_set = set(terminals)
+    counter = 0
+
+    def fresh(prefix: str) -> str:
+        nonlocal counter
+        counter += 1
+        name = f"{prefix}{counter}"
+        return name
+
+    start0 = fresh("S")
+    prods = [(start0, (start,))] + [(head, tuple(rhs)) for head, rhs in productions]
+
+    def variables_of(items: Sequence[tuple[str, tuple[str, ...]]]) -> set[str]:
+        found = {head for head, _rhs in items}
+        for _head, rhs in items:
+            for symbol in rhs:
+                if symbol not in terminal_set:
+                    found.add(symbol)
+        return found
+
+    nullable: set[str] = set()
+    changed = True
+    while changed:
+        changed = False
+        for head, rhs in prods:
+            if head not in nullable and all(symbol in nullable for symbol in rhs):
+                nullable.add(head)
+                changed = True
+    expanded: list[tuple[str, tuple[str, ...]]] = []
+    for head, rhs in prods:
+        positions = [index for index, symbol in enumerate(rhs) if symbol in nullable]
+        for mask in range(1 << len(positions)):
+            drop = {positions[bit] for bit in range(len(positions)) if (mask >> bit) & 1}
+            new_rhs = tuple(symbol for index, symbol in enumerate(rhs) if index not in drop)
+            if new_rhs:
+                expanded.append((head, new_rhs))
+    prods = list(dict.fromkeys(expanded))
+    variables = variables_of(prods)
+    reaches = {variable: {variable} for variable in variables}
+    changed = True
+    while changed:
+        changed = False
+        for head, rhs in prods:
+            if len(rhs) == 1 and rhs[0] in variables:
+                for target in list(reaches[rhs[0]]):
+                    if target not in reaches[head]:
+                        reaches[head].add(target)
+                        changed = True
+    nonunit: list[tuple[str, tuple[str, ...]]] = []
+    for head, rhs in prods:
+        if len(rhs) == 1 and rhs[0] in variables:
+            continue
+        for source, targets in reaches.items():
+            if head in targets:
+                nonunit.append((source, rhs))
+    prods = list(dict.fromkeys(nonunit))
+    term_var: dict[str, str] = {}
+    rewritten: list[tuple[str, tuple[str, ...]]] = []
+    for head, rhs in prods:
+        if len(rhs) == 1:
+            rewritten.append((head, rhs))
+            continue
+        new_rhs = []
+        for symbol in rhs:
+            if symbol in terminal_set:
+                if symbol not in term_var:
+                    term_var[symbol] = fresh("T")
+                    rewritten.append((term_var[symbol], (symbol,)))
+                new_rhs.append(term_var[symbol])
+            else:
+                new_rhs.append(symbol)
+        rewritten.append((head, tuple(new_rhs)))
+    binary: list[tuple[str, str, str]] = []
+    terminal_rules: list[tuple[str, str]] = []
+    for head, rhs in rewritten:
+        if len(rhs) == 1 and rhs[0] in terminal_set:
+            terminal_rules.append((head, rhs[0]))
+            continue
+        if len(rhs) < 2:
+            raise ValueError("a unit or empty production remained")
+        symbols = list(rhs)
+        current = head
+        while len(symbols) > 2:
+            nxt = fresh("B")
+            binary.append((current, symbols[0], nxt))
+            current = nxt
+            symbols = symbols[1:]
+        binary.append((current, symbols[0], symbols[1]))
+    return tuple(binary), tuple(terminal_rules), start0
+
+
+def regex_to_automaton(expression: tuple) -> FiniteAutomaton:
+    """Thompson automaton for an expression tree of symbol, concat, union, and star."""
+    epsilon = ""
+    counter = 0
+    transitions: dict[tuple[int, Symbol], set[int]] = {}
+
+    def new_state() -> int:
+        nonlocal counter
+        counter += 1
+        return counter
+
+    def add(src: int, symbol: Symbol, dst: int) -> None:
+        transitions.setdefault((src, symbol), set()).add(dst)
+
+    def build(node: tuple) -> tuple[int, int]:
+        kind = node[0]
+        if kind == "symbol":
+            start, accept = new_state(), new_state()
+            add(start, node[1], accept)
+            return start, accept
+        if kind == "concat":
+            left_start, left_accept = build(node[1])
+            right_start, right_accept = build(node[2])
+            add(left_accept, epsilon, right_start)
+            return left_start, right_accept
+        if kind == "union":
+            start, accept = new_state(), new_state()
+            for child in (node[1], node[2]):
+                child_start, child_accept = build(child)
+                add(start, epsilon, child_start)
+                add(child_accept, epsilon, accept)
+            return start, accept
+        if kind == "star":
+            start, accept = new_state(), new_state()
+            inner_start, inner_accept = build(node[1])
+            add(start, epsilon, inner_start)
+            add(start, epsilon, accept)
+            add(inner_accept, epsilon, inner_start)
+            add(inner_accept, epsilon, accept)
+            return start, accept
+        raise ValueError(f"unknown expression {kind!r}")
+
+    start, accept = build(expression)
+    states = {start, accept}
+    alphabet = set()
+    frozen: dict[tuple[State, Symbol], frozenset[State]] = {}
+    for (src, symbol), dests in transitions.items():
+        states.add(src)
+        states.update(dests)
+        if symbol != epsilon:
+            alphabet.add(symbol)
+        frozen[(src, symbol)] = frozenset(dests)
+    return FiniteAutomaton(states, alphabet, frozen, start, (accept,), epsilon=epsilon)
+
+
+def minimize_dfa(automaton: FiniteAutomaton) -> FiniteAutomaton:
+    """Hopcroft-style partition refinement. The automaton must be a total DFA."""
+    alphabet = tuple(sorted(automaton.alphabet, key=repr))
+
+    def destination(state: State, symbol: Symbol) -> State:
+        found = automaton.transitions.get((state, symbol), frozenset())
+        if len(found) != 1:
+            raise ValueError("minimize_dfa requires exactly one destination per symbol")
+        return next(iter(found))
+
+    accept = frozenset(state for state in automaton.states if state in automaton.accept)
+    reject = frozenset(automaton.states - accept)
+    partitions = [part for part in (accept, reject) if part]
+    changed = True
+    while changed:
+        changed = False
+        refined: list[frozenset[State]] = []
+        for part in partitions:
+            buckets: dict[tuple[int, ...], set[State]] = {}
+            for state in part:
+                signature = tuple(
+                    next(index for index, group in enumerate(partitions) if destination(state, symbol) in group)
+                    for symbol in alphabet
+                )
+                buckets.setdefault(signature, set()).add(state)
+            if len(buckets) > 1:
+                changed = True
+            refined.extend(frozenset(group) for group in buckets.values())
+        partitions = refined
+    block_of = {state: part for part in partitions for state in part}
+    start = block_of[automaton.start]
+    transitions = {}
+    for part in partitions:
+        representative = next(iter(part))
+        for symbol in alphabet:
+            transitions[(part, symbol)] = frozenset((block_of[destination(representative, symbol)],))
+    accept_blocks = {part for part in partitions if part & automaton.accept}
+    return FiniteAutomaton(partitions, alphabet, transitions, start, accept_blocks)
+
+
+def automata_equivalent(left: FiniteAutomaton, right: FiniteAutomaton) -> bool:
+    """True when two automata accept the same language, after determinization and minimization."""
+    minimized_left = minimize_dfa(left.determinize())
+    minimized_right = minimize_dfa(right.determinize())
+    if minimized_left.alphabet != minimized_right.alphabet:
+        return False
+    alphabet = tuple(sorted(minimized_left.alphabet, key=repr))
+    pair_start = (minimized_left.start, minimized_right.start)
+    seen = {pair_start}
+    queue: deque[tuple[State, State]] = deque([pair_start])
+    while queue:
+        left_state, right_state = queue.popleft()
+        left_accept = left_state in minimized_left.accept
+        right_accept = right_state in minimized_right.accept
+        if left_accept != right_accept:
+            return False
+        for symbol in alphabet:
+            left_next = next(iter(minimized_left.transitions[(left_state, symbol)]))
+            right_next = next(iter(minimized_right.transitions[(right_state, symbol)]))
+            pair = (left_next, right_next)
+            if pair not in seen:
+                seen.add(pair)
+                queue.append(pair)
+    return True
+
+
+def pumping_length(automaton: FiniteAutomaton) -> int:
+    """A pumping length for the automaton's language: the number of states in its DFA."""
+    return len(automaton.determinize().states)
