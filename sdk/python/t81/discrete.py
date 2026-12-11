@@ -14,7 +14,8 @@ Coverage, by subject rather than by any book's numbering:
 - divisibility, gcd, and balanced-ternary numerals
 - counting: factorials, permutations, combinations, pigeonholes
 - relations and their closures
-- simple graphs, reachability, components, and the tree condition
+- simple graphs, reachability, components, bipartiteness, topological order, and the tree condition
+- finite induction checks and recursive sequences
 
 Not included: prose proofs, infinite-set arguments, generating-function
 narratives, and cryptographic protocols.
@@ -515,3 +516,69 @@ class Graph:
         if len(self.connected_components()) != 1:
             return False
         return len(self.edges) == len(self.nodes) - 1
+
+    def is_bipartite(self) -> bool:
+        """True when nodes can be colored with two colors and no edge is monochrome."""
+        if self.directed:
+            raise ValueError("bipartiteness is checked on the underlying undirected graph")
+        color: dict[Element, int] = {}
+        for start in self.nodes:
+            if start in color:
+                continue
+            color[start] = 0
+            queue: deque[Element] = deque([start])
+            while queue:
+                current = queue.popleft()
+                for nxt in self.neighbors(current):
+                    if nxt not in color:
+                        color[nxt] = 1 - color[current]
+                        queue.append(nxt)
+                    elif color[nxt] == color[current]:
+                        return False
+        return True
+
+    def topological_order(self) -> tuple[Element, ...]:
+        """A linear order of a directed acyclic graph. Refuses cycles and undirected graphs."""
+        if not self.directed:
+            raise ValueError("topological order requires a directed graph")
+        indegree = {node: 0 for node in self.nodes}
+        for _left, right in self.edges:
+            indegree[right] += 1
+        ready = sorted((node for node, degree in indegree.items() if degree == 0), key=repr)
+        order: list[Element] = []
+        while ready:
+            current = ready.pop(0)
+            order.append(current)
+            for nxt in sorted(self.neighbors(current), key=repr):
+                indegree[nxt] -= 1
+                if indegree[nxt] == 0:
+                    ready.append(nxt)
+                    ready.sort(key=repr)
+        if len(order) != len(self.nodes):
+            raise ValueError("directed graph contains a cycle")
+        return tuple(order)
+
+
+def induction_holds(predicate: Callable[[int], bool], steps: int) -> bool:
+    """Check P(0) and P(k) -> P(k + 1) for k = 0 .. steps-1.
+
+    This verifies a finite induction chain. It is not a general proof.
+    """
+    if steps < 0:
+        raise ValueError("steps must be >= 0")
+    if not predicate(0):
+        return False
+    for k in range(steps):
+        if predicate(k) and not predicate(k + 1):
+            return False
+    return True
+
+
+def recursive_sequence(seed: int, steps: int, step: Callable[[int, int], int]) -> tuple[int, ...]:
+    """a(0) = seed, a(n) = step(n, a(n - 1)) for n = 1 .. steps."""
+    if steps < 0:
+        raise ValueError("steps must be >= 0")
+    values = [seed]
+    for n in range(1, steps + 1):
+        values.append(step(n, values[-1]))
+    return tuple(values)

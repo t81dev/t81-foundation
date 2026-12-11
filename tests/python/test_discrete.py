@@ -13,6 +13,8 @@ if str(SDK_PYTHON) not in sys.path:
 
 from t81.discrete import (  # noqa: E402
     Graph,
+    induction_holds,
+    recursive_sequence,
     arithmetic_series,
     combinations,
     equivalence_classes,
@@ -129,6 +131,19 @@ class DiscreteMathTests(unittest.TestCase):
         cycle = Graph(("a", "b", "c"), (("a", "b"), ("b", "c"), ("c", "a")))
         self.assertFalse(cycle.is_tree())
         self.assertEqual(len(cycle.connected_components()), 1)
+        path = Graph(("a", "b", "c"), (("a", "b"), ("b", "c")))
+        self.assertTrue(path.is_bipartite())
+        self.assertFalse(cycle.is_bipartite())
+        dag = Graph(("a", "b", "c"), (("a", "c"), ("a", "b"), ("b", "c")), directed=True)
+        self.assertEqual(dag.topological_order(), ("a", "b", "c"))
+
+    def test_finite_induction_and_recursion(self) -> None:
+        self.assertTrue(induction_holds(lambda n: n * (n + 1) % 2 == 0, 12))
+        self.assertFalse(induction_holds(lambda n: n < 3, 5))
+        self.assertEqual(
+            recursive_sequence(1, 4, lambda _n, prev: prev * 3),
+            (1, 3, 9, 27, 81),
+        )
 
 
 if __name__ == "__main__":
