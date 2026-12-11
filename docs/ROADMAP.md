@@ -1,5 +1,48 @@
 # T81 Contributor Roadmap
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [T81 Contributor Roadmap](#t81-contributor-roadmap)
+  - [Authoritative references](#authoritative-references)
+  - [Current research posture](#current-research-posture)
+    - [Evidence classifications](#evidence-classifications)
+  - [Phase 1: Establish trustworthy experimental comparators & Gate 1 qualifications](#phase-1-establish-trustworthy-experimental-comparators-&-gate-1-qualifications)
+    - [Active Research Tracks](#active-research-tracks)
+    - [Success criteria](#success-criteria)
+  - [Phase 2: Measure subsystem advantages under controlled conditions](#phase-2-measure-subsystem-advantages-under-controlled-conditions)
+    - [Experimental dimensions](#experimental-dimensions)
+    - [Measurement requirements](#measurement-requirements)
+    - [Success criteria](#success-criteria)
+  - [Phase 3: Resolve the physical ternary feasibility questions](#phase-3-resolve-the-physical-ternary-feasibility-questions)
+    - [Current limitation](#current-limitation)
+    - [Recommended work](#recommended-work)
+    - [Success criteria](#success-criteria)
+  - [Phase 4: Stabilize the contributor-facing runtime](#phase-4-stabilize-the-contributor-facing-runtime)
+    - [Recommended work](#recommended-work)
+    - [Success criteria](#success-criteria)
+  - [Phase 5: Harden the CanonFS interchange lane](#phase-5-harden-the-canonfs-interchange-lane)
+    - [Existing seed surface](#existing-seed-surface)
+    - [Recommended work](#recommended-work)
+    - [Success criteria](#success-criteria)
+  - [Phase 6: Evaluate narrowly scoped architectural extensions](#phase-6-evaluate-narrowly-scoped-architectural-extensions)
+  - [Phase 7: Keep the repository reliable to operate](#phase-7-keep-the-repository-reliable-to-operate)
+    - [Recommended work](#recommended-work)
+    - [Success criteria](#success-criteria)
+  - [What not to do next](#what-not-to-do-next)
+  - [Contributor decision rule](#contributor-decision-rule)
+  - [AI-Native Deterministic Control Plane Trajectory](#ai-native-deterministic-control-plane-trajectory)
+    - [Completed / Pinned Baseline (observed at `b74d33f9` on 2026-12-08, post-`v3.0.0` tag `db5683ca`)](#completed--pinned-baseline-observed-at-`b74d33f9`-on-2026-12-08-post-`v300`-tag-`db5683ca`)
+    - [Next Bounded Engineering Lanes (`v3.0.x` → `v3.1.0`, Gated by Verification & Maintainer Authorization)](#next-bounded-engineering-lanes-`v30x`-→-`v310`-gated-by-verification-&-maintainer-authorization)
+    - [Horizon D: Stratified Neural-Symbolic AI OS (`Deterministic` / `Stochastic` / `Hybrid`) — *Planned / Design Target*](#horizon-d-stratified-neural-symbolic-ai-os-`deterministic`--`stochastic`--`hybrid`-—-*planned--design-target*)
+    - [Closed / Falsified Hypotheses & Active Research Holds (Do Not Re-Open Without New Controls)](#closed--falsified-hypotheses-&-active-research-holds-do-not-re-open-without-new-controls)
+  - [Near-term execution sequence](#near-term-execution-sequence)
+  - [Long-term research direction](#long-term-research-direction)
+
+<!-- T81-TOC:END -->
+
+
 **Engineering Maintenance, Experimental Validation, and Research Priorities**
 
 **Updated:** 2026-12-11. Observed against `origin/main` (`8cc9cc53`, following `v3.3.0` tag `7f729644` and `#979` `t81 receipt verify-packet` + `SUBSTRATE_ECOSYSTEM_BOUNDARY.md`). `pyproject.toml`, `PUBLIC_API_LOCK.json`, and `SUBSTRATE_CONTRACTS.json` are `4.0.0` (Substrate / Ecosystem Separation milestone). This refresh does not authorize `SCG-08` Campaign Option B, close `H01`/10A, adopt `F01`, or redefine `H01–H08`.

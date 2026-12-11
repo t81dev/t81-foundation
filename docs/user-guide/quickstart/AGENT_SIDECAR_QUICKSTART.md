@@ -1,5 +1,27 @@
 # T81 Agent Sidecar Quickstart (5-to-15 Minute Setup)
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [T81 Agent Sidecar Quickstart (5-to-15 Minute Setup)](#t81-agent-sidecar-quickstart-5-to-15-minute-setup)
+  - [1. Install the Python SDK](#1-install-the-python-sdk)
+  - [2. Bootstrap the Native MCP Airlock in One Command (`t81 mcp init`)](#2-bootstrap-the-native-mcp-airlock-in-one-command-`t81-mcp-init`)
+    - [Or Drive It Directly from Python (`t81.McpClient`)](#or-drive-it-directly-from-python-`t81mcpclient`)
+  - [3. Inspect, Resolve & Offline-Verify a `trit=0` Quarantine Receipt](#3-inspect-resolve-&-offline-verify-a-`trit=0`-quarantine-receipt)
+- [Inspect pending quarantine receipts in the CanonFS ledger](#inspect-pending-quarantine-receipts-in-the-canonfs-ledger)
+- [Review a quarantined diff + agent justification in 5 seconds](#review-a-quarantined-diff-+-agent-justification-in-5-seconds)
+- [Approve or reject a quarantined action with Ed25519 custody & CAS drift check](#approve-or-reject-a-quarantined-action-with-ed25519-custody-&-cas-drift-check)
+- [Or wire into Claude Code / Cursor PreToolUse hooks (files + shell commands)](#or-wire-into-claude-code--cursor-pretooluse-hooks-files-+-shell-commands)
+- [Export a self-contained forensic bundle and verify it completely offline (e.g., in CI)](#export-a-self-contained-forensic-bundle-and-verify-it-completely-offline-eg-in-ci)
+  - [4. Run the Second-Frontier Substitution & Crypto-Agility Checks](#4-run-the-second-frontier-substitution-&-crypto-agility-checks)
+- [Compare a frontier baseline against a deterministic/local-small candidate](#compare-a-frontier-baseline-against-a-deterministiclocal-small-candidate)
+- [Under quarantine-classical, Ed25519-only receipts return trit=0 (quarantine)](#under-quarantine-classical-ed25519-only-receipts-return-trit=0-quarantine)
+  - [Further Reading](#further-reading)
+
+<!-- T81-TOC:END -->
+
+
 Use T81 as a compact (`5.48 MB` binary, `3.38 MiB` daemon RSS, `298 µs` `p99` policy latency per `H07`), deterministic, fail-closed control plane in front of coding or enterprise AI agents on macOS, Linux, or Windows.
 
 > **Important Security Distinction:**

@@ -1,5 +1,21 @@
 # Trit=0 Quarantine Resolution v1 Contract
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [Trit=0 Quarantine Resolution v1 Contract](#trit=0-quarantine-resolution-v1-contract)
+  - [Authority Boundary](#authority-boundary)
+  - [Supported Operations](#supported-operations)
+  - [Schema Identifiers](#schema-identifiers)
+  - [Fail-Closed Preconditions](#fail-closed-preconditions)
+  - [Atomicity & Zero-Orphan Guarantees](#atomicity-&-zero-orphan-guarantees)
+  - [Inspector Correlation & Conflict Detection](#inspector-correlation-&-conflict-detection)
+  - [Formal Model](#formal-model)
+
+<!-- T81-TOC:END -->
+
+
 This document is the authoritative contributor-facing contract for closed-loop
 resolution of deferred (`trit = 0`) MCP airlock mutations (`t81.quarantine.v1`).
 

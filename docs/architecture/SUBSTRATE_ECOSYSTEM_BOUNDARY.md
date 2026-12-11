@@ -1,5 +1,18 @@
 # T81 Substrate / Ecosystem Boundary (`v3.3+` → `v4.0.0`)
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [T81 Substrate / Ecosystem Boundary (`v3.3+` → `v4.0.0`)](#t81-substrate--ecosystem-boundary-`v33+`-→-`v400`)
+  - [Purpose](#purpose)
+  - [What Stays Permanently Inside `t81-foundation` (The Bedrock)](#what-stays-permanently-inside-`t81-foundation`-the-bedrock)
+  - [What Belongs in External Repositories (Built ON T81)](#what-belongs-in-external-repositories-built-on-t81)
+  - [Starter Templates](#starter-templates)
+
+<!-- T81-TOC:END -->
+
+
 **Status:** Architectural Guidance (aligned with `PUBLIC_API_LOCK.json` and `SUBSTRATE_CONTRACTS.json`)
 
 ## Purpose

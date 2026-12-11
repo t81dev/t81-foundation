@@ -1,5 +1,19 @@
 # Migrating from `v2.3.x` to `v3.0.0`
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [Migrating from `v2.3.x` to `v3.0.0`](#migrating-from-`v23x`-to-`v300`)
+  - [1. Public C++ Headers (`include/t81/**`) — No Breaking Path Changes](#1-public-c++-headers-`includet81**`-—-no-breaking-path-changes)
+  - [2. Python SDK (`t81==3.0.0`)](#2-python-sdk-`t81==300`)
+  - [3. Repository Directory Mapping (`30 → 12` Primary Directories)](#3-repository-directory-mapping-`30-→-12`-primary-directories)
+  - [4. `/docs` Directory Consolidation](#4-`docs`-directory-consolidation)
+  - [5. CLI & MCP Additions](#5-cli-&-mcp-additions)
+
+<!-- T81-TOC:END -->
+
+
 This guide summarizes the path and packaging changes introduced in **T81 Foundation `v3.0.0`** (`db5683ca`) for C++ consumers, Python SDK users, and repository contributors.
 
 ## 1. Public C++ Headers (`include/t81/**`) — No Breaking Path Changes
