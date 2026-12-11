@@ -1,7 +1,7 @@
 # Architecture documentation index
 
 Status: Active
-Last Updated: 2026-12-06
+Last Updated: 2026-12-11
 
 ## Purpose
 
@@ -12,11 +12,15 @@ control-plane boundaries, and ADR system.
 
 This README is a navigation aid for this directory. It does not change
 specification authority, freeze boundaries, or determinism claim scope.
-(`origin/main` at `356a3678c` holds `TISC v1.9.0` and `PUBLIC_API_LOCK.json` `v2.3.1`; `cursor/self-hosting-ternary-ai` (merged via #925 as `fc1c8800b`) adds Sprints 1–3 VM/MCP/codegen runtime notes reflected in the dated `2026-11-30` architecture files below.)
+`origin/main` at `d9d27885` holds `TISC v1.9.0`, `PUBLIC_API_LOCK.json` `4.0.0`,
+and `SUBSTRATE_CONTRACTS.json` `4.0.0`. The `v4.0.0` tag is not created.
+`#925` (`fc1c8800b`) remains the Sprints 1–3 VM/MCP/codegen merge recorded in
+the dated `2026-11-30` files below.
 
 ## Navigation
 
-- [OVERVIEW.md](./OVERVIEW.md) — Canonical implemented architecture snapshot & four-plane alignment
+- [OVERVIEW.md](./OVERVIEW.md) — Canonical implemented architecture snapshot and four-plane alignment
+- [SUBSTRATE_ECOSYSTEM_BOUNDARY.md](./SUBSTRATE_ECOSYSTEM_BOUNDARY.md) — `v4.0.0` bedrock versus external-repository boundary (`t81>=4.0.0,<5.0.0`)
 - [OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md](./OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md) — Settled 3-layer OS-independent control-plane & Second-Frontier (cost-to-outcome) architecture (2026-12-06)
 - [AI_OS_STRATIFIED_BLUEPRINT.md](./AI_OS_STRATIFIED_BLUEPRINT.md) — Stratified Neural-Symbolic AI OS Blueprint (*Planned / Design Target — Horizon D*)
 - [T81_ARCHITECTURE_REPORT.md](./T81_ARCHITECTURE_REPORT.md) — Full architectural narrative & post-Wave 5 runtime posture

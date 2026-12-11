@@ -2,7 +2,7 @@
 
 **Engineering Maintenance, Experimental Validation, and Research Priorities**
 
-**Updated:** 2026-12-11. Observed against `origin/main` (`8cc9cc53`, following `v3.3.0` tag `7f729644` and `#979` `t81 receipt verify-packet` + `SUBSTRATE_ECOSYSTEM_BOUNDARY.md`). `pyproject.toml`, `PUBLIC_API_LOCK.json`, and `SUBSTRATE_CONTRACTS.json` are `4.0.0` (Substrate / Ecosystem Separation milestone). This refresh does not authorize `SCG-08` Campaign Option B, close `H01`/10A, adopt `F01`, or redefine `H01–H08`.
+**Updated:** 2026-12-11. Observed against `origin/main` (`d9d27885`, `#980` merged; `#979` `t81 receipt verify-packet` + `SUBSTRATE_ECOSYSTEM_BOUNDARY.md`). `pyproject.toml`, `PUBLIC_API_LOCK.json`, and `SUBSTRATE_CONTRACTS.json` are `4.0.0`. The `v4.0.0` tag is not created. This refresh does not authorize `SCG-08` Campaign Option B, close `H01`/10A, adopt `F01`, or redefine `H01–H08`.
 
 This roadmap connects the engineering maintenance program to T81's active scientific research.
 

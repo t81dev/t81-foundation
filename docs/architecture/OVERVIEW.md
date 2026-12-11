@@ -1,7 +1,7 @@
 # T81 Architecture Overview
 
 Status: Active  
-Last Verified (UTC): 2026-11-30  
+Last Verified (UTC): 2026-12-11  
 Maturity: Mixed (`Frozen` ISA/types core, `Stable` VM/Axion/CanonFS/MCP control plane, `Experimental` TernaryOS enclave & cognitive tiers)
 
 > **Architecture File Style Guide**
@@ -15,6 +15,10 @@ Maturity: Mixed (`Frozen` ISA/types core, `Stable` VM/Axion/CanonFS/MCP control 
 
 T81 Foundation is an experimental computing architecture and systems research platform investigating balanced ternary representations (`{-1, 0, +1}`), deterministic execution, fail-closed policy enforcement, content-addressed artifacts, and AI-agent control planes coexisting with conventional binary hosts (`Linux`, `macOS`, `Windows`). This document is the canonical architecture snapshot of its implemented components, layer boundaries, and bounded determinism claim scope.
 
+## Substrate / Ecosystem Boundary (`v4.0.0`)
+
+`origin/main` `d9d27885` records the separation in [`SUBSTRATE_ECOSYSTEM_BOUNDARY.md`](./SUBSTRATE_ECOSYSTEM_BOUNDARY.md). The bedrock in the layer cake below stays in this repository. IDE plugins, reusable CI actions, orchestrators, dashboards, external evaluation campaigns, and hardware or OS targets belong in other repositories that depend on `t81>=4.0.0,<5.0.0`. `PUBLIC_API_LOCK.json` and `SUBSTRATE_CONTRACTS.json` are `4.0.0`. The `v4.0.0` Git tag is not created. Release notes: [`docs/releases/v4.0.0.md`](../releases/v4.0.0.md).
+
 ## Layer Cake
 
 ```mermaid
@@ -24,7 +28,7 @@ flowchart TD
     V["T81VM Interpreter + Dual-Rail SBDR1T2D"]
     A["Axion Fail-Closed Policy Engine"]
     C["CanonFS Content-Addressed Store"]
-    M["Native C++ MCP Control Plane (15 Tools, RFC-00D8)"]
+    M["Native C++ MCP Control Plane (17 Tools, RFC-00D8 accepted)"]
     E["Experimental: TernaryOS Headless Enclave + Cognitive Tiers"]
 
     L --> I --> V --> A --> C
@@ -41,12 +45,12 @@ Diagram source: [`diagrams/overview-layer-cake.mmd`](./diagrams/overview-layer-c
 
 | Layer | Primary code | Primary spec | Maturity | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| Data types | `runtime/isa/types/`, `include/t81/types/` | [`spec/t81-data-types.md`](../../spec/t81-data-types.md) | Frozen | Deterministic-core surface (`PUBLIC_API_LOCK.json` `v3.0.0`). |
+| Data types | `runtime/isa/types/`, `include/t81/types/` | [`spec/t81-data-types.md`](../../spec/t81-data-types.md) | Frozen | Deterministic-core surface (`PUBLIC_API_LOCK.json` `4.0.0`; header layout unchanged, `config.hpp` version constants only). |
 | TISC ISA | `isa/` + VM decode/dispatch | [`spec/tisc-spec.md`](../../spec/tisc-spec.md) | Frozen | `TISC v1.9.0` (`0–173` frozen core opcodes, `209` total); opcode semantics/freeze governed. |
 | VM interpreter & Dual-Rail | `vm/vm.cpp`, `vm/vm_support.cpp`, `vm/internal/vm_ai_opcodes.inc`, `vm/tensor_helpers.cpp` | [`spec/t81vm-spec.md`](../../spec/t81vm-spec.md) | Stable | DCP includes interpreter/`canonical_fixed_authoritative()` paths (not JIT or non-canonical host-float fast paths); `SBDR1T2D` fast-path + `DualRailTelemetry` (`fallback_count == 0`); 2B BitNet chunked streaming & Metal `R3` dispatch; #925 (merged from `cursor/self-hosting-ternary-ai`) adds `Tier5 -> Tier6` (`72,171` shape ceiling), non-canonical transformer fast paths, JIT `Int`-tag comparison deopt guards, and `t81 vm run --canonfs-root --verify-determinism --json`. |
 | Axion governance | `kernel/axion/` | [`spec/axion-kernel.md`](../../spec/axion-kernel.md) | Stable (bounded) | Fail-closed policy verdicts (`axion_root.apl`) integrated in VM step path before side effects. |
 | CanonFS & Ed25519 receipts | `fs/`, `include/t81/canonfs/`, `src/crypto/ed25519_bundle.cpp` | [`spec/supplemental/canonfs-spec.md`](../../spec/supplemental/canonfs-spec.md) | Stable (bounded) | Content-addressed `SBDR1T2D` (`K* = 0`), RFC-00D1 interchange (denial-before-materialization + `#914` imported `source_sha3_512` binding), native C++23 Ed25519 `RFC-00D4`/`00D6` receipt DAGs, and offline `t81 receipt export` bundles. Integrity does not establish provenance truth. |
-| Native C++ MCP & DPE control plane | `cli/cli/core/mcp_server.cpp`, `cli/cli/core/cmd_receipt.cpp`, `cli/cli/core/cmd_vm_tisc_ir.cpp`, `cli/cli/core/driver.cpp`, `cli/cli/core/main.cpp` | [`TERNARYOS_ARCHITECTURE_v0.2.md`](../research/proposals/TERNARYOS_ARCHITECTURE_v0.2.md) | Stable (bounded) | 17-tool compact JSON-RPC server (`t81 mcp init`/`serve`, `t81.receipt_inspect`, `t81.policy_preflight`, `decision_reason`/`minimal_delta`, `expected_read_hashes`, `agent_advisory`; draft proposal [`RFC-00D8`](../research/proposals/RFC-00D8-mcp-compact-envelope.md)), `t81 hook eval` PreToolUse bridge (path + command gating), `t81 receipt diff`, `--root` jail, `DPE`+`MCP` `tx_begin`/`tx_commit`/`tx_abort` isolation (TLA+ `DpeBatchCommit`), KEV/advisory fail-closed gating, and `t81==3.0.0` on PyPI (pure-Python `McpClient` + `DEC-004` Plane 2 `AdvisoryProposer`). |
+| Native C++ MCP & DPE control plane | `cli/cli/core/mcp_server.cpp`, `cli/cli/core/cmd_receipt.cpp`, `cli/cli/core/cmd_receipt_elevation.cpp`, `cli/cli/core/cmd_vm_tisc_ir.cpp`, `cli/cli/core/driver.cpp`, `cli/cli/core/main.cpp` | [`spec/rfcs/RFC-00D8-mcp-compact-envelope.md`](../../spec/rfcs/RFC-00D8-mcp-compact-envelope.md) | Stable (bounded) | 17-tool compact JSON-RPC server (`t81 mcp init`/`serve`, `t81.receipt_inspect`, `t81.policy_preflight`, `decision_reason`/`minimal_delta`, `expected_read_hashes`, `agent_advisory`; accepted `RFC-00D8`), `t81 hook eval` PreToolUse bridge, offline `t81 receipt inspect`/`diff`/`verify-elevation`/`verify-handoff`/`verify-envelope`/`verify-packet` (`t81.eval-packet-verify.v1` in [`SUBSTRATE_CONTRACTS.json`](../governance/SUBSTRATE_CONTRACTS.json)), `--root` jail, `DPE`+`MCP` `tx_begin`/`tx_commit`/`tx_abort` (TLA+ `DpeBatchCommit`), and KEV/advisory fail-closed gating. Package version on `main` is `t81==4.0.0`; the `v4.0.0` tag and PyPI publish are not created. |
 | TernaryOS enclave & experimental tiers | `ternaryos/`, `experimental/` | [`TERNARYOS_BOOT_TO_RECEIPT_CONTRACT_v0.1.md`](../research/proposals/TERNARYOS_BOOT_TO_RECEIPT_CONTRACT_v0.1.md), [`spec/cognitive-tiers.md`](../../spec/cognitive-tiers.md) | Experimental / Stubbed | Headless AArch64 `TTBR0` enclave (`t81 enclave run`) & cognitive tiers; not part of DCP guarantees or general-purpose OS readiness. |
 
 ## Four-Plane Stratified Architecture Alignment
@@ -62,6 +66,7 @@ All active research holds and negative results remain strictly preserved: `F01-H
 
 ## Architecture Navigation Index
 
+- **Substrate / ecosystem boundary (`v4.0.0`):** [`SUBSTRATE_ECOSYSTEM_BOUNDARY.md`](./SUBSTRATE_ECOSYSTEM_BOUNDARY.md)
 - **Stratified AI OS Blueprint (Planned Horizon D):** [`AI_OS_STRATIFIED_BLUEPRINT.md`](./AI_OS_STRATIFIED_BLUEPRINT.md)
 - **Full Architectural Narrative:** [`T81_ARCHITECTURE_REPORT.md`](./T81_ARCHITECTURE_REPORT.md)
 - **Directory Index & Standards:** [`README.md`](./README.md), [`ARCHITECTURE_DOC_STANDARD.md`](./ARCHITECTURE_DOC_STANDARD.md), [`DEPENDENCY_FIREWALL.md`](./DEPENDENCY_FIREWALL.md), [`system_map.yaml`](./system_map.yaml)
@@ -133,6 +138,12 @@ Diagram source: [`diagrams/governance-axion-sequence.mmd`](./diagrams/governance
 - [`fs/persistent_driver.cpp`](../../runtime/fs/persistent_driver.cpp)
 - [`fs/canonfs_interchange_ops.cpp`](../../runtime/fs/canonfs_interchange_ops.cpp)
 - [`cli/cli/core/mcp_server.cpp`](../../cli/cli/core/mcp_server.cpp)
+- [`cli/cli/core/cmd_receipt_elevation.cpp`](../../cli/cli/core/cmd_receipt_elevation.cpp)
+- [`docs/architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md`](./SUBSTRATE_ECOSYSTEM_BOUNDARY.md)
+- [`docs/governance/SUBSTRATE_CONTRACTS.json`](../governance/SUBSTRATE_CONTRACTS.json)
+- [`docs/governance/PUBLIC_API_LOCK.json`](../governance/PUBLIC_API_LOCK.json)
+- [`docs/releases/v4.0.0.md`](../releases/v4.0.0.md)
+- [`tests/python/test_substrate_contracts.py`](../../tests/python/test_substrate_contracts.py)
 - [`cli/cli/core/cmd_vm_tisc_ir.cpp`](../../cli/cli/core/cmd_vm_tisc_ir.cpp)
 - [`cli/cli/core/driver.cpp`](../../cli/cli/core/driver.cpp)
 - [`sdk/python/t81/tisc_codegen.py`](../../sdk/python/t81/tisc_codegen.py)

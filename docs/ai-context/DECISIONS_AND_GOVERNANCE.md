@@ -1,8 +1,8 @@
 # T81 Research Continuity — DECISIONS_AND_GOVERNANCE
 
 **Document ID:** `docs/ai-context/DECISIONS_AND_GOVERNANCE.md`
-**Version:** 1.1.0 · **Last Reviewed:** 2026-12-06
-**Source Snapshot:** `main` at `18e72f953` (post-`v2.3.1` consolidation; `#940`–`#944`, `#947`, `#948` merged)
+**Version:** 1.1.1 · **Last Reviewed:** 2026-12-11
+**Source Snapshot:** `main` at `d9d27885` (`#980` `v4.0.0` locks on `main`; tag not created). The decision table below is historical inventory. `v4.0.0` does not accept a new RFC: it records the substrate/ecosystem boundary in [`SUBSTRATE_ECOSYSTEM_BOUNDARY.md`](../architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md), locks `t81.eval-packet-verify.v1`, and leaves `TISC v1.9.0` and the active holds unchanged. Accepted `RFC-00D8` remains [`spec/rfcs/RFC-00D8-mcp-compact-envelope.md`](../../spec/rfcs/RFC-00D8-mcp-compact-envelope.md).
 **Status:** Non-normative decision and RFC-status index; does not grant acceptance, merge or activation authority
 
 ---

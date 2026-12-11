@@ -1,8 +1,10 @@
 # T81 Architecture — Governed Deterministic Ternary Runtime
 
-Status: Active (Post-Wave 5 Reconciled)  
-Last Verified (UTC): 2026-11-30  
-Related Canonical Sources: [`OVERVIEW.md`](./OVERVIEW.md) · [`AI_OS_STRATIFIED_BLUEPRINT.md`](./AI_OS_STRATIFIED_BLUEPRINT.md) (*Planned / Design Target — Horizon D*) · [`CURRENT_STATE.json`](../ai-context/CURRENT_STATE.json)
+Status: Active (Post-Wave 5 narrative; `v4.0.0` boundary recorded 2026-12-11)  
+Last Verified (UTC): 2026-12-11  
+Related Canonical Sources: [`OVERVIEW.md`](./OVERVIEW.md) · [`SUBSTRATE_ECOSYSTEM_BOUNDARY.md`](./SUBSTRATE_ECOSYSTEM_BOUNDARY.md) · [`AI_OS_STRATIFIED_BLUEPRINT.md`](./AI_OS_STRATIFIED_BLUEPRINT.md) (*Planned / Design Target — Horizon D*) · [`CURRENT_STATE.json`](../ai-context/CURRENT_STATE.json)
+
+`origin/main` `d9d27885` is the `v4.0.0` substrate/ecosystem separation. The sections below remain the post-Wave 5 narrative. The current layer snapshot is [`OVERVIEW.md`](./OVERVIEW.md). What stays in this repository, and what belongs in a downstream repository on `t81>=4.0.0,<5.0.0`, is [`SUBSTRATE_ECOSYSTEM_BOUNDARY.md`](./SUBSTRATE_ECOSYSTEM_BOUNDARY.md). The `v4.0.0` tag is not created. Frozen `TISC v1.9.0` and the active research holds are unchanged.
 
 ## 1. Overview
 

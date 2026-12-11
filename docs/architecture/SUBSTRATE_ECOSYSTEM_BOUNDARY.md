@@ -1,6 +1,10 @@
-# T81 Substrate / Ecosystem Boundary (`v3.3+` → `v4.0.0`)
+# T81 Substrate / Ecosystem Boundary (`v4.0.0`)
 
-**Status:** Architectural Guidance (aligned with `PUBLIC_API_LOCK.json` and `SUBSTRATE_CONTRACTS.json`)
+Status: Active
+Last Updated: 2026-12-11
+Maturity: Stable
+
+Architectural guidance aligned with `PUBLIC_API_LOCK.json` `4.0.0` and `SUBSTRATE_CONTRACTS.json` `4.0.0` on `origin/main` at `d9d27885`. The `v4.0.0` Git tag is not created. This file does not move IDE plugins, CI actions, orchestrators, dashboards, external evaluation campaigns, or hardware targets into this repository.
 
 ## Purpose
 
