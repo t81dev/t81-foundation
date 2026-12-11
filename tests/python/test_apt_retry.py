@@ -391,6 +391,51 @@ class AptRetryTests(unittest.TestCase):
         self.assertIn("failed after 2 attempts", completed.stderr)
         self.assertIn("Types: deb", restored)
 
+    def test_microsoft_prod_403_is_dropped_and_ubuntu_install_continues(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            sources_dir = root / "sources.list.d"
+            sources_dir.mkdir()
+            microsoft = sources_dir / "microsoft-prod.list"
+            microsoft.write_text(
+                "deb [arch=amd64] https://packages.microsoft.com/ubuntu/24.04/prod noble main\n",
+                encoding="utf-8",
+            )
+            self._bin(
+                root,
+                "sudo",
+                """\
+                #!/usr/bin/env bash
+                exec "$@"
+                """,
+            )
+            self._bin(
+                root,
+                "apt-get",
+                """\
+                #!/usr/bin/env bash
+                if [[ "${1:-}" == "update" ]]; then
+                  if compgen -G "${APT_SOURCES_LIST_D}/*microsoft*" > /dev/null; then
+                    echo "E: Failed to fetch https://packages.microsoft.com/ubuntu/24.04/prod/dists/noble/InRelease  403  Forbidden" >&2
+                    echo "E: The repository 'https://packages.microsoft.com/ubuntu/24.04/prod noble InRelease' is no longer signed." >&2
+                    exit 100
+                  fi
+                  exit 0
+                fi
+                exit 0
+                """,
+            )
+            completed = self._run(
+                root,
+                "1",
+                "-y",
+                "build-essential",
+                extra_env={"APT_SOURCES_LIST_D": str(sources_dir)},
+            )
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        self.assertFalse(microsoft.exists())
+        self.assertIn("packages.microsoft.com", completed.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

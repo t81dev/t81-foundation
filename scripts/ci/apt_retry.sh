@@ -93,8 +93,40 @@ EOF
 
 restore_ubuntu_sources_if_empty
 
+# GitHub-hosted Ubuntu images ship a packages.microsoft.com source. When that
+# feed answers 403 or its signature is rejected, apt-get update fails even
+# though the Ubuntu archive is fine. Drop that source and update once more.
+apt_sources_dir="${APT_SOURCES_LIST_D:-/etc/apt/sources.list.d}"
+
+drop_microsoft_prod_sources() {
+  local removed=0
+  local file
+  [[ -d "$apt_sources_dir" ]] || return 1
+  shopt -s nullglob
+  for file in "$apt_sources_dir"/*; do
+    if [[ -f "$file" ]] && grep -q 'packages.microsoft.com' "$file"; then
+      echo "removing apt source that references packages.microsoft.com: ${file}" >&2
+      sudo rm -f -- "$file"
+      removed=1
+    fi
+  done
+  shopt -u nullglob
+  (( removed == 1 ))
+}
+
+apt_update() {
+  if sudo apt-get update -qq; then
+    return 0
+  fi
+  local status=$?
+  if drop_microsoft_prod_sources && sudo apt-get update -qq; then
+    return 0
+  fi
+  return "$status"
+}
+
 for ((attempt = 1; attempt <= attempts; attempt++)); do
-  if sudo apt-get update -qq && sudo apt-get install "$@"; then
+  if apt_update && sudo apt-get install "$@"; then
     exit 0
   else
     # A failed if has status 0 unless the failing command's status is read here.
