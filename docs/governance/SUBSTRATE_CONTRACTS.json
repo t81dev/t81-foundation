@@ -1,6 +1,6 @@
 {
   "schema": "t81.substrate-contracts.v1",
-  "substrate_version": "3.3.0",
+  "substrate_version": "4.0.0",
   "purpose": "Machine-verifiable public contract manifest for external repositories building on t81-foundation (v3.2+ / v4.x ecosystem boundary).",
   "public_api_lock": "docs/governance/PUBLIC_API_LOCK.json",
   "frozen_core_isa": {
@@ -48,8 +48,10 @@
       "verify_schema": "t81.capability-elevation-verify.v1"
     },
     "dec004_eval_packet": {
+      "command": "t81 receipt verify-packet --packet <dir> --json",
       "eval_schema": "t81.dec004-second-frontier-eval.v1",
       "manifest_schema": "t81.eval-packet-manifest.v1",
+      "verify_schema": "t81.eval-packet-verify.v1",
       "maturity": "research_evaluation_instrument"
     }
   },

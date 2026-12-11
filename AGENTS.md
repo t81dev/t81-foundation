@@ -63,7 +63,7 @@ These areas have enough implementation and test weight to extend carefully:
 - core deterministic VM/data surfaces (including Dual-Rail `(P, N)` `TMatMul`, `SBDR1T2D` CanonFS weight caching, chunked 2B BitNet streaming, and native C++23 Ed25519 `RFC-00D4`/`00D6` receipt sealing under `src/crypto/ed25519_bundle.cpp`)
 - Axion policy concepts
 - CanonFS interchange contracts and schemas
-- Python SDK under `sdk/python/t81/` (`t81==3.3.0` in `pyproject.toml` + `McpClient`, `AdvisoryProposer`, `eval_compare`, `base81_resolver`, `crypto_agility`, `federated_handoff`, and M3 SDK bindings, `CPython 3.9–3.14`; prior `v3.2.0` tagged on 2026-12-10)
+- Python SDK under `sdk/python/t81/` (`t81==4.0.0` in `pyproject.toml` + `McpClient`, `AdvisoryProposer`, `eval_compare`, `base81_resolver`, `crypto_agility`, `federated_handoff`, and M3 SDK bindings, `CPython 3.9–3.14`; prior `v3.3.0` tagged on 2026-12-11)
 - accepted RFC surfaces already referenced by tests, docs, and CI
 
 ## Draft Or Design-Led Areas
