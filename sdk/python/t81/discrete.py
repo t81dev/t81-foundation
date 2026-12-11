@@ -6,19 +6,18 @@ implementation. They do not reproduce exercises, examples, figures, or
 wording from any textbook, including Kenneth H. Rosen, Discrete
 Mathematics and Its Applications, 7th ed. (McGraw-Hill, 2012).
 
-Coverage, by subject rather than by any book's numbering:
+`SECTION_COVERAGE` names one finite operation for each of the 72 standard
+subject sections (logic through computability). The operations are original.
+They do not reproduce exercises, examples, figures, or wording from any
+textbook.
 
-- propositional logic on the three-element chain
-- finite predicates and quantifiers
-- finite sets, functions, sequences, and integer matrices
-- divisibility, gcd, and balanced-ternary numerals
-- counting: factorials, permutations, combinations, pigeonholes
-- relations and their closures
-- simple graphs, reachability, components, bipartiteness, topological order, and the tree condition
-- finite induction checks and recursive sequences
-
-Not included: prose proofs, infinite-set arguments, generating-function
-narratives, and cryptographic protocols.
+Bounds, stated on the functions that use them: propositional checks default
+to 8 variables, quantifier expansion defaults to 4096 assignments, Hamilton
+search to 12 nodes, chromatic number and isomorphism to 8 nodes, and
+Quine-McCluskey's exact minimum to 20 remaining primes (larger covers are
+still correct DNFs). Turing machines stop at a step limit. `rsa_encrypt` is
+modular exponentiation, not a custody or security implementation. Infinite
+carriers and prose proofs are outside this module.
 """
 
 from __future__ import annotations
@@ -582,3 +581,115 @@ def recursive_sequence(seed: int, steps: int, step: Callable[[int, int], int]) -
     for n in range(1, steps + 1):
         values.append(step(n, values[-1]))
     return tuple(values)
+
+
+def path_graph(order: int) -> Graph:
+    """Undirected path on nodes 0 .. order-1."""
+    if order < 1:
+        raise ValueError("order must be >= 1")
+    nodes = tuple(range(order))
+    edges = [(index, index + 1) for index in range(order - 1)]
+    return Graph(nodes, edges)
+
+
+def cycle_graph(order: int) -> Graph:
+    """Undirected cycle on nodes 0 .. order-1."""
+    if order < 3:
+        raise ValueError("order must be >= 3")
+    nodes = tuple(range(order))
+    edges = [(index, (index + 1) % order) for index in range(order)]
+    return Graph(nodes, edges)
+
+
+def complete_graph(order: int) -> Graph:
+    """Undirected complete graph on nodes 0 .. order-1."""
+    if order < 1:
+        raise ValueError("order must be >= 1")
+    nodes = tuple(range(order))
+    edges = [(left, right) for left in range(order) for right in range(left + 1, order)]
+    return Graph(nodes, edges)
+
+
+from t81.discrete_count import *  # noqa: E402,F403
+from t81.discrete_foundations import *  # noqa: E402,F403
+from t81.discrete_graphs import *  # noqa: E402,F403
+from t81.discrete_logic import *  # noqa: E402,F403
+from t81.discrete_machines import *  # noqa: E402,F403
+from t81.discrete_number import *  # noqa: E402,F403
+from t81.discrete_order import *  # noqa: E402,F403
+from t81.discrete_trees import *  # noqa: E402,F403
+
+SECTION_COVERAGE: dict[str, str] = {
+    "1.1": "truth_table",
+    "1.2": "satisfiable",
+    "1.3": "logically_equivalent",
+    "1.4": "forall",
+    "1.5": "quantify",
+    "1.6": "modus_ponens",
+    "1.7": "argument_valid",
+    "1.8": "contradictory",
+    "2.1": "cardinality",
+    "2.2": "set_union",
+    "2.3": "is_bijective",
+    "2.4": "geometric_series",
+    "2.5": "same_cardinality",
+    "2.6": "matrix_power",
+    "3.1": "insertion_sort",
+    "3.2": "grows_at_least_as_fast",
+    "3.3": "step_count_within",
+    "4.1": "divides",
+    "4.2": "integer_digits",
+    "4.3": "is_prime",
+    "4.4": "solve_linear_congruence",
+    "4.5": "weighted_check_digit",
+    "4.6": "rsa_encrypt",
+    "5.1": "induction_holds",
+    "5.2": "strong_induction_holds",
+    "5.3": "recursive_sequence",
+    "5.4": "mergesort",
+    "5.5": "invariant_holds",
+    "6.1": "product_rule",
+    "6.2": "pigeonhole_minimum",
+    "6.3": "permutations",
+    "6.4": "pascal_identity_holds",
+    "6.5": "combinations_with_repetition",
+    "6.6": "permutations_of",
+    "7.1": "uniform_probability",
+    "7.2": "events_independent",
+    "7.3": "bayes",
+    "7.4": "expected_value",
+    "8.1": "recurrence_sequence",
+    "8.2": "linear_recurrence",
+    "8.3": "mergesort",
+    "8.4": "polynomial_multiply",
+    "8.5": "inclusion_exclusion",
+    "8.6": "surjection_count",
+    "9.1": "is_reflexive",
+    "9.2": "project_relation",
+    "9.3": "relation_matrix",
+    "9.4": "transitive_closure",
+    "9.5": "equivalence_classes",
+    "9.6": "is_partial_order",
+    "10.1": "cycle_graph",
+    "10.2": "is_regular",
+    "10.3": "graphs_isomorphic",
+    "10.4": "articulation_points",
+    "10.5": "euler_circuit",
+    "10.6": "dijkstra",
+    "10.7": "graph_is_planar",
+    "10.8": "chromatic_number",
+    "11.1": "is_tree",
+    "11.2": "eval_expression",
+    "11.3": "tree_preorder",
+    "11.4": "spanning_tree",
+    "11.5": "kruskal",
+    "12.1": "bool_and",
+    "12.2": "minterms",
+    "12.3": "eval_gates",
+    "12.4": "minimize_dnf",
+    "13.1": "cyk_accepts",
+    "13.2": "moore_transduce",
+    "13.3": "FiniteAutomaton",
+    "13.4": "recognizes",
+    "13.5": "run_turing",
+}
