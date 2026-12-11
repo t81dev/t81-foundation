@@ -134,6 +134,9 @@ Actions:
   verify-envelope  --envelope <sig_envelope.json> [--policy <apl>] [--policy-mode <mode>] [--json]
                    Verify a standalone RFC-00D4-PQC t81.sig-envelope.v1 against CryptoEpochPolicy
 
+  verify-packet    --packet <dir> [--json]
+                   Verify a SHA3-512 t81.eval-packet-manifest.v1 evidence packet offline
+
 Examples:
   t81 receipt inspect --ledger .t81_receipt_ledger --json
   t81 receipt inspect --bundle ./forensic_bundle --json

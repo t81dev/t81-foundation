@@ -453,7 +453,8 @@ int run_receipt_command(const Args& args) {
        args.command_args[0] == "revoke-elevation" ||
        args.command_args[0] == "verify-elevation" ||
        args.command_args[0] == "verify-handoff" ||
-       args.command_args[0] == "verify-envelope")) {
+       args.command_args[0] == "verify-envelope" ||
+       args.command_args[0] == "verify-packet")) {
     return t81::cli::run_receipt_elevation_command(args);
   }
   if (args.command_args.empty() ||
@@ -482,7 +483,8 @@ int run_receipt_command(const Args& args) {
               << "  t81 receipt verify-handoff   --bundle <handoff.json> [--policy <apl>]\n"
               << "                               [--policy-mode <mode>] [--json]\n"
               << "  t81 receipt verify-envelope  --envelope <sig_envelope.json> [--policy <apl>]\n"
-              << "                               [--policy-mode <mode>] [--json]\n";
+              << "                               [--policy-mode <mode>] [--json]\n"
+              << "  t81 receipt verify-packet    --packet <dir> [--json]\n";
     return 1;
   }
   auto parse_hex_ref = [](const std::string& hex, t81::canonfs::CanonRef& out_ref) -> bool {
