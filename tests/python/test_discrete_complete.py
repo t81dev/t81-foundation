@@ -405,6 +405,19 @@ class ProcessLinearAlgebraTest(unittest.TestCase):
         self.assertEqual(lattice, ((1,),))
         self.assertEqual(process, ((0,),))
 
+    def test_process_oracle_does_not_own_max_abs_err(self) -> None:
+        # Local Dual-Rail integer oracle is not a substitute for the VM gate.
+        import t81.discrete_process as process
+
+        self.assertFalse(hasattr(process, "max_abs_err"))
+        self.assertFalse(hasattr(discrete, "max_abs_err"))
+        process_doc = process.__doc__ or ""
+        self.assertIn("max_abs_err", process_doc)
+        self.assertIn("Do not pass", process_doc)
+        result = discrete.rail_dot((-1, 0, 1), (1, 1, -1))
+        self.assertIsInstance(result, int)
+        self.assertEqual(result, -2)
+
 
 if __name__ == "__main__":
     unittest.main()
