@@ -1,8 +1,8 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-09",
+  "generated_at": "2026-12-10",
   "purpose": "Non-normative operational index; never grants authorization",
-  "selected_view": "2026-12-09-v320-substrate-wave",
+  "selected_view": "2026-12-10-v330-substrate-release",
   "operational_views": {
     "2026-11-02": {
       "view_date": "2026-11-02",
@@ -2727,6 +2727,160 @@
           "next": "Maintain F01 M1-M6 STOP, SCG-08 Option B unauthorized, H01/10A BLOCKED, AXION-AI-001 HD01-HD06, and T81-AIOPT-001 M2 EXECUTION_BLOCKED holds."
         }
       ]
+    },
+    "2026-12-10-v330-substrate-release": {
+      "view_date": "2026-12-10",
+      "freshness": "Dated operational view for v3.3.0 release prep on origin/main at 76b223ea (following tagged v3.2.0 at 5f7f1dee and #977 SUBSTRATE_CONTRACTS.json + airlock kit v3.2.0). Preserves all prior views, frozen TISC v1.9.0, and active holds.",
+      "coverage": {
+        "inventory_scope": "v330_substrate_contracts_and_ecosystem_boundary",
+        "coverage_state": "local_and_github_api_observation_of_origin_main",
+        "open_pr_count": 5
+      },
+      "repository_observation": {
+        "envelope": {
+          "subject": "t81dev/t81-foundation origin/main at 76b223ea following v3.2.0 tag (5f7f1dee)",
+          "observed_at": "2026-12-10T21:55:00-05:00",
+          "source_revision": {
+            "commit_sha": "76b223ea1f0c6b66e2cee44ebd393701290dd11e"
+          },
+          "collector": "local_git_and_github_cli_inspection",
+          "retained_receipt": "origin/main commit 76b223ea1f0c6b66e2cee44ebd393701290dd11e; tag v3.2.0 at 5f7f1dee76dd017b85c083272573351e0b5c7427"
+        },
+        "name": "t81dev/t81-foundation",
+        "base_branch": "main",
+        "observed_head": "76b223ea1f0c6b66e2cee44ebd393701290dd11e"
+      },
+      "scientific_observations": [
+        {
+          "envelope": {
+            "subject": "Active research holds and frozen contracts at v3.3.0 substrate release prep",
+            "observed_at": "2026-12-10T21:55:00-05:00",
+            "source_revision": {
+              "inherit_from": "repository_observation"
+            },
+            "collector": "local_git_and_governance_validator_inspection",
+            "retained_receipt": "docs/releases/v3.3.0.md"
+          },
+          "id": "ACTIVE-HOLDS-2026-12-10-V330",
+          "status": "holds_intact",
+          "verification": "source_reported",
+          "claims_boundary": "F01-HOST-BOLQ-v1 NOT ADOPTED (M1-M6 STOP); SCG-08 Option B unauthorized; H01/Investigation 10A PHYSICAL EVALUATION BLOCKED; AXION-AI-001 HD01-HD06 open; T81-AIOPT-001 M2 EXECUTION_BLOCKED; DEC-004 sample_packet is explicitly labeled synthetic_modeled / not_promoted_synthetic_baseline (local LLM run requires human-provisioned model host). Frozen TISC v1.9.0 (209 opcodes) untouched."
+        },
+        {
+          "envelope": {
+            "subject": "EXP-SCG08-01 Gate 2 Campaign Option A execution and scientific closure (RFC-00E1 accepted)",
+            "observed_at": "2026-12-02T17:45:00-05:00",
+            "source_revision": {
+              "commit_sha": "fe65bd2e6b6235ec0e18bfc3a44731de8f7ee68c"
+            },
+            "collector": "preregistered_gate2_option_a_runner_and_ci_validator",
+            "retained_receipt": "experiments/scg08_arithmetic_work/GATE2_OPTION_A_RESULTS.md"
+          },
+          "id": "H02-SCG08-OPTION-A",
+          "status": "tier1_h02a_supported_tier2_software_limbs_falsified",
+          "verification": "source_reported",
+          "claims_boundary": "Pre-execution authorization committed at 24c8022a389e1911391fdc5f274f2b8bc5e83ee2 before executing run_gate2_option_a.cpp (seed 0x5C608001ULL, bit-identical replay SHA-256 7d166233a79791f682625b6e15daa90acfb144c60afa4b2fafae3a7d21863ae1). Tier 1 H02-A mathematical 3-state Markov carry chain (10^7 contiguous steps, c_0=0) is SUPPORTED across all 5/5 preregistered intervals (f_occ=0.25003 vs binary 0.50058; mean run length 1.4998 trits vs binary 4.0022 bits). Tier 2 H02 software multi-precision limb work (1,285 operand pairs across 64-1024 bits, 5,142/6,000 trials, 100% ExactBigIntOracle 5-D verified) is FALSIFIED under the >2.0x universal stopping rule (12.92x-17.83x add and 176.83x-203.66x mul W_ops ratio). Software limb counts do not falsify physical 3-state silicon; Campaign Option B remains unauthorized."
+        },
+        {
+          "envelope": {
+            "subject": "T81-AIOPT-001 M1 fixed-catalog pattern filtering (preserved negative finding)",
+            "observed_at": "2026-11-02T00:00:00Z",
+            "source_revision": {
+              "commit_sha": "b2b9d3c73df96d6b4227ee0061c56bc2ee04a8fe"
+            },
+            "collector": "Jules_AI_assisted_source_assessment_not_independent_experimental_replication",
+            "retained_receipt": "docs/research/aiopt/T81-AIOPT-001-SCIENTIFIC-REVIEW.md"
+          },
+          "id": "AIOPT-001-M1",
+          "status": "redesign_required",
+          "verification": "falsified",
+          "claims_boundary": "Preserved negative mathematical critique of C40 equality filtering: scalar lookup/index controls invalidate an optimization claim. No ternary speedup is accepted."
+        }
+      ],
+      "pr_observations": [
+        {
+          "envelope": {
+            "subject": "PR #975 v3.2.0 release prep and tag",
+            "observed_at": "2026-12-10T07:50:00-05:00",
+            "source_revision": {
+              "commit_sha": "5f7f1dee76dd017b85c083272573351e0b5c7427"
+            },
+            "collector": "github_api_pr_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/975"
+          },
+          "pr_number": 975,
+          "title": "chore(release): bump version to 3.2.0, sync PUBLIC_API_LOCK.json, refresh CURRENT_STATE.json, and add v3.2.0 release notes",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/975",
+          "state": "merged",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "9580eb1c6e01591752ffbfa9f18b3c53166dd48f",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "5f7f1dee76dd017b85c083272573351e0b5c7427",
+          "merge_sha": {
+            "commit_sha": "5f7f1dee76dd017b85c083272573351e0b5c7427"
+          },
+          "scientific_acceptance": "53/53 CI checks green; tagged v3.2.0 on origin/main.",
+          "integration_readiness": "merged_and_tagged_v320",
+          "authorization_status": "maintainer_merged"
+        },
+        {
+          "envelope": {
+            "subject": "PR #977 SUBSTRATE_CONTRACTS.json manifest, top-level crypto_agility exports & airlock kit v3.2.0",
+            "observed_at": "2026-12-10T21:49:00-05:00",
+            "source_revision": {
+              "commit_sha": "76b223ea1f0c6b66e2cee44ebd393701290dd11e"
+            },
+            "collector": "github_api_pr_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/977"
+          },
+          "pr_number": 977,
+          "title": "feat(v3.3.0): machine-verifiable SUBSTRATE_CONTRACTS.json manifest, top-level crypto_agility exports & airlock kit v3.2.0",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/977",
+          "state": "merged",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "5f7f1dee76dd017b85c083272573351e0b5c7427",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "76b223ea1f0c6b66e2cee44ebd393701290dd11e",
+          "merge_sha": {
+            "commit_sha": "76b223ea1f0c6b66e2cee44ebd393701290dd11e"
+          },
+          "scientific_acceptance": "45/45 CI checks green across Linux, macOS, and Windows.",
+          "integration_readiness": "merged_to_main",
+          "authorization_status": "maintainer_merged"
+        }
+      ],
+      "ci_observations": [
+        {
+          "envelope": {
+            "subject": "T81 Foundation CI on PR #977 (45/45 green)",
+            "observed_at": "2026-12-10T21:49:00-05:00",
+            "source_revision": {
+              "commit_sha": "76b223ea1f0c6b66e2cee44ebd393701290dd11e"
+            },
+            "collector": "github_actions_run_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/977"
+          },
+          "suite_name": "t81_foundation_ci_main",
+          "status": "passing",
+          "known_baseline_failures": []
+        }
+      ],
+      "workstreams": [
+        {
+          "id": "v330_release_and_v400_ecosystem_separation",
+          "priority": "P0",
+          "state": "in_progress_release_v330_prep",
+          "source": "docs/releases/v3.3.0.md",
+          "next": "Merge release/v3.3.0-prep, tag v3.3.0 on main, and build external consumer repositories against SUBSTRATE_CONTRACTS.json."
+        },
+        {
+          "id": "F01-HOST-BOLQ-v1",
+          "priority": "P0",
+          "state": "NOT ADOPTED; residual risks NOT ACCEPTED; M1-M6 STOP; linux_relock_required=true",
+          "source": "docs/research/proposals/RFC-00D7-F01-BOLQ-MIGRATION/REVIEW_PLAN.md",
+          "next": "Maintain F01 M1-M6 STOP, SCG-08 Option B unauthorized, H01/10A BLOCKED, AXION-AI-001 HD01-HD06, and T81-AIOPT-001 M2 EXECUTION_BLOCKED holds."
+        }
+      ]
     }
   },
   "historical_snapshots": {
@@ -2815,5 +2969,5 @@
     "performance_measurement": false,
     "production_activation": false
   },
-  "next_gate": "2026-12-09 v3.2.0 substrate wave: v3.1.0 tagged at 2249a45d; origin/main at b487e009 with #970 (RFC-00D4-PQC Phase B + federated handoffs + JIT UBSan fix), #971 (DEC-004 3-arm harness), and #972 (GCC Ed25519 radix 2^51 fix) merged. Merge #973 (RFC-00D4-PQC Phase C), #974 (DEC-004 local advisor & evidence packet), and release/v3.2.0-prep, then tag v3.2.0. Active holds and frozen TISC v1.9.0 remain intact. This index grants no execution, merge, or protocol-amendment authority."
+  "next_gate": "2026-12-10 v3.3.0 substrate release prep: v3.2.0 tagged at 5f7f1dee; #977 (SUBSTRATE_CONTRACTS.json, top-level crypto_agility exports, airlock kit v3.2.0) merged at 76b223ea (45/45 green). Merge release/v3.3.0-prep (sample DEC-004 packet, external-consumer-template, 3.3.0 bump & lock) and tag v3.3.0 on main. Active holds and frozen TISC v1.9.0 remain intact. This index grants no execution, merge, or protocol-amendment authority."
 }

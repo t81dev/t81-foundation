@@ -1,0 +1,8 @@
+[project]
+name = "example-t81-consumer"
+version = "0.1.0"
+description = "External repository template built on top of the t81-foundation substrate."
+requires-python = ">=3.9"
+dependencies = [
+  "t81>=3.3.0,<4.0.0",
+]

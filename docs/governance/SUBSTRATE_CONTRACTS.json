@@ -1,6 +1,6 @@
 {
   "schema": "t81.substrate-contracts.v1",
-  "substrate_version": "3.2.0",
+  "substrate_version": "3.3.0",
   "purpose": "Machine-verifiable public contract manifest for external repositories building on t81-foundation (v3.2+ / v4.x ecosystem boundary).",
   "public_api_lock": "docs/governance/PUBLIC_API_LOCK.json",
   "frozen_core_isa": {
