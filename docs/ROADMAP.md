@@ -2,7 +2,7 @@
 
 **Engineering Maintenance, Experimental Validation, and Research Priorities**
 
-**Updated:** 2026-12-09. Observed against `origin/main` (`b487e009`, following `v3.1.0` tag `2249a45d` and `v3.2.0` wave `#970`–`#974`: `RFC-00D4-PQC` Phase B & C, `axion_root.apl` `crypto-epoch:` floor, federated multi-agent handoffs, `t81 receipt verify-handoff`/`verify-envelope`, JIT overflow guard, GCC Ed25519 radix-2^51 fix, and `DEC-004` Second-Frontier harness + evidence packets). `pyproject.toml` and `PUBLIC_API_LOCK.json` are `3.2.0`. This refresh does not authorize `SCG-08` Campaign Option B, close `H01`/10A, adopt `F01`, or redefine `H01–H08`.
+**Updated:** 2026-12-10. Observed against `origin/main` (`76b223ea`, following `v3.2.0` tag `5f7f1dee` and `v3.3.0` wave `#971`/`#974`/`#977`: `DEC-004` Second-Frontier 3-arm harness, pluggable local advisor adapters, SHA3-512 evidence packet emitter + reference packet, `SUBSTRATE_CONTRACTS.json` contract lock, `examples/agent-airlock-kit` v3.2.0 PQC upgrade, and `examples/external-consumer-template`). `pyproject.toml`, `PUBLIC_API_LOCK.json`, and `SUBSTRATE_CONTRACTS.json` are `3.3.0`. This refresh does not authorize `SCG-08` Campaign Option B, close `H01`/10A, adopt `F01`, or redefine `H01–H08`.
 
 This roadmap connects the engineering maintenance program to T81's active scientific research.
 

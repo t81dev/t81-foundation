@@ -298,7 +298,8 @@ def verify_evidence_packet(packet_dir: Path) -> tuple[bool, str]:
         p = packet_dir / rel_name
         if not p.exists():
             return False, f"ERR_MISSING_ARTIFACT:{rel_name}"
-        if _sha3_512_bytes(p.read_bytes()) != expected_digest:
+        raw_bytes = p.read_bytes().replace(b"\r\n", b"\n")
+        if _sha3_512_bytes(raw_bytes) != expected_digest:
             return False, f"ERR_ARTIFACT_DIGEST_MISMATCH:{rel_name}"
     return True, "OK"
 

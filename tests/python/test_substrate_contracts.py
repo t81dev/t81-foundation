@@ -105,6 +105,21 @@ class TestSubstrateContracts(unittest.TestCase):
             self.assertEqual(out["policy_mode"], "quarantine-classical")
             self.assertEqual(out["policy_source"], "axion_root.apl")
 
+        # 3. External consumer template preflight script passes live
+        ext_script = REPO_ROOT / "examples" / "external-consumer-template" / "verify_substrate.py"
+        env_vars = dict(os.environ)
+        env_vars["PYTHONPATH"] = str(SDK_PYTHON)
+        env_vars["T81_BIN"] = str(T81_BIN)
+        ext = subprocess.run(
+            [sys.executable, str(ext_script)],
+            capture_output=True,
+            text=True,
+            env=env_vars,
+            check=False,
+        )
+        self.assertEqual(ext.returncode, 0, (ext.stdout, ext.stderr))
+        self.assertTrue(json.loads(ext.stdout)["ok"])
+
 
 if __name__ == "__main__":
     unittest.main()
