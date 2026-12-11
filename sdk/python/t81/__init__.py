@@ -130,6 +130,7 @@ from .advisory import (  # noqa: E402,F401
     AdvisoryProposal,
     AdvisoryProposer,
 )
+from .plane2 import Plane2Advice, advise_all  # noqa: E402,F401
 from .mcp_client import McpClient, McpRpcError  # noqa: E402,F401
 from . import base81_resolver  # noqa: E402
 from .base81_resolver import (  # noqa: E402,F401
@@ -161,6 +162,8 @@ _COMMON_EXPORTS = [
     "AdvisoryProposer",
     "AdvisoryProposal",
     "AdvisoryOutcome",
+    "Plane2Advice",
+    "advise_all",
     "eval_compare",
     "CostOutcomeRecord",
     "DifficultyRouter",

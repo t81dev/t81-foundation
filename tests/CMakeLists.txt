@@ -1764,6 +1764,8 @@ target_link_libraries(axion_policy_segment_event_test PRIVATE t81_isa t81_vm)
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/python/test_discrete.py)
   add_test(NAME t81_discrete_math_complete_test
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/python/test_discrete_complete.py)
+  add_test(NAME t81_plane2_advisory_scaffold_test
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/python/test_plane2.py)
   add_test(NAME t81_doctor_smoke_and_airlock_kit_test
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/python/test_doctor_smoke_and_airlock_kit.py)
   set_tests_properties(t81_doctor_smoke_and_airlock_kit_test PROPERTIES

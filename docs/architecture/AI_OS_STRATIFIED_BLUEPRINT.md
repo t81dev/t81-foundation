@@ -40,7 +40,7 @@ flowchart TD
 
 ## 3. Subsystem Replacement Matrix (Horizon D — Planned / Design Target)
 
-Every proposed neural OS helper in Plane 2 is paired with a mandatory deterministic guardrail and a compiled, zero-dependency deterministic fallback in Planes 3/0. **None of the Plane 2 neural helpers below are currently implemented or promoted.**
+Every proposed neural OS helper in Plane 2 is paired with a mandatory deterministic guardrail and a compiled, zero-dependency deterministic fallback in Planes 3/0. **None of the Plane 2 neural helpers below are currently implemented or promoted.** `sdk/python/t81/plane2.py` is a non-promoting scaffold: it records an advisory trit for each row, executes the guardrail, and can only tighten a verdict. It does not load a model and it does not call `tx_commit`.
 
 | OS / Control-Plane Subsystem | Plane 2 Neural Role (Advisory Only — Planned) | Mandatory Plane 3 / Plane 0 Deterministic Guardrail | Compiled Deterministic Fallback (Planes 3 / 0) |
 | :--- | :--- | :--- | :--- |
