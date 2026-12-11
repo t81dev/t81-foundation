@@ -2,7 +2,7 @@
 
 **Document ID:** `docs/ai-context/SYSTEM_ARCHITECTURE.md`
 **Version:** 1.2.0 · **Last Reviewed:** 2026-12-11
-**Source Snapshot:** `main` at `d9d27885` (`v4.0.0` locks, tag not created). Canonical layer snapshot: [`docs/architecture/OVERVIEW.md`](../architecture/OVERVIEW.md). Substrate/ecosystem split: [`docs/architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md`](../architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md). Control-plane substrate: [`docs/architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md`](../architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md).
+**Source Snapshot:** `main` at `d9d27885` (tag `v4.0.0`; PyPI `t81==4.0.0`). Canonical layer snapshot: [`docs/architecture/OVERVIEW.md`](../architecture/OVERVIEW.md). Substrate/ecosystem split: [`docs/architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md`](../architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md). Control-plane substrate: [`docs/architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md`](../architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md).
 **Status:** Non-normative architecture index; not a complete integration trace or production conformance certificate
 
 ---
@@ -181,11 +181,11 @@ The reported ADM-2 M1 local branch is not an admitted production layer or a veri
 
 ## 2026-12-11 Substrate / Ecosystem Boundary (`v4.0.0` on `main`)
 
-**Status:** Non-normative topology refresh against `origin/main` `d9d27885`. `PUBLIC_API_LOCK.json`, `pyproject.toml`, and `SUBSTRATE_CONTRACTS.json` are `4.0.0`. The `v4.0.0` Git tag is not created. Frozen `TISC v1.9.0` and the active holds are unchanged. Older sections above stay as dated snapshots.
+**Status:** Non-normative topology refresh against `origin/main` `d9d27885`, which is tag `v4.0.0`. `PUBLIC_API_LOCK.json`, `pyproject.toml`, and `SUBSTRATE_CONTRACTS.json` are `4.0.0`. PyPI serves `t81==4.0.0`. Frozen `TISC v1.9.0` and the active holds are unchanged. Older sections above stay as dated snapshots.
 
 - **Bedrock inside this repository:** TISC, T81VM, Axion, CanonFS, Ed25519/PQC receipt custody, the 17-tool MCP core, `include/t81/`, `sdk/python/t81/`, and `docs/governance/SUBSTRATE_CONTRACTS.json`. The written boundary is [`SUBSTRATE_ECOSYSTEM_BOUNDARY.md`](../architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md). The layer snapshot is [`OVERVIEW.md`](../architecture/OVERVIEW.md).
 - **Outside this repository:** IDE and editor integrations, reusable CI actions, multi-agent orchestrators and dashboards, external model-evaluation campaigns, and experimental hardware or OS targets. They depend on `t81>=4.0.0,<5.0.0`. The in-repo starter is `examples/external-consumer-template/`.
 - **Offline packet verification:** `t81 receipt verify-packet --packet <dir> [--json]` (`cli/cli/core/cmd_receipt_elevation.cpp`, contract id `t81.eval-packet-verify.v1`) is locked in `SUBSTRATE_CONTRACTS.json` and checked by `tests/python/test_substrate_contracts.py` against `examples/research/dec004-second-frontier-eval/sample_packet`.
-- **Release sequence still open:** tag `v4.0.0` on `d9d27885` after post-merge CI run `48809922825` is green. That tag is the trigger for `.github/workflows/release.yml`, `python-wheels.yml` PyPI publish, and `docker.yml` GHCR.
+- **Release:** tag `v4.0.0` is `d9d27885`. [Release run 48816009214](https://github.com/t81dev/t81-foundation/actions/runs/48816009214) published the GitHub release. [Python Wheels run 48816009302](https://github.com/t81dev/t81-foundation/actions/runs/48816009302) published `t81==4.0.0` to PyPI. [Docker run 48816009754](https://github.com/t81dev/t81-foundation/actions/runs/48816009754) failed because `Dockerfile` copied `tools/docker`; those scripts now live in `cli/docker/`.
 
 

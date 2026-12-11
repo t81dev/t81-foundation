@@ -13,7 +13,8 @@ control-plane boundaries, and ADR system.
 This README is a navigation aid for this directory. It does not change
 specification authority, freeze boundaries, or determinism claim scope.
 `origin/main` at `d9d27885` holds `TISC v1.9.0`, `PUBLIC_API_LOCK.json` `4.0.0`,
-and `SUBSTRATE_CONTRACTS.json` `4.0.0`. The `v4.0.0` tag is not created.
+and `SUBSTRATE_CONTRACTS.json` `4.0.0`. Tag `v4.0.0` points at that commit.
+PyPI serves `t81==4.0.0`.
 `#925` (`fc1c8800b`) remains the Sprints 1–3 VM/MCP/codegen merge recorded in
 the dated `2026-11-30` files below.
 
