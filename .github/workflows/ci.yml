@@ -578,6 +578,7 @@ jobs:
           sparse-checkout: |
             /CMakeLists.txt
             /CMakePresets.json
+            /pyproject.toml
             /cmake/**
             /include/**
             /runtime/**
@@ -594,6 +595,8 @@ jobs:
             /third_party/**
             /archive/legacy/development_tests/**
             /archive/records/status-history/PACKED_TERNARY_APPLE_M2_DEVICE_PROBE_RECEIPT_TEMPLATE.md
+            /docs/governance/PUBLIC_API_LOCK.json
+            /docs/governance/SUBSTRATE_CONTRACTS.json
             /docs/reference/STABLE_BASELINE_CONTRACT.md
             /docs/reference/AI_OS_OBJECT_BUNDLE_CONSUMPTION_CONTRACT.md
             /docs/reference/AI_OS_OBJECT_BUNDLE_VERSIONING_BOUNDARY.md
