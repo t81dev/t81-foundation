@@ -859,7 +859,7 @@
     =================================================================== -->
     <header class="lcars-top-frame">
       <div class="lcars-elbow-top">
-        <div class="lcars-elbow-label">LCARS 81.300</div>
+        <div class="lcars-elbow-label">LCARS 81.400</div>
         <div class="lcars-elbow-label" style="font-size:0.78rem;opacity:0.85;">T81-FOUNDATION</div>
       </div>
 
@@ -868,7 +868,7 @@
           <div class="lcars-seg seg-peach">SYS.CTRL</div>
           <div class="lcars-seg seg-lilac">AXION-MCP</div>
           <div class="lcars-seg seg-blue seg-grow">BALANCED TERNARY // DETERMINISTIC CONTROL SUBSTRATE</div>
-          <div class="lcars-seg seg-tangerine" id="stardate-readout">RELEASE v3.0.0</div>
+          <div class="lcars-seg seg-tangerine" id="stardate-readout">RELEASE v4.0.0</div>
           <div class="lcars-seg seg-amber seg-cap-right">LCARS CONSOLE VIEW</div>
         </div>
 
@@ -881,7 +881,7 @@
             <button class="lcars-pill-btn lilac" id="audio-toggle" type="button">Audio: Off</button>
             <a class="lcars-pill-btn amber" href="https://github.com/t81dev/t81-foundation" target="_blank" rel="noopener">GitHub Repo</a>
             <a class="lcars-pill-btn cyan" href="https://github.com/t81dev/t81-foundation/blob/main/docs/user-guide/quickstart/AGENT_SIDECAR_QUICKSTART.md" target="_blank" rel="noopener">2-Min Quickstart</a>
-            <a class="lcars-pill-btn peach" href="https://pypi.org/project/t81/" target="_blank" rel="noopener">PyPI t81==3.0.0</a>
+            <a class="lcars-pill-btn peach" href="https://pypi.org/project/t81/" target="_blank" rel="noopener">PyPI t81==4.0.0</a>
           </div>
         </div>
       </div>
@@ -925,12 +925,13 @@
 
         <div class="rail-telemetry" aria-label="System Telemetry">
           <div>
-            <div class="telemetry-row"><span>API LOCK</span><span class="ok">v3.0.0</span></div>
-            <div class="telemetry-row"><span>PYPI SDK</span><span class="ok">t81==3.0.0</span></div>
+            <div class="telemetry-row"><span>API LOCK</span><span class="ok">v4.0.0</span></div>
+            <div class="telemetry-row"><span>PYPI SDK</span><span class="ok">t81==4.0.0</span></div>
             <div class="telemetry-row"><span>C++23 LOC</span><span class="ok">~88K LOC</span></div>
             <div class="telemetry-row"><span>CTEST TARGETS</span><span class="ok">445 TARGETS</span></div>
             <div class="telemetry-row"><span>TISC ISA</span><span class="ok">v1.9.0 (209)</span></div>
             <div class="telemetry-row"><span>MCP SERVER</span><span class="ok">17 NATIVE C++</span></div>
+            <div class="telemetry-row"><span>SUBSTRATE</span><span class="ok">v4.0.0 / CONTRACTS</span></div>
             <div class="telemetry-row"><span>CANONFS</span><span class="ok">SHA3-512 / 00D1</span></div>
             <div class="telemetry-row"><span>RECEIPTS</span><span class="ok">ED25519 / 00D4</span></div>
             <div class="telemetry-row"><span>HORIZON D</span><span class="warn">PLANNED ONLY</span></div>
@@ -958,9 +959,12 @@
               <strong>T81 Foundation</strong> is an experimental computing architecture and systems research platform
               investigating <strong>balanced ternary</strong> (<code>{-1, 0, +1}</code>), deterministic VM execution,
               content-addressed artifacts (<strong>CanonFS</strong>), and <strong>policy-governed computation</strong>
-              before side effects. Today's most mature operational entry point is the standalone C++23
+              before side effects. <strong>v4.0.0</strong> locks the <strong>Substrate / Ecosystem Separation</strong>:
+              this repository is the deterministic bedrock; higher-level apps depend on
+              <code>t81&gt;=4.0.0,&lt;5.0.0</code>. Today's most mature operational entry point is the standalone C++23
               <strong>Axion Agent Airlock</strong> — a 17-tool native MCP server, CLI hook bridge, and offline Ed25519
-              receipt ledger that gates stochastic AI agent actions through three-valued verdicts.
+              receipt ledger (including <code>t81 receipt verify-packet</code>) that gates stochastic AI agent actions
+              through three-valued verdicts.
             </p>
           </div>
 
@@ -1000,14 +1004,14 @@
               <div class="sub">Linux · macOS · Windows (MSVC &amp; clang-cl) · TLA+</div>
             </div>
             <div class="metric-tile" style="border-top-color:var(--lilac);">
-              <div class="val">v3.0.0 Lock</div>
+              <div class="val">v4.0.0 Lock</div>
               <div class="lbl">Public API &amp; PyPI SDK</div>
-              <div class="sub">PUBLIC_API_LOCK.json · t81==3.0.0 · TISC v1.9.0 frozen</div>
+              <div class="sub">PUBLIC_API_LOCK.json · SUBSTRATE_CONTRACTS.json · t81==4.0.0 · TISC v1.9.0 frozen</div>
             </div>
             <div class="metric-tile" style="border-top-color:var(--emerald);">
               <div class="val">RFC-00D1/D4</div>
               <div class="lbl">CanonFS &amp; Ed25519</div>
-              <div class="sub">SHA3-512 content addressing · offline Ed25519 receipts</div>
+              <div class="sub">SHA3-512 · offline Ed25519 · verify-packet / verify-envelope</div>
             </div>
           </div>
 
@@ -1048,7 +1052,7 @@
 
           <div class="lcars-card tangerine">
             <h3>Select an Agent Action Proposal</h3>
-            <p class="muted">Simulates real <code>v3.0.0</code> responses from <code>t81.policy_preflight</code>, <code>t81.tx_commit</code>, and <code>t81 hook eval</code>.</p>
+            <p class="muted">Simulates real <code>v4.0.0</code> responses from <code>t81.policy_preflight</code>, <code>t81.tx_commit</code>, and <code>t81 hook eval</code>.</p>
             <div class="sim-scenarios" id="sim-buttons"></div>
           </div>
 
@@ -1127,7 +1131,7 @@
                 <strong style="color:var(--peach);">Advisory Bridge (<code>sdk/python/t81/advisory.py</code>)</strong>
                 <div class="muted"><code>AdvisoryProposer</code> enforces <code>transition_kind="transition_path"</code>, runs read-only <code>t81.policy_preflight</code> short-circuits, and mandates deterministic fallback on rejection.</div>
               </div>
-              <div><span class="tag stable">IMPLEMENTED v3.0.0</span></div>
+              <div><span class="tag stable">IMPLEMENTED v4.0.0</span></div>
             </div>
 
             <div class="plane-row">
@@ -1166,7 +1170,7 @@
             <svg viewBox="0 0 920 278" width="100%" role="img" aria-label="T81 6-Layer Architecture Schematic">
               <g class="schematic-layer" data-jump="mcp" tabindex="0" role="button" aria-label="Layer 5 Interfaces: open Deck 81-05">
                 <rect x="8" y="8" width="904" height="38" rx="14" fill="#ff9900" />
-                <text x="26" y="32" fill="#000" font-family="Antonio, sans-serif" font-weight="700" font-size="16" letter-spacing="1">LAYER 5 // INTERFACES: t81 CLI · 17-TOOL MCP SERVER · PRETOOLUSE HOOK · PYTHON SDK (t81==3.0.0) · TUI · VS CODE</text>
+                <text x="26" y="32" fill="#000" font-family="Antonio, sans-serif" font-weight="700" font-size="16" letter-spacing="1">LAYER 5 // INTERFACES: t81 CLI · 17-TOOL MCP SERVER · PRETOOLUSE HOOK · PYTHON SDK (t81==4.0.0) · TUI · VS CODE</text>
                 <text x="894" y="32" text-anchor="end" fill="#000" font-family="JetBrains Mono, monospace" font-size="11">DECK 81-05 →</text>
               </g>
               <g class="schematic-layer" data-jump="subsystems" tabindex="0" role="button" aria-label="Layer 4 CanonFS Store: open Deck 81-04">
@@ -1199,7 +1203,7 @@
         </section>
 
         <!-- ===============================================================
-             DECK 04: v3.0.0 12-DIR REPOSITORY MAP
+             DECK 04: v4.0.0 12-DIR REPOSITORY MAP
         =============================================================== -->
         <section class="deck-panel" id="deck-subsystems">
           <div class="lcars-section-head">
@@ -1341,15 +1345,16 @@
               <p>• <strong>445</strong> CTest targets across Linux, macOS, Windows (MSVC &amp; clang-cl) (~88k LOC C++23)<br/>
                  • <strong>Axion</strong> fail-closed policy enforcement before side effects &amp; <strong>T81VM</strong> deterministic replay<br/>
                  • <strong>CanonFS</strong> <code>SHA3-512</code> / <code>RFC-00D1</code> accepted JSON interchange<br/>
-                 • <strong>17-tool</strong> native C++ MCP server, TLA+ <code>DpeBatchCommit</code>, &amp; <code>RFC-00D4</code>/<code>00D6</code> <strong>Ed25519</strong> receipts<br/>
-                 • <code>eval_compare</code> / <code>DifficultyRouter</code> &amp; PyPI <code>t81==3.0.0</code> SDK</p>
+                 • <strong>17-tool</strong> native C++ MCP server, TLA+ <code>DpeBatchCommit</code>, <code>RFC-00D4</code>/<code>00D6</code>/<code>00D8</code>/<code>00D9</code>, &amp; offline <strong>Ed25519</strong> receipt suite<br/>
+                 • <code>eval_compare</code> / <code>DifficultyRouter</code> &amp; PyPI <code>t81==4.0.0</code> SDK</p>
               <span class="tag stable">VERIFIED ON MAIN</span>
             </div>
 
             <div class="lcars-card blue">
               <h3>Intentionally Deferred &amp; Scoped</h3>
-              <p>• <strong>Deferred (post-v3.0.0):</strong> <code>mcp_server.cpp</code> modular split<br/>
-                 • <strong>Deferred (post-v3.0.0):</strong> <code>ML-DSA-65</code> PQC signing via OpenSSL 3.5+ / <code>liboqs</code> (draft <code>RFC-00D4-PQC</code>)<br/>
+              <p>• <strong>Landed (v3.1+ / v4.0.0):</strong> MCP modularization, accepted <code>RFC-00D8</code>/<code>RFC-00D9</code>, <code>t81 receipt verify-packet</code>, <code>SUBSTRATE_CONTRACTS.json</code><br/>
+                 • <strong>Deferred:</strong> <code>ML-DSA-65</code> PQC signing via OpenSSL 3.5+ / <code>liboqs</code> (draft <code>RFC-00D4-PQC</code>)<br/>
+                 • <strong>Boundary:</strong> Ecosystem apps / IDE plugins / orchestrators build on <code>t81&gt;=4.0.0,&lt;5.0.0</code> outside this repo (<code>SUBSTRATE_ECOSYSTEM_BOUNDARY.md</code>)<br/>
                  • <strong>Scoped Measurements:</strong> Xeon AVX2 cache-resident packed matvec (<code>17.15</code> vs <code>12.91 GFLOP/s</code>); Apple M2 NEON/Metal/ANE oracle parity (<code>max_abs_error &lt; 0.02</code>); 25-workflow <code>eval_compare</code> triage trace</p>
               <span class="tag research">DEFERRED / SCOPED</span>
             </div>
@@ -1490,7 +1495,8 @@ t81 determinism verify-run app.tisc --json</pre>
           <div class="grid-3">
             <div class="lcars-card emerald">
               <h3>Freeze &amp; Lock Gates</h3>
-              <p>• <code>PUBLIC_API_LOCK.json</code> (<code>3.0.0</code>): SHA-256 digest over all <code>include/t81/**/*.hpp</code><br/>
+              <p>• <code>PUBLIC_API_LOCK.json</code> (<code>4.0.0</code>): SHA-256 digest over all <code>include/t81/**/*.hpp</code><br/>
+                 • <code>SUBSTRATE_CONTRACTS.json</code> (<code>4.0.0</code>): external-consumer contract manifest (incl. <code>t81.eval-packet-verify.v1</code>)<br/>
                  • <code>check_tisc_freeze_integrity.py</code>: locks 209 TISC opcodes &amp; reserved range<br/>
                  • <code>runtime-contract.json</code>: cross-repo VM compatibility pin</p>
               <span class="tag frozen">CI HARD GATE</span>
@@ -1576,7 +1582,7 @@ t81 determinism verify-run app.tisc --json</pre>
       </div>
       <div class="lcars-bottom-strip">
         <div class="lcars-seg seg-lilac">MIT / APACHE-2.0</div>
-        <div class="lcars-seg seg-blue seg-grow">PUBLIC API LOCK v3.0.0 // NO SPECULATIVE CLAIMS</div>
+        <div class="lcars-seg seg-blue seg-grow">PUBLIC API LOCK v4.0.0 // SUBSTRATE CONTRACTS // NO SPECULATIVE CLAIMS</div>
         <div class="lcars-seg seg-peach">CANONFS RFC-00D1</div>
         <div class="lcars-seg seg-amber seg-cap-right">T81 FOUNDATION</div>
       </div>
@@ -1886,13 +1892,13 @@ t81 determinism verify-run app.tisc --json</pre>
       // DECK 04: 12-DIRECTORY REPOSITORY MAP
       // =====================================================================
       const DIRS = [
-        { name: "include/", status: "frozen", label: "API LOCK v3.0.0", color: "cyan", desc: "Public C++23 header surface (include/t81/**). Locked by PUBLIC_API_LOCK.json with zero breaking renames." },
+        { name: "include/", status: "frozen", label: "API LOCK v4.0.0", color: "cyan", desc: "Public C++23 header surface (include/t81/**). Locked by PUBLIC_API_LOCK.json with zero breaking renames." },
         { name: "runtime/", status: "stable", label: "CORE ENGINE", color: "amber", desc: "Consolidated runtime: vm/, kernel/ (Axion), fs/ (CanonFS), isa/, codec/, crypto/ (Ed25519), lang/, drivers/, inference/, src/." },
         { name: "cli/", status: "stable", label: "CLI & 17-TOOL MCP", color: "tangerine", desc: "Standalone `t81` binary, 17-tool native C++ MCP server, PreToolUse hook bridge, TUI, model tools, and Research Commons CLI." },
-        { name: "sdk/", status: "stable", label: "PYTHON & C FFI", color: "emerald", desc: "PyPI `t81==3.0.0` Python SDK (`McpClient`, `AdvisoryProposer`, `eval_compare`, `crypto_agility`) and C ABI bindings." },
+        { name: "sdk/", status: "stable", label: "PYTHON & C FFI", color: "emerald", desc: "PyPI `t81==4.0.0` Python SDK (`McpClient`, `AdvisoryProposer`, `eval_compare`, `base81_resolver`, `crypto_agility`) and C ABI bindings." },
         { name: "spec/", status: "frozen", label: "RFCS & CONTRACTS", color: "cyan", desc: "TISC v1.9.0 opcode registry, accepted RFC-00D1 CanonFS JSON schemas, runtime-contract.json, and normative specs." },
         { name: "research/", status: "research", label: "EXPERIMENTS", color: "blue", desc: "H01–H08 experiments, Google Benchmarks (AVX2/NEON/dual-rail), experimental cognitive tiers, and Horizon D TernaryOS." },
-        { name: "examples/", status: "stable", label: "RUNNABLE DEMOS", color: "emerald", desc: "CI airlock example (`agent-airlock-ci`), 25-workflow `eval_compare` triage, Apple M2 device probe, and agent sidecar." },
+        { name: "examples/", status: "stable", label: "RUNNABLE DEMOS", color: "emerald", desc: "External consumer template (`t81>=4.0.0,<5.0.0`), CI airlock kit, eval-packet sample, Apple M2 device probe, and agent sidecar." },
         { name: "tests/", status: "stable", label: "445 CTESTS", color: "emerald", desc: "445 CTest targets: C++ unit/contract/fuzz/TSAN suites, Python SDK tests, QEMU verification harness, and TLA+ model checks." },
         { name: "docs/", status: "stable", label: "DOCUMENTATION", color: "lilac", desc: "Quickstarts, CLI manual, architecture overview, governance charters, Research Commons manifest, and AI context." },
         { name: "scripts/", status: "stable", label: "CI & GOVERNANCE", color: "lilac", desc: "24+ automated hygiene, API-lock, TISC freeze, overclaim, workflow-pinning, and install scripts (`scripts/install/`)." },
@@ -1987,8 +1993,8 @@ echo '{"tool":"Bash","command":"rm -rf /"}' \\
 
       const MCP_TOOLS = [
         ["t81.session_bootstrap", "Read-Only", "Turn-1 workspace discovery: reports axion_policy_present, receipt_ledger_present, pending_quarantines."],
-        ["t81.policy_preflight", "Read-Only (v3.0.0)", "Dry-run Axion evaluation for both file paths and shell commands with decision_reason & minimal_delta."],
-        ["t81.receipt_inspect", "Read-Only (v3.0.0)", "Query signed Ed25519 receipt ledger with agent_id, verdict, trit, status, and limit filters."],
+        ["t81.policy_preflight", "Read-Only (v4.0.0)", "Dry-run Axion evaluation for both file paths and shell commands with decision_reason & minimal_delta."],
+        ["t81.receipt_inspect", "Read-Only (v4.0.0)", "Query signed Ed25519 receipt ledger with agent_id, verdict, trit, status, and limit filters."],
         ["t81.tx_begin", "Plane 3 TX", "Opens an isolated DPE transactional staging session before any workspace mutation."],
         ["t81.tx_stage", "Plane 3 TX", "Stages file writes into transaction buffer; rejects immutable axion_root.apl edits immediately."],
         ["t81.tx_commit", "Plane 3 TX", "Enforces policy, expected_read_hashes, and DpeBatchCommit; emits signed RFC-00D4 receipt or trit=0 quarantine."],
@@ -2117,8 +2123,8 @@ echo '{"tool":"Bash","command":"rm -rf /"}' \\
         ["RFC-00D4", "Accepted", "Native C++23 Ed25519 signed agent execution receipts & DAG", "spec/rfcs/RFC-00D4-accountable-decision-bundle.md"],
         ["RFC-00D4-PQC", "Draft", "Crypto-agility addendum (ML-DSA-65 via OpenSSL 3.5+ / liboqs, deferred)", "docs/research/proposals/RFC-00D4-PQC-crypto-agility-addendum.md"],
         ["RFC-00D6", "Accepted", "TISC v1.9.0-Stable frozen core & offline receipt sealing", "spec/rfcs/RFC-00D6-versioned-tisc-state-transition-contract.md"],
-        ["RFC-00D8", "Draft", "Compact JSON-RPC envelope framing for 17-tool native C++ MCP server", "docs/research/proposals/RFC-00D8-mcp-compact-envelope.md"],
-        ["RFC-00D9", "Draft", "Receipt-backed capability elevation proposal", "docs/research/proposals/RFC-00D9-receipt-backed-capability-elevation.md"],
+        ["RFC-00D8", "Accepted", "Compact JSON-RPC envelope framing for 17-tool native C++ MCP server", "spec/rfcs/RFC-00D8-mcp-compact-envelope.md"],
+        ["RFC-00D9", "Accepted", "Receipt-backed capability elevation (TLA+ TernaryOSCapabilityElevation)", "spec/rfcs/RFC-00D9-receipt-backed-capability-elevation.md"],
         ["RFC-00E1", "Accepted", "Balanced ternary multi-precision arithmetic contract (SCG-08 Option A)", "spec/rfcs/RFC-00E1-balanced-ternary-multi-precision-arithmetic-contract.md"]
       ];
 
