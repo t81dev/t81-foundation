@@ -32,7 +32,7 @@ Minimal compile/run flow:
 
 This manual is the support contract for the shipped `t81` binary. If a command,
 flag, or output shape is not documented here or in
-[`docs/product/CLI_JSON_SCHEMA_CONTRACTS.md`](../../product/CLI_JSON_SCHEMA_CONTRACTS.md),
+[`docs/process/product/CLI_JSON_SCHEMA_CONTRACTS.md`](../../process/product/CLI_JSON_SCHEMA_CONTRACTS.md),
 it is not part of the stable public automation contract.
 
 Support boundary:
@@ -448,22 +448,22 @@ Normalized results include `normalized_matches` plus
 that admitted the match.
 
 Current contract reference:
-`docs/contracts/MODEL_IMPORT_V1_CONTRACT.md`
+`docs/reference/contracts/MODEL_IMPORT_V1_CONTRACT.md`
 
 Machine-readable schema:
 `spec/rfcs/RFC-00D3-model-import-result-schema.json`
 
 Persisted manifest contract:
-`docs/contracts/MODEL_MANIFEST_V1_CONTRACT.md`
+`docs/reference/contracts/MODEL_MANIFEST_V1_CONTRACT.md`
 
 Persisted manifest schema:
 `spec/rfcs/RFC-00D3-model-manifest-schema.json`
 
 Diff result contract:
-`docs/contracts/MODEL_DIFF_V1_CONTRACT.md`
+`docs/reference/contracts/MODEL_DIFF_V1_CONTRACT.md`
 
 Normalized diff contract:
-`docs/contracts/MODEL_DIFF_NORMALIZED_V1_CONTRACT.md`
+`docs/reference/contracts/MODEL_DIFF_NORMALIZED_V1_CONTRACT.md`
 
 Diff result schema:
 `spec/rfcs/RFC-00D3-model-diff-result-schema.json`
@@ -796,7 +796,7 @@ t81 mcp serve [--root PATH]...
 t81 mcp help
 ```
 
-Starts the zero-dependency native C++ JSON-RPC 2.0 stdio MCP server exposing 17 tools (governance/policy gating, read-only `t81.policy_preflight`, read-only `t81.receipt_inspect`, CanonFS fsck, atomic `SHA3-512` transactions with `expected_read_hashes` and `agent_advisory`, narrowed TISC subgraph verification/execution, and Dual-Rail `t81.diff_check` / `t81.memory_search` / `t81.adapter_apply`). Use `t81 mcp init --root .` to scaffold a starter `axion_root.apl` and print client config, or `t81 hook eval --policy axion_root.apl` for `PreToolUse` path/command hooks. Each file path is confined to a `--root` directory (the working directory when `--root` is omitted) after `..` and symlink resolution. Percent-encoded dots and slashes are literal name characters, and an embedded NUL is rejected. `t81.run_subgraph` and `t81.tx_commit` require a policy file. See [MCP serve and WeightsLoad migration](../../migration/mcp-serve-weightsload-fail-closed.md).
+Starts the zero-dependency native C++ JSON-RPC 2.0 stdio MCP server exposing 17 tools (governance/policy gating, read-only `t81.policy_preflight`, read-only `t81.receipt_inspect`, CanonFS fsck, atomic `SHA3-512` transactions with `expected_read_hashes` and `agent_advisory`, narrowed TISC subgraph verification/execution, and Dual-Rail `t81.diff_check` / `t81.memory_search` / `t81.adapter_apply`). Use `t81 mcp init --root .` to scaffold a starter `axion_root.apl` and print client config, or `t81 hook eval --policy axion_root.apl` for `PreToolUse` path/command hooks. Each file path is confined to a `--root` directory (the working directory when `--root` is omitted) after `..` and symlink resolution. Percent-encoded dots and slashes are literal name characters, and an embedded NUL is rejected. `t81.run_subgraph` and `t81.tx_commit` require a policy file. See [MCP serve and WeightsLoad migration](../../how-to/migration/mcp-serve-weightsload-fail-closed.md).
 
 `t81.tx_begin` accepts either `target_path` (one file) or `target_paths` (an all-or-nothing group). `t81.tx_commit` evaluates path rules (`allow-path:`, `defer-path:`, `deny-path:`) before falling back to hash allowlists. Its verdicts are `+1` (publish), `0` (quarantine in CanonFS under `quarantine_canonfs_ref`), and `-1` (deny). Every verdict seals a signed RFC-00D4 receipt.
 

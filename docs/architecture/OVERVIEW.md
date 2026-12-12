@@ -5,7 +5,7 @@ Last Verified (UTC): 2026-11-30
 Maturity: Mixed (`Frozen` ISA/types core, `Stable` VM/Axion/CanonFS/MCP control plane, `Experimental` TernaryOS enclave & cognitive tiers)
 
 > **Architecture File Style Guide**
-> - Terminology mapping: "Data types" -> `isa/types/` + `include/t81/types/`; "TISC ISA" -> `isa/`; "VM Interpreter & Dual-Rail" -> `vm/`; "Axion Governance Engine" -> `kernel/axion/`; "CanonFS" -> `fs/` + `include/t81/canonfs/`; "Crypto Receipts" -> `src/crypto/ed25519_bundle.cpp`; "MCP Control Plane" -> `tools/cli/core/mcp_server.cpp`; "Experimental tiers" -> `experimental/`.
+> - Terminology mapping: "Data types" -> `isa/types/` + `include/t81/types/`; "TISC ISA" -> `isa/`; "VM Interpreter & Dual-Rail" -> `vm/`; "Axion Governance Engine" -> `kernel/axion/`; "CanonFS" -> `fs/` + `include/t81/canonfs/`; "Crypto Receipts" -> `src/crypto/ed25519_bundle.cpp`; "MCP Control Plane" -> `cli/cli/core/mcp_server.cpp`; "Experimental tiers" -> `experimental/`.
 > - Link style: repo-relative markdown links to concrete files only.
 > - Diagram conventions: GitHub-renderable Mermaid only.
 > - Maturity labels: `Frozen`, `Stable`, `Experimental`, `Stubbed`, `Planned / Design Target`.
@@ -41,12 +41,12 @@ Diagram source: [`diagrams/overview-layer-cake.mmd`](./diagrams/overview-layer-c
 
 | Layer | Primary code | Primary spec | Maturity | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| Data types | `isa/types/`, `include/t81/types/` | [`spec/t81-data-types.md`](../../spec/t81-data-types.md) | Frozen | Deterministic-core surface (`PUBLIC_API_LOCK.json` `v2.3.1`). |
+| Data types | `runtime/isa/types/`, `include/t81/types/` | [`spec/t81-data-types.md`](../../spec/t81-data-types.md) | Frozen | Deterministic-core surface (`PUBLIC_API_LOCK.json` `v3.0.0`). |
 | TISC ISA | `isa/` + VM decode/dispatch | [`spec/tisc-spec.md`](../../spec/tisc-spec.md) | Frozen | `TISC v1.9.0` (`0–173` frozen core opcodes, `209` total); opcode semantics/freeze governed. |
 | VM interpreter & Dual-Rail | `vm/vm.cpp`, `vm/vm_support.cpp`, `vm/internal/vm_ai_opcodes.inc`, `vm/tensor_helpers.cpp` | [`spec/t81vm-spec.md`](../../spec/t81vm-spec.md) | Stable | DCP includes interpreter/`canonical_fixed_authoritative()` paths (not JIT or non-canonical host-float fast paths); `SBDR1T2D` fast-path + `DualRailTelemetry` (`fallback_count == 0`); 2B BitNet chunked streaming & Metal `R3` dispatch; #925 (merged from `cursor/self-hosting-ternary-ai`) adds `Tier5 -> Tier6` (`72,171` shape ceiling), non-canonical transformer fast paths, JIT `Int`-tag comparison deopt guards, and `t81 vm run --canonfs-root --verify-determinism --json`. |
 | Axion governance | `kernel/axion/` | [`spec/axion-kernel.md`](../../spec/axion-kernel.md) | Stable (bounded) | Fail-closed policy verdicts (`axion_root.apl`) integrated in VM step path before side effects. |
 | CanonFS & Ed25519 receipts | `fs/`, `include/t81/canonfs/`, `src/crypto/ed25519_bundle.cpp` | [`spec/supplemental/canonfs-spec.md`](../../spec/supplemental/canonfs-spec.md) | Stable (bounded) | Content-addressed `SBDR1T2D` (`K* = 0`), RFC-00D1 interchange (denial-before-materialization + `#914` imported `source_sha3_512` binding), native C++23 Ed25519 `RFC-00D4`/`00D6` receipt DAGs, and offline `t81 receipt export` bundles. Integrity does not establish provenance truth. |
-| Native C++ MCP & DPE control plane | `tools/cli/core/mcp_server.cpp`, `tools/cli/core/cmd_receipt.cpp`, `tools/cli/core/cmd_vm_tisc_ir.cpp`, `tools/cli/core/driver.cpp`, `tools/cli/core/main.cpp` | [`TERNARYOS_ARCHITECTURE_v0.2.md`](../research/proposals/TERNARYOS_ARCHITECTURE_v0.2.md) | Stable (bounded) | 17-tool compact JSON-RPC server (`t81 mcp init`/`serve`, `t81.receipt_inspect`, `t81.policy_preflight`, `decision_reason`/`minimal_delta`, `expected_read_hashes`, `agent_advisory`; draft proposal [`RFC-00D8`](../research/proposals/RFC-00D8-mcp-compact-envelope.md)), `t81 hook eval` PreToolUse bridge (path + command gating), `t81 receipt diff`, `--root` jail, `DPE`+`MCP` `tx_begin`/`tx_commit`/`tx_abort` isolation (TLA+ `DpeBatchCommit`), KEV/advisory fail-closed gating, and `t81==2.3.1` on PyPI (pure-Python `McpClient` + `DEC-004` Plane 2 `AdvisoryProposer`). |
+| Native C++ MCP & DPE control plane | `cli/cli/core/mcp_server.cpp`, `cli/cli/core/cmd_receipt.cpp`, `cli/cli/core/cmd_vm_tisc_ir.cpp`, `cli/cli/core/driver.cpp`, `cli/cli/core/main.cpp` | [`TERNARYOS_ARCHITECTURE_v0.2.md`](../research/proposals/TERNARYOS_ARCHITECTURE_v0.2.md) | Stable (bounded) | 17-tool compact JSON-RPC server (`t81 mcp init`/`serve`, `t81.receipt_inspect`, `t81.policy_preflight`, `decision_reason`/`minimal_delta`, `expected_read_hashes`, `agent_advisory`; draft proposal [`RFC-00D8`](../research/proposals/RFC-00D8-mcp-compact-envelope.md)), `t81 hook eval` PreToolUse bridge (path + command gating), `t81 receipt diff`, `--root` jail, `DPE`+`MCP` `tx_begin`/`tx_commit`/`tx_abort` isolation (TLA+ `DpeBatchCommit`), KEV/advisory fail-closed gating, and `t81==3.0.0` on PyPI (pure-Python `McpClient` + `DEC-004` Plane 2 `AdvisoryProposer`). |
 | TernaryOS enclave & experimental tiers | `ternaryos/`, `experimental/` | [`TERNARYOS_BOOT_TO_RECEIPT_CONTRACT_v0.1.md`](../research/proposals/TERNARYOS_BOOT_TO_RECEIPT_CONTRACT_v0.1.md), [`spec/cognitive-tiers.md`](../../spec/cognitive-tiers.md) | Experimental / Stubbed | Headless AArch64 `TTBR0` enclave (`t81 enclave run`) & cognitive tiers; not part of DCP guarantees or general-purpose OS readiness. |
 
 ## Four-Plane Stratified Architecture Alignment
@@ -79,7 +79,7 @@ T81 executes **ternary semantics on binary hardware** in a coexistence model: bi
 
 ## Key Invariants
 
-1. Determinism claims are bounded to verified surfaces in [`DETERMINISTIC_CORE_PROFILE.md`](../product/DETERMINISTIC_CORE_PROFILE.md) and [`DETERMINISM_SURFACE_REGISTRY.md`](../governance/DETERMINISM_SURFACE_REGISTRY.md).
+1. Determinism claims are bounded to verified surfaces in [`DETERMINISTIC_CORE_PROFILE.md`](../process/product/DETERMINISTIC_CORE_PROFILE.md) and [`DETERMINISM_SURFACE_REGISTRY.md`](../governance/DETERMINISM_SURFACE_REGISTRY.md).
 2. VM execution is policy-aware and fail-closed: interpreter dispatch and MCP commit paths evaluate immutable `Axion` policies before protected side effects.
 3. Fault behavior is explicit trap semantics (`include/t81/vm/traps.hpp`, e.g., `SecurityFault`, `trap_code: 6`), not undefined behavior.
 4. Governed Dual-Rail paths enforce `max_abs_err == 0`, `dualrail_fallback_count == 0`, explicit `dualrail_sparse128_blocks_skipped` telemetry, and `repeat_sha3_identical == true`.
@@ -121,7 +121,7 @@ Diagram source: [`diagrams/governance-axion-sequence.mmd`](./diagrams/governance
 
 ## Evidence
 
-- [`docs/records/status-history/AVX2_L3_VS_OFF_L3_DRAM_CROSSOVER_2026-11-24.md`](../../archive/records/status-history/AVX2_L3_VS_OFF_L3_DRAM_CROSSOVER_2026-11-24.md)
+- [`archive/records/status-history/AVX2_L3_VS_OFF_L3_DRAM_CROSSOVER_2026-11-24.md`](../../archive/records/status-history/AVX2_L3_VS_OFF_L3_DRAM_CROSSOVER_2026-11-24.md)
 - [`vm/vm.cpp`](../../runtime/vm/vm.cpp)
 - [`vm/vm_support.cpp`](../../runtime/vm/vm_support.cpp)
 - [`vm/internal/vm_ai_opcodes.inc`](../../runtime/vm/internal/vm_ai_opcodes.inc)
@@ -132,16 +132,16 @@ Diagram source: [`diagrams/governance-axion-sequence.mmd`](./diagrams/governance
 - [`kernel/axion/policy_engine.cpp`](../../runtime/kernel/axion/policy_engine.cpp)
 - [`fs/persistent_driver.cpp`](../../runtime/fs/persistent_driver.cpp)
 - [`fs/canonfs_interchange_ops.cpp`](../../runtime/fs/canonfs_interchange_ops.cpp)
-- [`tools/cli/core/mcp_server.cpp`](../../cli/cli/core/mcp_server.cpp)
-- [`tools/cli/core/cmd_vm_tisc_ir.cpp`](../../cli/cli/core/cmd_vm_tisc_ir.cpp)
-- [`tools/cli/core/driver.cpp`](../../cli/cli/core/driver.cpp)
-- [`ffi/python/t81/tisc_codegen.py`](../../sdk/python/t81/tisc_codegen.py)
+- [`cli/cli/core/mcp_server.cpp`](../../cli/cli/core/mcp_server.cpp)
+- [`cli/cli/core/cmd_vm_tisc_ir.cpp`](../../cli/cli/core/cmd_vm_tisc_ir.cpp)
+- [`cli/cli/core/driver.cpp`](../../cli/cli/core/driver.cpp)
+- [`sdk/python/t81/tisc_codegen.py`](../../sdk/python/t81/tisc_codegen.py)
 - [`tools/auto_quantize_gate.py`](../../cli/auto_quantize_gate.py)
 - [`examples/self-hosting-loop/bootstrap_loop.py`](../../examples/self-hosting-loop/bootstrap_loop.py)
 - [`examples/research/agent-receipt-sidecar/routing_ledger.py`](../../examples/research/agent-receipt-sidecar/routing_ledger.py)
 - [`tests/qemu/test_boot_to_receipt_contract.py`](../../tests/qemu/test_boot_to_receipt_contract.py)
 - [`tests/qemu/test_ternaryos_v02_semantics.py`](../../tests/qemu/test_ternaryos_v02_semantics.py)
-- [`docs/product/DETERMINISTIC_CORE_PROFILE.md`](../product/DETERMINISTIC_CORE_PROFILE.md)
+- [`docs/process/product/DETERMINISTIC_CORE_PROFILE.md`](../process/product/DETERMINISTIC_CORE_PROFILE.md)
 - [`docs/governance/DETERMINISM_SURFACE_REGISTRY.md`](../governance/DETERMINISM_SURFACE_REGISTRY.md)
 - [`docs/status/IMPLEMENTATION_MATRIX.md`](../status/IMPLEMENTATION_MATRIX.md)
 

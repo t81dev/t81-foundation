@@ -20,11 +20,11 @@ status boundaries.
 | Component | Maturity | Compliance Posture | Evidence Surface |
 | :--- | :--- | :--- | :--- |
 | **TISC ISA** | Stable | Frozen boundary enforced | Tests + freeze governance docs |
-| **T81VM** | Stable | DCP / verified deterministic surface for interpreter execution on the current supported-platform matrix; broader VM-adjacent acceleration remains governed separately | Tests + implementation matrix + `docs/records/audits/T81VM_STABLE_PROMOTION_EVIDENCE_2026-03-15.md` |
-| **Axion Governance Kernel** | Stable | Governed non-DCP overall; bounded evidence exists, but the broader governance/kernel surface is not automatically a verified deterministic surface | Tests + implementation matrix + `docs/records/audits/AXION_STABLE_PROMOTION_EVIDENCE_2026-03-15.md` |
-| **T81Lang** | Stable | Governed non-DCP overall; language-spec stability is closed, but compiler/toolchain-wide deterministic promotion remains bounded by explicit evidence | `docs/records/audits/T81LANG_STABLE_PROMOTION_EVIDENCE_2026-03-16.md` + implementation matrix |
-| **Data Types** | Implemented (Stable) | Frozen boundary enforced; determinism audit completed 2026-02-27 — `Cell` overflow UB fixed, `T81Float` signed-zero canonicalized, `T81Map`/`T81Set` type enforcement hardened. | `docs/reports/determinism_types_audit.md` + `tests/determinism/` + `tests/cpp/` |
-| **T81Graph** | Beta | Governed non-DCP; useful and implemented, but not yet a promoted verified deterministic surface as a whole | Implementation matrix + `docs/records/audits/BG-09_IMPLEMENTATION_EVIDENCE_T81GRAPH_SERIALIZATION.md` |
+| **T81VM** | Stable | DCP / verified deterministic surface for interpreter execution on the current supported-platform matrix; broader VM-adjacent acceleration remains governed separately | Tests + implementation matrix + `archive/records/audits/T81VM_STABLE_PROMOTION_EVIDENCE_2026-03-15.md` |
+| **Axion Governance Kernel** | Stable | Governed non-DCP overall; bounded evidence exists, but the broader governance/kernel surface is not automatically a verified deterministic surface | Tests + implementation matrix + `archive/records/audits/AXION_STABLE_PROMOTION_EVIDENCE_2026-03-15.md` |
+| **T81Lang** | Stable | Governed non-DCP overall; language-spec stability is closed, but compiler/toolchain-wide deterministic promotion remains bounded by explicit evidence | `archive/records/audits/T81LANG_STABLE_PROMOTION_EVIDENCE_2026-03-16.md` + implementation matrix |
+| **Data Types** | Implemented (Stable) | Frozen boundary enforced; determinism audit completed 2026-02-27 — `Cell` overflow UB fixed, `T81Float` signed-zero canonicalized, `T81Map`/`T81Set` type enforcement hardened. | `docs/status/reports/determinism_types_audit.md` + `tests/determinism/` + `tests/cpp/` |
+| **T81Graph** | Beta | Governed non-DCP; useful and implemented, but not yet a promoted verified deterministic surface as a whole | Implementation matrix + `archive/records/audits/BG-09_IMPLEMENTATION_EVIDENCE_T81GRAPH_SERIALIZATION.md` |
 | **Cognitive Tiers** | Concept / Experimental | Experimental / non-DCP / non-verified unless promoted through governance | `docs/status/EXPERIMENTAL_SURFACE_INVENTORY.md`, `spec/cognitive-tiers.md` |
 | **Hanoi VM** | Concept | Experimental / non-DCP / non-verified unless promoted through governance | Experimental inventory and specs |
 
@@ -103,7 +103,7 @@ status boundaries.
   Phase 5 startup, CanonStore recovery (20 entries), display/network round-trips, and
   durable session state. `hal_main_result=0`, `kernel_boot_ready_slice=complete`,
   `phase=5`, `shell_mode=typed-builtins`. Evidence:
-  `docs/records/audits/TERNARYOS_ARMV8_QEMU_BOOT_EVIDENCE_2026-03-22.md`.
+  `archive/records/audits/TERNARYOS_ARMV8_QEMU_BOOT_EVIDENCE_2026-03-22.md`.
 
 ## Operational Notes (2026-03-19)
 
@@ -125,7 +125,7 @@ status boundaries.
 - `docs/status/ACTIVE_RISKS.md`
 - `docs/status/T81LANG_PROMOTION_GATE.md`
 - `docs/governance/DETERMINISM_SURFACE_REGISTRY.md`
-- `docs/product/DETERMINISTIC_CORE_PROFILE.md`
+- `docs/process/product/DETERMINISTIC_CORE_PROFILE.md`
 - `spec/rfcs/RFC-0048-deterministic-surface-definition-and-governance-boundaries.md`
 
 ## Versioning Statement

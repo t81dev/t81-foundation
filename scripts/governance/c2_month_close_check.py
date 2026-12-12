@@ -39,7 +39,7 @@ def run_link_target_sweep() -> CheckResult:
     scan = [
         root / "docs/status",
         root / "docs/governance",
-        root / "docs/product",
+        root / "docs/process/product",
         root / "docs/records/audits",
     ]
     pattern = re.compile(r"\[[^\]]+\]\(([^)#]+)")

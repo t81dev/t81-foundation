@@ -108,7 +108,7 @@ implementation immaturity.
   [symbolic_graph.hpp](/include/t81/cog/v1/symbolic_graph.hpp)
   and used in [vm.cpp](/core/vm/vm.cpp).
 - BG-09 evidence indicates the symbolic graph serialization gap was closed in
-  [BG-09_IMPLEMENTATION_EVIDENCE_T81GRAPH_SERIALIZATION.md](/docs/records/audits/BG-09_IMPLEMENTATION_EVIDENCE_T81GRAPH_SERIALIZATION.md).
+  [BG-09_IMPLEMENTATION_EVIDENCE_T81GRAPH_SERIALIZATION.md](/archive/records/audits/BG-09_IMPLEMENTATION_EVIDENCE_T81GRAPH_SERIALIZATION.md).
 
 **Judgment**
 
@@ -159,7 +159,7 @@ Do not move.
 
 Evidence:
 
-- [ALPHA_PROMOTION_PLAN.md](/experimental/hanoi/ALPHA_PROMOTION_PLAN.md)
+- [ALPHA_PROMOTION_PLAN.md](/research/experimental/hanoi/ALPHA_PROMOTION_PLAN.md)
   still identifies command-surface, test, and documentation work as promotion
   blockers.
 - [EXTENSION_PROFILE.md](/docs/status/EXTENSION_PROFILE.md)
@@ -184,7 +184,7 @@ Do not move.
 
 Evidence:
 
-- [EXPERIMENTAL_SURFACE_INVENTORY.md](/docs/records/status-history/EXPERIMENTAL_SURFACE_INVENTORY.md)
+- [EXPERIMENTAL_SURFACE_INVENTORY.md](/archive/records/status-history/EXPERIMENTAL_SURFACE_INVENTORY.md)
   still describes the distributed surface as stubbed and non-deterministic by
   design.
 - [EXTENSION_PROFILE.md](/docs/status/EXTENSION_PROFILE.md)
@@ -198,7 +198,7 @@ Evidence:
 
 - [EXTENSION_PROFILE.md](/docs/status/EXTENSION_PROFILE.md)
   still classifies `runtime/jit/jit_compiler.cpp` as experimental / stub.
-- [JIT_EQUIVALENCE_GAP.md](/docs/records/JIT_EQUIVALENCE_GAP.md)
+- [JIT_EQUIVALENCE_GAP.md](/archive/records/JIT_EQUIVALENCE_GAP.md)
   explicitly says no DCP promotion is intended without full equivalence proofs.
 
 ## Rollout Plan
@@ -227,7 +227,7 @@ Evidence:
 
 1. Update [EXTENSION_PROFILE.md](/docs/status/EXTENSION_PROFILE.md)
    so `Experimental Headers` no longer overstate the promoted paths.
-2. Update [EXPERIMENTAL_SURFACE_INVENTORY.md](/docs/records/status-history/EXPERIMENTAL_SURFACE_INVENTORY.md)
+2. Update [EXPERIMENTAL_SURFACE_INVENTORY.md](/archive/records/status-history/EXPERIMENTAL_SURFACE_INVENTORY.md)
    to remove relocated surfaces.
 3. Update [FROZEN_CORE_PROFILE.md](/docs/status/FROZEN_CORE_PROFILE.md)
    only to clarify exclusions and governed non-DCP placement, not to claim DCP

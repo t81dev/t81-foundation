@@ -272,6 +272,13 @@ int run_vm_command(const Args& args) {
         }
       }
 
+      const bool program_needs_canonfs =
+          std::any_of(program.insns.begin(), program.insns.end(), [](const t81::tisc::Insn& insn) {
+            using Op = t81::tisc::Opcode;
+            return insn.opcode == Op::TLoadHash || insn.opcode == Op::WLOAD ||
+                   insn.opcode == Op::WeightsLoad || insn.opcode == Op::AxRead ||
+                   insn.opcode == Op::AxSet;
+          });
       std::optional<fs::path> effective_canon_root;
       if (canonfs_root_arg.has_value()) {
         effective_canon_root = *canonfs_root_arg;
@@ -281,7 +288,7 @@ int run_vm_command(const Args& args) {
         const fs::path discovered = discover_canonfs_root();
         if (env_root != nullptr && *env_root != '\0') {
           effective_canon_root = fs::path(env_root);
-        } else if (fs::is_directory(discovered, ec)) {
+        } else if (program_needs_canonfs && fs::is_directory(discovered, ec)) {
           effective_canon_root = discovered;
         }
       }

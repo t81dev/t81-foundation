@@ -35,7 +35,7 @@ import shutil as _shutil
 try:
     __version__ = _importlib_metadata.version("t81")
 except _importlib_metadata.PackageNotFoundError:
-    __version__ = "2.3.1"
+    __version__ = "4.0.0"
 
 try:
     from ._t81 import (  # noqa: F401  (re-exported as public API)
@@ -131,6 +131,27 @@ from .advisory import (  # noqa: E402,F401
     AdvisoryProposer,
 )
 from .mcp_client import McpClient, McpRpcError  # noqa: E402,F401
+from . import base81_resolver  # noqa: E402
+from .base81_resolver import (  # noqa: E402,F401
+    DeterministicResolver,
+    ServiceDescriptor,
+    ServiceEndpoint,
+    derive_base81_service_id,
+    is_valid_base81_service_id,
+)
+from . import crypto_agility  # noqa: E402
+from .crypto_agility import (  # noqa: E402,F401
+    CryptoEpochPolicy,
+    OpenSslPqcBackend,
+    SignatureEntry,
+    SignatureEnvelope,
+)
+from . import federated_handoff  # noqa: E402
+from .federated_handoff import (  # noqa: E402,F401
+    FederatedHandoffVerification,
+    create_federated_handoff,
+    verify_federated_handoff,
+)
 
 _COMMON_EXPORTS = [
     "__version__",
@@ -144,6 +165,21 @@ _COMMON_EXPORTS = [
     "CostOutcomeRecord",
     "DifficultyRouter",
     "compare_providers",
+    "base81_resolver",
+    "DeterministicResolver",
+    "ServiceDescriptor",
+    "ServiceEndpoint",
+    "derive_base81_service_id",
+    "is_valid_base81_service_id",
+    "crypto_agility",
+    "CryptoEpochPolicy",
+    "OpenSslPqcBackend",
+    "SignatureEntry",
+    "SignatureEnvelope",
+    "federated_handoff",
+    "FederatedHandoffVerification",
+    "create_federated_handoff",
+    "verify_federated_handoff",
 ]
 
 if _HAS_NATIVE_EXT:

@@ -3,7 +3,7 @@
 Top-level layout is guarded by [`scripts/governance/check_root_structure.py`](scripts/governance/check_root_structure.py) (`12` primary directories).
 
 ## Core Runtime, CLI & SDK
-- [`include/t81/`](include/t81/) — Frozen public C++ headers (`PUBLIC_API_LOCK.json` `v2.3.1`, never moved)
+- [`include/t81/`](include/t81/) — Frozen public C++ headers (`PUBLIC_API_LOCK.json` `v3.0.0`, never moved)
 - [`runtime/`](runtime/) — Core C++ libraries (`vm/`, `kernel/`, `fs/`, `isa/`, `codec/`, `crypto/`, `lang/`, `drivers/`, `inference/`, `src/`)
 - [`cli/`](cli/) — Native C++ `t81` binary, 17-tool MCP server (`t81 mcp init`/`serve`), `t81 hook eval`, `t81 receipt inspect`/`diff`/`approve`/`reject`/`export`, and TUI
 - [`sdk/`](sdk/) — Python SDK (`sdk/python/t81/`: `McpClient`, `DEC-004` Plane 2 `AdvisoryProposer`, `DifficultyRouter`, `eval_compare`, `crypto_agility`, native bindings)

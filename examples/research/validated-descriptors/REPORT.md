@@ -62,7 +62,7 @@ Existing contracts reviewed for reuse:
 | --- | --- |
 | [CanonFS refs, tags and permissions](../../../include/t81/canonfs/canon_types.hpp) | Reuse payload identity, persistent store and permission checks. `CanonMeta` holds key/value refs; `CanonLink` links a ref with a hint. Neither validates representation or discovers computational operations. |
 | [Interchange manifest](../../../spec/rfcs/RFC-00D1-canonfs-interchange-manifest-schema.json) | Describes directory interchange entries, not provider operations. Do not expand the stable interchange contract. |
-| [Model manifest](../../../docs/contracts/MODEL_MANIFEST_V1_CONTRACT.md) and [model import](../../../docs/contracts/MODEL_IMPORT_V1_CONTRACT.md) | Describe model intake/tensor inventory, not TISC or operation authorization. Reuse the existing native loader, not a parallel model manifest. |
+| [Model manifest](../../../docs/reference/contracts/MODEL_MANIFEST_V1_CONTRACT.md) and [model import](../../../docs/reference/contracts/MODEL_IMPORT_V1_CONTRACT.md) | Describe model intake/tensor inventory, not TISC or operation authorization. Reuse the existing native loader, not a parallel model manifest. |
 | [Program](../../../include/t81/isa/program.hpp) / [weights](../../../include/t81/weights.hpp) | Reuse actual VM and model inspection, preserving their different semantics. |
 | [Artifact families](../../../include/t81/cli/artifact_family.hpp) | Existing bounded result/bundle schemas; no representation/provider contract to reuse here. |
 | [Model authorization helper](../../../runtime/kernel/axion/ai_model_loader.cpp) | A model-load boundary, not an automatic guard on native weights loading or a cross-provider discovery interface. |

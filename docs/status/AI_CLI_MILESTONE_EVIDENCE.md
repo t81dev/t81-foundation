@@ -1,8 +1,8 @@
 # AI CLI Milestone Evidence
 
 Status: Active
-Last Updated: 2026-11-30
-Authority: `tools/cli/ai/ai_cli_shared.cpp`, `tests/cpp/cli_contract_test.cpp`, `examples/model-load-canonfs/`
+Last Updated: 2026-12-11
+Authority: `cli/cli/ai/ai_cli_shared.cpp`, `tests/cpp/cli_contract_test.cpp`, `examples/model-load-canonfs/`
 
 ## Purpose
 

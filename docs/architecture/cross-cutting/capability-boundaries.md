@@ -4,7 +4,7 @@ Status: Active
 Last Verified (UTC): 2026-11-30
 
 > **Architecture File Style Guide**
-> - Terminology mapping: "DCP boundary" -> `docs/product/DETERMINISTIC_CORE_PROFILE.md`; "determinism status" -> `docs/governance/DETERMINISM_SURFACE_REGISTRY.md`; "CanonFS capability bits" -> `include/t81/canonfs/canon_types.hpp`.
+> - Terminology mapping: "DCP boundary" -> `docs/process/product/DETERMINISTIC_CORE_PROFILE.md`; "determinism status" -> `docs/governance/DETERMINISM_SURFACE_REGISTRY.md`; "CanonFS capability bits" -> `include/t81/canonfs/canon_types.hpp`.
 > - Link style: repo-relative markdown links to concrete files only.
 > - Diagram conventions: GitHub-renderable Mermaid only.
 > - Maturity labels: `Frozen`, `Stable`, `Experimental`, `Stubbed`.
@@ -50,7 +50,7 @@ Diagram source: [`../diagrams/capability-boundaries.mmd`](../diagrams/capability
 
 ## Evidence
 
-- [`docs/product/DETERMINISTIC_CORE_PROFILE.md`](../../product/DETERMINISTIC_CORE_PROFILE.md)
+- [`docs/process/product/DETERMINISTIC_CORE_PROFILE.md`](../../process/product/DETERMINISTIC_CORE_PROFILE.md)
 - [`docs/governance/DETERMINISM_SURFACE_REGISTRY.md`](../../governance/DETERMINISM_SURFACE_REGISTRY.md)
-- [`docs/product/RELEASE_DISCIPLINE.md`](../../product/RELEASE_DISCIPLINE.md)
+- [`docs/process/product/RELEASE_DISCIPLINE.md`](../../process/product/RELEASE_DISCIPLINE.md)
 - [`include/t81/canonfs/canon_types.hpp`](../../../include/t81/canonfs/canon_types.hpp)

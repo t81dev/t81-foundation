@@ -9,7 +9,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 STDLIB_DIR = REPO_ROOT / "runtime/lang/stdlib/std"
-STDLIB_DOC = REPO_ROOT / "docs/standards/standard-library.md"
+STDLIB_DOC = REPO_ROOT / "docs/reference/standards/standard-library.md"
 
 EXPECTED_MODULES = {
     "agent": "runtime/lang/stdlib/std/agent.t81",
@@ -117,12 +117,12 @@ def main() -> int:
             continue
         heading = f"### `std.{module}`"
         if not STDLIB_DOC.exists():
-            issues.append("missing stdlib documentation: docs/standards/standard-library.md")
+            issues.append("missing stdlib documentation: docs/reference/standards/standard-library.md")
             continue
         doc_text = STDLIB_DOC.read_text(encoding="utf-8")
         if heading not in doc_text:
             issues.append(
-                f"missing stdlib module heading in docs/standards/standard-library.md: {heading}"
+                f"missing stdlib module heading in docs/reference/standards/standard-library.md: {heading}"
             )
 
     for rel in REQUIRED_STD_FIXTURES + REQUIRED_STD_TESTS:
@@ -139,7 +139,7 @@ def main() -> int:
         unknown = sorted(headings - set(EXPECTED_MODULES.keys()))
         if unknown:
             issues.append(
-                "unknown stdlib module headings in docs/standards/standard-library.md: "
+                "unknown stdlib module headings in docs/reference/standards/standard-library.md: "
                 + ", ".join(f"std.{m}" for m in unknown)
             )
 

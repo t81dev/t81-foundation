@@ -164,10 +164,10 @@ Quick execution steps:
 2. Run check: `python3 scripts/governance/c2_month_close_check.py`
 3. Both must pass before proceeding.
 4. Execute items from Monthly Governance Review Checklist (§1 above).
-5. Stamp final outcome in `docs/records/audits/2026-03-governance-review.md`.
+5. Stamp final outcome in `archive/records/audits/2026-03-governance-review.md`.
 6. Update `ACTIVE_RISKS.md` to reflect any risk state changes.
 
-Runbook reference: `docs/records/status-history/C2_MONTH_CLOSE_RUNBOOK_2026-03-31.md`
+Runbook reference: `archive/records/status-history/C2_MONTH_CLOSE_RUNBOOK_2026-03-31.md`
 
 ---
 

@@ -1,4 +1,5 @@
 #include "cli/cli/core/cmd_receipt.hpp"
+#include "cli/cli/core/cmd_receipt_elevation.hpp"
 
 #include <algorithm>
 #include <array>
@@ -447,6 +448,15 @@ InspectedReceipt parse_and_verify_receipt(const std::string& ref_hex, const std:
 }  // namespace
 
 int run_receipt_command(const Args& args) {
+  if (!args.command_args.empty() &&
+      (args.command_args[0] == "grant-elevation" ||
+       args.command_args[0] == "revoke-elevation" ||
+       args.command_args[0] == "verify-elevation" ||
+       args.command_args[0] == "verify-handoff" ||
+       args.command_args[0] == "verify-envelope" ||
+       args.command_args[0] == "verify-packet")) {
+    return t81::cli::run_receipt_elevation_command(args);
+  }
   if (args.command_args.empty() ||
       (args.command_args[0] != "export" && args.command_args[0] != "inspect" &&
        args.command_args[0] != "diff" && args.command_args[0] != "approve" &&
@@ -462,7 +472,19 @@ int run_receipt_command(const Args& args) {
               << "                      [--require-distinct-approver] [--json]\n"
               << "  t81 receipt reject  --quarantine <hex_ref> [--ledger <dir>]\n"
               << "                      [--key <priv.pem>] [--approver <id>] [--reason <text>]\n"
-              << "                      [--require-distinct-approver] [--json]\n";
+              << "                      [--require-distinct-approver] [--json]\n"
+              << "  t81 receipt grant-elevation  --agent-id <id> --scope-glob <glob> --policy <apl>\n"
+              << "                               [--ledger <dir>] [--key <priv.pem>] [--approver <id>]\n"
+              << "                               [--max-uses <N>] [--expires-utc <iso>] [--json]\n"
+              << "  t81 receipt revoke-elevation --grant-ref <hex_ref> [--ledger <dir>] [--key <priv.pem>]\n"
+              << "                               [--approver <id>] [--reason <text>] [--json]\n"
+              << "  t81 receipt verify-elevation --grant-ref <hex_ref> --policy <apl> [--ledger <dir>]\n"
+              << "                               [--now-utc <iso>] [--json]\n"
+              << "  t81 receipt verify-handoff   --bundle <handoff.json> [--policy <apl>]\n"
+              << "                               [--policy-mode <mode>] [--json]\n"
+              << "  t81 receipt verify-envelope  --envelope <sig_envelope.json> [--policy <apl>]\n"
+              << "                               [--policy-mode <mode>] [--json]\n"
+              << "  t81 receipt verify-packet    --packet <dir> [--json]\n";
     return 1;
   }
   auto parse_hex_ref = [](const std::string& hex, t81::canonfs::CanonRef& out_ref) -> bool {
@@ -835,6 +857,25 @@ int run_receipt_command(const Args& args) {
           } else if (rec.trit == 0 && !parent_receipt.has_value()) {
             parent_receipt = std::move(rec);
           }
+        }
+      } else if (schema == "t81.capability-elevation.v1" ||
+                 schema == "t81.capability-revocation.v1") {
+        const auto pay_it = obj_node.obj.find("payload");
+        const std::string sig_b64 = rjson_str(obj_node, "ed25519_signature_b64");
+        const std::string pub_pem = rjson_str(obj_node, "public_key_pem");
+        bool elev_sig_ok = false;
+        if (pay_it != obj_node.obj.end() && pay_it->second.kind == ReceiptJsonNode::Kind::Object &&
+            !sig_b64.empty() && !pub_pem.empty()) {
+          if (auto pub = t81::crypto::import_public_key_pem(pub_pem)) {
+            elev_sig_ok =
+                t81::crypto::verify_rfc00d4_payload_b64(*pub, pay_it->second.raw, sig_b64);
+          }
+        }
+        if (!elev_sig_ok) {
+          return emit_resolve_err(
+              "ERR_LEDGER_CORRUPT",
+              "Ed25519 signature verification failed for capability elevation object in ledger: " +
+                  ref_hex);
         }
       } else {
         return emit_resolve_err("ERR_LEDGER_CORRUPT",
@@ -1475,6 +1516,28 @@ int run_receipt_command(const Args& args) {
               }
               candidate_quarantines.push_back(
                   AuthenticatedQuarantine{ref_hex, std::move(raw), std::move(obj_node)});
+            } else if (schema == "t81.capability-elevation.v1" ||
+                       schema == "t81.capability-revocation.v1") {
+              const auto pay_it = obj_node.obj.find("payload");
+              const std::string sig_b64 = rjson_str(obj_node, "ed25519_signature_b64");
+              const std::string pub_pem = rjson_str(obj_node, "public_key_pem");
+              bool elev_sig_ok = false;
+              if (pay_it != obj_node.obj.end() &&
+                  pay_it->second.kind == ReceiptJsonNode::Kind::Object && !sig_b64.empty() &&
+                  !pub_pem.empty()) {
+                if (auto pub = t81::crypto::import_public_key_pem(pub_pem)) {
+                  elev_sig_ok =
+                      t81::crypto::verify_rfc00d4_payload_b64(*pub, pay_it->second.raw, sig_b64);
+                }
+              }
+              if (!elev_sig_ok) {
+                ++tamper_errors;
+                if (fail_reason.empty()) {
+                  fail_reason =
+                      "Ed25519 signature verification failed for RFC-00D9 object in ledger: " +
+                      ref_hex;
+                }
+              }
             } else {
               ++tamper_errors;
               if (fail_reason.empty()) {
@@ -2053,6 +2116,27 @@ ReceiptLedgerInspectResult inspect_receipt_ledger_readonly(const std::filesystem
             continue;
           }
           candidate_quarantines.push_back(AuthenticatedQuarantine{ref_hex, std::move(raw)});
+        } else if (schema == "t81.capability-elevation.v1" ||
+                   schema == "t81.capability-revocation.v1") {
+          const auto pay_it = obj_node.obj.find("payload");
+          const std::string sig_b64 = rjson_str(obj_node, "ed25519_signature_b64");
+          const std::string pub_pem = rjson_str(obj_node, "public_key_pem");
+          bool elev_sig_ok = false;
+          if (pay_it != obj_node.obj.end() &&
+              pay_it->second.kind == ReceiptJsonNode::Kind::Object && !sig_b64.empty() &&
+              !pub_pem.empty()) {
+            if (auto pub = t81::crypto::import_public_key_pem(pub_pem)) {
+              elev_sig_ok =
+                  t81::crypto::verify_rfc00d4_payload_b64(*pub, pay_it->second.raw, sig_b64);
+            }
+          }
+          if (!elev_sig_ok) {
+            ++tamper_errors;
+            if (fail_reason.empty()) {
+              fail_reason =
+                  "Ed25519 signature verification failed for RFC-00D9 object in ledger: " + ref_hex;
+            }
+          }
         } else {
           ++tamper_errors;
           if (fail_reason.empty()) {

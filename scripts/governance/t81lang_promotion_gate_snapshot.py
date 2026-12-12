@@ -18,7 +18,7 @@ GATE_FILE = REPO_ROOT / "docs/status/archive/T81LANG_PROMOTION_GATE.md"
 MATRIX_FILE = REPO_ROOT / "docs/status/IMPLEMENTATION_MATRIX.md"
 AUDIT_FILE = REPO_ROOT / "docs/records/audits/2026-03-governance-review.md"
 REGISTRY_FILE = REPO_ROOT / "docs/governance/DETERMINISM_SURFACE_REGISTRY.md"
-DCP_FILE = REPO_ROOT / "docs/product/DETERMINISTIC_CORE_PROFILE.md"
+DCP_FILE = REPO_ROOT / "docs/process/product/DETERMINISTIC_CORE_PROFILE.md"
 
 
 @dataclass

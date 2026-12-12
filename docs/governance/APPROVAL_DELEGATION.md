@@ -71,7 +71,7 @@ Deputy approval must include:
 Every delegated decision must be logged in:
 
 - `docs/status/DECISION_LOG.md`
-- Relevant audit packet under `docs/records/audits/`
+- Relevant audit packet under `archive/records/audits/`
 
 ## Cross-References
 

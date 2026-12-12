@@ -8,7 +8,7 @@ This directory is a cockpit, not an archive.
 If someone clones this repo and reads only `/docs/status`, they should know —
 in under 5 minutes — exactly what is safe, what is experimental, and what is drifting.
 
-Narrative documents, temporal plans, and time-bound reports live in `docs/records/`.
+Narrative documents, temporal plans, and time-bound reports live in `archive/records/`.
 
 ---
 
@@ -84,7 +84,7 @@ Superseded milestone snapshots, March–April 2026 task queues, and duplicate st
 
 ## What Is Not Here
 
-These were archived to `docs/records/` because they are temporal, aspirational,
+These were archived to `archive/records/` because they are temporal, aspirational,
 or absorbed into the documents above:
 
 | Archived | Absorbed Into / Location |

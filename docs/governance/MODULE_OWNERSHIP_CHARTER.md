@@ -78,7 +78,7 @@ Mandatory controls:
 - `docs/governance/FREEZE_ENFORCEMENT.md`
 - `docs/governance/DETERMINISM_SURFACE_REGISTRY.md`
 - `docs/governance/DETERMINISM_THREAT_MODEL.md`
-- `docs/product/DETERMINISTIC_CORE_PROFILE.md`
+- `docs/process/product/DETERMINISTIC_CORE_PROFILE.md`
 
 ## Versioning Statement
 

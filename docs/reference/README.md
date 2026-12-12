@@ -25,7 +25,7 @@ specification authority, freeze boundaries, or determinism claim scope.
 
 ## Archived Reference Docs
 
-Moved to `docs/records/archive/reference/`:
+Moved to `archive/records/archive/reference/`:
 
 - architecture.md
 - language_reference.md

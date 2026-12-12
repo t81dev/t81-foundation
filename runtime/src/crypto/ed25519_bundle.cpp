@@ -636,6 +636,248 @@ std::string strip_pem(std::string_view pem, std::string_view begin_marker,
   return body;
 }
 
+#if defined(__SIZEOF_INT128__) && !defined(__clang__)
+// GCC -O3 tree-forwprop miscompiles the Clang 2-bit Shamir/dbl_point verifier
+// (correct at -O0/-O2 and with -fno-tree-forwprop; UBSan reports no UB). Keep
+// the constant-time Montgomery ladder, but stay in radix 2^51 so verify does
+// not pay for a 16x16 schoolbook product on every field multiply.
+
+using Fe51 = std::array<int64_t, 5>;
+constexpr int64_t kFe51Radix = int64_t(1) << 51;
+
+inline void fe51_reduce(Fe51& v) noexcept {
+  for (int pass = 0; pass < 2; ++pass) {
+    int64_t c = v[0] >> 51;
+    v[0] -= c * kFe51Radix;
+    v[1] += c;
+    c = v[1] >> 51;
+    v[1] -= c * kFe51Radix;
+    v[2] += c;
+    c = v[2] >> 51;
+    v[2] -= c * kFe51Radix;
+    v[3] += c;
+    c = v[3] >> 51;
+    v[3] -= c * kFe51Radix;
+    v[4] += c;
+    c = v[4] >> 51;
+    v[4] -= c * kFe51Radix;
+    v[0] += c * 19;
+  }
+}
+
+inline Fe51 fe51_add(const Fe51& a, const Fe51& b) noexcept {
+  Fe51 o{};
+  for (int i = 0; i < 5; ++i) o[i] = a[i] + b[i];
+  return o;
+}
+
+inline Fe51 fe51_sub(const Fe51& a, const Fe51& b) noexcept {
+  Fe51 o{};
+  for (int i = 0; i < 5; ++i) o[i] = a[i] - b[i];
+  return o;
+}
+
+inline Fe51 fe51_mul(const Fe51& a_in, const Fe51& b_in) noexcept {
+  Fe51 a = a_in;
+  Fe51 b = b_in;
+  fe51_reduce(a);
+  fe51_reduce(b);
+  const uint64_t f0 = static_cast<uint64_t>(a[0]);
+  const uint64_t f1 = static_cast<uint64_t>(a[1]);
+  const uint64_t f2 = static_cast<uint64_t>(a[2]);
+  const uint64_t f3 = static_cast<uint64_t>(a[3]);
+  const uint64_t f4 = static_cast<uint64_t>(a[4]);
+  const uint64_t g0 = static_cast<uint64_t>(b[0]);
+  const uint64_t g1 = static_cast<uint64_t>(b[1]);
+  const uint64_t g2 = static_cast<uint64_t>(b[2]);
+  const uint64_t g3 = static_cast<uint64_t>(b[3]);
+  const uint64_t g4 = static_cast<uint64_t>(b[4]);
+  const uint64_t g1_19 = g1 * 19;
+  const uint64_t g2_19 = g2 * 19;
+  const uint64_t g3_19 = g3 * 19;
+  const uint64_t g4_19 = g4 * 19;
+  __extension__ using u128 = unsigned __int128;
+  u128 h0 =
+      u128(f0) * g0 + u128(f1) * g4_19 + u128(f2) * g3_19 + u128(f3) * g2_19 + u128(f4) * g1_19;
+  u128 h1 = u128(f0) * g1 + u128(f1) * g0 + u128(f2) * g4_19 + u128(f3) * g3_19 + u128(f4) * g2_19;
+  u128 h2 = u128(f0) * g2 + u128(f1) * g1 + u128(f2) * g0 + u128(f3) * g4_19 + u128(f4) * g3_19;
+  u128 h3 = u128(f0) * g3 + u128(f1) * g2 + u128(f2) * g1 + u128(f3) * g0 + u128(f4) * g4_19;
+  u128 h4 = u128(f0) * g4 + u128(f1) * g3 + u128(f2) * g2 + u128(f3) * g1 + u128(f4) * g0;
+  constexpr uint64_t kMask51 = (1ULL << 51) - 1;
+  uint64_t c = static_cast<uint64_t>(h0 >> 51);
+  uint64_t r0 = static_cast<uint64_t>(h0) & kMask51;
+  h1 += c;
+  c = static_cast<uint64_t>(h1 >> 51);
+  uint64_t r1 = static_cast<uint64_t>(h1) & kMask51;
+  h2 += c;
+  c = static_cast<uint64_t>(h2 >> 51);
+  uint64_t r2 = static_cast<uint64_t>(h2) & kMask51;
+  h3 += c;
+  c = static_cast<uint64_t>(h3 >> 51);
+  uint64_t r3 = static_cast<uint64_t>(h3) & kMask51;
+  h4 += c;
+  c = static_cast<uint64_t>(h4 >> 51);
+  uint64_t r4 = static_cast<uint64_t>(h4) & kMask51;
+  r0 += c * 19;
+  c = r0 >> 51;
+  r0 &= kMask51;
+  r1 += c;
+  c = r1 >> 51;
+  r1 &= kMask51;
+  r2 += c;
+  c = r2 >> 51;
+  r2 &= kMask51;
+  r3 += c;
+  c = r3 >> 51;
+  r3 &= kMask51;
+  r4 += c;
+  c = r4 >> 51;
+  r4 &= kMask51;
+  r0 += c * 19;
+  c = r0 >> 51;
+  r0 &= kMask51;
+  r1 += c;
+  Fe51 o{static_cast<int64_t>(r0), static_cast<int64_t>(r1), static_cast<int64_t>(r2),
+         static_cast<int64_t>(r3), static_cast<int64_t>(r4)};
+  fe51_reduce(o);
+  return o;
+}
+
+inline Fe51 fe51_from_gf(const gf& x) noexcept {
+  gf t = x;
+  car25519(t);
+  car25519(t);
+  // Add 2*p = 2^256 - 38 so every limb is non-negative before unsigned packing.
+  t[0] += 0xffda;
+  for (int i = 1; i < 16; ++i) t[i] += 0xffff;
+  uint64_t u[16];
+  for (int i = 0; i < 16; ++i) u[i] = static_cast<uint64_t>(t[i]);
+  for (int i = 0; i < 15; ++i) {
+    u[i + 1] += u[i] >> 16;
+    u[i] &= 0xffff;
+  }
+  const uint64_t top = u[15] >> 15;
+  u[15] &= 0x7fff;
+  Fe51 r;
+  r[0] = static_cast<int64_t>((u[0] | (u[1] << 16) | (u[2] << 32) | ((u[3] & 0x7ULL) << 48)) +
+                              top * 19);
+  r[1] = static_cast<int64_t>((u[3] >> 3) | (u[4] << 13) | (u[5] << 29) | ((u[6] & 0x3fULL) << 45));
+  r[2] =
+      static_cast<int64_t>((u[6] >> 6) | (u[7] << 10) | (u[8] << 26) | ((u[9] & 0x1ffULL) << 42));
+  r[3] =
+      static_cast<int64_t>((u[9] >> 9) | (u[10] << 7) | (u[11] << 23) | ((u[12] & 0xfffULL) << 39));
+  r[4] = static_cast<int64_t>((u[12] >> 12) | (u[13] << 4) | (u[14] << 20) | (u[15] << 36));
+  fe51_reduce(r);
+  return r;
+}
+
+inline void fe51_to_gf(gf& o, Fe51 r) noexcept {
+  fe51_reduce(r);
+  const uint64_t r0 = static_cast<uint64_t>(r[0]);
+  const uint64_t r1 = static_cast<uint64_t>(r[1]);
+  const uint64_t r2 = static_cast<uint64_t>(r[2]);
+  const uint64_t r3 = static_cast<uint64_t>(r[3]);
+  const uint64_t r4 = static_cast<uint64_t>(r[4]);
+  o[0] = static_cast<int64_t>(r0 & 0xffff);
+  o[1] = static_cast<int64_t>((r0 >> 16) & 0xffff);
+  o[2] = static_cast<int64_t>((r0 >> 32) & 0xffff);
+  o[3] = static_cast<int64_t>((r0 >> 48) + ((r1 & 0x1fff) << 3));
+  o[4] = static_cast<int64_t>((r1 >> 13) & 0xffff);
+  o[5] = static_cast<int64_t>((r1 >> 29) & 0xffff);
+  o[6] = static_cast<int64_t>((r1 >> 45) + ((r2 & 0x3ff) << 6));
+  o[7] = static_cast<int64_t>((r2 >> 10) & 0xffff);
+  o[8] = static_cast<int64_t>((r2 >> 26) & 0xffff);
+  o[9] = static_cast<int64_t>((r2 >> 42) + ((r3 & 0x7f) << 9));
+  o[10] = static_cast<int64_t>((r3 >> 7) & 0xffff);
+  o[11] = static_cast<int64_t>((r3 >> 23) & 0xffff);
+  o[12] = static_cast<int64_t>((r3 >> 39) + ((r4 & 0xf) << 12));
+  o[13] = static_cast<int64_t>((r4 >> 4) & 0xffff);
+  o[14] = static_cast<int64_t>((r4 >> 20) & 0xffff);
+  o[15] = static_cast<int64_t>(r4 >> 36);
+}
+
+struct FePoint {
+  Fe51 x{};
+  Fe51 y{};
+  Fe51 z{};
+  Fe51 t{};
+};
+
+inline FePoint fe51_from_point(const Point& p) noexcept {
+  return FePoint{fe51_from_gf(p.x), fe51_from_gf(p.y), fe51_from_gf(p.z), fe51_from_gf(p.t)};
+}
+
+inline void fe51_to_point(Point& p, const FePoint& r) noexcept {
+  fe51_to_gf(p.x, r.x);
+  fe51_to_gf(p.y, r.y);
+  fe51_to_gf(p.z, r.z);
+  fe51_to_gf(p.t, r.t);
+}
+
+inline void fe51_cswap_limb(Fe51& a, Fe51& b, uint64_t mask) noexcept {
+  for (int i = 0; i < 5; ++i) {
+    const uint64_t ai = static_cast<uint64_t>(a[i]);
+    const uint64_t bi = static_cast<uint64_t>(b[i]);
+    const uint64_t t = mask & (ai ^ bi);
+    a[i] = static_cast<int64_t>(ai ^ t);
+    b[i] = static_cast<int64_t>(bi ^ t);
+  }
+}
+
+inline void fe51_cswap(FePoint& p, FePoint& q, uint8_t bit) noexcept {
+  const uint64_t mask = 0ull - static_cast<uint64_t>(bit);
+  fe51_cswap_limb(p.x, q.x, mask);
+  fe51_cswap_limb(p.y, q.y, mask);
+  fe51_cswap_limb(p.z, q.z, mask);
+  fe51_cswap_limb(p.t, q.t, mask);
+}
+
+inline void fe51_add_point(FePoint& p, const FePoint& q, const Fe51& d2) noexcept {
+  const Fe51 a = fe51_mul(fe51_sub(p.y, p.x), fe51_sub(q.y, q.x));
+  const Fe51 b = fe51_mul(fe51_add(p.x, p.y), fe51_add(q.x, q.y));
+  const Fe51 c = fe51_mul(fe51_mul(p.t, q.t), d2);
+  const Fe51 z2 = fe51_mul(p.z, q.z);
+  const Fe51 d = fe51_add(z2, z2);
+  const Fe51 e = fe51_sub(b, a);
+  const Fe51 f = fe51_sub(d, c);
+  const Fe51 g = fe51_add(d, c);
+  const Fe51 h = fe51_add(b, a);
+  p.x = fe51_mul(e, f);
+  p.y = fe51_mul(h, g);
+  p.t = fe51_mul(e, h);
+  p.z = fe51_mul(f, g);
+}
+
+inline FePoint fe51_scalarmult(const FePoint& q_in, const uint8_t s[32], const Fe51& d2) noexcept {
+  FePoint p;
+  p.y = Fe51{1, 0, 0, 0, 0};
+  p.z = Fe51{1, 0, 0, 0, 0};
+  FePoint q = q_in;
+  for (int i = 255; i >= 0; --i) {
+    const uint8_t bit = static_cast<uint8_t>((s[i / 8] >> (i & 7)) & 1);
+    fe51_cswap(p, q, bit);
+    fe51_add_point(q, p, d2);
+    fe51_add_point(p, p, d2);
+    fe51_cswap(p, q, bit);
+  }
+  return p;
+}
+
+// p = k*Q + s*B, with Q already in the unpacked (-A) representative.
+inline void fe51_verify_sum(Point& out, const Point& q_gf, const uint8_t k[32],
+                            const uint8_t s[32]) noexcept {
+  Point base;
+  base.x = kX;
+  base.y = kY;
+  base.z = kGf1;
+  M(base.t, kX, kY);
+  const Fe51 d2 = fe51_from_gf(kD2);
+  FePoint sum = fe51_scalarmult(fe51_from_point(q_gf), k, d2);
+  fe51_add_point(sum, fe51_scalarmult(fe51_from_point(base), s, d2), d2);
+  fe51_to_point(out, sum);
+}
+#endif
+
 }  // namespace
 
 Ed25519KeyPair ed25519_keypair_from_seed(std::span<const uint8_t, 32> seed) noexcept {
@@ -822,8 +1064,12 @@ bool ed25519_verify(std::span<const uint8_t, 32> public_key, std::span<const uin
       }
     }
   }
+#elif defined(__SIZEOF_INT128__)
+  // Same equation as the TweetNaCl ladder (p = k*Q + s*B). Radix 2^51 keeps
+  // GCC verify under the Release latency gate on contended macos-15-intel runners.
+  fe51_verify_sum(p, q, k_hash.data(), signature.data() + 32);
 #else
-  // Standard TweetNaCl verification path: p = k*Q + s*B (zero Shamir table/dbl_point dependency).
+  // Compilers without unsigned __int128 (MSVC) stay on the 16-limb ladder.
   Point r_base;
   scalarmult(p, q, k_hash.data());
   scalarbase(r_base, signature.data() + 32);

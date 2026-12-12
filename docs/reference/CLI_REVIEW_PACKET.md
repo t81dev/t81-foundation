@@ -37,7 +37,7 @@ Operations-focused or experimental:
 
 The authoritative operator contract is
 [`docs/user-guide/reference/cli-user-manual.md`](../user-guide/reference/cli-user-manual.md)
-plus [`docs/product/CLI_JSON_SCHEMA_CONTRACTS.md`](../product/CLI_JSON_SCHEMA_CONTRACTS.md).
+plus [`docs/process/product/CLI_JSON_SCHEMA_CONTRACTS.md`](../process/product/CLI_JSON_SCHEMA_CONTRACTS.md).
 
 ## 2. Determinism Scope
 
@@ -77,7 +77,7 @@ python3 scripts/ci/t81lang_repro_gate.py \
 
 ## 5. Submission Notes
 
-- Archive material under `docs/records/archive/` is historical context, not the
+- Archive material under `archive/records/archive/` is historical context, not the
   current CLI contract.
 - Remove or clearly label any local-only artifacts before packaging evidence.
 - Prefer canonical command spellings in all reviewer transcripts and screenshots.

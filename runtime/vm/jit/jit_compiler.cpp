@@ -162,40 +162,87 @@ public:
       bool stop_trace = false;
       bool guard_deopt = false;
       switch (insn.opcode) {
-        case t81::tisc::Opcode::Add:
+        case t81::tisc::Opcode::Add: {
           if (!reg_ok(insn.a) || !reg_ok(insn.b) || !reg_ok(insn.c)) {
             stop_trace = true;
             guard_deopt = true;
             break;
           }
-          ctx.registers[insn.a] = ctx.registers[insn.b] + ctx.registers[insn.c];
+          const std::int64_t lhs = ctx.registers[insn.b];
+          const std::int64_t rhs = ctx.registers[insn.c];
+          if ((rhs > 0 && lhs > std::numeric_limits<std::int64_t>::max() - rhs) ||
+              (rhs < 0 && lhs < std::numeric_limits<std::int64_t>::min() - rhs)) {
+            stop_trace = true;
+            guard_deopt = true;
+            break;
+          }
+          ctx.registers[insn.a] = lhs + rhs;
           ctx.register_tags[insn.a] = ValueTag::Int;
           break;
-        case t81::tisc::Opcode::Sub:
+        }
+        case t81::tisc::Opcode::Sub: {
           if (!reg_ok(insn.a) || !reg_ok(insn.b) || !reg_ok(insn.c)) {
             stop_trace = true;
             guard_deopt = true;
             break;
           }
-          ctx.registers[insn.a] = ctx.registers[insn.b] - ctx.registers[insn.c];
+          const std::int64_t lhs = ctx.registers[insn.b];
+          const std::int64_t rhs = ctx.registers[insn.c];
+          if ((rhs < 0 && lhs > std::numeric_limits<std::int64_t>::max() + rhs) ||
+              (rhs > 0 && lhs < std::numeric_limits<std::int64_t>::min() + rhs)) {
+            stop_trace = true;
+            guard_deopt = true;
+            break;
+          }
+          ctx.registers[insn.a] = lhs - rhs;
           ctx.register_tags[insn.a] = ValueTag::Int;
           break;
-        case t81::tisc::Opcode::Mul:
+        }
+        case t81::tisc::Opcode::Mul: {
           if (!reg_ok(insn.a) || !reg_ok(insn.b) || !reg_ok(insn.c)) {
             stop_trace = true;
             guard_deopt = true;
             break;
           }
-          ctx.registers[insn.a] = ctx.registers[insn.b] * ctx.registers[insn.c];
+          const std::int64_t lhs = ctx.registers[insn.b];
+          const std::int64_t rhs = ctx.registers[insn.c];
+          bool mul_ovf = false;
+          if (lhs != 0 && rhs != 0) {
+            if ((lhs == -1 && rhs == std::numeric_limits<std::int64_t>::min()) ||
+                (rhs == -1 && lhs == std::numeric_limits<std::int64_t>::min())) {
+              mul_ovf = true;
+            } else if (lhs > 0 && rhs > 0 &&
+                       lhs > std::numeric_limits<std::int64_t>::max() / rhs) {
+              mul_ovf = true;
+            } else if (lhs < 0 && rhs < 0 &&
+                       lhs < std::numeric_limits<std::int64_t>::max() / rhs) {
+              mul_ovf = true;
+            } else if (lhs > 0 && rhs < 0 &&
+                       rhs < std::numeric_limits<std::int64_t>::min() / lhs) {
+              mul_ovf = true;
+            } else if (lhs < 0 && rhs > 0 &&
+                       lhs < std::numeric_limits<std::int64_t>::min() / rhs) {
+              mul_ovf = true;
+            }
+          }
+          if (mul_ovf) {
+            stop_trace = true;
+            guard_deopt = true;
+            break;
+          }
+          ctx.registers[insn.a] = lhs * rhs;
           ctx.register_tags[insn.a] = ValueTag::Int;
           break;
+        }
         case t81::tisc::Opcode::Div:
           if (!reg_ok(insn.a) || !reg_ok(insn.b) || !reg_ok(insn.c)) {
             stop_trace = true;
             guard_deopt = true;
             break;
           }
-          if (ctx.registers[insn.c] == 0) {
+          if (ctx.registers[insn.c] == 0 ||
+              (ctx.registers[insn.b] == std::numeric_limits<std::int64_t>::min() &&
+               ctx.registers[insn.c] == -1)) {
             stop_trace = true;
             guard_deopt = true;
             break;
@@ -209,7 +256,9 @@ public:
             guard_deopt = true;
             break;
           }
-          if (ctx.registers[insn.c] == 0) {
+          if (ctx.registers[insn.c] == 0 ||
+              (ctx.registers[insn.b] == std::numeric_limits<std::int64_t>::min() &&
+               ctx.registers[insn.c] == -1)) {
             stop_trace = true;
             guard_deopt = true;
             break;
@@ -218,7 +267,8 @@ public:
           ctx.register_tags[insn.a] = ValueTag::Int;
           break;
         case t81::tisc::Opcode::Inc:
-          if (!reg_ok(insn.a)) {
+          if (!reg_ok(insn.a) ||
+              ctx.registers[insn.a] == std::numeric_limits<std::int64_t>::max()) {
             stop_trace = true;
             guard_deopt = true;
             break;
@@ -227,7 +277,8 @@ public:
           ctx.register_tags[insn.a] = ValueTag::Int;
           break;
         case t81::tisc::Opcode::Dec:
-          if (!reg_ok(insn.a)) {
+          if (!reg_ok(insn.a) ||
+              ctx.registers[insn.a] == std::numeric_limits<std::int64_t>::min()) {
             stop_trace = true;
             guard_deopt = true;
             break;

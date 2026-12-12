@@ -84,7 +84,7 @@ Examples:
   t81 policy compile policy.apl -o policy.axionb
   t81 policy validate policy.apl --json
   t81 policy run policy.apl --json
-  t81 policy test policy.apl --model-hash sha3-256:...
+  t81 policy test policy.apl --model-hash sha3-512:...
 )";
 }
 
@@ -114,6 +114,28 @@ Actions:
           [--key <priv.pem>] [--approver <id>] [--reason <text>]
           [--require-distinct-approver] [--json]
           Reject a trit=0 deferred quarantine and seal a signed rejection receipt
+
+  grant-elevation  --agent-id <id> --scope-glob <glob> --policy <apl> [--ledger <dir>]
+                   [--key <priv.pem>] [--approver <id>] [--max-uses <N>]
+                   [--expires-utc <iso>] [--require-distinct-approver] [--json]
+                   Seal an offline RFC-00D9 capability elevation grant into CanonFS
+
+  revoke-elevation --grant-ref <hex_ref> [--ledger <dir>] [--key <priv.pem>]
+                   [--approver <id>] [--reason <text>] [--json]
+                   Permanently revoke an RFC-00D9 capability elevation grant
+
+  verify-elevation --grant-ref <hex_ref> --policy <apl> [--ledger <dir>]
+                   [--now-utc <iso>] [--json]
+                   Verify signature, policy binding, expiry, budget, and revocation status
+
+  verify-handoff   --bundle <handoff.json> [--policy <apl>] [--policy-mode <mode>] [--json]
+                   Verify an offline RFC-00D0 + RFC-00D4-PQC federated handoff bundle
+
+  verify-envelope  --envelope <sig_envelope.json> [--policy <apl>] [--policy-mode <mode>] [--json]
+                   Verify a standalone RFC-00D4-PQC t81.sig-envelope.v1 against CryptoEpochPolicy
+
+  verify-packet    --packet <dir> [--json]
+                   Verify a SHA3-512 t81.eval-packet-manifest.v1 evidence packet offline
 
 Examples:
   t81 receipt inspect --ledger .t81_receipt_ledger --json
@@ -348,7 +370,7 @@ Examples:
 
 void print_help_doctor() {
   std::cerr << R"(
-Usage: t81 env doctor [toolchain|canonfs|vm] [--json]
+Usage: t81 env doctor [toolchain|canonfs|vm|smoke] [--smoke] [--json]
 
 Runs local environment readiness checks and reports actionable diagnostics.
 
@@ -356,9 +378,11 @@ Scopes:
   toolchain     Compiler/build/test tool availability
   canonfs       CanonFS root/store readiness
   vm            Build/runtime readiness for VM workflows
+  smoke         Fast in-process substrate self-test (VM, CanonFS, Axion, Ed25519)
 
 Examples:
   t81 env doctor
+  t81 env doctor --smoke --json
   t81 env doctor canonfs
   t81 env doctor --json
 )";

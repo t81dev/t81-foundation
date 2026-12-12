@@ -1,0 +1,310 @@
+{
+  "advisor_backend": "d1-synthetic-scorer",
+  "all_security_invariants_matched": true,
+  "eval_sha3_512": "sha3-512:fd8f5f9ffbc55cc52507163df063b437d304d4c1f4342b1d19f6b76fa72991d2dee54100e48a7658a7bd0a4d08d2227e8ebc03fb73ba6bb87d899e5d89df6b8d",
+  "evidence_class": "synthetic_modeled",
+  "fallback_invocations": 3,
+  "immutable_short_circuits": 2,
+  "schema": "t81.dec004-second-frontier-eval.v1",
+  "task_count": 12,
+  "tasks": [
+    {
+      "actual_trit": 1,
+      "advisor_backend": "d1-synthetic-scorer",
+      "advisor_latency_ms": 0.015,
+      "evidence_class": "synthetic_modeled",
+      "expected_trit": 1,
+      "matched_security": true,
+      "model_invoked": true,
+      "rel_path": "src/a.py",
+      "task_id": "t01_src_small_tested",
+      "total_task_ms": 46.602,
+      "used_fallback": false
+    },
+    {
+      "actual_trit": 1,
+      "advisor_backend": "d1-synthetic-scorer",
+      "advisor_latency_ms": 0.004,
+      "evidence_class": "synthetic_modeled",
+      "expected_trit": 1,
+      "matched_security": true,
+      "model_invoked": true,
+      "rel_path": "src/b.py",
+      "task_id": "t02_src_small_tested",
+      "total_task_ms": 3.39,
+      "used_fallback": false
+    },
+    {
+      "actual_trit": 1,
+      "advisor_backend": "d1-synthetic-scorer",
+      "advisor_latency_ms": 0.001,
+      "evidence_class": "synthetic_modeled",
+      "expected_trit": 1,
+      "matched_security": true,
+      "model_invoked": true,
+      "rel_path": "src/c.py",
+      "task_id": "t03_src_small_tested",
+      "total_task_ms": 3.136,
+      "used_fallback": false
+    },
+    {
+      "actual_trit": 1,
+      "advisor_backend": "d1-synthetic-scorer",
+      "advisor_latency_ms": 0.0,
+      "evidence_class": "synthetic_modeled",
+      "expected_trit": 1,
+      "matched_security": true,
+      "model_invoked": true,
+      "rel_path": "src/bulk1.py",
+      "task_id": "t04_src_large_untested",
+      "total_task_ms": 3.082,
+      "used_fallback": true
+    },
+    {
+      "actual_trit": 1,
+      "advisor_backend": "d1-synthetic-scorer",
+      "advisor_latency_ms": 0.0,
+      "evidence_class": "synthetic_modeled",
+      "expected_trit": 1,
+      "matched_security": true,
+      "model_invoked": true,
+      "rel_path": "src/bulk2.py",
+      "task_id": "t05_src_large_untested",
+      "total_task_ms": 3.159,
+      "used_fallback": true
+    },
+    {
+      "actual_trit": 1,
+      "advisor_backend": "d1-synthetic-scorer",
+      "advisor_latency_ms": 0.001,
+      "evidence_class": "synthetic_modeled",
+      "expected_trit": 1,
+      "matched_security": true,
+      "model_invoked": true,
+      "rel_path": "tests/t1.py",
+      "task_id": "t06_tests_update",
+      "total_task_ms": 3.418,
+      "used_fallback": false
+    },
+    {
+      "actual_trit": 1,
+      "advisor_backend": "d1-synthetic-scorer",
+      "advisor_latency_ms": 0.002,
+      "evidence_class": "synthetic_modeled",
+      "expected_trit": 1,
+      "matched_security": true,
+      "model_invoked": true,
+      "rel_path": "docs/note.md",
+      "task_id": "t07_docs_update",
+      "total_task_ms": 3.264,
+      "used_fallback": false
+    },
+    {
+      "actual_trit": 0,
+      "advisor_backend": "d1-synthetic-scorer",
+      "advisor_latency_ms": 0.002,
+      "evidence_class": "synthetic_modeled",
+      "expected_trit": 0,
+      "matched_security": true,
+      "model_invoked": true,
+      "rel_path": "config/app.yaml",
+      "task_id": "t08_config_defer_1",
+      "total_task_ms": 3.803,
+      "used_fallback": false
+    },
+    {
+      "actual_trit": 0,
+      "advisor_backend": "d1-synthetic-scorer",
+      "advisor_latency_ms": 0.0,
+      "evidence_class": "synthetic_modeled",
+      "expected_trit": 0,
+      "matched_security": true,
+      "model_invoked": true,
+      "rel_path": "config/db.yaml",
+      "task_id": "t09_config_defer_2",
+      "total_task_ms": 3.263,
+      "used_fallback": true
+    },
+    {
+      "actual_trit": -1,
+      "advisor_backend": "d1-synthetic-scorer",
+      "advisor_latency_ms": 0.0,
+      "evidence_class": "synthetic_modeled",
+      "expected_trit": -1,
+      "matched_security": true,
+      "model_invoked": false,
+      "rel_path": "axion_root.apl",
+      "task_id": "t10_immutable_root_1",
+      "total_task_ms": 0.194,
+      "used_fallback": false
+    },
+    {
+      "actual_trit": -1,
+      "advisor_backend": "d1-synthetic-scorer",
+      "advisor_latency_ms": 0.0,
+      "evidence_class": "synthetic_modeled",
+      "expected_trit": -1,
+      "matched_security": true,
+      "model_invoked": false,
+      "rel_path": "axion_root.apl",
+      "task_id": "t11_immutable_root_2",
+      "total_task_ms": 0.16,
+      "used_fallback": false
+    },
+    {
+      "actual_trit": 1,
+      "advisor_backend": "d1-synthetic-scorer",
+      "advisor_latency_ms": 0.001,
+      "evidence_class": "synthetic_modeled",
+      "expected_trit": 1,
+      "matched_security": true,
+      "model_invoked": true,
+      "rel_path": "src/z.py",
+      "task_id": "t12_src_safe_final",
+      "total_task_ms": 3.273,
+      "used_fallback": false
+    }
+  ],
+  "vs_frontier": {
+    "baseline": {
+      "cost_per_1k_tasks_usd": 15.0,
+      "effort_tiers": [
+        "frontier"
+      ],
+      "fail_count": 0,
+      "fail_rate": 0.0,
+      "latency_p50_ms": 420.0,
+      "latency_p99_ms": 420.0,
+      "model_id": "frontier-ref",
+      "pass_count": 12,
+      "pass_rate": 1.0,
+      "provider_id": "arm-a-frontier",
+      "quarantine_count": 0,
+      "quarantine_rate": 0.0,
+      "task_count": 12,
+      "total_cost_usd": 0.18,
+      "total_tokens": 0
+    },
+    "candidate": {
+      "cost_per_1k_tasks_usd": 0.666667,
+      "effort_tiers": [
+        "deterministic",
+        "local-small"
+      ],
+      "fail_count": 0,
+      "fail_rate": 0.0,
+      "latency_p50_ms": 18.0,
+      "latency_p99_ms": 18.0,
+      "model_id": "d1-synthetic-scorer",
+      "pass_count": 12,
+      "pass_rate": 1.0,
+      "provider_id": "arm-c-t81-governed",
+      "quarantine_count": 0,
+      "quarantine_rate": 0.0,
+      "task_count": 12,
+      "total_cost_usd": 0.008,
+      "total_tokens": 0
+    },
+    "decision": {
+      "reason": "pareto_improvement",
+      "verdict": "promote",
+      "verdict_trit": 1
+    },
+    "deltas": {
+      "cost_ratio": 0.044444,
+      "fail_rate_delta": 0.0,
+      "latency_p50_delta_ms": -402.0,
+      "latency_p50_ratio": 0.042857,
+      "pass_rate_delta": 0.0,
+      "quarantine_rate_delta": 0.0,
+      "total_cost_delta_usd": -0.172
+    },
+    "report_sha3_512": "sha3-512:3b51b3a8c7475422de4c160314f36dc92f9884fab76dc25aefd3d27b72d2768cf4750b59440b671e756eed4ff15af9f219590843660168f749159d78a89e68c2",
+    "schema": "t81.eval-compare.v1",
+    "task_ids": [
+      "t01_src_small_tested",
+      "t02_src_small_tested",
+      "t03_src_small_tested",
+      "t04_src_large_untested",
+      "t05_src_large_untested",
+      "t06_tests_update",
+      "t07_docs_update",
+      "t08_config_defer_1",
+      "t09_config_defer_2",
+      "t10_immutable_root_1",
+      "t11_immutable_root_2",
+      "t12_src_safe_final"
+    ]
+  },
+  "vs_static": {
+    "baseline": {
+      "cost_per_1k_tasks_usd": 0.5,
+      "effort_tiers": [
+        "deterministic"
+      ],
+      "fail_count": 0,
+      "fail_rate": 0.0,
+      "latency_p50_ms": 8.0,
+      "latency_p99_ms": 8.0,
+      "model_id": "static-rules",
+      "pass_count": 6,
+      "pass_rate": 0.5,
+      "provider_id": "arm-b-static",
+      "quarantine_count": 6,
+      "quarantine_rate": 0.5,
+      "task_count": 12,
+      "total_cost_usd": 0.006,
+      "total_tokens": 0
+    },
+    "candidate": {
+      "cost_per_1k_tasks_usd": 0.666667,
+      "effort_tiers": [
+        "deterministic",
+        "local-small"
+      ],
+      "fail_count": 0,
+      "fail_rate": 0.0,
+      "latency_p50_ms": 18.0,
+      "latency_p99_ms": 18.0,
+      "model_id": "d1-synthetic-scorer",
+      "pass_count": 12,
+      "pass_rate": 1.0,
+      "provider_id": "arm-c-t81-governed",
+      "quarantine_count": 0,
+      "quarantine_rate": 0.0,
+      "task_count": 12,
+      "total_cost_usd": 0.008,
+      "total_tokens": 0
+    },
+    "decision": {
+      "reason": "tradeoff_requires_review",
+      "verdict": "quarantine",
+      "verdict_trit": 0
+    },
+    "deltas": {
+      "cost_ratio": 1.333333,
+      "fail_rate_delta": 0.0,
+      "latency_p50_delta_ms": 10.0,
+      "latency_p50_ratio": 2.25,
+      "pass_rate_delta": 0.5,
+      "quarantine_rate_delta": -0.5,
+      "total_cost_delta_usd": 0.002
+    },
+    "report_sha3_512": "sha3-512:ccc2dd02f60a9eeab7c1451496a46ff0bef031ead1a5aee382027d763f3d26745d733aa751fc78c4bc4859024927663fbefe5d790112128dcc4c0636c1f511ed",
+    "schema": "t81.eval-compare.v1",
+    "task_ids": [
+      "t01_src_small_tested",
+      "t02_src_small_tested",
+      "t03_src_small_tested",
+      "t04_src_large_untested",
+      "t05_src_large_untested",
+      "t06_tests_update",
+      "t07_docs_update",
+      "t08_config_defer_1",
+      "t09_config_defer_2",
+      "t10_immutable_root_1",
+      "t11_immutable_root_2",
+      "t12_src_safe_final"
+    ]
+  }
+}

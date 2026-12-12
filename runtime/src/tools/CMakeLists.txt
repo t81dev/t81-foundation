@@ -35,10 +35,15 @@ add_library(t81_tool_cli STATIC
   ${PROJECT_SOURCE_DIR}/cli/cli/core/canonize_tensor.cpp
   ${PROJECT_SOURCE_DIR}/cli/cli/core/cli_docs_gen.cpp
   ${PROJECT_SOURCE_DIR}/cli/cli/core/cmd_receipt.cpp
+  ${PROJECT_SOURCE_DIR}/cli/cli/core/cmd_receipt_elevation.cpp
   ${PROJECT_SOURCE_DIR}/cli/cli/core/help_text.cpp
   ${PROJECT_SOURCE_DIR}/cli/cli/core/debugger.cpp
   ${PROJECT_SOURCE_DIR}/cli/cli/core/driver.cpp
   # ${PROJECT_SOURCE_DIR}/cli/cli/core/driver_refactored.cpp  # Skip problematic file
+  ${PROJECT_SOURCE_DIR}/cli/cli/core/mcp_internal/mcp_io_jail.cpp
+  ${PROJECT_SOURCE_DIR}/cli/cli/core/mcp_internal/mcp_json.cpp
+  ${PROJECT_SOURCE_DIR}/cli/cli/core/mcp_internal/mcp_policy_eval.cpp
+  ${PROJECT_SOURCE_DIR}/cli/cli/core/mcp_internal/mcp_tisc_subgraph.cpp
   ${PROJECT_SOURCE_DIR}/cli/cli/core/mcp_server.cpp
   ${PROJECT_SOURCE_DIR}/cli/cli/core/process_capture.cpp
   # ${PROJECT_SOURCE_DIR}/cli/cli/canonfs_tools/canonfs_performance.cpp  # Skip problematic file

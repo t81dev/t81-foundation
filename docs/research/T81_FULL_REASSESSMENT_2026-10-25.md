@@ -38,7 +38,7 @@ A comprehensive audit of the primary subsystems in the repository yields the fol
 | **Axion Policy Kernel** | Pre-dispatch policy evaluation engine (`eval_axion_call`) | `src/axion/`, `include/t81/kernel/axion/` | `tests/cpp/axion_agent_invoke_policy_test.cpp`, CTest #154 | **Alpha Governance** |
 | **CanonFS** | Content-addressed storage and foreign filesystem interchange (RFC-00D1) | `src/core/fs/`, `include/t81/fs/` | `tests/cpp/canonfs_test.cpp`, CTest #84–85 | **Beta Identity FS** |
 | **T81Lang Tooling** | Frontend lexer, parser, AST, IR generator, and bytecode compiler | `src/lang/`, `include/t81/lang/` | `tests/cpp/test_lang.cpp`, `t81 code check/build` | **Beta Language** |
-| **Model Intake Bridge** | GGUF/Safetensors model header inspection & tensor inventory | `src/tools/model/`, `tools/cli/ai/` | `t81_weights_load_test` (CTest #166) | **Metadata Bridge** |
+| **Model Intake Bridge** | GGUF/Safetensors model header inspection & tensor inventory | `src/tools/model/`, `cli/cli/ai/` | `t81_weights_load_test` (CTest #166) | **Metadata Bridge** |
 | **Determinism Facilities** | Soft-float math (RFC-0030 CORDIC), bit-exact containers, CanonHash-81 | `src/core/isa/math/`, `vm/determinism/` | CTest #355–362 | **Functional / DCP** |
 | **Ternary / Base-81 Codecs** | SWAR SIMD emulation, Base-81 tryte packing, 2-bit codecs | `src/core/codec/`, `src/isa/math/quantization/` | `tests/cpp/test_swar.cpp`, `test_base81_simd.cpp` | **Experimental / Frozen** |
 | **Accountable Evidence (RFC-00D4)** | Detached evidence bundle generator & verifier | `examples/governance/accountable-computation/` | `t81_accountable_experiment` (CTest #4) | **Research Reference** |
@@ -119,7 +119,7 @@ The project evaluates eight canonical hypotheses under its Master Continuity Cha
 ### H06: Ternary Weights & Activations for AI Inference (Track R)
 - **Formal Claim:** Ternary weights or activations improve accuracy-constrained inference versus equally optimized binary low-bit alternatives.
 - **Canonical Domain:** Track R — Scientific Computing & Alternative Representations.
-- **Implementation Status & Evidence:** On-disk 2-bit weight format (`.t81w`) and detached evidence verification (RFC-00D4) implemented in `tools/cli/ai/` and `examples/governance/accountable-computation/`.
+- **Implementation Status & Evidence:** On-disk 2-bit weight format (`.t81w`) and detached evidence verification (RFC-00D4) implemented in `cli/cli/ai/` and `examples/governance/accountable-computation/`.
 - **Scope & Scope Boundary:** Plausible domain for storage and memory-bandwidth constrained inference; CPU execution speedup disproven on binary SIMD.
 
 ### H07: Representation-Independent Governed Execution (Track F)

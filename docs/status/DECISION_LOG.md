@@ -50,7 +50,7 @@ provides the foundation for the Deterministic Core Profile (DCP) guarantee.
 **References:**
 - `spec/tisc-spec.md`
 - `docs/governance/FREEZE_ENFORCEMENT.md`
-- `docs/product/DETERMINISTIC_CORE_PROFILE.md`
+- `docs/process/product/DETERMINISTIC_CORE_PROFILE.md`
 
 ---
 
@@ -135,8 +135,8 @@ green. Separating implementation maturity from spec authority allows engineering
 velocity while spec review continues.
 
 **References:**
-- `docs/records/status-history/T81LANG_PROMOTION_GATE.md` (full gate evidence)
-- `docs/records/status-history/T81LANG_PROMOTION_GATE_SNAPSHOT.md`
+- `archive/records/status-history/T81LANG_PROMOTION_GATE.md` (full gate evidence)
+- `archive/records/status-history/T81LANG_PROMOTION_GATE_SNAPSHOT.md`
 - `docs/status/IMPLEMENTATION_MATRIX.md`
 
 ---
@@ -164,7 +164,7 @@ guarantees are not extended. Upgrade path is explicit via the governed AGI
 promotion pipeline.
 
 **References:**
-- `docs/records/audits/RELEASE_READINESS_PACKET_2026-03.md` (§ AGI-Facing Boundary Classification)
+- `archive/records/audits/RELEASE_READINESS_PACKET_2026-03.md` (§ AGI-Facing Boundary Classification)
 - `docs/status/EXTENSION_PROFILE.md`
 - `docs/status/IMPLEMENTATION_MATRIX.md`
 - `spec/rfcs/RFC-0048-deterministic-surface-definition-and-governance-boundaries.md`
@@ -221,7 +221,7 @@ lower-risk than a last-minute Pages configuration change.
 to exclude `third_party/`; pending CI verification before closing risk tracking.
 
 **References:**
-- `docs/records/audits/RELEASE_READINESS_PACKET_2026-03.md` (§ Non-required failure)
+- `archive/records/audits/RELEASE_READINESS_PACKET_2026-03.md` (§ Non-required failure)
 - `docs/status/CI_GATE_STATUS.md`
 
 ---
@@ -248,7 +248,7 @@ governance-metric checks passed. Waiting for Pages fix would delay the release
 window without benefit to release quality.
 
 **References:**
-- `docs/records/audits/RELEASE_READINESS_PACKET_2026-03.md`
+- `archive/records/audits/RELEASE_READINESS_PACKET_2026-03.md`
 - `docs/status/PROJECT_CONTROL_CENTER.md` (§ 4.1)
 
 ---
@@ -274,7 +274,7 @@ registration point scales better and reduces maintenance surface. 285/285 tests
 continue passing post-consolidation.
 
 **References:**
-- `docs/records/audits/TEST_SUITE_DEDUP_AUDIT_2026-02-28.md`
+- `archive/records/audits/TEST_SUITE_DEDUP_AUDIT_2026-02-28.md`
 - `tests/cpp/cli_stdlib_fixtures_test.cpp`
 
 ---
@@ -300,7 +300,7 @@ unsatisfied or degrade security posture.
 
 **References:**
 - `.github/workflows/codeql.yml`
-- `docs/records/audits/RELEASE_READINESS_PACKET_2026-03.md`
+- `archive/records/audits/RELEASE_READINESS_PACKET_2026-03.md`
 
 ---
 
@@ -453,12 +453,12 @@ the rest of the type system.
 **Approver:** @t81dev
 **Category:** CI / Operational
 
-**Decision:** Restore `ci.yml` from commit `restore-to-main-293223a8` (the canonical version) and apply three targeted fixes on top: (1) pin lychee to v0.18.1 with absolute `--root-dir`, exclude `github.com/ggerganov/*`, remove `docs/policies/AGENTS.md` from inputs; (2) correct CLI manual path from `docs/guides/` to `docs/user-guide/reference/`; (3) add `timeout-minutes` to all jobs that were missing them.
+**Decision:** Restore `ci.yml` from commit `restore-to-main-293223a8` (the canonical version) and apply three targeted fixes on top: (1) pin lychee to v0.18.1 with absolute `--root-dir`, exclude `github.com/ggerganov/*`, remove `docs/governance/policies/AGENTS.md` from inputs; (2) correct CLI manual path from `docs/guides/` to `docs/user-guide/reference/`; (3) add `timeout-minutes` to all jobs that were missing them.
 
 **Problem:** Multiple CI failures observed:
 - lychee defaulted to v0.23.0 which has a tokio channel panic bug (exit 101)
 - `--root-dir .` rejected as non-absolute path in lychee v0.18.1
-- `docs/policies/AGENTS.md` treated as a URL
+- `docs/governance/policies/AGENTS.md` treated as a URL
 - `github.com/ggerganov/*` links returned HTTP 429 (GitHub rate-limits CI runner IPs)
 - CLI steps failed with `missing CLI manual: docs/guides/cli-user-manual.md`
 - macOS x86_64 GCC benchmark job hung for 26+ minutes on `brew install` with no timeout
@@ -534,7 +534,7 @@ Trap taxonomy: invalid hash format → `DecodeFault`; valid hash with no driver 
 
 **Decision:** Approve documentation of a narrowly scoped, single-use administrative exception for PR #775 at the pinned head. The exception may be exercised **only after separate, explicit maintainer authorization to merge** and renewed verification of the PR head, base, review findings, and required-check status. A changed head or base invalidates this evaluation. Publishing this record does not waive any check, authorize an administrative override, or merge the PR.
 
-**Policy classification:** The required `quality gate / required` check is failing. Using GitHub's `enforce_admins: false` capability would be an explicit departure from the current Hard-Fail policy in `docs/governance/ENFORCEMENT_MATRIX.md` and `docs/status/CI_GATE_STATUS.md`, not compliance with it and not a release waiver under `docs/product/RELEASE_DISCIPLINE.md` §4. No general precedent or standing CI waiver is created.
+**Policy classification:** The required `quality gate / required` check is failing. Using GitHub's `enforce_admins: false` capability would be an explicit departure from the current Hard-Fail policy in `docs/governance/ENFORCEMENT_MATRIX.md` and `docs/status/CI_GATE_STATUS.md`, not compliance with it and not a release waiver under `docs/process/product/RELEASE_DISCIPLINE.md` §4. No general precedent or standing CI waiver is created.
 
 **Technical evidence and review:**
 - Exactly four files are changed: `experiments/scg08_arithmetic_work/GATE1_IMPLEMENTATION_REPORT.md`, `evidence_schema.json`, `gate1_evidence_record.json`, and `scripts/ci/validate_scg08_gate1_evidence.py`. No C++, CMake, or CI workflow files change.
@@ -614,8 +614,8 @@ Trap taxonomy: invalid hash format → `DecodeFault`; valid hash with no driver 
 
 - `docs/status/PROJECT_CONTROL_CENTER.md`
 - `docs/status/RISK_REGISTER.md`
-- `docs/records/audits/RELEASE_READINESS_PACKET_2026-03.md`
-- `docs/records/audits/2026-03-governance-review.md`
+- `archive/records/audits/RELEASE_READINESS_PACKET_2026-03.md`
+- `archive/records/audits/2026-03-governance-review.md`
 
 ## Versioning Statement
 
