@@ -15,7 +15,11 @@ or compile a fresh image:
 ./build/t81 vm run build/hello_world.tisc
 ```
 
-`hello_world.tisc` in this directory is regenerated from `examples/core-language/hello_world.t81` when the compiler output used by `cli/docker/demo.sh` (`t81 determinism verify-run`) needs to stay current. Other `.tisc` files here may trap `TypeFault` on today's VM; treat them as historical snapshots, not golden compiler output.
+`hello_world.tisc` and `basic_test.tisc` in this directory are regenerated from
+`examples/core-language/hello_world.t81` and `examples/core-language/basic_test.t81`
+when demos/CI need current bytecode (`cli/docker/demo.sh` uses hello). Other
+`.tisc` files here may still trap `TypeFault` on today's VM; treat those as
+historical snapshots, not golden compiler output.
 
 ## See also
 
