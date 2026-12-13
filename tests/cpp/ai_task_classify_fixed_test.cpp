@@ -286,6 +286,7 @@ int main(int argc, char* argv[]) {
   T81_TEST_CHECK(contains(deny_result.stderr_text, "SecurityFault"));
   T81_TEST_CHECK(contains(deny_result.stderr_text,
                           "allowed-ternary-model-hashes entry matching model checksum"));
+  T81_TEST_CHECK(contains(deny_result.stderr_text, "(allowed-ternary-model-hashes [\"sha3-512:"));
 
   const auto missing_marker_result = run_cli(
       t81_bin, {"ai", "task", "classify-fixed", "--model", "classify-fixed-demo", "--model-file",

@@ -3025,6 +3025,11 @@ int run_feedback_command(const Args& args) {
 }
 
 int run_llama_run(const Args& args) {
+  for (const auto& tok : args.command_args) {
+    if (tok == "-h" || tok == "--help") {
+      return emit_help([&] { print_help_llama_run(); });
+    }
+  }
 #if defined(T81_HAS_LLAMA_CPP)
   if (!args.policy) {
     error("llama-run requires --policy <policy.apl>");
@@ -3192,7 +3197,8 @@ int run_llama_run(const Args& args) {
   return 0;
 #else
   (void)args;
-  error("llama-run is unavailable in this build (reconfigure with -DT81_ENABLE_LLAMA_CPP=ON)");
+  error("llama-run is unavailable in this build (reconfigure with -DT81_ENABLE_LLAMA_CPP=ON). "
+        "See `t81 help llama-run`.");
   return 1;
 #endif
 }
@@ -3744,13 +3750,8 @@ int main(int argc, char* argv[]) {
       // Wave 4: Ephemeral TernaryOS AArch64 security enclave runner (Experimental / Governed
       // non-DCP).
       if (args.command_args.empty() || args.command_args[0] == "help" ||
-          args.command_args[0] == "--help") {
-        std::cout << "t81 enclave run --payload <canon_ref> --policy <apl> [--efi <BOOTAA64.EFI>] "
-                     "[--dry-run] [--json]\n"
-                  << "  Headless AArch64 TernaryOS security enclave runner (Experimental / "
-                     "Governed non-DCP;\n"
-                  << "  TTBR0 per-thread L3 isolation per RFC-00C6; not a general-purpose OS).\n";
-        return 0;
+          args.command_args[0] == "--help" || args.command_args[0] == "-h") {
+        return emit_help([&] { print_help_enclave(); });
       }
       if (args.command_args[0] != "run") {
         std::cerr << "t81 enclave: unknown subcommand '" << args.command_args[0]
@@ -3862,11 +3863,27 @@ int main(int argc, char* argv[]) {
             error("mcp init: failed to write " + policy_path.string());
             return 1;
           }
+          // Keep in lockstep with examples/agent-airlock-kit/axion_root.apl so
+          // `t81 mcp init` is fail-closed on unmatched commands, not allow-by-default.
           ofs << "(policy\n"
               << "  (tier 1)\n"
+              << "  (require-axion-event (reason \"enforcement-mode:fail-closed\"))\n"
+              << "  (require-axion-event (reason \"crypto-epoch:quarantine-classical\"))\n"
               << "  (require-axion-event (reason \"allow-path:src/**\"))\n"
+              << "  (require-axion-event (reason \"allow-path:tests/**\"))\n"
+              << "  (require-axion-event (reason \"allow-path:docs/**\"))\n"
               << "  (require-axion-event (reason \"defer-path:config/**\"))\n"
-              << "  (require-axion-event (reason \"defer-path:.github/**\")))\n";
+              << "  (require-axion-event (reason \"defer-path:.github/**\"))\n"
+              << "  (require-axion-event (reason \"deny-path:secrets/**\"))\n"
+              << "  (require-axion-event (reason \"deny-path:**/*.pem\"))\n"
+              << "  (require-axion-event (reason \"deny-path:**/.env*\"))\n"
+              << "  (require-axion-event (reason \"allow-cmd:pytest*\"))\n"
+              << "  (require-axion-event (reason \"allow-cmd:git status*\"))\n"
+              << "  (require-axion-event (reason \"allow-cmd:git diff*\"))\n"
+              << "  (require-axion-event (reason \"defer-cmd:git push*\"))\n"
+              << "  (require-axion-event (reason \"deny-cmd:rm -rf *\"))\n"
+              << "  (require-axion-event (reason \"deny-cmd:curl *\"))\n"
+              << ")\n";
           ofs.flush();
           if (!ofs) {
             error("mcp init: failed flushing " + policy_path.string());

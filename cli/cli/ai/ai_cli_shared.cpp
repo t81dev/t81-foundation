@@ -1383,7 +1383,7 @@ int run_fixed_label_task(const FixedLabelTaskDescriptor& descriptor, const Optio
     return emit_security_fault(
         std::string(descriptor.cli_name) +
         " denied (policy must admit exactly one allowed-ternary-model-hashes entry matching model checksum=" +
-        model_hash + ")");
+        model_hash + "; add (allowed-ternary-model-hashes [\"" + model_hash + "\"]))");
   }
   if (!policy_requires_task_marker(policy, descriptor.task_marker)) {
     return emit_security_fault(
@@ -3602,17 +3602,22 @@ void print_usage(std::string_view prog) {
   std::cout
       << "T81 AI CLI\n"
       << "Usage: " << prog << " <command> [options]\n\n"
-      << "Commands:\n"
+      << "Admitted bounded task family (requires --mode strict_deterministic):\n"
+      << "  task answer-fixed --model <id> --model-file <path> --policy <policy.apl> (--input <text> | --input-file <path>) --mode strict_deterministic [--canonfs-root <path>] [--out <file>]\n"
+      << "  task classify-fixed --model <id> --model-file <path> --policy <policy.apl> (--input <text> | --input-file <path>) --mode strict_deterministic [--canonfs-root <path>] [--out <file>]\n"
+      << "  task route-fixed --model <id> --model-file <path> --policy <policy.apl> (--input <text> | --input-file <path>) --mode strict_deterministic [--canonfs-root <path>] [--out <file>]\n"
+      << "  task assess-fixed --model <id> --model-file <path> --policy <policy.apl> (--input <text> | --input-file <path>) --mode strict_deterministic [--canonfs-root <path>] [--out <file>]\n"
+      << "  These four tasks are the current admitted AI OS-object family.\n"
+      << "  Policies must use (allowed-ternary-model-hashes [...]) plus the task\n"
+      << "  require-axion-event marker. Airlock path/cmd policies from `t81 mcp init`\n"
+      << "  do not admit this family.\n\n"
+      << "Other commands (not admitted family members):\n"
       << "  backend capabilities\n"
       << "  backend select --format <fmt> --mode <mode> [--out <file>]\n"
       << "  model inspect <model-file>\n"
       << "  verify determinism <model-file>\n"
       << "  inference run --model <id> --model-file <path> [--format <fmt>] [--mode <mode>] [--max-tokens <n>] --prompt <text> [--checkpoint-canonfs] [--canonfs-root <path>] [--out <file>]\n"
       << "  checkpoint-verify <artifact.json|sha3-256:head-ref> [--canonfs-root <path>]\n"
-      << "  task answer-fixed --model <id> --model-file <path> --policy <policy.apl> (--input <text> | --input-file <path>) [--canonfs-root <path>] [--mode strict_deterministic] [--out <file>]\n"
-      << "  task classify-fixed --model <id> --model-file <path> --policy <policy.apl> (--input <text> | --input-file <path>) [--canonfs-root <path>] [--mode strict_deterministic] [--out <file>]\n"
-      << "  task route-fixed --model <id> --model-file <path> --policy <policy.apl> (--input <text> | --input-file <path>) [--canonfs-root <path>] [--mode strict_deterministic] [--out <file>]\n"
-      << "  task assess-fixed --model <id> --model-file <path> --policy <policy.apl> (--input <text> | --input-file <path>) [--canonfs-root <path>] [--mode strict_deterministic] [--out <file>]\n"
       << "  task read-field <artifact-file|sha3-256:ref> --field <name> [--canonfs-root <path>]\n"
       << "  quantization inspect --model <id> --model-file <path> [--mode <mode>] --out <file>\n"
       << "  benchmark run --model <id> --model-file <path> [--mode <mode>] --out <file>\n"
@@ -3621,11 +3626,6 @@ void print_usage(std::string_view prog) {
       << "  workflow replay <artifact.json>\n"
       << "  workflow report <artifact.json>\n"
       << "  observability trace <artifact.json>\n\n"
-      << "Current validated bounded task family:\n"
-      << "  answer-fixed, classify-fixed, route-fixed, assess-fixed\n"
-      << "  These fixed tasks are the current admitted AI OS-object family.\n"
-      << "  `inference run`, `workflow ...`, `benchmark run`, and `policy test`\n"
-      << "  are separate surfaces and should not be read as admitted family members.\n\n"
       << "Compatibility aliases:\n"
       << "  run --model <hash>\n"
       << "  verify <model-file>\n"

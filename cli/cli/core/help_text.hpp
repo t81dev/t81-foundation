@@ -14,6 +14,7 @@ void print_help_trace();
 void print_help_canonize_file();
 void print_help_memory_stats();
 void print_help_llama_run();
+void print_help_enclave();
 void print_help_compile();
 void print_help_run();
 void print_help_profile();

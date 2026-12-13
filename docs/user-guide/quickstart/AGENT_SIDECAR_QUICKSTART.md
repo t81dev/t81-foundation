@@ -10,7 +10,7 @@ Use T81 as a compact (`5.48 MB` binary, `3.38 MiB` daemon RSS, `298 µs` `p99` p
 ## 1. Install the Python SDK
 
 ```bash
-pip install t81==3.0.0
+pip install t81==4.0.0
 ```
 
 ## 2. Bootstrap the Native MCP Airlock in One Command (`t81 mcp init`)
@@ -21,7 +21,11 @@ Build or point to the `t81` binary (`cmake --build build --target t81 -j4`), the
 t81 mcp init --root .
 ```
 
-This creates a starter `axion_root.apl` (allowing `src/**` and deferring `config/**` and `.github/**` into `trit=0` quarantine without clobbering any existing policy unless `--force` is passed) and prints the `mcpServers` JSON for `t81 mcp serve --root <workspace>` (17 native tools, all supporting `compact: true`):
+This creates a starter `axion_root.apl` matching `examples/agent-airlock-kit/` (fail-closed unmatched commands; allow `src/**`/`tests/**`/`docs/**`; defer `config/**` and `.github/**`; deny secrets/`.pem`/`.env`; `git push*` defers; `rm -rf *` and `curl *` deny). Existing policy is kept unless `--force` is passed. It also prints the `mcpServers` JSON for `t81 mcp serve --root <workspace>` (17 native tools, all supporting `compact: true`).
+
+That starter is an **airlock** policy (path and command `require-axion-event` reasons). It is not a **model-admit** policy. `t81 ai task classify-fixed` / `answer-fixed` / `route-fixed` / `assess-fixed` still need `--mode strict_deterministic` and `(allowed-ternary-model-hashes ["sha3-512:..."])` plus the task marker. `t81 axion explain` reports `profile=airlock` for the starter (not a tensor-hash violation).
+
+`t81 hook eval` exits `0` on Allow and `2` on both Defer and Deny (Claude PreToolUse). Read JSON `trit` / `decision` to tell ask from deny.
 
 - `PathJail` restricts all file reads/writes strictly within `--root`.
 - `Axion` evaluates `{-1, 0, +1}` policy rules before any side effect (`-1` deny, `0` quarantine, `+1` allow).
@@ -58,6 +62,7 @@ t81 receipt reject  --quarantine <64-hex-ref> --ledger .t81_receipt_ledger --jso
 # Or wire into Claude Code / Cursor PreToolUse hooks (files + shell commands)
 echo '{"tool_input":{"command":"git push origin main"}}' | \
   t81 hook eval --policy axion_root.apl --root . --json
+# process exit 2 (block); JSON trit=0 decision=ask for git push*
 
 # Export a self-contained forensic bundle and verify it completely offline (e.g., in CI)
 t81 receipt export --receipt <64-hex-receipt-ref> --out ./forensic_bundle --ledger .t81_receipt_ledger --json

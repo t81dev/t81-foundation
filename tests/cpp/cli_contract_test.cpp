@@ -1233,6 +1233,31 @@ int main(int argc, char* argv[]) {
     T81_TEST_CHECK(axion_explain_result.exit_code == 0);
     T81_TEST_CHECK(
         contains(axion_explain_result.stdout_text, "\"schema\":\"t81.axion-explain.v1\""));
+    T81_TEST_CHECK(contains(axion_explain_result.stdout_text, "\"profile\":\"model-admit\""));
+
+    const fs::path airlock_policy_file = make_temp_path("t81-cli-airlock", ".apl");
+    {
+      std::ofstream out(airlock_policy_file);
+      out << "(policy\n"
+             "  (tier 1)\n"
+             "  (require-axion-event (reason \"allow-path:src/**\")))\n";
+    }
+    const auto airlock_explain_result =
+        run_cli(t81_bin, {"axion", "explain", airlock_policy_file.string(), "--json"});
+    T81_TEST_CHECK(airlock_explain_result.exit_code == 0);
+    T81_TEST_CHECK(contains(airlock_explain_result.stdout_text, "\"ok\":true"));
+    T81_TEST_CHECK(contains(airlock_explain_result.stdout_text, "\"profile\":\"airlock\""));
+
+    const fs::path empty_policy_file = make_temp_path("t81-cli-empty-policy", ".apl");
+    {
+      std::ofstream out(empty_policy_file);
+      out << "(policy (tier 1))\n";
+    }
+    const auto empty_explain_result =
+        run_cli(t81_bin, {"axion", "explain", empty_policy_file.string(), "--json"});
+    T81_TEST_CHECK(empty_explain_result.exit_code == 1);
+    T81_TEST_CHECK(contains(empty_explain_result.stdout_text, "\"profile\":\"invalid\""));
+    T81_TEST_CHECK(contains(empty_explain_result.stdout_text, "missing_policy_constraints"));
 
     const auto axion_status_result = run_cli(t81_bin, {"axion", "status", "--json"});
     T81_TEST_CHECK(axion_status_result.exit_code == 0);
@@ -1367,6 +1392,8 @@ int main(int argc, char* argv[]) {
     fs::remove(policy_file, ignore_ec);
     fs::remove(denied_policy_file, ignore_ec);
     fs::remove(invalid_policy_file, ignore_ec);
+    fs::remove(airlock_policy_file, ignore_ec);
+    fs::remove(empty_policy_file, ignore_ec);
     fs::remove_all(baseline_dir, ignore_ec);
     fs::remove_all(baseline_source_dir, ignore_ec);
   }

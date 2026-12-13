@@ -62,6 +62,12 @@ If those answers are unclear, narrow the work before starting it.
 - AI CLI truth-in-labeling:
   keep `t81 ai ...`, `weights ...`, and `internal llama-run` documentation
   aligned with what currently executes versus what is still scaffolded
+- Canonical first commands (do not merge CLI families):
+  language → `t81 code run`; airlock → `mcp init` / `hook eval`; interchange →
+  `canonfs import`; models → `model import` / `weights import`; bounded AI →
+  `ai task *-fixed` with a model-admit policy. Aliases (`lang`, checked-in
+  `.tisc` under `vm run`) stay secondary. See
+  `docs/user-guide/quickstart/INSTALL.md`.
 - Reusable core extraction:
   move behavior that currently lives only in CLI glue into reusable core
   modules when it reduces maintainer memory load
