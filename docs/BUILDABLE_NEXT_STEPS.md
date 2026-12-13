@@ -90,6 +90,10 @@ These are not buildable tasks. Updated 2026-12-06 following maintainer governanc
 
 ### Later
 
+- H05 abstention-cost protocol (draft only):
+  [`docs/research/proposals/H05_ABSTENTION_COST_PROTOCOL_v0.1.md`](research/proposals/H05_ABSTENTION_COST_PROTOCOL_v0.1.md).
+  Execution remains unauthorized until a maintainer signs a named revision and
+  fixture set. No harness in the draft-only change.
 - RFC-00D0 resolver prototype:
   implement deterministic service descriptor loading and resolution without
   claiming a full TCP/IP stack
