@@ -8,6 +8,8 @@ Minimal starter showing how an **independent repository** builds *on top of* `t8
 
 This is the intended ecosystem path: consume the substrate contracts; do not widen `t81-foundation`.
 
+Live sibling starter: [t81dev/t81-airlock-consumer](https://github.com/t81dev/t81-airlock-consumer) (one-job PyPI smoke CI).
+
 ## Canonical consumer surface
 
 | Goal | Command |
