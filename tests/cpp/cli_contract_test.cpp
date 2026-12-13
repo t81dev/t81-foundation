@@ -598,6 +598,17 @@ int main(int argc, char* argv[]) {
   }
 
   {
+    const fs::path missing_model =
+        make_temp_path("t81-cli-contract-model-import-missing", ".safetensors");
+    const auto missing = run_cli(t81_bin, {"model", "import", missing_model.string(), "--json"});
+    T81_TEST_CHECK(missing.exit_code != 0);
+    validate_model_import_json_against_schema(model_import_schema, missing.stdout_text, false);
+    T81_TEST_CHECK(contains(missing.stdout_text, "\"schema\": \"t81.model-import.v1\""));
+    T81_TEST_CHECK(contains(missing.stdout_text, "\"ok\": false"));
+    T81_TEST_CHECK(contains(missing.stdout_text, "\"error\":"));
+  }
+
+  {
     const fs::path safetensors_fixture =
         repo_root / "models" / "tiny-random-llama-exported.safetensors";
     const fs::path output_manifest = make_temp_path("t81-cli-contract-model-manifest", ".json");

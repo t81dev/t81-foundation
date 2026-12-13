@@ -20,7 +20,8 @@ bash examples/ai-and-inference/model-artifact-review/run_model_artifact_review.s
 That script:
 
 - imports the checked-in exported `safetensors` fixture
-- writes a manifest
+- writes a manifest and import JSON
+- seals the import JSON into CanonFS via `t81 canonfs put-file` (content-addressed custody)
 - shows a raw representation-sensitive diff
 - quantizes the source fixture to `.gguf`
 - shows the opt-in normalized diff for the known pair
