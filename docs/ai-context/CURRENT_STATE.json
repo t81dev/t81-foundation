@@ -2,7 +2,7 @@
   "schema_version": "2.0.0",
   "generated_at": "2026-12-11",
   "purpose": "Non-normative operational index; never grants authorization",
-  "selected_view": "2026-12-11-v400-substrate-release",
+  "selected_view": "2026-12-11-v400-tagged",
   "operational_views": {
     "2026-11-02": {
       "view_date": "2026-11-02",
@@ -3035,6 +3035,316 @@
           "next": "Maintain F01 M1-M6 STOP, SCG-08 Option B unauthorized, H01/10A BLOCKED, AXION-AI-001 HD01-HD06, and T81-AIOPT-001 M2 EXECUTION_BLOCKED holds."
         }
       ]
+    },
+    "2026-12-11-v400-substrate-on-main": {
+      "view_date": "2026-12-11",
+      "freshness": "Dated operational view after #980 merged onto origin/main at d9d27885. Version locks are 4.0.0. Tag v4.0.0 is not created. Preserves the prep view 2026-12-11-v400-substrate-release, frozen TISC v1.9.0, and active holds.",
+      "coverage": {
+        "inventory_scope": "v400_substrate_ecosystem_separation_on_main",
+        "coverage_state": "github_api_observation_of_origin_main_after_pr980_merge",
+        "open_pr_count": 6
+      },
+      "repository_observation": {
+        "envelope": {
+          "subject": "t81dev/t81-foundation origin/main at d9d27885 after #980",
+          "observed_at": "2026-12-11T15:12:00Z",
+          "source_revision": {
+            "commit_sha": "d9d27885988415a1765b0f986bcd4b68d6a6aeb2"
+          },
+          "collector": "local_git_and_github_api_inspection",
+          "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/980"
+        },
+        "name": "t81dev/t81-foundation",
+        "base_branch": "main",
+        "observed_head": "d9d27885988415a1765b0f986bcd4b68d6a6aeb2"
+      },
+      "scientific_observations": [
+        {
+          "envelope": {
+            "subject": "Active research holds and frozen contracts after v4.0.0 prep merged to main",
+            "observed_at": "2026-12-11T15:12:00Z",
+            "source_revision": {
+              "inherit_from": "repository_observation"
+            },
+            "collector": "local_git_and_governance_validator_inspection",
+            "retained_receipt": "docs/releases/v4.0.0.md"
+          },
+          "id": "ACTIVE-HOLDS-2026-12-11-V400",
+          "status": "holds_intact",
+          "verification": "source_reported",
+          "claims_boundary": "F01-HOST-BOLQ-v1 NOT ADOPTED (M1-M6 STOP); SCG-08 Option B unauthorized; H01/Investigation 10A PHYSICAL EVALUATION BLOCKED; AXION-AI-001 HD01-HD06 open; T81-AIOPT-001 M2 EXECUTION_BLOCKED; DEC-004 Horizon D and RFC-00D0 TCP/IP remain design-led. Frozen TISC v1.9.0 (209 opcodes) and include/t81/ layout untouched."
+        },
+        {
+          "envelope": {
+            "subject": "EXP-SCG08-01 Gate 2 Campaign Option A execution and scientific closure (RFC-00E1 accepted)",
+            "observed_at": "2026-12-02T17:45:00-05:00",
+            "source_revision": {
+              "commit_sha": "fe65bd2e6b6235ec0e18bfc3a44731de8f7ee68c"
+            },
+            "collector": "preregistered_gate2_option_a_runner_and_ci_validator",
+            "retained_receipt": "experiments/scg08_arithmetic_work/GATE2_OPTION_A_RESULTS.md"
+          },
+          "id": "H02-SCG08-OPTION-A",
+          "status": "tier1_h02a_supported_tier2_software_limbs_falsified",
+          "verification": "source_reported",
+          "claims_boundary": "Pre-execution authorization committed at 24c8022a389e1911391fdc5f274f2b8bc5e83ee2 before executing run_gate2_option_a.cpp (seed 0x5C608001ULL, bit-identical replay SHA-256 7d166233a79791f682625b6e15daa90acfb144c60afa4b2fafae3a7d21863ae1). Tier 1 H02-A mathematical 3-state Markov carry chain (10^7 contiguous steps, c_0=0) is SUPPORTED across all 5/5 preregistered intervals (f_occ=0.25003 vs binary 0.50058; mean run length 1.4998 trits vs binary 4.0022 bits). Tier 2 H02 software multi-precision limb work (1,285 operand pairs across 64-1024 bits, 5,142/6,000 trials, 100% ExactBigIntOracle 5-D verified) is FALSIFIED under the >2.0x universal stopping rule (12.92x-17.83x add and 176.83x-203.66x mul W_ops ratio). Software limb counts do not falsify physical 3-state silicon; Campaign Option B remains unauthorized."
+        },
+        {
+          "envelope": {
+            "subject": "T81-AIOPT-001 M1 fixed-catalog pattern filtering (preserved negative finding)",
+            "observed_at": "2026-11-02T00:00:00Z",
+            "source_revision": {
+              "commit_sha": "b2b9d3c73df96d6b4227ee0061c56bc2ee04a8fe"
+            },
+            "collector": "Jules_AI_assisted_source_assessment_not_independent_experimental_replication",
+            "retained_receipt": "docs/research/aiopt/T81-AIOPT-001-SCIENTIFIC-REVIEW.md"
+          },
+          "id": "AIOPT-001-M1",
+          "status": "redesign_required",
+          "verification": "falsified",
+          "claims_boundary": "Preserved negative mathematical critique of C40 equality filtering: scalar lookup/index controls invalidate an optimization claim. No ternary speedup is accepted."
+        }
+      ],
+      "pr_observations": [
+        {
+          "envelope": {
+            "subject": "PR #980 v4.0.0 substrate separation release prep",
+            "observed_at": "2026-12-11T15:07:26Z",
+            "source_revision": {
+              "commit_sha": "c4531d83e3cbf00b0472a5f865829da3edb7e87b"
+            },
+            "collector": "github_api_pr_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/980"
+          },
+          "pr_number": 980,
+          "title": "chore(release): v4.0.0 Substrate / Ecosystem Separation bump, contract locks, status refresh & notes",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/980",
+          "state": "merged",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "8cc9cc539601e60738caf2233e736792b7b601bb",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "c4531d83e3cbf00b0472a5f865829da3edb7e87b",
+          "merge_sha": {
+            "commit_sha": "d9d27885988415a1765b0f986bcd4b68d6a6aeb2"
+          },
+          "scientific_acceptance": "Maintainer merged. PR CI quality gate / required was green before merge. Post-merge T81 Foundation CI run 48809922825 on d9d27885 was still in progress at this observation. Tag v4.0.0 does not exist.",
+          "integration_readiness": "merged_to_main_tag_pending",
+          "authorization_status": "maintainer_merged"
+        },
+        {
+          "envelope": {
+            "subject": "PR #979 native C++ t81 receipt verify-packet CLI and substrate/ecosystem boundary guide",
+            "observed_at": "2026-12-11T08:47:00-05:00",
+            "source_revision": {
+              "commit_sha": "8cc9cc539601e60738caf2233e736792b7b601bb"
+            },
+            "collector": "github_api_pr_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/979"
+          },
+          "pr_number": 979,
+          "title": "feat(v4.0.0): native C++ t81 receipt verify-packet CLI and substrate/ecosystem boundary guide",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/979",
+          "state": "merged",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "7f7296445fd706628235585a465c249fda051cc0",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "8cc9cc539601e60738caf2233e736792b7b601bb",
+          "merge_sha": {
+            "commit_sha": "8cc9cc539601e60738caf2233e736792b7b601bb"
+          },
+          "scientific_acceptance": "quality gate / required & Analyze (cpp) green across Linux, macOS, and Windows.",
+          "integration_readiness": "merged_to_main",
+          "authorization_status": "maintainer_merged"
+        }
+      ],
+      "ci_observations": [
+        {
+          "envelope": {
+            "subject": "T81 Foundation CI on d9d27885 had not finished at observation",
+            "observed_at": "2026-12-11T15:12:00Z",
+            "source_revision": {
+              "commit_sha": "d9d27885988415a1765b0f986bcd4b68d6a6aeb2"
+            },
+            "collector": "github_actions_run_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/actions/runs/48809922825"
+          },
+          "suite_name": "t81_foundation_ci_main",
+          "status": "unexecuted",
+          "known_baseline_failures": []
+        }
+      ],
+      "workstreams": [
+        {
+          "id": "v400_substrate_ecosystem_separation",
+          "priority": "P0",
+          "state": "merged_to_main_tag_pending",
+          "source": "docs/releases/v4.0.0.md",
+          "next": "After T81 Foundation CI on d9d27885 is green, tag v4.0.0 on that commit. The tag runs Release, Python Wheels PyPI publish, and Docker GHCR. External consumer repositories that depend on t81>=4.0.0,<5.0.0 are not created."
+        },
+        {
+          "id": "F01-HOST-BOLQ-v1",
+          "priority": "P0",
+          "state": "NOT ADOPTED; residual risks NOT ACCEPTED; M1-M6 STOP; linux_relock_required=true",
+          "source": "docs/research/proposals/RFC-00D7-F01-BOLQ-MIGRATION/REVIEW_PLAN.md",
+          "next": "Maintain F01 M1-M6 STOP, SCG-08 Option B unauthorized, H01/10A BLOCKED, AXION-AI-001 HD01-HD06, and T81-AIOPT-001 M2 EXECUTION_BLOCKED holds."
+        }
+      ]
+    },
+    "2026-12-11-v400-tagged": {
+      "view_date": "2026-12-11",
+      "freshness": "Dated operational view after tag v4.0.0 was pushed on d9d27885. PyPI serves t81==4.0.0. GitHub release published. GHCR push failed on a stale Dockerfile path. Preserves 2026-12-11-v400-substrate-on-main, frozen TISC v1.9.0, and active holds.",
+      "coverage": {
+        "inventory_scope": "v400_tagged_and_published",
+        "coverage_state": "github_api_and_pypi_observation_after_v400_tag",
+        "open_pr_count": 7
+      },
+      "repository_observation": {
+        "envelope": {
+          "subject": "t81dev/t81-foundation tag v4.0.0 at d9d27885",
+          "observed_at": "2026-12-11T16:50:00Z",
+          "source_revision": {
+            "commit_sha": "d9d27885988415a1765b0f986bcd4b68d6a6aeb2"
+          },
+          "collector": "local_git_github_api_and_pypi_inspection",
+          "retained_receipt": "https://github.com/t81dev/t81-foundation/releases/tag/v4.0.0"
+        },
+        "name": "t81dev/t81-foundation",
+        "base_branch": "main",
+        "observed_head": "d9d27885988415a1765b0f986bcd4b68d6a6aeb2"
+      },
+      "scientific_observations": [
+        {
+          "envelope": {
+            "subject": "Active research holds and frozen contracts at tagged v4.0.0",
+            "observed_at": "2026-12-11T16:50:00Z",
+            "source_revision": {
+              "inherit_from": "repository_observation"
+            },
+            "collector": "local_git_and_governance_validator_inspection",
+            "retained_receipt": "docs/releases/v4.0.0.md"
+          },
+          "id": "ACTIVE-HOLDS-2026-12-11-V400",
+          "status": "holds_intact",
+          "verification": "source_reported",
+          "claims_boundary": "F01-HOST-BOLQ-v1 NOT ADOPTED (M1-M6 STOP); SCG-08 Option B unauthorized; H01/Investigation 10A PHYSICAL EVALUATION BLOCKED; AXION-AI-001 HD01-HD06 open; T81-AIOPT-001 M2 EXECUTION_BLOCKED; DEC-004 Horizon D and RFC-00D0 TCP/IP remain design-led. Frozen TISC v1.9.0 (209 opcodes) and include/t81/ layout untouched."
+        },
+        {
+          "envelope": {
+            "subject": "EXP-SCG08-01 Gate 2 Campaign Option A execution and scientific closure (RFC-00E1 accepted)",
+            "observed_at": "2026-12-02T17:45:00-05:00",
+            "source_revision": {
+              "commit_sha": "fe65bd2e6b6235ec0e18bfc3a44731de8f7ee68c"
+            },
+            "collector": "preregistered_gate2_option_a_runner_and_ci_validator",
+            "retained_receipt": "experiments/scg08_arithmetic_work/GATE2_OPTION_A_RESULTS.md"
+          },
+          "id": "H02-SCG08-OPTION-A",
+          "status": "tier1_h02a_supported_tier2_software_limbs_falsified",
+          "verification": "source_reported",
+          "claims_boundary": "Pre-execution authorization committed at 24c8022a389e1911391fdc5f274f2b8bc5e83ee2 before executing run_gate2_option_a.cpp (seed 0x5C608001ULL, bit-identical replay SHA-256 7d166233a79791f682625b6e15daa90acfb144c60afa4b2fafae3a7d21863ae1). Tier 1 H02-A mathematical 3-state Markov carry chain (10^7 contiguous steps, c_0=0) is SUPPORTED across all 5/5 preregistered intervals (f_occ=0.25003 vs binary 0.50058; mean run length 1.4998 trits vs binary 4.0022 bits). Tier 2 H02 software multi-precision limb work (1,285 operand pairs across 64-1024 bits, 5,142/6,000 trials, 100% ExactBigIntOracle 5-D verified) is FALSIFIED under the >2.0x universal stopping rule (12.92x-17.83x add and 176.83x-203.66x mul W_ops ratio). Software limb counts do not falsify physical 3-state silicon; Campaign Option B remains unauthorized."
+        },
+        {
+          "envelope": {
+            "subject": "T81-AIOPT-001 M1 fixed-catalog pattern filtering (preserved negative finding)",
+            "observed_at": "2026-11-02T00:00:00Z",
+            "source_revision": {
+              "commit_sha": "b2b9d3c73df96d6b4227ee0061c56bc2ee04a8fe"
+            },
+            "collector": "Jules_AI_assisted_source_assessment_not_independent_experimental_replication",
+            "retained_receipt": "docs/research/aiopt/T81-AIOPT-001-SCIENTIFIC-REVIEW.md"
+          },
+          "id": "AIOPT-001-M1",
+          "status": "redesign_required",
+          "verification": "falsified",
+          "claims_boundary": "Preserved negative mathematical critique of C40 equality filtering: scalar lookup/index controls invalidate an optimization claim. No ternary speedup is accepted."
+        }
+      ],
+      "pr_observations": [
+        {
+          "envelope": {
+            "subject": "PR #980 v4.0.0 substrate separation release prep",
+            "observed_at": "2026-12-11T15:07:26Z",
+            "source_revision": {
+              "commit_sha": "c4531d83e3cbf00b0472a5f865829da3edb7e87b"
+            },
+            "collector": "github_api_pr_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/980"
+          },
+          "pr_number": 980,
+          "title": "chore(release): v4.0.0 Substrate / Ecosystem Separation bump, contract locks, status refresh & notes",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/980",
+          "state": "merged",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "8cc9cc539601e60738caf2233e736792b7b601bb",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "c4531d83e3cbf00b0472a5f865829da3edb7e87b",
+          "merge_sha": {
+            "commit_sha": "d9d27885988415a1765b0f986bcd4b68d6a6aeb2"
+          },
+          "scientific_acceptance": "Maintainer merged. PR CI quality gate / required was green before merge. Post-merge T81 Foundation CI run 48809922825 on d9d27885 was still in progress at this observation. Tag v4.0.0 does not exist.",
+          "integration_readiness": "merged_to_main_tag_pending",
+          "authorization_status": "maintainer_merged"
+        },
+        {
+          "envelope": {
+            "subject": "PR #979 native C++ t81 receipt verify-packet CLI and substrate/ecosystem boundary guide",
+            "observed_at": "2026-12-11T08:47:00-05:00",
+            "source_revision": {
+              "commit_sha": "8cc9cc539601e60738caf2233e736792b7b601bb"
+            },
+            "collector": "github_api_pr_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/979"
+          },
+          "pr_number": 979,
+          "title": "feat(v4.0.0): native C++ t81 receipt verify-packet CLI and substrate/ecosystem boundary guide",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/979",
+          "state": "merged",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "7f7296445fd706628235585a465c249fda051cc0",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "8cc9cc539601e60738caf2233e736792b7b601bb",
+          "merge_sha": {
+            "commit_sha": "8cc9cc539601e60738caf2233e736792b7b601bb"
+          },
+          "scientific_acceptance": "quality gate / required & Analyze (cpp) green across Linux, macOS, and Windows.",
+          "integration_readiness": "merged_to_main",
+          "authorization_status": "maintainer_merged"
+        }
+      ],
+      "ci_observations": [
+        {
+          "envelope": {
+            "subject": "v4.0.0 Release and Python Wheels succeeded; Docker image push failed",
+            "observed_at": "2026-12-11T16:50:00Z",
+            "source_revision": {
+              "commit_sha": "d9d27885988415a1765b0f986bcd4b68d6a6aeb2"
+            },
+            "collector": "github_actions_run_view_and_pypi_json",
+            "retained_receipt": "https://pypi.org/pypi/t81/json"
+          },
+          "suite_name": "v400_publish",
+          "status": "failing",
+          "known_baseline_failures": [
+            "docker.yml run 48816009754: Dockerfile COPY tools/docker is missing; scripts are in cli/docker. The same GHCR failure occurred on v3.1.0, v3.2.0, and v3.3.0."
+          ]
+        }
+      ],
+      "workstreams": [
+        {
+          "id": "v400_substrate_ecosystem_separation",
+          "priority": "P0",
+          "state": "tagged_pypi_and_github_release_published_ghcr_failed",
+          "source": "docs/releases/v4.0.0.md",
+          "next": "Correct the Dockerfile copy to cli/docker and republish the image without moving tag v4.0.0. External consumer repositories on t81>=4.0.0,<5.0.0 are not created."
+        },
+        {
+          "id": "F01-HOST-BOLQ-v1",
+          "priority": "P0",
+          "state": "NOT ADOPTED; residual risks NOT ACCEPTED; M1-M6 STOP; linux_relock_required=true",
+          "source": "docs/research/proposals/RFC-00D7-F01-BOLQ-MIGRATION/REVIEW_PLAN.md",
+          "next": "Maintain F01 M1-M6 STOP, SCG-08 Option B unauthorized, H01/10A BLOCKED, AXION-AI-001 HD01-HD06, and T81-AIOPT-001 M2 EXECUTION_BLOCKED holds."
+        }
+      ]
     }
   },
   "historical_snapshots": {
@@ -3123,5 +3433,5 @@
     "performance_measurement": false,
     "production_activation": false
   },
-  "next_gate": "2026-12-11 v4.0.0 Substrate / Ecosystem Separation release prep: v3.3.0 tagged at 7f729644; #979 (native C++ t81 receipt verify-packet + SUBSTRATE_ECOSYSTEM_BOUNDARY.md) merged at 8cc9cc53. Merge release/v4.0.0-prep (4.0.0 bump, PUBLIC_API_LOCK.json & SUBSTRATE_CONTRACTS.json lock, status doc freshness refresh, v4.0.0 notes) and tag v4.0.0 on main. Active holds and frozen TISC v1.9.0 remain intact. This index grants no execution, merge, or protocol-amendment authority."
+  "next_gate": "2026-12-11 v4.0.0 is tagged at d9d27885. GitHub release and PyPI t81==4.0.0 are published. GHCR push failed because Dockerfile copied tools/docker; the scripts are in cli/docker. Active holds and frozen TISC v1.9.0 remain intact. This index grants no execution, merge, or protocol-amendment authority."
 }
