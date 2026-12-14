@@ -802,6 +802,16 @@ Starts the zero-dependency native C++ JSON-RPC 2.0 stdio MCP server exposing 17 
 
 To inspect the evidence offline, run `t81 receipt inspect --ledger <dir>` or `t81 receipt inspect --bundle <dir>`. Add `--json` for the `t81.receipt-inspect.v1` schema. Add `--dump-out <dir>` to extract quarantined blobs, which are checked against their recorded SHA3-512 values. The Python entry point `t81-inspect` renders the same data as HTML.
 
+### 4.27 `enclave`
+
+```text
+t81 enclave run --payload <canon_ref> --policy <apl> [--efi <BOOTAA64.EFI>] [--dry-run] [--json]
+```
+
+Experimental headless AArch64 TernaryOS security enclave runner (Governed non-DCP; TTBR0 per-thread L3 isolation per RFC-00C6). It is **not** a general-purpose OS and is **not** covered by `t81 env doctor`.
+
+Requires `--payload` (CanonFS content ref) and a readable `.apl` `--policy` (fail-closed on missing/invalid policy). `--dry-run` prints the planned QEMU command and policy SHA3-512 digest without launching the guest; omit `--dry-run` only when a bootable EFI image is available at `--efi` (default `build/ternaryos/BOOTAA64.EFI`). See `t81 help enclave`.
+
 ## 5. Help Contract
 
 Supported help forms. Help text is written to `stdout`, so piping works as expected:
