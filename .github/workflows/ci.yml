@@ -1813,24 +1813,42 @@ jobs:
       - tritwise-determinism
     if: always()
     steps:
+      # Pass only when every needed job result is success. skipped, failure,
+      # cancelled, and abandoned all fail this gate. abandoned is the aggregate
+      # needs result when a matrix leg is cancelled before GitHub assigns a
+      # hosted runner (runner_name empty, zero steps, no logs). Re-run that
+      # workflow. Do not treat abandoned as success.
       - name: Verify all required jobs succeeded
         shell: bash
         run: |
-          if [[ "${{ needs.spec-and-docs.result }}" != "success" ]]; then exit 1; fi
-          if [[ "${{ needs.deterministic-core-profile-check.result }}" != "success" ]]; then exit 1; fi
-          if [[ "${{ needs.deterministic-profile-enforcement.result }}" != "success" ]]; then exit 1; fi
-          if [[ "${{ needs.benchmark-workload-gate.result }}" != "success" ]]; then exit 1; fi
-          if [[ "${{ needs.determinism-slice.result }}" != "success" ]]; then exit 1; fi
-          if [[ "${{ needs.axion-epoch-determinism.result }}" != "success" ]]; then exit 1; fi
-          if [[ "${{ needs.determinism-repeatability.result }}" != "success" ]]; then exit 1; fi
-          if [[ "${{ needs.build-and-test.result }}" != "success" ]]; then exit 1; fi
-          if [[ "${{ needs.t3k-cross-arch-bit-identity.result }}" != "success" ]]; then exit 1; fi
-          if [[ "${{ needs.t81lang-cross-arch-bit-identity.result }}" != "success" ]]; then exit 1; fi
-          if [[ "${{ needs.cxx-standard-compat.result }}" != "success" ]]; then exit 1; fi
-          if [[ "${{ needs.static-analysis.result }}" != "success" ]]; then exit 1; fi
-          if [[ "${{ needs.sanitizers.result }}" != "success" ]]; then exit 1; fi
-          if [[ "${{ needs.fuzzing.result }}" != "success" ]]; then exit 1; fi
-          if [[ "${{ needs.formal-verification.result }}" != "success" ]]; then exit 1; fi
-          if [[ "${{ needs.benchmarks.result }}" != "success" ]]; then exit 1; fi
-          if [[ "${{ needs.tritwise-determinism.result }}" != "success" ]]; then exit 1; fi
+          set -euo pipefail
+          fail=0
+          require_success() {
+            local name="$1"
+            local result="$2"
+            if [[ "${result}" != "success" ]]; then
+              echo "::error::required job ${name} result=${result}; expected success"
+              fail=1
+            fi
+          }
+          require_success spec-and-docs "${{ needs.spec-and-docs.result }}"
+          require_success deterministic-core-profile-check "${{ needs.deterministic-core-profile-check.result }}"
+          require_success deterministic-profile-enforcement "${{ needs.deterministic-profile-enforcement.result }}"
+          require_success benchmark-workload-gate "${{ needs.benchmark-workload-gate.result }}"
+          require_success determinism-slice "${{ needs.determinism-slice.result }}"
+          require_success axion-epoch-determinism "${{ needs.axion-epoch-determinism.result }}"
+          require_success determinism-repeatability "${{ needs.determinism-repeatability.result }}"
+          require_success build-and-test "${{ needs.build-and-test.result }}"
+          require_success t3k-cross-arch-bit-identity "${{ needs.t3k-cross-arch-bit-identity.result }}"
+          require_success t81lang-cross-arch-bit-identity "${{ needs.t81lang-cross-arch-bit-identity.result }}"
+          require_success cxx-standard-compat "${{ needs.cxx-standard-compat.result }}"
+          require_success static-analysis "${{ needs.static-analysis.result }}"
+          require_success sanitizers "${{ needs.sanitizers.result }}"
+          require_success fuzzing "${{ needs.fuzzing.result }}"
+          require_success formal-verification "${{ needs.formal-verification.result }}"
+          require_success benchmarks "${{ needs.benchmarks.result }}"
+          require_success tritwise-determinism "${{ needs.tritwise-determinism.result }}"
+          if [[ "${fail}" -ne 0 ]]; then
+            exit 1
+          fi
           echo "All required CI quality gates passed."
