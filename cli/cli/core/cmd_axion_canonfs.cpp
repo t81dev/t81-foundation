@@ -31,6 +31,20 @@
 
 namespace fs = std::filesystem;
 
+namespace {
+
+std::string classify_policy_profile(const t81::axion::Policy& policy) {
+  const bool hashes = !policy.allowed_tensor_hashes.empty() ||
+                      !policy.allowed_ternary_model_hashes.empty();
+  const bool events = !policy.axion_event_requirements.empty();
+  if (hashes && events) return "mixed";
+  if (events) return "airlock";
+  if (hashes) return "model-admit";
+  return "invalid";
+}
+
+}  // namespace
+
 std::string json_escape(std::string_view text);
 fs::path discover_canonfs_root();
 
@@ -491,13 +505,26 @@ int run_axion(const Args& args) {
       policy = std::move(parsed.value());
       violation = t81::axion::PolicyValidator::validate_policy(policy_text);
     }
+    const std::string profile = classify_policy_profile(policy);
+    if (!violation.has_value() && profile == "invalid") {
+      t81::axion::PolicyViolation empty{};
+      empty.rule = "missing_policy_constraints";
+      empty.reason =
+          "Policy must include allowed-tensor-hashes, allowed-ternary-model-hashes, "
+          "or require-axion-event path/command rules";
+      empty.is_violation = true;
+      violation = empty;
+    }
     const bool ok = !violation || !violation->is_violation;
     if (json_out) {
       std::cout << "{" << "\"schema\":\"t81.axion-explain.v1\","
                 << "\"ok\":" << (ok ? "true" : "false") << "," << "\"policy\":\""
-                << json_escape(explain_file) << "\"," << "\"tier\":" << policy.tier << ","
+                << json_escape(explain_file) << "\"," << "\"profile\":\"" << json_escape(profile)
+                << "\"," << "\"tier\":" << policy.tier << ","
                 << "\"allowed_tensor_hashes\":" << policy.allowed_tensor_hashes.size() << ","
-                << "\"loop_hints\":" << policy.loops.size() << ","
+                << "\"allowed_ternary_model_hashes\":" << policy.allowed_ternary_model_hashes.size()
+                << "," << "\"axion_event_requirements\":" << policy.axion_event_requirements.size()
+                << "," << "\"loop_hints\":" << policy.loops.size() << ","
                 << "\"match_guards\":" << policy.match_guards.size();
       if (violation) {
         std::cout << ",\"rule\":\"" << json_escape(violation->rule) << "\"," << "\"reason\":\""
@@ -506,8 +533,11 @@ int run_axion(const Args& args) {
       std::cout << "}\n";
     } else {
       std::cout << "Policy:                " << explain_file << "\n";
+      std::cout << "Profile:               " << profile << "\n";
       std::cout << "Tier:                  " << policy.tier << "\n";
       std::cout << "Allowed tensor hashes: " << policy.allowed_tensor_hashes.size() << "\n";
+      std::cout << "Allowed model hashes:  " << policy.allowed_ternary_model_hashes.size() << "\n";
+      std::cout << "Axion event rules:     " << policy.axion_event_requirements.size() << "\n";
       std::cout << "Loop hints:            " << policy.loops.size() << "\n";
       std::cout << "Match guards:          " << policy.match_guards.size() << "\n";
       if (violation) {

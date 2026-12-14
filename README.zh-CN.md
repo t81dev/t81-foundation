@@ -151,7 +151,7 @@ T81 将已实现的运行时与未来地平线 D 设计目标划分为四个平�
 | **Axion 内核** | 稳定（Stable） | 副作用前默认拒绝策略引擎（`axion_root.apl`）；独立 AArch64 飞地（`t81 enclave run`）属实验性质 |
 | **原生 C++ MCP 与 DPE** | 稳定（有边界） | 17 工具紧凑 JSON-RPC 服务（`t81 mcp serve`；草案提案 [`RFC-00D8`](docs/research/proposals/RFC-00D8-mcp-compact-envelope.md)）、`DPE`+`MCP` `tx_begin`/`tx_commit`/`tx_abort` 事务隔离、KEV/公告默认拒绝门控 |
 | **T81Lang** | 稳定（Stable） | 面向 TISC 的语言前端、标准库与编译器 |
-| **T81 核心与 Python SDK** | 稳定（Stable） | 规范数值类型（`PUBLIC_API_LOCK.json` `v3.0.0`）与 `sdk/python/t81/`（`t81==3.0.0` 代码树与 PyPI） |
+| **T81 核心与 Python SDK** | 稳定（Stable） | 规范数值类型（`PUBLIC_API_LOCK.json` `v4.0.0`）与 `sdk/python/t81/`（`t81==4.0.0` 代码树与 PyPI） |
 | **CanonFS 与 Ed25519 回执** | 稳定（有边界） | `SHA3-512` 存储、[`RFC-00D1`](spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md) 互换、原生 C++23 Ed25519 [`RFC-00D4`](spec/rfcs/RFC-00D4-accountable-decision-bundle.md) 回执包及离线 `t81 receipt export` |
 | **分层 AI OS（地平线 D）** | 规划 / 设计目标 | 四平面神经-符号目标架构（[`AI_OS_STRATIFIED_BLUEPRINT.md`](docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md)，`DEC-004`）；Plane 2 神经 OS 辅助模块**尚未实现** |
 | **DAIOS** | 概念（Concept） | 前瞻性架构概念（`RFC-00D2`） |
@@ -182,10 +182,10 @@ ctest --test-dir build --output-on-failure
 
 运行自包含的 **BitNet-2B 流式导入 + 受治理 MCP 会话 + 离线 Ed25519 回执校验** 验证流程。
 
-> **PyPI 说明：** 当前代码树中的 `pyproject.toml` 为 `t81==3.0.0`（包含 `t81.examples.stranger_proof`、`McpClient`、`AdvisoryProposer` 和 `eval_compare`，可通过 `pip install t81==3.0.0` 安装）。也可以从本地检出安装：
+> **PyPI 说明：** 当前代码树中的 `pyproject.toml` 为 `t81==4.0.0`（包含 `t81.examples.stranger_proof`、`McpClient`、`AdvisoryProposer` 和 `eval_compare`，可通过 `pip install t81==4.0.0` 安装）。也可以从本地检出安装：
 
 ```bash
-# 通过 PyPI（`pip install t81==3.0.0`）或从本地检出安装：
+# 通过 PyPI（`pip install t81==4.0.0`）或从本地检出安装：
 pip install -e .
 python3 -m t81.examples.stranger_proof --keep-dir ./t81_proof_out
 

@@ -3,6 +3,19 @@
 #include <sstream>
 
 namespace t81::axion {
+namespace {
+
+std::string classify_policy_profile(const Policy& policy) {
+  const bool hashes = !policy.allowed_tensor_hashes.empty() ||
+                      !policy.allowed_ternary_model_hashes.empty();
+  const bool events = !policy.axion_event_requirements.empty();
+  if (hashes && events) return "mixed";
+  if (events) return "airlock";
+  if (hashes) return "model-admit";
+  return "invalid";
+}
+
+}  // namespace
 
 std::optional<PolicyViolation> PolicyValidator::validate_policy(const std::string& policy_text) {
   PolicyViolation violation{};
@@ -22,15 +35,18 @@ std::optional<PolicyViolation> PolicyValidator::validate_policy(const std::strin
   }
 
   const Policy& policy = parsed.value();
-  if (policy.allowed_tensor_hashes.empty()) {
-    violation.rule = "missing_allowed_tensor_hashes";
-    violation.reason = "Policy must include at least one allowed tensor hash";
+  const std::string profile = classify_policy_profile(policy);
+  if (profile == "invalid") {
+    violation.rule = "missing_policy_constraints";
+    violation.reason =
+        "Policy must include allowed-tensor-hashes, allowed-ternary-model-hashes, "
+        "or require-axion-event path/command rules";
     violation.is_violation = true;
     return violation;
   }
 
   violation.rule = "valid";
-  violation.reason = "Policy parse/structure checks passed";
+  violation.reason = "Policy parse/structure checks passed (" + profile + ")";
   violation.is_violation = false;
   return violation;
 }

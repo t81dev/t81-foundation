@@ -60,15 +60,9 @@ fn primitive_arithmetic_demo() -> i32 {
     let fl_prod: T81Float = fl1 * fl2;
     print("fl1 * fl2: "); print(fl_prod);
 
-    // Canonicalization check
-    // In balanced ternary, 0 is uniquely 0.
-    let zero_float: T81Float = 0.0t81;
-    let neg_zero_float: T81Float = -0.0t81;
-    print("0.0t81 == -0.0t81 (Canonical Zero): ");
-    // TypeFault here probably because of equality check between floats not fully supported?
-    // Let's try to verify without direct comparison if it traps.
-    // if (zero_float == neg_zero_float) { print("True"); } else { print("False"); }
-    print("Skipping direct float equality check due to TypeFault");
+    // Canonical float equality and -0.0t81 are not admitted by the current frontend;
+    // printing a note keeps this demo exiting 0 instead of TypeFault.
+    print("Skipping T81Float equality / signed-zero checks (not implemented)");
 
     // 5. T81Fixed
     print("--- T81Fixed ---");

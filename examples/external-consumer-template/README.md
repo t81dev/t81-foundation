@@ -1,10 +1,25 @@
-# T81 External Consumer Repository Template (`v3.3+` / `v4.x` Boundary)
+# T81 External Consumer Repository Template (`v4.x` Boundary)
 
-Minimal starter template showing how an **independent repository** builds *on top of* `t81-foundation` without modifying T81's frozen core (`TISC v1.9.0`, `include/t81/`):
+Minimal starter showing how an **independent repository** builds *on top of* `t81-foundation` without modifying T81's frozen core (`TISC v1.9.0`, `include/t81/`):
 
 - **`pyproject.toml`:** Declares `t81>=4.0.0,<5.0.0` as an external dependency.
-- **`axion_root.apl`:** Repository-local fail-closed Axion policy with `crypto-epoch:quarantine-classical`.
-- **`verify_substrate.py`:** Self-contained preflight script verifying that the installed `t81` CLI and Python SDK satisfy T81's locked public contracts (`t81.doctor.v1`, `t81.sig-envelope-verify.v1`, ternary exit codes `0` / `2` / `1`).
+- **`axion_root.apl`:** Fail-closed airlock policy matching `examples/agent-airlock-kit/` (path + command rules).
+- **`verify_substrate.py`:** Preflight for doctor smoke, classical-envelope quarantine, and `t81 hook eval` on `git push*`.
+
+This is the intended ecosystem path: consume the substrate contracts; do not widen `t81-foundation`.
+
+Live sibling starter: [t81dev/t81-airlock-consumer](https://github.com/t81dev/t81-airlock-consumer) (one-job PyPI smoke CI).
+
+## Canonical consumer surface
+
+| Goal | Command |
+|---|---|
+| Bootstrap airlock | `t81 mcp init --root .` (or copy `axion_root.apl`) |
+| PreToolUse gate | `t81 hook eval --policy axion_root.apl --root . --json` |
+| Offline custody | `t81 receipt inspect` / `verify-envelope` / `verify-packet` |
+| Substrate smoke | `python3 verify_substrate.py` |
+
+Airlock policies are path/command dialects. Bounded AI tasks (`t81 ai task *-fixed`) need a separate model-admit policy with `(allowed-ternary-model-hashes [...])`.
 
 ## Quick Start
 
@@ -13,4 +28,6 @@ pip install "t81>=4.0.0,<5.0.0"
 python3 verify_substrate.py
 ```
 
-For full machine-readable contract definitions, see `docs/governance/SUBSTRATE_CONTRACTS.json` in `t81-foundation`.
+Point `T81_BIN` at a local `build/t81` when developing against an unreleased CLI.
+
+For machine-readable contracts, see `docs/governance/SUBSTRATE_CONTRACTS.json` in `t81-foundation`.

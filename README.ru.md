@@ -151,7 +151,7 @@ T81 распределяет реализованный рантайм и цел
 | **Ядро Axion** | Стабильный (Stable) | Движок политик fail-closed до побочных эффектов (`axion_root.apl`); автономный анклав AArch64 (`t81 enclave run`) экспериментальный |
 | **Нативный C++ MCP и DPE** | Стабильный (ограниченно) | Компактный JSON-RPC сервер из 17 инструментов (`t81 mcp serve`; черновик [`RFC-00D8`](docs/research/proposals/RFC-00D8-mcp-compact-envelope.md)), транзакционная изоляция `DPE`+`MCP` (`tx_begin`/`tx_commit`/`tx_abort`), fail-closed шлюз KEV |
 | **T81Lang** | Стабильный (Stable) | Фронтенд языка, стандартная библиотека и компилятор в TISC |
-| **T81 Core и Python SDK** | Стабильный (Stable) | Канонические числовые типы (`PUBLIC_API_LOCK.json` `v3.0.0`) и `sdk/python/t81/` (`t81==3.0.0` в дереве и на PyPI) |
+| **T81 Core и Python SDK** | Стабильный (Stable) | Канонические числовые типы (`PUBLIC_API_LOCK.json` `v4.0.0`) и `sdk/python/t81/` (`t81==4.0.0` в дереве и на PyPI) |
 | **CanonFS и квитанции Ed25519** | Стабильный (ограниченно) | Хранилище `SHA3-512`, обмен [`RFC-00D1`](spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md), пакеты Ed25519 на C++23 [`RFC-00D4`](spec/rfcs/RFC-00D4-accountable-decision-bundle.md) и офлайн `t81 receipt export` |
 | **Стратифицированная AI OS (Горизонт D)** | Запланировано / Целевой проект | Четырехплоскостная нейро-символьная целевая архитектура ([`AI_OS_STRATIFIED_BLUEPRINT.md`](docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md), `DEC-004`); нейросетевые помощники Плоскости 2 **не реализованы** |
 | **DAIOS** | Концепция | Перспективная архитектурная концепция (`RFC-00D2`) |
@@ -182,10 +182,10 @@ ctest --test-dir build --output-on-failure
 
 Запускает автономную проверку **потоковой загрузки BitNet-2B + управляемой MCP-сессии + офлайн-верификации квитанции Ed25519**.
 
-> **Примечание о PyPI:** В данном дереве `pyproject.toml` обновлен до `t81==3.0.0` и содержит `t81.examples.stranger_proof`, `McpClient`, `AdvisoryProposer` и `eval_compare` (`pip install t81==3.0.0`). Также можно установить из локальной копии репозитория:
+> **Примечание о PyPI:** В данном дереве `pyproject.toml` обновлен до `t81==4.0.0` и содержит `t81.examples.stranger_proof`, `McpClient`, `AdvisoryProposer` и `eval_compare` (`pip install t81==4.0.0`). Также можно установить из локальной копии репозитория:
 
 ```bash
-# Из PyPI (`pip install t81==3.0.0`) или из локальной копии:
+# Из PyPI (`pip install t81==4.0.0`) или из локальной копии:
 pip install -e .
 python3 -m t81.examples.stranger_proof --keep-dir ./t81_proof_out
 

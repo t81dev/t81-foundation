@@ -38,16 +38,19 @@ If those answers are unclear, narrow the work before starting it.
   `docs/reference/RFC_00D1_CONTRACT_REVIEW_CHECKLIST.md`; keep archive/bundle
   export and symlink interchange out of v1.
 - Model-artifact intake wedge:
-  evaluate a narrow `safetensors`-first intake path that treats model files as
-  auditable execution inputs; prefer CanonFS-backed manifests, tensor identity,
-  and reproducible import/report behavior over broad "AI runtime" expansion;
-  current framing memo:
+  keep the narrow `safetensors`-first path: `t81 model import` / `--manifest` /
+  `model diff`, with import JSON sealed via `canonfs put-file` in
+  `examples/ai-and-inference/model-artifact-review/`; prefer CanonFS-backed
+  identity over broad "AI runtime" expansion. Framing:
   `docs/explanation/MODEL_ARTIFACT_STRATEGY.md`
-  Current prototype contract:
-  `docs/reference/contracts/MODEL_IMPORT_V1_CONTRACT.md`
-  Current pipeline contracts:
+  Contracts:
+  `docs/reference/contracts/MODEL_IMPORT_V1_CONTRACT.md`,
   `docs/reference/contracts/MODEL_MANIFEST_V1_CONTRACT.md`,
   `docs/reference/contracts/MODEL_DIFF_V1_CONTRACT.md`
+- External consumer path:
+  use `examples/external-consumer-template/` (or a sibling repo pinned to
+  `t81>=4.0.0,<5.0.0`) for airlock + hook eval smoke; do not widen foundation
+  for IDE/CI/orchestrator features
 - Public-story cleanup:
   keep the runtime-first story, handoff docs, and contributor roadmap aligned
   with the strongest usable surfaces
@@ -62,6 +65,12 @@ If those answers are unclear, narrow the work before starting it.
 - AI CLI truth-in-labeling:
   keep `t81 ai ...`, `weights ...`, and `internal llama-run` documentation
   aligned with what currently executes versus what is still scaffolded
+- Canonical first commands (do not merge CLI families):
+  language → `t81 code run`; airlock → `mcp init` / `hook eval`; interchange →
+  `canonfs import`; models → `model import` / `weights import`; bounded AI →
+  `ai task *-fixed` with a model-admit policy. Aliases (`lang`, checked-in
+  `.tisc` under `vm run`) stay secondary. See
+  `docs/user-guide/quickstart/INSTALL.md`.
 - Reusable core extraction:
   move behavior that currently lives only in CLI glue into reusable core
   modules when it reduces maintainer memory load
@@ -81,6 +90,10 @@ These are not buildable tasks. Updated 2026-12-06 following maintainer governanc
 
 ### Later
 
+- H05 abstention-cost protocol (draft only):
+  [`docs/research/proposals/H05_ABSTENTION_COST_PROTOCOL_v0.1.md`](research/proposals/H05_ABSTENTION_COST_PROTOCOL_v0.1.md).
+  Execution remains unauthorized until a maintainer signs a named revision and
+  fixture set. No harness in the draft-only change.
 - RFC-00D0 resolver prototype:
   implement deterministic service descriptor loading and resolution without
   claiming a full TCP/IP stack

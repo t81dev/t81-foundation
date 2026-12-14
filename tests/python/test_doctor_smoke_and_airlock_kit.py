@@ -59,6 +59,17 @@ class TestDoctorSmokeAndAirlockKit(unittest.TestCase):
         )
         self.assertEqual(val.returncode, 0, (val.stdout, val.stderr))
 
+        explain = subprocess.run(
+            [str(T81_BIN), "axion", "explain", str(kit_pol), "--json"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(explain.returncode, 0, (explain.stdout, explain.stderr))
+        explained = json.loads(explain.stdout)
+        self.assertTrue(explained.get("ok"))
+        self.assertEqual(explained.get("profile"), "airlock")
+
         # 3. Exercise starter axion_root.apl live via `t81 hook eval`
         with tempfile.TemporaryDirectory() as td:
             ws = Path(td)
@@ -80,6 +91,54 @@ class TestDoctorSmokeAndAirlockKit(unittest.TestCase):
                     check=False,
                 )
                 self.assertEqual(r.returncode, expected_rc, (inp, r.returncode, r.stdout))
+                payload = json.loads(r.stdout)
+                self.assertIn(payload.get("trit"), (-1, 0, 1))
+                if expected_rc == 2:
+                    self.assertIn(payload.get("decision"), ("ask", "deny"))
+
+    def test_help_enclave_and_llama_run(self) -> None:
+        enclave = subprocess.run(
+            [str(T81_BIN), "help", "enclave"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(enclave.returncode, 0, (enclave.stdout, enclave.stderr))
+        text = enclave.stdout + enclave.stderr
+        self.assertIn("t81 enclave run", text)
+        self.assertIn("Experimental", text)
+
+        enclave_run = subprocess.run(
+            [str(T81_BIN), "enclave", "run", "--help"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(enclave_run.returncode, 0, (enclave_run.stdout, enclave_run.stderr))
+        self.assertIn("t81 enclave run", enclave_run.stdout + enclave_run.stderr)
+
+        llama = subprocess.run(
+            [str(T81_BIN), "internal", "llama-run", "--help"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(llama.returncode, 0, (llama.stdout, llama.stderr))
+        llama_text = llama.stdout + llama.stderr
+        self.assertIn("T81_ENABLE_LLAMA_CPP", llama_text)
+
+    def test_ai_help_requires_strict_mode(self) -> None:
+        res = subprocess.run(
+            [str(T81_BIN), "ai", "--help"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(res.returncode, 0, (res.stdout, res.stderr))
+        text = res.stdout + res.stderr
+        self.assertIn("--mode strict_deterministic", text)
+        self.assertIn("allowed-ternary-model-hashes", text)
+        self.assertIn("mcp init", text)
 
 
 if __name__ == "__main__":

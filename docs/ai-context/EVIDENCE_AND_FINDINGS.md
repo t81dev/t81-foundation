@@ -1,10 +1,12 @@
+> **2026-12-13 evidence hygiene overlay:** Lead dispositions below now include closed **`H07`** (`PARTIALLY SUPPORTED (REGIME-BOUNDED)`, `#906`) and closed **`SCG-08` Option A** (`H02-A` Supported / software limbs Falsified, `#938`). Older precursor and Gate-2-NO-GO wording later in this file remains dated history. No experiments were rerun by this documentation update.
+
 > **2026-11-08 evidence overlay:** See [T81_COMPLETE_STATUS_2026-11-08.md](history/T81_COMPLETE_STATUS_2026-11-08.md) for SCG-06 F1–F7 reproduction boundaries and direct CI job-log attribution. F4 is a bounded repair; F6 changes from silent fraction corruption to `noexcept` termination; F2/F3 scripts do not yet prove exact-product mismatch counts. Historical performance/negative evidence below remains valid only within its original tested scope. No tests were independently rerun by this context update.
 
 # T81 Research Continuity — EVIDENCE_AND_FINDINGS
 
 **Document ID:** `docs/ai-context/EVIDENCE_AND_FINDINGS.md`
-**Version:** 1.0.1 · **Last Reviewed:** 2026-10-29
-**Source Snapshot:** `main` at `f8ac77159ded2c4b93f4cc83abd48f6f35655468` (checked 2026-10-29; refresh before use)
+**Version:** 1.0.2 · **Last Reviewed:** 2026-12-13
+**Source Snapshot:** branch `fix/spin-substrate-next` at `239a4d77c00c6563a77629aa0788df22c6a86642` (refresh before use)
 **Status:** Non-normative index to source-reported findings; no experiments independently rerun in this correction
 
 ---
@@ -25,7 +27,9 @@ This document indexes source-reported benchmark results, mathematical models, ne
 | **Ternary Hardware Feasibility Inv 07 (H01, H05)** | RTL Synthesis / Area | **Tier B** | Verilog RTL (`rtl/core/t81_top.sv`) synthesizes using two 2-bit binary signals per trit. | **BOUNDED / NOT SUPPORTED** for native 3-state silicon advantage. |
 | **Physical Storage Evidence Inv 10A (H01)** | Semiconductor Memory | **Tier C** | No matched 3-state semiconductor cell area, energy, or noise-margin data available. | **PHYSICAL EVALUATION BLOCKED** — missing matched device characterization data. |
 | **Integrated System Advantage Inv 08 (H07)** | System Architecture | **Tier A** | Corrective audit established: Computational (NOT SUPPORTED), Assurance (SUPPORTED), Compositional (INCONCLUSIVE), Ternary-Specific (NOT SUPPORTED). | **BOUNDED ASSURANCE SUPPORTED**. |
-| **Accountable Computation precursor (H07)** | Governance / evidence protocol | **Tier B/C here** | Local A/B/C arms reported 0/150, 90/150 and 0/150 unauthorized result creations respectively in the negative-case set; the full Wasmtime/OPA protocol was **not run**. | **INCONCLUSIVE** for custom-VM necessity and conventional parity; draft RFC-00D4 not certified. |
+| **H07 Wasmtime+OPA comparison (`#906`)** | Governed execution vs conventional stack | **Tier A** | T81 `v2.3.0` vs Wasmtime `51.0.0` + OPA `1.23.0` + OpenSSL `3.6.2` on Apple M2 arm64; both `3/3` fail-closed. T81 footprint/RSS/p99 wins; Wasmtime+OPA compute/cold-start wins. | **`PARTIALLY SUPPORTED (REGIME-BOUNDED)`**; not ternary ALU superiority. |
+| **SCG-08 Gate 2 Option A (`#938`)** | Multi-precision carry / limb work | **Tier A** | `10^7` contiguous carry steps: `H02-A` Markov occupancy Supported; Tier 2 software limb `W_ops` Falsified (`>2.0×` stop). | **Option A CLOSED**; Option B unauthorized. |
+| **Accountable Computation precursor (H07)** | Governance / evidence protocol | **Tier B/C here** | Local A/B/C arms reported 0/150, 90/150 and 0/150 unauthorized result creations respectively in the negative-case set; the full Wasmtime/OPA protocol was **not run** in this precursor. | **Historical precursor**; superseded for the H07 regime claim by `#906`, Protocol 001 still NOT READY. |
 | **AI Research Methodology (H08)** | Prompt-to-code provenance | **Tier C / E** | Session histories and provenance records exist; no controlled matched productivity study is cited. | **PROCESS DOCUMENTED; comparative benefit UNTESTED**. |
 | **Cross-Profile Architecture CPA-004/005 (H07, Track F)** | Dual-Profile Bounded TISC Execution | **Tier A (committed) / Local (005)** | 351-byte canonical program (SHA-256 `b0649777...`) matches independent math oracle across all 25 boundaries in 3 hosted and 3 bare-metal QEMU boots post-`ExitBootServices`. | **PROVEN BOUNDED ARCHITECTURE**; does not establish ternary performance superiority over binary. |
 

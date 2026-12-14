@@ -73,9 +73,13 @@ Subcommands:
   list [--json]                   List .apl policy files found in the project
 
 APL syntax: Axion Policy Language uses s-expression syntax rooted at `(policy ...)`.
+Two dialects (do not mix assumptions):
+  airlock     path/command `require-axion-event` reasons (`t81 mcp init`, hook eval)
+  model-admit `(allowed-tensor-hashes ...)` and/or `(allowed-ternary-model-hashes ...)`
+              for WeightsLoad and `t81 ai task *-fixed`
 Example policies:
-  (policy (tier 1))
-  (policy (tier 1) (require-axion-event (reason "defer-path:config/**")))
+  (policy (tier 1) (require-axion-event (reason "allow-path:src/**")))
+  (policy (tier 1) (allowed-ternary-model-hashes ["sha3-512:..."]))
 
 Options:
   -o, --output <out> Output file path
@@ -153,6 +157,10 @@ Reads PreToolUse JSON on stdin (file_path/path or command/cmd), evaluates Axion 
 path/command rules (allow/defer/deny-path and allow/defer/deny-cmd), emits `t81.hook-eval.v1`,
 and exits 0 (Allow) or 2 (Defer/Deny, fail-closed).
 
+Process exit matches Claude Code PreToolUse (0 continue, 2 block). Defer and Deny
+both exit 2; hosts must read JSON `trit` (+1 Allow, 0 Defer/ask, -1 Deny) and
+`decision` to distinguish ask vs deny.
+
 Example:
   echo '{"tool_input":{"command":"git push origin main"}}' | \
     t81 hook eval --policy axion_root.apl --root . --json
@@ -187,6 +195,7 @@ Examples:
   t81 axion optimize --tier 2
   t81 axion simulate program.tisc
   t81 axion explain policy.apl
+  t81 axion explain axion_root.apl --json   # airlock policies report profile=airlock, not a tensor-hash violation
   t81 axion snapshot
   t81 axion snapshot-diff <lhs> <rhs>
   t81 axion rollback --to <hash>
@@ -265,8 +274,20 @@ Options:
 
 Notes:
   - This surface is experimental and non-DCP.
+  - Default builds omit it unless configured with -DT81_ENABLE_LLAMA_CPP=ON.
   - --policy is required and must include allowed-tensor-hashes for model authorization.
   - Bare model names are resolved from the nearest `./model/` or `./models/` directory.
+)";
+}
+
+void print_help_enclave() {
+  std::cerr << R"(
+Usage: t81 enclave run --payload <canon_ref> --policy <apl> [--efi <BOOTAA64.EFI>] [--dry-run] [--json]
+
+Headless AArch64 TernaryOS security enclave runner (Experimental / Governed non-DCP;
+TTBR0 per-thread L3 isolation per RFC-00C6; not a general-purpose OS).
+
+This command is experimental and is not covered by `t81 env doctor`.
 )";
 }
 
@@ -567,6 +588,7 @@ Actions:
   canonize-tensor <file>              CanonFS tensor canonicalization
   canonize-file <file>                CanonFS raw-file canonicalization
   llama-run ...                       Experimental governed llama.cpp path
+                                      (off unless -DT81_ENABLE_LLAMA_CPP=ON)
   memory-stats [file]                 Memory pool statistics and profiling
 
 These commands are non-default and intended for internal/expert workflows.
@@ -1059,7 +1081,7 @@ Labs/internal commands (experimental or operations-focused):
   canonize-tensor <file>               CanonFS tensor canonicalization utility
   canonize-file <file>                 CanonFS raw-file canonicalization utility
   memory-stats [file]                  Runtime-backed memory pool profiling
-  llama-run ...                        Experimental governed llama.cpp path
+  llama-run ...                        Experimental governed llama.cpp path (needs -DT81_ENABLE_LLAMA_CPP=ON)
 
 These commands are not part of the core beginner workflow.
 )";
@@ -1340,7 +1362,9 @@ Native C++ JSON-RPC 2.0 MCP server (zero Python runtime dependency).
 
 Actions:
   init  [--root PATH] [--force] [--json]
-                                        Scaffold axion_root.apl and print MCP client config
+                                        Scaffold fail-closed axion_root.apl (path + command
+                                        rules, matching examples/agent-airlock-kit) and
+                                        print MCP client config
   serve [--root PATH]...                Start stdio JSON-RPC 2.0 MCP server (17 native tools)
 
 File tools accept paths only inside a --root directory after symlink and ".." resolution.
@@ -1410,6 +1434,7 @@ AI, Tensors & Ternary Weights:
 Agent, MCP & Interactive:
   mcp     <action> [args]               Native C++ MCP server (`t81 mcp serve`, 17 tools)
   hook    eval --policy <apl> [args]    PreToolUse agent hook bridge (path & command gating)
+  enclave run --payload ...             Experimental headless enclave runner (not in env doctor)
   repl                                  Start interactive REPL
   studio                                Human Operator TUI
   agent   [--resume <f>] [--session <f>] AI-Native / Agentic TUI
@@ -1465,6 +1490,8 @@ More command groups:
   t81 help llvm
   t81 help mlir
   t81 help labs
+  t81 help enclave
+  t81 help llama-run
 
 )";
 }
@@ -1513,6 +1540,14 @@ bool print_help_topic(std::string_view topic, const char* prog) {
   }
   if (topic == "mcp") {
     print_help_mcp();
+    return true;
+  }
+  if (topic == "enclave") {
+    print_help_enclave();
+    return true;
+  }
+  if (topic == "llama-run") {
+    print_help_llama_run();
     return true;
   }
   if (topic == "policy") {
@@ -1764,6 +1799,14 @@ bool print_family_subcommand_help(std::string_view family, std::string_view sub)
       print_help_policy_list();
       return true;
     }
+  }
+  if (family == "enclave" && (sub == "run" || sub == "--help" || sub == "-h")) {
+    print_help_enclave();
+    return true;
+  }
+  if (family == "internal" && sub == "llama-run") {
+    print_help_llama_run();
+    return true;
   }
   if (family == "trace") {
     if (sub == "show") {

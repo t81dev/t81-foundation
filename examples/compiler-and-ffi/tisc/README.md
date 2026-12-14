@@ -1,16 +1,27 @@
-# `examples/tisc`
+# `examples/compiler-and-ffi/tisc`
 
-Directory documentation for `examples/tisc`.
+Checked-in `.tisc` files are **bytecode snapshots**, not the newcomer run path.
 
-## Purpose
-- Describe what this module/folder owns.
-- Point contributors to related code and docs.
+Prefer:
 
-## Expectations
-- Keep behavior deterministic and reproducible.
-- Update tests/docs when changing observable behavior.
+```bash
+./build/t81 code run examples/core-language/hello_world.t81
+```
 
-## See Also
-- Root `README.md`
-- `ARCHITECTURE.md`
-- Relevant docs under `docs/`
+or compile a fresh image:
+
+```bash
+./build/t81 code build examples/core-language/hello_world.t81 -o build/hello_world.tisc
+./build/t81 vm run build/hello_world.tisc
+```
+
+`hello_world.tisc` and `basic_test.tisc` in this directory are regenerated from
+`examples/core-language/hello_world.t81` and `examples/core-language/basic_test.t81`
+when demos/CI need current bytecode (`cli/docker/demo.sh` uses hello). Other
+`.tisc` files here may still trap `TypeFault` on today's VM; treat those as
+historical snapshots, not golden compiler output.
+
+## See also
+
+- `docs/user-guide/quickstart/INSTALL.md`
+- `examples/core-language/`

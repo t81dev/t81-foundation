@@ -1,8 +1,8 @@
 # T81 Research Continuity — SYSTEM_ARCHITECTURE
 
 **Document ID:** `docs/ai-context/SYSTEM_ARCHITECTURE.md`
-**Version:** 1.2.0 · **Last Reviewed:** 2026-12-11
-**Source Snapshot:** `main` at `d9d27885` (tag `v4.0.0`; PyPI `t81==4.0.0`). Canonical layer snapshot: [`docs/architecture/OVERVIEW.md`](../architecture/OVERVIEW.md). Substrate/ecosystem split: [`docs/architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md`](../architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md). Control-plane substrate: [`docs/architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md`](../architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md).
+**Version:** 1.2.1 · **Last Reviewed:** 2026-12-13
+**Source Snapshot:** branch `fix/spin-substrate-next` at `239a4d77` (tag `v4.0.0` remains `d9d27885`; PyPI still `t81==4.0.0`). Canonical layer snapshot: [`docs/architecture/OVERVIEW.md`](../architecture/OVERVIEW.md). Substrate/ecosystem split: [`docs/architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md`](../architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md). Control-plane substrate: [`docs/architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md`](../architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md).
 **Status:** Non-normative architecture index; not a complete integration trace or production conformance certificate
 
 ---
@@ -119,7 +119,7 @@ Draft/informational [RFC-00D2](../../spec/rfcs/RFC-00D2-daios-target-architectur
 | **Axion Policy Engine** | `src/axion/` | `spec/rfcs/RFC-00D2-daios-target-architecture-and-sequencing.md` | CTest #154 | **Alpha Governance** |
 | **CanonFS Interchange** | `src/core/fs/` | `spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md` | CTest #84–85 | **Beta Identity FS** |
 | **Soft-Float CORDIC** | `src/core/isa/math/` | `spec/rfcs/RFC-0030-deterministic-math-subsystem.md` | CTest #355 | **Functional / DCP** |
-| **Accountable Evidence** | `examples/governance/` | [RFC-00D4 draft](../../spec/rfcs/RFC-00D4-accountable-decision-bundle.md) | Bounded precursor tests; confirm exact CTest invocation | **Experimental / not RFC-conformant by default** |
+| **Accountable Evidence** | `examples/governance/`, `cli/cli/core/cmd_receipt*.cpp`, `src/crypto/` | [RFC-00D4 Accepted](../../spec/rfcs/RFC-00D4-accountable-decision-bundle.md) | Offline receipt inspect/diff/approve/reject/export/verify-* plus precursor tests | **Accepted custody surface; precursor report is historical** |
 | **Ternary Hardware RTL** | `rtl/core/` | `t81-hardware` repo | Verilog / SystemVerilog simulation | **Experimental / RTL** |
 | **2-Bit MatVec SIMD** | `experiments/` | `PACKED_TERNARY_MATVEC_PERFORMANCE_REPORT.md` | `t81_packed_ternary_matvec` | **Experimental / Frozen** |
 
@@ -129,7 +129,7 @@ Draft/informational [RFC-00D2](../../spec/rfcs/RFC-00D2-daios-target-architectur
 
 1. **Software CPU Emulation Tax:** Binary vector ALUs (AVX2/NEON) incur heavy bit-shuffle overhead when unpacking 2-bit tryte fields during MatVec execution, limiting performance to $75.3\%$ of INT8 AVX2.
 2. **Durable Witness Isolation:** As demonstrated in `experiments/durable_witness/`, an isolated SQLite WAL witness store remains vulnerable to snapshot rollback unless paired with external monotonic sequence counters or append-only HMAC receipt ledgers.
-3. **Draft Interchange Boundaries:** While RFC-00D1 v1 JSON seed contracts are stable enough for tooling, full foreign filesystem interop, symlink postures, and archive bundle exports remain draft surfaces.
+3. **Interchange Scope Boundaries:** RFC-00D1 v1 JSON interchange is **Accepted** (2026-12-06). Archive/bundle export, symlink interchange, and live-sync remain explicitly out-of-scope for v1 (not “draft v1”).
 4. **Hardware Substrate Disconnect:** RTL in `rtl/core/t81_top.sv` uses 2-bit binary representations per trit; no physical 3-state semiconductor characterization data exists in the repository.
 5. **Preserved Normative TISC Discrepancies (Unresolved):**
    - **Memory Operands:** `vm/vm.cpp` and `spec/tisc/opcode-semantics.md` use direct immediate addresses for Load and Store, whereas `spec/tisc-spec.md` specifies register-indirect addressing (`R[RS]`).

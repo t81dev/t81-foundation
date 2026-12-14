@@ -1,3 +1,5 @@
+> **AI-context hygiene handoff (2026-12-13):** Branch `fix/spin-substrate-next` @ `239a4d77` (4 commits ahead of `origin/main` `b9dfa53e`). Continuity docs received factual/hold-wording hygiene without erasing dated overlays. Live hold ledger: `F01` retired STOP; `SCG-08` Option A closed / Option B unauthorized; `H01`/10A BLOCKED; `AXION-AI-001` archived/inactive; `T81-AIOPT-001` M2 retired; `DEC-004` planned-only; `TISC v1.9.0` + locks `4.0.0` frozen. **§4 “Primary Next Research Action — Read-Only Reconciliation” is demoted** (historical Oct 29 H04/CMP3 task). Current next: record this hygiene view, keep GHCR/`cli/docker` publish defect visible, and do not reopen closed ALU / Option A / H07 regimes. [CURRENT_STATE.json](CURRENT_STATE.json) `selected_view` is `2026-12-13-ai-context-hygiene`.
+
 > **`v4.0.0` Substrate / Ecosystem Separation handoff (2026-12-11):** `origin/main` is `d9d27885` after `#980` (version locks `4.0.0`, `t81.eval-packet-verify.v1` in `SUBSTRATE_CONTRACTS.json`, release notes). `#979` (`8cc9cc53`) is the native `t81 receipt verify-packet` command and [`SUBSTRATE_ECOSYSTEM_BOUNDARY.md`](../architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md). The architecture entry points refreshed with this handoff are [`OVERVIEW.md`](../architecture/OVERVIEW.md) and [`docs/architecture/README.md`](../architecture/README.md). Tag `v4.0.0` is `d9d27885`. The GitHub release and PyPI `t81==4.0.0` are published. The GHCR push failed because `Dockerfile` still copied `tools/docker`. External consumer repositories are not created. [CURRENT_STATE.json](CURRENT_STATE.json) `selected_view` is `2026-12-11-v400-tagged`. Frozen `TISC v1.9.0` and active holds (`F01 M1–M6 STOP`, `H01`/10A `BLOCKED`, `SCG-08` Option B unauthorized, `T81-AIOPT-001` M2 `EXECUTION_BLOCKED`, `DEC-004` Horizon D planned-only) remain intact.
 
 > **Post-`v3.0.0` Release & `v3.1.0` Engineering Wave Handoff (2026-12-08):** `origin/main` is at `affe9d59` (PR `#961` merged with `46/46` CI checks green including TLC `TernaryOSCapabilityElevation.tla`, building on `v3.0.0` tag `db5683ca`). `pyproject.toml` and `docs/governance/PUBLIC_API_LOCK.json` remain `3.0.0` (`include/t81/**/*.hpp` and `TISC v1.9.0` untouched). Verified `v3.1.0` wave: (1) `cli/cli/core/mcp_server.cpp` modularized into `cli/cli/core/mcp_internal/{mcp_json,mcp_io_jail,mcp_policy_eval,mcp_tisc_subgraph}.{hpp,cpp}`; (2) `RFC-00D8` ratified at [`spec/rfcs/RFC-00D8-mcp-compact-envelope.md`](../../spec/rfcs/RFC-00D8-mcp-compact-envelope.md) (`17/17` tools in `test_native_mcp.py`, `check_agent_synthesis_gate.py` PASSED); (3) `RFC-00D9` ratified at [`spec/rfcs/RFC-00D9-receipt-backed-capability-elevation.md`](../../spec/rfcs/RFC-00D9-receipt-backed-capability-elevation.md) with TLC-verified `TernaryOSCapabilityElevation.tla`, offline Ed25519 CLI (`grant-elevation`/`revoke-elevation`/`verify-elevation`), and ledger-counted `max_uses` enforcement in `t81.policy_preflight` + `t81.tx_commit` (`t81_rfc00d9_capability_elevation_test`); (4) bounded `DEC-004` Plane 2 `D1` advisory prototype (`t81_dec004_d1_advisory_test`); and (5) narrow `RFC-00D0` Base-81 resolver seed (`sdk/python/t81/base81_resolver.py`, `t81_base81_resolver_test`). All active research holds (`F01 M1–M6 STOP`, `T81-AIOPT-001 M2` retired/frozen, `H01`/10A `BLOCKED`, `SCG-08` Option B unauthorized, `AXION-AI-001` archived) remain intact.
@@ -39,9 +41,9 @@
 # T81 Research Continuity — ACTIVE_RESEARCH_HANDOFF
 
 **Document ID:** `docs/ai-context/ACTIVE_RESEARCH_HANDOFF.md`
-**Version:** 1.0.1 · **Original Snapshot:** 2026-10-29T07:15:00Z · **Correction reviewed:** 2026-10-29
+**Version:** 1.0.2 · **Original Snapshot:** 2026-10-29T07:15:00Z · **Correction reviewed:** 2026-12-13
 **Repository:** `t81dev/t81-foundation`
-**Verified `main` Reference:** `f8ac77159ded2c4b93f4cc83abd48f6f35655468` (2026-10-29; PR heads may change)
+**Verified branch reference:** `fix/spin-substrate-next` @ `239a4d77c00c6563a77629aa0788df22c6a86642` (2026-12-13; `origin/main` observed `b9dfa53e`; tag `v4.0.0` remains `d9d27885`)
 **Status:** Non-normative, dated research handoff; not an experiment authorization or live monitor
 
 ---
@@ -85,8 +87,10 @@ T81 is studying representation advantage (Track R), bounded deterministic/policy
 
 ## 4. Primary Next Research Action — Read-Only Reconciliation
 
+> **Demoted (2026-12-13):** Section 4 below is retained as dated 2026-10-29 history. It is **not** the live primary next action. Prefer the 2026-12-13 top banner and `CURRENT_STATE.json` view `2026-12-13-ai-context-hygiene`.
+
 ### Action
-**Reconcile the completed H04-R02 evidence and the competing CMP3 protocol/harness revisions before selecting another experiment.**
+**Reconcile the completed H04-R02 evidence and the competing CMP3 protocol/harness revisions before selecting another experiment.** *(Historical.)*
 
 ### Scope and Inputs
 1. Pin the current `main` SHA and exact PR heads; check acceptance records, not PR-body words such as FROZEN or READY.
@@ -425,5 +429,17 @@ KNOWN DEFECTS / CONFOUNDERS: Working branch cursor/self-hosting-ternary-ai is un
 OPEN PRS AND CI STATUS: Five active holds intact (F01 M1-M6 STOP, SCG-08 Gate 2 NO-GO, H01/10A BLOCKED, AXION-AI-001 HD01-HD06 via drafts #789-#791, T81-AIOPT-001 M2 EXECUTION_BLOCKED); frozen TISC v1.9.0 and PUBLIC_API_LOCK.json v2.3.1 unchanged.
 NEXT SINGLE ACTION: Run clang-format-18 check, full local governance/architecture/fast CI verification, and open/review PR from cursor/self-hosting-ternary-ai if maintainer authorizes integration.
 STOPPING CRITERION: Stop immediately if any edit alters frozen include/ headers, weakens Axion/CanonFS fail-closed enforcement, or promotes unmerged/synthetic branch proofs to normative or physical hardware claims.
+================================================================================
+DATE / SESSION: 2026-12-13 / AI-context full hygiene (overlays + hold wording + factual fixes)
+REPOSITORIES AND PINNED COMMITS: t81-foundation fix/spin-substrate-next@239a4d77c00c6563a77629aa0788df22c6a86642; origin/main@b9dfa53e; tag v4.0.0@d9d27885
+QUESTION OR HYPOTHESIS TESTED: Reevaluate docs/ai-context against live branch state; reconcile stale next-actions and hold wording without history rewrite.
+EVIDENCE EXAMINED: docs/ai-context/*; docs/governance/{PUBLIC_API_LOCK,SUBSTRATE_CONTRACTS}.json; docs/BUILDABLE_NEXT_STEPS.md Held section; archive/records/audits/2026-11-29-hold-reevaluation/; tests/ci/test_current_state_contract.py
+WHAT WAS REPRODUCED: CURRENT_STATE contract tests 14/14 (1 skipped without jsonschema); additive view 2026-12-13-ai-context-hygiene selected; AIOPT-001-M1 pin preserved in every operational view.
+WHAT WAS ONLY REPORTED OR MODELED: No experiment rerun; no hold lift; no version bump; GHCR cli/docker defect left as known publish failure.
+RESULT / NEGATIVE RESULT: Continuity package hygiene complete. Live hold ledger: F01 retired STOP; SCG-08 Option A closed / Option B unauthorized; H01/10A BLOCKED; AXION-AI-001 archived; AIOPT M2 retired; DEC-004 planned-only. Factual fixes: TISC 209 opcodes; RFC-00D8/00D9 Accepted; RFC-00D1 v1 Accepted; H07 identity aligned to #906. Oct/Nov H04/CMP3 next-actions demoted.
+KNOWN DEFECTS / CONFOUNDERS: Older dated banners still contain historical Gate 2 NO-GO / HD01-HD06 open wording by design; top banners and selected_view govern live disposition.
+OPEN PRS AND CI STATUS: Local docs-only working tree on fix/spin-substrate-next; no merge/release claimed.
+NEXT SINGLE ACTION: Reviewer confirmation; then either continue post-v4.0.0 substrate spin or separately authorize a scientific protocol. Do not tag v5.0.0 from this hygiene.
+STOPPING CRITERION: Stop if a change lifts a hold, edits include/ beyond docs, rewrites historical overlays, or claims PyPI/tag publication.
 ================================================================================
 ```
