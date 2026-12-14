@@ -341,6 +341,252 @@
       outline: none;
     }
 
+    /* =====================================================================
+       CSS 3D ARCHITECTURAL OVERVIEW (zero external JS)
+    ===================================================================== */
+    .arch3d-wrap {
+      background: #05060b;
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--lilac);
+      border-radius: 4px 16px 16px 4px;
+      padding: 12px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .arch3d-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .arch3d-toolbar .sim-btn.active {
+      background: var(--cyan);
+      color: #000;
+    }
+
+    .arch3d-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(220px, 0.85fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .arch3d-stage {
+      position: relative;
+      height: 520px;
+      border-radius: 12px;
+      background:
+        radial-gradient(ellipse 70% 45% at 50% 78%, rgba(102, 204, 255, 0.08), transparent 70%),
+        linear-gradient(180deg, #0a0c14 0%, #05060b 100%);
+      border: 1px solid #1c2133;
+      overflow: hidden;
+      perspective: 1400px;
+      perspective-origin: 50% 38%;
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+    }
+
+    .arch3d-stage:active { cursor: grabbing; }
+
+    .arch3d-stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(102, 204, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(102, 204, 255, 0.045) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 55%, #000 35%, transparent 85%);
+      pointer-events: none;
+      opacity: 0.7;
+    }
+
+    .arch3d-hint {
+      position: absolute;
+      left: 12px;
+      bottom: 10px;
+      z-index: 2;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .arch3d-orbit {
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      display: grid;
+      place-items: center;
+      transition: transform 0.05s linear;
+    }
+
+    .arch3d-stack {
+      position: relative;
+      width: min(460px, 76%);
+      height: 260px;
+      transform-style: preserve-3d;
+      transform: rotateX(54deg) rotateZ(-24deg) translateY(-18px);
+      transition: transform 0.35s ease;
+    }
+
+    .arch3d-stack.is-flat {
+      transform: rotateX(8deg) rotateZ(0deg);
+    }
+
+    .arch3d-slab {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 48px;
+      border: 0;
+      border-radius: 12px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--font-lcars);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #000;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transform: translateY(calc(var(--y) * 1px)) translateZ(calc(var(--z) * 1px));
+      transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.15s ease, box-shadow 0.15s ease;
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.25) inset,
+        0 14px 0 color-mix(in srgb, var(--slab) 72%, #000),
+        0 18px 28px rgba(0, 0, 0, 0.45);
+      background: var(--slab);
+    }
+
+    .arch3d-slab:hover,
+    .arch3d-slab:focus-visible {
+      filter: brightness(1.12);
+      outline: 2px solid #fff;
+      outline-offset: 2px;
+      z-index: 3;
+    }
+
+    .arch3d-slab.is-selected {
+      outline: 2px solid #fff;
+      outline-offset: 3px;
+      filter: brightness(1.16);
+    }
+
+    .arch3d-slab.is-ghost {
+      background: transparent;
+      color: var(--emerald);
+      border: 2px dashed color-mix(in srgb, var(--emerald) 70%, #000);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+      opacity: 0.78;
+    }
+
+    .arch3d-slab .slab-id {
+      font-size: 0.78rem;
+      opacity: 0.85;
+      white-space: nowrap;
+    }
+
+    .arch3d-slab .slab-title {
+      font-size: 1.05rem;
+      flex: 1;
+      text-align: left;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .arch3d-slab .slab-deck {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .arch3d-stack.is-exploded .arch3d-slab {
+      transform: translateY(calc(var(--y) * 1.35px)) translateZ(calc(var(--z) * 1.55px));
+    }
+
+    .arch3d-stack.is-flat .arch3d-slab {
+      transform: translateY(calc(var(--y) * 0.92px)) translateZ(0);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.2) inset, 0 2px 0 color-mix(in srgb, var(--slab) 55%, #000);
+    }
+
+    .arch3d-detail {
+      background: #0c0e16;
+      border: 1px solid #2a3148;
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 520px;
+    }
+
+    .arch3d-detail h3 {
+      margin: 0;
+      font-family: var(--font-lcars);
+      letter-spacing: 0.06em;
+      color: var(--gold);
+      font-size: 1.15rem;
+    }
+
+    .arch3d-detail .detail-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .arch3d-detail p {
+      margin: 0;
+      font-size: 0.9rem;
+    }
+
+    .arch3d-legend {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid #24283c;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      display: grid;
+      gap: 4px;
+    }
+
+    .arch3d-legend span {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .arch3d-swatch {
+      width: 14px;
+      height: 10px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 980px) {
+      .arch3d-layout { grid-template-columns: 1fr; }
+      .arch3d-stage { height: 400px; }
+      .arch3d-detail { min-height: 0; }
+      .arch3d-slab .slab-title { font-size: 0.92rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .arch3d-orbit { transition: none; }
+      .arch3d-slab { transition: none; }
+      .arch3d-stack { transition: none; }
+    }
+
     .terminal-wrap {
       position: relative;
     }
@@ -899,7 +1145,7 @@
           <span class="code">81-02</span><span>Airlock Simulator</span>
         </button>
         <button class="rail-btn rail-c3" data-deck="planes" type="button">
-          <span class="code">81-03</span><span>Four-Plane Stack</span>
+          <span class="code">81-03</span><span>Arch + 3D Stack</span>
         </button>
         <button class="rail-btn rail-c4" data-deck="subsystems" type="button">
           <span class="code">81-04</span><span>12-Dir Repo Map</span>
@@ -927,8 +1173,8 @@
           <div>
             <div class="telemetry-row"><span>API LOCK</span><span class="ok">v4.0.0</span></div>
             <div class="telemetry-row"><span>PYPI SDK</span><span class="ok">t81==4.0.0</span></div>
-            <div class="telemetry-row"><span>C++23 LOC</span><span class="ok">~88K LOC</span></div>
-            <div class="telemetry-row"><span>CTEST TARGETS</span><span class="ok">445 TARGETS</span></div>
+            <div class="telemetry-row"><span>C++23 LOC</span><span class="ok">~88K LOC*</span></div>
+            <div class="telemetry-row"><span>CTEST TARGETS</span><span class="ok">459 TARGETS*</span></div>
             <div class="telemetry-row"><span>TISC ISA</span><span class="ok">v1.9.0 (209)</span></div>
             <div class="telemetry-row"><span>MCP SERVER</span><span class="ok">17 NATIVE C++</span></div>
             <div class="telemetry-row"><span>SUBSTRATE</span><span class="ok">v4.0.0 / CONTRACTS</span></div>
@@ -996,12 +1242,12 @@
             <div class="metric-tile">
               <div class="val">17 Tools</div>
               <div class="lbl">Native C++23 MCP Server</div>
-              <div class="sub">~88k LOC C++ · t81 mcp init/serve · zero Python runtime</div>
+              <div class="sub">~88k LOC C++ (console estimate) · t81 mcp init/serve · zero Python runtime</div>
             </div>
             <div class="metric-tile" style="border-top-color:var(--cyan);">
-              <div class="val">445 Targets</div>
+              <div class="val">459 Targets</div>
               <div class="lbl">Cross-Platform CTest</div>
-              <div class="sub">Linux · macOS · Windows (MSVC &amp; clang-cl) · TLA+</div>
+              <div class="sub">Local <code>ctest -N</code> inventory · Linux / macOS / Windows · TLA+</div>
             </div>
             <div class="metric-tile" style="border-top-color:var(--lilac);">
               <div class="val">v4.0.0 Lock</div>
@@ -1162,11 +1408,106 @@
             </p>
           </div>
 
+          <div class="arch3d-wrap" id="arch3d">
+            <div class="arch3d-toolbar">
+              <strong style="font-family:var(--font-lcars);letter-spacing:0.07em;color:var(--gold);font-size:1.1rem;">3D ARCHITECTURAL OVERVIEW // INTERACTIVE EXPLODED STACK</strong>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="sim-btn active" type="button" id="arch3d-explode" aria-pressed="true">Explode</button>
+                <button class="sim-btn" type="button" id="arch3d-flat" aria-pressed="false">Flatten</button>
+                <button class="sim-btn" type="button" id="arch3d-spin" aria-pressed="false">Auto-Orbit</button>
+                <button class="sim-btn" type="button" id="arch3d-reset">Reset View</button>
+              </div>
+            </div>
+            <p class="muted" style="margin:0;">
+              Pure CSS 3D + vanilla pointer orbit — <strong>no WebGL, no external libraries</strong>.
+              Drag to rotate. Click a slab to open its deck. Ghost slab = Horizon D (planned only).
+              Same maturity tags as the 2D schematic below; didactic overview, not a performance claim.
+            </p>
+            <div class="arch3d-layout">
+              <div class="arch3d-stage" id="arch3d-stage" aria-label="Interactive 3D T81 runtime architecture stack. Drag to rotate. Click a layer to open its deck.">
+                <div class="arch3d-orbit" id="arch3d-orbit">
+                  <div class="arch3d-stack is-exploded" id="arch3d-stack">
+                    <button type="button" class="arch3d-slab is-ghost" style="--slab:#66dd88;--y:-8;--z:96;" data-arch="horizon" aria-label="Horizon D Neural OS helpers — Planned only">
+                      <span class="slab-id">H-D</span>
+                      <span class="slab-title">NEURAL OS HELPERS</span>
+                      <span class="slab-deck">PLANNED</span>
+                    </button>
+                    <button type="button" class="arch3d-slab" style="--slab:#ff9900;--y:28;--z:72;" data-jump="mcp" data-arch="l5" aria-label="Layer 5 Interfaces — open Deck 81-05">
+                      <span class="slab-id">L5</span>
+                      <span class="slab-title">MCP · CLI · HOOK · SDK</span>
+                      <span class="slab-deck">81-05</span>
+                    </button>
+                    <button type="button" class="arch3d-slab" style="--slab:#cc99cc;--y:64;--z:48;" data-jump="subsystems" data-arch="l4" aria-label="Layer 4 CanonFS — open Deck 81-04">
+                      <span class="slab-id">L4</span>
+                      <span class="slab-title">CANONFS STORE</span>
+                      <span class="slab-deck">81-04</span>
+                    </button>
+                    <button type="button" class="arch3d-slab" style="--slab:#ff7733;--y:100;--z:24;" data-jump="airlock" data-arch="l3" aria-label="Layer 3 Axion policy — open Deck 81-02">
+                      <span class="slab-id">L3</span>
+                      <span class="slab-title">AXION {-1,0,+1} · ED25519</span>
+                      <span class="slab-deck">81-02</span>
+                    </button>
+                    <button type="button" class="arch3d-slab" style="--slab:#ffcc66;--y:136;--z:0;" data-jump="assurance" data-arch="l2" aria-label="Layer 2 T81VM and DPE — open Deck 81-09">
+                      <span class="slab-id">L2</span>
+                      <span class="slab-title">T81VM · DPE · TLA+</span>
+                      <span class="slab-deck">81-09</span>
+                    </button>
+                    <button type="button" class="arch3d-slab" style="--slab:#66dd88;--y:172;--z:-24;" data-jump="lang" data-arch="l1" aria-label="Layer 1 T81Lang and TISC — open Deck 81-08">
+                      <span class="slab-id">L1</span>
+                      <span class="slab-title">T81LANG · TISC v1.9.0</span>
+                      <span class="slab-deck">81-08</span>
+                    </button>
+                    <button type="button" class="arch3d-slab" style="--slab:#66ccff;--y:208;--z:-48;" data-jump="ternary" data-arch="l0" aria-label="Layer 0 Representation — open Deck 81-06">
+                      <span class="slab-id">L0</span>
+                      <span class="slab-title">BALANCED TERNARY · BASE-81</span>
+                      <span class="slab-deck">81-06</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="arch3d-hint">DRAG TO ORBIT · CLICK SLAB → DECK · ESC RESETS FOCUS</div>
+              </div>
+              <aside class="arch3d-detail" id="arch3d-detail" aria-live="polite">
+                <h3 id="arch3d-detail-title">Layer 5 // Interfaces</h3>
+                <div class="detail-meta" id="arch3d-detail-meta">
+                  <span class="tag stable">17-TOOL + TLA+</span>
+                  <span class="tag stable">ZERO PYTHON RUNTIME</span>
+                </div>
+                <p id="arch3d-detail-body">
+                  Native <code>t81 mcp init/serve</code>, PreToolUse <code>t81 hook eval</code>, and PyPI <code>t81==4.0.0</code>.
+                  PathJail under <code>--root</code>; Axion gates before side effects.
+                </p>
+                <p class="muted" id="arch3d-detail-path">
+                  Canonical: <a href="https://github.com/t81dev/t81-foundation/blob/main/cli/cli/core/mcp_server.cpp" target="_blank" rel="noopener"><code>cli/cli/core/mcp_server.cpp</code></a>
+                  · <a href="https://github.com/t81dev/t81-foundation/blob/main/docs/architecture/OVERVIEW.md" target="_blank" rel="noopener">OVERVIEW.md</a>
+                </p>
+                <div class="arch3d-legend" aria-hidden="true">
+                  <span><i class="arch3d-swatch" style="background:#66ccff;"></i>L0 Representation (−1 cyan)</span>
+                  <span><i class="arch3d-swatch" style="background:#66dd88;"></i>L1 T81Lang / TISC</span>
+                  <span><i class="arch3d-swatch" style="background:#ffcc66;"></i>L2 T81VM / DPE</span>
+                  <span><i class="arch3d-swatch" style="background:#ff7733;"></i>L3 Axion / Ed25519</span>
+                  <span><i class="arch3d-swatch" style="background:#cc99cc;"></i>L4 CanonFS</span>
+                  <span><i class="arch3d-swatch" style="background:#ff9900;"></i>L5 MCP / CLI (+1 amber)</span>
+                  <span><i class="arch3d-swatch" style="background:transparent;border:1px dashed #66dd88;"></i>Horizon D planned only</span>
+                </div>
+              </aside>
+            </div>
+          </div>
+
           <div class="schematic-wrap">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
               <strong style="font-family:var(--font-lcars);letter-spacing:0.07em;color:var(--gold);font-size:1.1rem;">CLICKABLE 6-LAYER RUNTIME SCHEMATIC (CLICK ANY LAYER TO INSPECT ITS DECK)</strong>
-              <span class="tag frozen">279 HEADERS · 5,241 FILES</span>
+              <span class="tag frozen">~253 PUBLIC HEADERS · ~5,218 TRACKED FILES</span>
             </div>
+            <p class="muted" style="margin:0 0 10px;">
+              Concise stack (research instrument maturity tags):
+              <code>T81Lang</code> <span class="tag stable">STABLE FRONTEND</span> →
+              <code>TISC v1.9.0</code> <span class="tag frozen">FROZEN ISA</span> →
+              <code>T81VM</code> <span class="tag stable">BOUNDED VM</span> →
+              <code>Axion</code> <span class="tag stable">FAIL-CLOSED POLICY</span> →
+              <code>CanonFS</code> <span class="tag stable">RFC-00D1 ACCEPTED</span> →
+              <code>MCP / DPE</code> <span class="tag stable">17-TOOL + TLA+</span>.
+              Identity hashes ≠ truth; Axion authorization ≠ Ed25519 authenticity.
+            </p>
             <svg viewBox="0 0 920 278" width="100%" role="img" aria-label="T81 6-Layer Architecture Schematic">
               <g class="schematic-layer" data-jump="mcp" tabindex="0" role="button" aria-label="Layer 5 Interfaces: open Deck 81-05">
                 <rect x="8" y="8" width="904" height="38" rx="14" fill="#ff9900" />
@@ -1212,6 +1553,25 @@
             <div class="bar" style="background:var(--blue);"></div>
           </div>
 
+          <div class="lcars-card cyan">
+            <h3>Public Header Freeze &amp; Root Guard</h3>
+            <p>
+              The <strong>12 primary directories</strong> below are the active research layout described in
+              <a href="https://github.com/t81dev/t81-foundation/blob/main/PROJECT_STRUCTURE.md" target="_blank" rel="noopener"><code>PROJECT_STRUCTURE.md</code></a>.
+              Root inventory is additionally guarded by
+              <a href="https://github.com/t81dev/t81-foundation/blob/main/scripts/governance/check_root_structure.py" target="_blank" rel="noopener"><code>scripts/governance/check_root_structure.py</code></a>
+              (exact allowed top-level entries, including <code>index.html</code> for GitHub Pages).
+              Public C++ ABI/API lives only under <code>include/t81/**/*.hpp</code>, locked by
+              <a href="https://github.com/t81dev/t81-foundation/blob/main/docs/governance/PUBLIC_API_LOCK.json" target="_blank" rel="noopener"><code>docs/governance/PUBLIC_API_LOCK.json</code></a>
+              at <strong>v4.0.0</strong> (layout frozen; version macros may bump). Substrate contracts:
+              <a href="https://github.com/t81dev/t81-foundation/blob/main/docs/governance/SUBSTRATE_CONTRACTS.json" target="_blank" rel="noopener"><code>SUBSTRATE_CONTRACTS.json</code></a>.
+              Note: <code>PROJECT_STRUCTURE.md</code> still mentions lock <code>v3.0.0</code> in places — treat the JSON lock file as authoritative.
+            </p>
+            <span class="tag frozen">PUBLIC_API_LOCK v4.0.0</span>
+            <span class="tag frozen">TISC v1.9.0</span>
+            <span class="tag stable">12 PRIMARY DIRS</span>
+          </div>
+
           <div class="lcars-search-row">
             <input class="lcars-input" id="dir-search" type="search" placeholder="Filter directories, subsystems, RFCs (e.g. canonfs, mcp, python, tisc)..." />
           </div>
@@ -1227,6 +1587,25 @@
             <span class="pill" style="background:var(--peach);">DECK 81-05</span>
             <h2>17-Tool Native C++ MCP Server &amp; Quickstart</h2>
             <div class="bar" style="background:var(--peach);"></div>
+          </div>
+
+          <div class="lcars-card peach">
+            <h3>Control-Plane Contract (Native C++ Only)</h3>
+            <p>
+              Source of truth:
+              <a href="https://github.com/t81dev/t81-foundation/blob/main/cli/cli/core/mcp_server.cpp" target="_blank" rel="noopener"><code>cli/cli/core/mcp_server.cpp</code></a>
+              (<code>build_tools_list_json()</code> — exactly <strong>17</strong> tools) and
+              <a href="https://github.com/t81dev/t81-foundation/blob/main/docs/user-guide/quickstart/AGENT_SIDECAR_QUICKSTART.md" target="_blank" rel="noopener">Agent Sidecar Quickstart</a>.
+              Runtime is <strong>zero Python</strong>: PathJail confinement under <code>--root</code>, Axion
+              <code>{-1,0,+1}</code> before side effects, <code>expected_read_hashes</code> / <code>agent_advisory</code> /
+              <code>minimal_delta</code> on transactional paths, and TLA+ <code>DpeBatchCommit</code> for
+              <code>tx_begin</code>/<code>tx_commit</code>/<code>tx_abort</code>. Compact framing:
+              accepted <a href="https://github.com/t81dev/t81-foundation/blob/main/spec/rfcs/RFC-00D8-mcp-compact-envelope.md" target="_blank" rel="noopener">RFC-00D8</a>.
+            </p>
+            <span class="tag stable">17 NATIVE TOOLS</span>
+            <span class="tag stable">PATHJAIL</span>
+            <span class="tag stable">TLA+ DpeBatchCommit</span>
+            <span class="tag frozen">RFC-00D8 ACCEPTED</span>
           </div>
 
           <div class="lcars-card">
@@ -1245,7 +1624,7 @@
           </div>
 
           <div class="lcars-search-row">
-            <input class="lcars-input" id="mcp-search" type="search" placeholder="Filter 17 MCP tools (e.g. preflight, receipt, tx_commit, quarantine)..." />
+            <input class="lcars-input" id="mcp-search" type="search" placeholder="Filter 17 MCP tools (e.g. preflight, receipt, tx_commit, adapter_apply)..." />
           </div>
 
           <div class="lcars-table-wrap">
@@ -1298,6 +1677,18 @@
               </div>
             </div>
             <div class="trit-cells" id="t-cells"></div>
+            <p class="muted" id="t-preset-note" style="margin-top:10px;"></p>
+            <div class="lcars-card" style="margin-top:8px;">
+              <h3>Preset Interaction Notes</h3>
+              <ul class="muted" style="margin:0;padding-left:1.2rem;">
+                <li><code>81</code> → balanced ternary <code>10000</code> (5 trits); Base-81 <code>B81[+1, 0]</code> (exactly one Base-81 digit of magnitude 1, then 0).</li>
+                <li><code>-40</code> → sign-symmetric negation of <code>+40</code> (trit string is digit-wise flipped <code>1↔T</code>).</li>
+                <li><code>2026</code> → multi-digit Base-81 example; inspect trit cells for place values <code>3^k</code>.</li>
+                <li><code>-729</code> → <code>-3^6</code>; useful for checking leading-negative balanced digits.</li>
+                <li><code>0</code> → single trit <code>0</code> / <code>B81[0]</code> (inert zero; same alphabet as Axion defer).</li>
+              </ul>
+              <p class="muted" style="margin-top:8px;">Encoder is a client-side didactic toy. It is <strong>not</strong> a performance claim and does not prove hardware ternary advantage. Canonical math surface: <a href="https://github.com/t81dev/t81-foundation/blob/main/spec/rfcs/RFC-0030-deterministic-math-subsystem.md" target="_blank" rel="noopener">RFC-0030</a> / <a href="https://github.com/t81dev/t81-foundation/blob/main/spec/rfcs/RFC-0049-canonical-ternary-arithmetic-semantics.md" target="_blank" rel="noopener">RFC-0049</a>.</p>
+            </div>
           </div>
 
           <div class="grid-3">
@@ -1342,7 +1733,7 @@
           <div class="grid-3">
             <div class="lcars-card emerald">
               <h3>Implemented &amp; Tested on main</h3>
-              <p>• <strong>445</strong> CTest targets across Linux, macOS, Windows (MSVC &amp; clang-cl) (~88k LOC C++23)<br/>
+              <p>• <strong>459</strong> CTest targets observed via local <code>ctest -N</code> (older console copy said 445; inventory drifts with merges) across Linux, macOS, Windows · ~88k LOC C++23 is a console estimate, not an independently remeasured LOC audit<br/>
                  • <strong>Axion</strong> fail-closed policy enforcement before side effects &amp; <strong>T81VM</strong> deterministic replay<br/>
                  • <strong>CanonFS</strong> <code>SHA3-512</code> / <code>RFC-00D1</code> accepted JSON interchange<br/>
                  • <strong>17-tool</strong> native C++ MCP server, TLA+ <code>DpeBatchCommit</code>, <code>RFC-00D4</code>/<code>00D6</code>/<code>00D8</code>/<code>00D9</code>, &amp; offline <strong>Ed25519</strong> receipt suite<br/>
@@ -1524,7 +1915,7 @@ t81 determinism verify-run app.tisc --json</pre>
         <section class="deck-panel" id="deck-encyclopedia">
           <div class="lcars-section-head">
             <span class="pill" style="background:var(--crimson);color:#fff;">DECK 81-10</span>
-            <h2>Specification Encyclopedia // 115 RFCs, 7 ADRs &amp; H01–H08 Register</h2>
+            <h2>Specification Encyclopedia // 117 RFCs, 7 ADRs &amp; H01–H08 Register</h2>
             <div class="bar" style="background:var(--crimson);"></div>
           </div>
 
@@ -1546,7 +1937,7 @@ t81 determinism verify-run app.tisc --json</pre>
 
           <div class="grid-2">
             <div class="lcars-card blue">
-              <h3>Key RFCs &amp; Draft Proposals (of 115 in <code>spec/rfcs/</code>)</h3>
+              <h3>Key RFCs &amp; Draft Proposals (of <strong>117</strong> <code>RFC-*.md</code> files in <code>spec/rfcs/</code>)</h3>
               <div class="lcars-table-wrap">
                 <table class="lcars-table">
                   <thead>
@@ -1558,11 +1949,11 @@ t81 determinism verify-run app.tisc --json</pre>
             </div>
 
             <div class="lcars-card lilac">
-              <h3>Architecture Decision Records (<code>docs/architecture/adr/</code>)</h3>
+              <h3>Architecture Decision Records (<code>docs/architecture/adr/</code> — 7 ADRs)</h3>
               <div class="lcars-table-wrap">
                 <table class="lcars-table">
                   <thead>
-                    <tr><th>ADR</th><th>Decision</th></tr>
+                    <tr><th>ADR</th><th>Decision</th><th>Outcome</th></tr>
                   </thead>
                   <tbody id="adr-table-body"></tbody>
                 </table>
@@ -1661,6 +2052,188 @@ t81 determinism verify-run app.tisc --json</pre>
       });
       const initialHash = window.location.hash.replace(/^#/, "");
       if (validDecks.has(initialHash)) openDeck(initialHash, false);
+
+      // =====================================================================
+      // DECK 03: CSS 3D ARCHITECTURAL OVERVIEW (orbit + explode + detail)
+      // =====================================================================
+      (() => {
+        const stage = document.getElementById("arch3d-stage");
+        const orbit = document.getElementById("arch3d-orbit");
+        const stack = document.getElementById("arch3d-stack");
+        const explodeBtn = document.getElementById("arch3d-explode");
+        const flatBtn = document.getElementById("arch3d-flat");
+        const spinBtn = document.getElementById("arch3d-spin");
+        const resetBtn = document.getElementById("arch3d-reset");
+        if (!stage || !orbit || !stack) return;
+
+        const REPO = "https://github.com/t81dev/t81-foundation/blob/main/";
+        const ARCH_INFO = {
+          horizon: {
+            title: "Horizon D // Neural OS Helpers",
+            tags: [['planned', 'PLANNED / DESIGN TARGET'], ['hold', 'DEC-004']],
+            body: "Not implemented. Plane 2 neural OS helpers remain a design target (&lt;100 MB RSS on 8 GB M2 hosts per DEC-004). Does not authorize F01 lift, SCG-08 Option B, or Protocol 001.",
+            pathHtml: `Canonical: <a href="${REPO}docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md" target="_blank" rel="noopener"><code>AI_OS_STRATIFIED_BLUEPRINT.md</code></a>`
+          },
+          l5: {
+            title: "Layer 5 // Interfaces",
+            tags: [['stable', '17-TOOL + TLA+'], ['stable', 'ZERO PYTHON RUNTIME']],
+            body: "Native <code>t81 mcp init/serve</code>, PreToolUse <code>t81 hook eval</code>, and PyPI <code>t81==4.0.0</code>. PathJail under <code>--root</code>; Axion gates before side effects.",
+            pathHtml: `Canonical: <a href="${REPO}cli/cli/core/mcp_server.cpp" target="_blank" rel="noopener"><code>cli/cli/core/mcp_server.cpp</code></a> · <a href="${REPO}docs/architecture/OVERVIEW.md" target="_blank" rel="noopener">OVERVIEW.md</a>`
+          },
+          l4: {
+            title: "Layer 4 // CanonFS Store",
+            tags: [['stable', 'RFC-00D1 ACCEPTED'], ['frozen', 'SHA3-512 / CanonHash81']],
+            body: "Content-addressed artifacts and interchange. Hashes prove integrity / identity — not semantic truth or authenticity of provenance claims.",
+            pathHtml: `Canonical: <a href="${REPO}spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md" target="_blank" rel="noopener">RFC-00D1</a> · <a href="${REPO}runtime/fs/" target="_blank" rel="noopener"><code>runtime/fs/</code></a>`
+          },
+          l3: {
+            title: "Layer 3 // Axion Policy &amp; Crypto",
+            tags: [['stable', 'FAIL-CLOSED {-1,0,+1}'], ['stable', 'RFC-00D4 ED25519']],
+            body: "Authorization (Axion) ≠ cryptographic authenticity (Ed25519) ≠ provenance truth (CanonFS hashes). trit=0 quarantines for human receipt resolve.",
+            pathHtml: `Canonical: <a href="${REPO}runtime/kernel/" target="_blank" rel="noopener"><code>runtime/kernel/</code></a> · <a href="${REPO}spec/rfcs/RFC-00D4-accountable-decision-bundle.md" target="_blank" rel="noopener">RFC-00D4</a>`
+          },
+          l2: {
+            title: "Layer 2 // T81VM &amp; DPE",
+            tags: [['stable', 'BOUNDED VM'], ['stable', 'TLA+ DpeBatchCommit']],
+            body: "Deterministic execution, Dual-Rail kernels, and TLA+-verified transactional batch commit before workspace mutation.",
+            pathHtml: `Canonical: <a href="${REPO}runtime/vm/" target="_blank" rel="noopener"><code>runtime/vm/</code></a> · <a href="${REPO}spec/formal/" target="_blank" rel="noopener"><code>spec/formal/</code></a>`
+          },
+          l1: {
+            title: "Layer 1 // T81Lang &amp; TISC ISA",
+            tags: [['stable', 'STABLE FRONTEND'], ['frozen', 'TISC v1.9.0 · 209 OPS']],
+            body: "Lexer → parser → semantic → IR → frozen TISC bytecode. ISA core integrity verified in CI; do not casually expand opcode surface.",
+            pathHtml: `Canonical: <a href="${REPO}runtime/lang/" target="_blank" rel="noopener"><code>runtime/lang/</code></a> · <a href="${REPO}spec/rfcs/RFC-00D6-versioned-tisc-state-transition-contract.md" target="_blank" rel="noopener">RFC-00D6</a>`
+          },
+          l0: {
+            title: "Layer 0 // Representation &amp; Codec",
+            tags: [['research', 'BALANCED TERNARY'], ['stable', 'RFC-0030 / RFC-0049']],
+            body: "Software ternary on binary hardware. Encoder toys and packing helpers do not prove native ternary hardware superiority or general efficiency wins.",
+            pathHtml: `Canonical: <a href="${REPO}spec/rfcs/RFC-0049-canonical-ternary-arithmetic-semantics.md" target="_blank" rel="noopener">RFC-0049</a> · <a href="${REPO}runtime/codec/" target="_blank" rel="noopener"><code>runtime/codec/</code></a>`
+          }
+        };
+
+        const titleEl = document.getElementById("arch3d-detail-title");
+        const metaEl = document.getElementById("arch3d-detail-meta");
+        const bodyEl = document.getElementById("arch3d-detail-body");
+        const pathEl = document.getElementById("arch3d-detail-path");
+        const slabs = Array.from(stack.querySelectorAll(".arch3d-slab"));
+
+        function selectArch(id) {
+          const info = ARCH_INFO[id];
+          if (!info) return;
+          slabs.forEach((s) => s.classList.toggle("is-selected", s.dataset.arch === id));
+          titleEl.innerHTML = info.title;
+          metaEl.innerHTML = info.tags.map(([cls, label]) => `<span class="tag ${cls}">${label}</span>`).join("");
+          bodyEl.innerHTML = info.body;
+          pathEl.innerHTML = info.pathHtml;
+        }
+
+        slabs.forEach((slab) => {
+          slab.addEventListener("mouseenter", () => selectArch(slab.dataset.arch));
+          slab.addEventListener("focus", () => selectArch(slab.dataset.arch));
+          slab.addEventListener("click", (e) => {
+            selectArch(slab.dataset.arch);
+            if (slab.dataset.arch === "horizon") {
+              e.preventDefault();
+              e.stopPropagation();
+              chirp(420, 0.05);
+            }
+          });
+        });
+
+        let yaw = -18;
+        let pitch = 6;
+        let dragging = false;
+        let lastX = 0;
+        let lastY = 0;
+        let spinning = false;
+        let raf = 0;
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        function applyOrbit() {
+          pitch = Math.max(-28, Math.min(32, pitch));
+          orbit.style.transform = `rotateX(${pitch}deg) rotateY(${yaw}deg)`;
+        }
+        applyOrbit();
+
+        function setMode(mode) {
+          stack.classList.toggle("is-exploded", mode === "explode");
+          stack.classList.toggle("is-flat", mode === "flat");
+          explodeBtn.classList.toggle("active", mode === "explode");
+          flatBtn.classList.toggle("active", mode === "flat");
+          explodeBtn.setAttribute("aria-pressed", mode === "explode" ? "true" : "false");
+          flatBtn.setAttribute("aria-pressed", mode === "flat" ? "true" : "false");
+        }
+
+        explodeBtn.addEventListener("click", () => { setMode("explode"); chirp(880, 0.04); });
+        flatBtn.addEventListener("click", () => { setMode("flat"); chirp(660, 0.04); });
+
+        function stopSpin() {
+          spinning = false;
+          spinBtn.classList.remove("active");
+          spinBtn.setAttribute("aria-pressed", "false");
+          if (raf) cancelAnimationFrame(raf);
+          raf = 0;
+        }
+
+        function startSpin() {
+          if (reduceMotion) return;
+          spinning = true;
+          spinBtn.classList.add("active");
+          spinBtn.setAttribute("aria-pressed", "true");
+          const tick = () => {
+            if (!spinning) return;
+            yaw += 0.18;
+            applyOrbit();
+            raf = requestAnimationFrame(tick);
+          };
+          raf = requestAnimationFrame(tick);
+        }
+
+        spinBtn.addEventListener("click", () => {
+          if (spinning) stopSpin();
+          else startSpin();
+          chirp(760, 0.04);
+        });
+
+        resetBtn.addEventListener("click", () => {
+          stopSpin();
+          yaw = -18;
+          pitch = 6;
+          applyOrbit();
+          setMode("explode");
+          selectArch("l5");
+          chirp(520, 0.05);
+        });
+
+        function onPointerDown(e) {
+          if (e.target.closest(".arch3d-slab")) return;
+          dragging = true;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          if (spinning) stopSpin();
+          stage.setPointerCapture?.(e.pointerId);
+        }
+        function onPointerMove(e) {
+          if (!dragging) return;
+          const dx = e.clientX - lastX;
+          const dy = e.clientY - lastY;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          yaw += dx * 0.35;
+          pitch -= dy * 0.28;
+          applyOrbit();
+        }
+        function onPointerUp() { dragging = false; }
+
+        stage.addEventListener("pointerdown", onPointerDown);
+        stage.addEventListener("pointermove", onPointerMove);
+        stage.addEventListener("pointerup", onPointerUp);
+        stage.addEventListener("pointercancel", onPointerUp);
+        stage.addEventListener("lostpointercapture", onPointerUp);
+
+        selectArch("l5");
+      })();
 
       // Copy-to-clipboard buttons for code terminals
       document.querySelectorAll("[data-copy-target]").forEach((btn) => {
@@ -1891,19 +2464,20 @@ t81 determinism verify-run app.tisc --json</pre>
       // =====================================================================
       // DECK 04: 12-DIRECTORY REPOSITORY MAP
       // =====================================================================
+      // 12 primary directories from PROJECT_STRUCTURE.md (guarded alongside other root entries by check_root_structure.py)
       const DIRS = [
-        { name: "include/", status: "frozen", label: "API LOCK v4.0.0", color: "cyan", desc: "Public C++23 header surface (include/t81/**). Locked by PUBLIC_API_LOCK.json with zero breaking renames." },
-        { name: "runtime/", status: "stable", label: "CORE ENGINE", color: "amber", desc: "Consolidated runtime: vm/, kernel/ (Axion), fs/ (CanonFS), isa/, codec/, crypto/ (Ed25519), lang/, drivers/, inference/, src/." },
-        { name: "cli/", status: "stable", label: "CLI & 17-TOOL MCP", color: "tangerine", desc: "Standalone `t81` binary, 17-tool native C++ MCP server, PreToolUse hook bridge, TUI, model tools, and Research Commons CLI." },
-        { name: "sdk/", status: "stable", label: "PYTHON & C FFI", color: "emerald", desc: "PyPI `t81==4.0.0` Python SDK (`McpClient`, `AdvisoryProposer`, `eval_compare`, `base81_resolver`, `crypto_agility`) and C ABI bindings." },
-        { name: "spec/", status: "frozen", label: "RFCS & CONTRACTS", color: "cyan", desc: "TISC v1.9.0 opcode registry, accepted RFC-00D1 CanonFS JSON schemas, runtime-contract.json, and normative specs." },
-        { name: "research/", status: "research", label: "EXPERIMENTS", color: "blue", desc: "H01–H08 experiments, Google Benchmarks (AVX2/NEON/dual-rail), experimental cognitive tiers, and Horizon D TernaryOS." },
-        { name: "examples/", status: "stable", label: "RUNNABLE DEMOS", color: "emerald", desc: "External consumer template (`t81>=4.0.0,<5.0.0`), CI airlock kit, eval-packet sample, Apple M2 device probe, and agent sidecar." },
-        { name: "tests/", status: "stable", label: "445 CTESTS", color: "emerald", desc: "445 CTest targets: C++ unit/contract/fuzz/TSAN suites, Python SDK tests, QEMU verification harness, and TLA+ model checks." },
-        { name: "docs/", status: "stable", label: "DOCUMENTATION", color: "lilac", desc: "Quickstarts, CLI manual, architecture overview, governance charters, Research Commons manifest, and AI context." },
-        { name: "scripts/", status: "stable", label: "CI & GOVERNANCE", color: "lilac", desc: "24+ automated hygiene, API-lock, TISC freeze, overclaim, workflow-pinning, and install scripts (`scripts/install/`)." },
-        { name: "cmake/", status: "stable", label: "BUILD SYSTEM", color: "blue", desc: "CMake modules, sanitizer presets (ASan/UBSan/TSan), platform probes, and Doxygen config." },
-        { name: "archive/", status: "planned", label: "HISTORICAL", color: "lilac", desc: "Frozen historical records (`archive/records/`, 689 files) and retired legacy prototypes (`archive/legacy/`)." }
+        { name: "include/", status: "frozen", label: "API LOCK v4.0.0", color: "cyan", purpose: "Frozen public C++23 API.", contents: "`include/t81/**/*.hpp` (~253 headers).", maturity: "Layout locked by `PUBLIC_API_LOCK.json` v4.0.0; only version macros may change without a major freeze procedure." },
+        { name: "runtime/", status: "stable", label: "CORE ENGINE", color: "amber", purpose: "Hosted deterministic runtime libraries.", contents: "`vm/`, `kernel/` (Axion), `fs/` (CanonFS), `isa/`, `codec/`, `crypto/` (Ed25519), `lang/`, `drivers/`, `inference/`, `src/`.", maturity: "Stable enough to build against; Dual-Rail / BitNet paths remain research kernels." },
+        { name: "cli/", status: "stable", label: "CLI & 17-TOOL MCP", color: "tangerine", purpose: "Native `t81` binary and control-plane surfaces.", contents: "`t81 mcp init`/`serve`, `t81 hook eval`, `t81 receipt *`, TUI, docker helpers under `cli/docker/`.", maturity: "Bounded stable control plane; zero Python MCP runtime." },
+        { name: "sdk/", status: "stable", label: "PYTHON SDK", color: "emerald", purpose: "PyPI / in-tree Python bindings.", contents: "`sdk/python/t81/` — `McpClient`, `AdvisoryProposer`, `eval_compare`, `base81_resolver`, `crypto_agility`.", maturity: "`t81==4.0.0` on PyPI; CPython 3.9–3.14." },
+        { name: "spec/", status: "frozen", label: "RFCS & CONTRACTS", color: "cyan", purpose: "Normative ISA, RFCs, and schemas.", contents: "TISC v1.9.0, `spec/rfcs/` (117 `RFC-*.md`), `spec/formal/` TLA+, interchange schemas.", maturity: "Accepted RFCs are contracts; drafts stay proposals." },
+        { name: "tests/", status: "stable", label: "459 CTESTS*", color: "emerald", purpose: "Verification inventory.", contents: "C++ unit/contract/fuzz/TSan, Python SDK tests, QEMU harnesses, TLA+ CI wiring.", maturity: "Local `ctest -N` reports 459 targets (console previously said 445)." },
+        { name: "examples/", status: "stable", label: "RUNNABLE DEMOS", color: "emerald", purpose: "Curated runnable demos.", contents: "`agent-airlock-kit/`, `external-consumer-template/`, model-artifact review, research labs.", maturity: "Examples are illustrative; not production certification." },
+        { name: "docs/", status: "stable", label: "DOCUMENTATION", color: "lilac", purpose: "Active documentation & AI continuity.", contents: "Quickstarts, architecture, governance, Research Commons, `docs/ai-context/`.", maturity: "Non-normative indexes must not override accepted RFCs." },
+        { name: "research/", status: "research", label: "EXPERIMENTS", color: "blue", purpose: "Empirical harnesses & freestanding probes.", contents: "`experiments/`, benchmarks, `ternaryos/`, hold-audit packets.", maturity: "Holds intact; Option B / 10A / F01 not authorized by demos." },
+        { name: "archive/", status: "planned", label: "HISTORICAL", color: "lilac", purpose: "Cordoned historical bulk.", contents: "`archive/records/`, `archive/legacy/`.", maturity: "Read-only history; not an active implementation lane." },
+        { name: "cmake/", status: "stable", label: "BUILD SYSTEM", color: "blue", purpose: "Modular CMake helpers.", contents: "Sanitizer options, presets, Doxygen config.", maturity: "Build plumbing only." },
+        { name: "scripts/", status: "stable", label: "CI & GOVERNANCE", color: "lilac", purpose: "CI gates and hygiene.", contents: "`scripts/ci/`, `scripts/governance/` (API lock, root structure, overclaim), installers.", maturity: "Fail-closed governance scripts; no silent freeze bypass." }
       ];
 
       const dirGrid = document.getElementById("dir-grid");
@@ -1912,7 +2486,7 @@ t81 determinism verify-run app.tisc --json</pre>
       function renderDirs(q = "") {
         const term = q.trim().toLowerCase();
         dirGrid.innerHTML = "";
-        DIRS.filter((d) => !term || (d.name + " " + d.label + " " + d.desc).toLowerCase().includes(term))
+        DIRS.filter((d) => !term || (d.name + " " + d.label + " " + d.purpose + " " + d.contents + " " + d.maturity).toLowerCase().includes(term))
           .forEach((d) => {
             const card = document.createElement("div");
             card.className = "lcars-card " + d.color;
@@ -1921,9 +2495,12 @@ t81 determinism verify-run app.tisc --json</pre>
                 <h3 style="font-family:var(--font-mono);">${d.name}</h3>
                 <span class="tag ${d.status}">${d.label}</span>
               </div>
-              <p>${formatInlineCode(d.desc)}</p>
+              <p><strong>Purpose:</strong> ${formatInlineCode(d.purpose)}</p>
+              <p><strong>Key contents:</strong> ${formatInlineCode(d.contents)}</p>
+              <p class="muted"><strong>Maturity:</strong> ${formatInlineCode(d.maturity)}</p>
               <div style="margin-top:auto;padding-top:6px;">
                 <a href="https://github.com/t81dev/t81-foundation/tree/main/${d.name}" target="_blank" rel="noopener">Inspect on GitHub →</a>
+                · <a href="https://github.com/t81dev/t81-foundation/blob/main/PROJECT_STRUCTURE.md" target="_blank" rel="noopener">PROJECT_STRUCTURE.md</a>
               </div>`;
             dirGrid.appendChild(card);
           });
@@ -1934,51 +2511,53 @@ t81 determinism verify-run app.tisc --json</pre>
       // =====================================================================
       // DECK 05: QUICKSTART TABS + 17-TOOL MCP TABLE
       // =====================================================================
+      // Snippets aligned with docs/user-guide/quickstart/AGENT_SIDECAR_QUICKSTART.md
       const QUICKSTARTS = {
-        cli: `# 1. Build the standalone t81 binary (~88k LOC C++23, CMake + Ninja)
+        cli: `# From docs/user-guide/quickstart/AGENT_SIDECAR_QUICKSTART.md
+# Prefer targeted builds on 8 GB hosts: cmake --build build --target t81 -j4
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build --target t81 -j4
 
-# 2. Initialize an Axion policy + MCP workspace in one command
+# Scaffold fail-closed axion_root.apl + print mcpServers config (17 tools)
 ./build/t81 mcp init --root .
 
-# 3. Start the 17-tool native C++ MCP server over stdio
-./build/t81 mcp serve --root . --policy axion_root.apl
+# Start native C++ MCP over stdio (PathJail under --root; zero Python runtime)
+./build/t81 mcp serve --root .
 
-# 4. Offline receipt DAG & bundle verification (RFC-00D4/00D6 Ed25519 + CanonFS SHA3-512)
-./build/t81 receipt inspect --bundle .t81_receipts/bundle.json --json
-./build/t81 receipt inspect --ledger .t81_receipts --json`,
+# Offline Ed25519 + CanonFS receipt inspection (authorization ≠ authenticity)
+./build/t81 receipt inspect --ledger .t81_receipt_ledger --json
+./build/t81 env doctor --smoke --json`,
 
-        python: `from t81 import McpClient, AdvisoryProposer
+        python: `# pip install t81==4.0.0  (or use the in-tree sdk/python/t81)
+from pathlib import Path
+import t81
 
-# Connect to the native C++ MCP airlock (zero external Python deps)
-with McpClient(root=".", policy="axion_root.apl") as mcp:
-    # Read-only policy dry-run (Plane 2 preflight short-circuit)
-    pre = mcp.policy_preflight(paths=["src/app.py"], commands=["pytest -q"])
-    print("Preflight verdict:", pre["verdict"])
+with t81.McpClient(".") as client:
+    boot = client.session_bootstrap(".")  # policy + ledger + pending_quarantines
+    tx = client.tx_begin(target_path="config/prod.json", backup_dir=".bk", isolated=True)
+    Path(tx["staging_path"]).write_text('{"limit": 42}\\n')
+    commit = client.tx_commit(tx_id=tx["tx_id"], policy_path="axion_root.apl")
+    # commit["trit"] in {-1, 0, +1}; trit=0 yields quarantine_canonfs_ref
+    summary = client.receipt_inspect()  # read-only; does not approve
 
-    # DEC-004 Plane 2 AdvisoryProposer (stochastic -> hybrid invariant)
-    proposer = AdvisoryProposer(mcp)
-    outcome = proposer.propose_and_commit(
-        edits={"src/app.py": "print('deterministic')\\n"},
-        justification="Update entrypoint greeting",
-    )
-    print("Trit:", outcome.trit, "Receipt:", outcome.receipt_ref)`,
+# DEC-004 Plane 2 advisory helpers remain advisory-only (no direct CanonFS write authority)
+# See sdk/python/t81/ and docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md`,
 
-        hook: `# Wire into Claude Code / Cursor PreToolUse hook (.claude/settings.json)
-# Exit 0 = +1 ALLOW | Exit 2 = 0 DEFER or -1 DENY (blocks tool call before side effects)
+        hook: `# PreToolUse: exit 0 = Allow (+1); exit 2 = Defer (0) OR Deny (-1)
+# Read JSON trit/decision to distinguish ask vs deny
+# Source: docs/user-guide/quickstart/AGENT_SIDECAR_QUICKSTART.md
 
-echo '{"tool":"Bash","command":"rm -rf /"}' \\
+echo '{"tool_input":{"command":"git push origin main"}}' \\
   | ./build/t81 hook eval --policy axion_root.apl --root . --json
 
-# Offline audit of sealed RFC-00D4/00D6 Ed25519 receipt bundles + CanonFS SHA3-512 digests
-# (Axion policy authorizes execution; Ed25519 + CanonFS verify receipt authenticity & integrity)
-./build/t81 receipt inspect --bundle .t81_receipts/bundle.json --json
+echo '{"tool_input":{"command":"rm -rf /"}}' \\
+  | ./build/t81 hook eval --policy axion_root.apl --root . --json
 
-# Supports space-aware action-intent rules in axion_root.apl:
-#   allow-cmd:pytest *
-#   defer-cmd:git push *
-#   deny-cmd:rm -rf *`
+# Starter airlock policy (examples/agent-airlock-kit/):
+#   allow-cmd / path rules for src/** tests/** docs/**
+#   defer-cmd: git push*
+#   deny-cmd: rm -rf *, curl *
+# Axion authorizes; Ed25519+CanonFS only prove receipt integrity`
       };
 
       const qCode = document.getElementById("quickstart-code");
@@ -1991,24 +2570,25 @@ echo '{"tool":"Bash","command":"rm -rf /"}' \\
       qBtns.forEach((b) => b.addEventListener("click", () => setQuickstart(b.dataset.qtab)));
       setQuickstart("cli");
 
+      // Exact 17 tools from cli/cli/core/mcp_server.cpp :: build_tools_list_json()
       const MCP_TOOLS = [
-        ["t81.session_bootstrap", "Read-Only", "Turn-1 workspace discovery: reports axion_policy_present, receipt_ledger_present, pending_quarantines."],
-        ["t81.policy_preflight", "Read-Only (v4.0.0)", "Dry-run Axion evaluation for both file paths and shell commands with decision_reason & minimal_delta."],
-        ["t81.receipt_inspect", "Read-Only (v4.0.0)", "Query signed Ed25519 receipt ledger with agent_id, verdict, trit, status, and limit filters."],
-        ["t81.tx_begin", "Plane 3 TX", "Opens an isolated DPE transactional staging session before any workspace mutation."],
-        ["t81.tx_stage", "Plane 3 TX", "Stages file writes into transaction buffer; rejects immutable axion_root.apl edits immediately."],
-        ["t81.tx_commit", "Plane 3 TX", "Enforces policy, expected_read_hashes, and DpeBatchCommit; emits signed RFC-00D4 receipt or trit=0 quarantine."],
-        ["t81.tx_abort", "Plane 3 TX", "Cleanly discards staged transaction state with zero workspace side effects."],
-        ["t81.diff_check", "Read-Only", "Validates proposed patches against policy rules and reports POLICY_PARSE_ERROR / REJECT_INVALID_INPUT."],
-        ["t81.read_file", "Read-Only", "Policy-scoped file read returning content + SHA3-512 digest for expected_read_hashes grounding."],
-        ["t81.list_dir", "Read-Only", "Deterministic, policy-filtered directory enumeration within the workspace root."],
-        ["t81.canonfs_put", "CanonFS", "Stores canonicalized bytes into CanonFS and returns deterministic content-addressed key."],
-        ["t81.canonfs_get", "CanonFS", "Retrieves and integrity-verifies content-addressed artifacts by CanonFS key."],
-        ["t81.canonfs_fsck", "CanonFS", "Runs content-hash integrity verification across the CanonFS object store."],
-        ["t81.policy_validate", "Policy", "Parses and validates an Axion Policy Language (.apl) document with additive ok + hint diagnostics."],
-        ["t81.quarantine_list", "Quarantine", "Lists pending trit=0 quarantined proposals awaiting human review."],
-        ["t81.quarantine_inspect", "Quarantine", "Inspects a t81.quarantine.v1 bundle including bounded agent_advisory justification and alternatives."],
-        ["t81.vm_run", "T81VM", "Executes deterministic TISC bytecode inside the bounded T81VM sandbox and returns trace hash."]
+        ["t81.session_bootstrap", "Governance / Read-Only", "Turn-1 workspace ground-truth: git HEAD, PUBLIC_API_LOCK digest, Axion policy presence, receipt ledger, pending quarantines, host SIMD/GPU capabilities."],
+        ["t81.policy_validate", "Governance / Read-Only", "Validate an Axion `.apl` policy in-process (parse + structural diagnostics)."],
+        ["t81.policy_test", "Governance / Read-Only", "Test whether a model/artifact SHA3-512 hash is admitted by an `.apl` allowlist."],
+        ["t81.policy_preflight", "Governance / Read-Only", "Dry-run path + command evaluation → per-item `{-1,0,+1}`, matched rules, `decision_reason` / `minimal_delta`; zero TX/ledger side effects. Optional elevation grant refs (RFC-00D9)."],
+        ["t81.get_effective_policy", "Governance / Read-Only", "Introspect authoritative `.apl` policy floor and SHA3-512 digest for an action type."],
+        ["t81.gate_check", "Governance / Fail-Closed", "Artifact admission with anti-downgrade per-action floor (`observe-only` / `warn` / `fail-closed`) and SHA3-512 binding."],
+        ["t81.determinism_hash", "Integrity / Read-Only", "Compute canonical SHA3-512 digest of a PathJail-confined file."],
+        ["t81.canonfs_fsck", "CanonFS / Read-Only", "Verify CanonFS object hashes and snapshots in-process (integrity, not semantic truth)."],
+        ["t81.receipt_inspect", "Receipts / Read-Only", "Query/verify CanonFS RFC-00D4 Ed25519 receipt ledger + quarantine resolution state; does not grant approve authority."],
+        ["t81.tx_begin", "DPE TX / Plane 3", "Begin single- or multi-file transaction; seal SHA3-512 verified backups; optional isolated per-agent staging."],
+        ["t81.tx_commit", "DPE TX / Plane 3", "Commit after `.apl` path/hash policy, concurrency, capability budget, optional `expected_read_hashes` / `agent_advisory`, SBDR/T81VM checks; seals `+1`/`0`/`-1` Ed25519 receipts (TLA+ `DpeBatchCommit`). Immutable `axion_root.apl` protected."],
+        ["t81.tx_abort", "DPE TX / Plane 3", "Abort active TX and restore exact pre-mutation bytes verified by SHA3-512."],
+        ["t81.verify_subgraph", "TISC / Dual-Rail", "Static verifier for narrowed TISC tensor+policy subgraphs; returns digest + recommended Dual-Rail backend."],
+        ["t81.run_subgraph", "TISC / Dual-Rail", "Verify + execute narrowed TISC subgraph in T81VM under Axion; returns SHA3-512 execution receipt."],
+        ["t81.diff_check", "Dual-Rail / AI", "Exact Hamming flip-budget audit between Dual-Rail `(P,N)` bitplane checkpoints (`max_flip_pct` fail-closed)."],
+        ["t81.memory_search", "Dual-Rail / AI", "Zero-float deterministic top-K Dual-Rail similarity search with integer scores + SHA3-512 retrieval receipt."],
+        ["t81.adapter_apply", "Dual-Rail / AI", "Compose dense or SBDR1 adapter delta onto base weights via saturated clamp; fail-closed `max_flip_pct` + adapter receipt."]
       ];
 
       const mcpBody = document.getElementById("mcp-table-body");
@@ -2062,16 +2642,27 @@ echo '{"tool":"Bash","command":"rm -rf /"}' \\
         return digits.reverse();
       }
 
+      const PRESET_NOTES = {
+        "81": "Preset 81 = 3^4. Balanced ternary 10000 (5 trits); Base-81 B81[+1, 0] — one full Base-81 place of magnitude 1.",
+        "-40": "Preset −40. Digits are sign-symmetric to +40 (each 1↔T). Useful check that negation is trit-wise flip, not two’s-complement.",
+        "2026": "Preset 2026. Multi-digit Base-81 example; hover/read trit cells for place values 3^k. Didactic only — not a performance claim.",
+        "-729": "Preset −729 = −3^6. Leading negative balanced digit; good stress for width and Base-81 packing of powers of three.",
+        "0": "Preset 0. Single trit 0 / B81[0]. Same alphabet symbol as Axion defer (0) — representation coincidence, not a policy claim."
+      };
+
       const tInput = document.getElementById("ternary-input");
+      const tPresetNote = document.getElementById("t-preset-note");
       function renderTernary() {
         let val = Number(tInput.value);
         if (!Number.isFinite(val)) val = 0;
         val = Math.max(-1000000000, Math.min(1000000000, Math.trunc(val)));
         const trits = toBalancedTernary(val);
         const sym = trits.map((t) => (t === 1 ? "1" : t === -1 ? "T" : "0")).join("");
-        const b81 = toBalancedBase81(val).map((d) => (d > 0 ? "+" + d : String(d))).join(", ");
+        const b81Digits = toBalancedBase81(val);
+        const b81 = b81Digits.map((d) => (d > 0 ? "+" + d : String(d))).join(", ");
         document.getElementById("t-str").textContent = sym;
-        document.getElementById("t-trits").textContent = `${trits.length} trit${trits.length === 1 ? "" : "s"}`;
+        const weight = trits.reduce((a, t) => a + t, 0);
+        document.getElementById("t-trits").textContent = `${trits.length} trit${trits.length === 1 ? "" : "s"} · Σ=${weight}`;
         document.getElementById("t-b81").textContent = `B81[${b81}]`;
 
         const cells = document.getElementById("t-cells");
@@ -2083,6 +2674,13 @@ echo '{"tool":"Bash","command":"rm -rf /"}' \\
           div.innerHTML = `<span>${t === 1 ? "+1" : t === -1 ? "-1" : "0"}</span><small>3^${pow}</small>`;
           cells.appendChild(div);
         });
+
+        const key = String(val);
+        if (PRESET_NOTES[key]) {
+          tPresetNote.textContent = PRESET_NOTES[key] + ` Live encode: ${sym} → B81[${b81}].`;
+        } else {
+          tPresetNote.textContent = `Live encode of ${val}: balanced ternary ${sym} (${trits.length} trit${trits.length === 1 ? "" : "s"}); Base-81 B81[${b81}]. Client-side toy only — see RFC-0030 / RFC-0049.`;
+        }
       }
 
       tInput.addEventListener("input", renderTernary);
@@ -2098,44 +2696,48 @@ echo '{"tool":"Bash","command":"rm -rf /"}' \\
       // =====================================================================
       // DECK 10: RFC / ADR / H01-H08 ENCYCLOPEDIA DATA & FILTER
       // =====================================================================
+      // Formal claims + dispositions from docs/research/continuity/HYPOTHESIS_REGISTER_v1.json
+      // and live hold ledger (docs/ROADMAP.md / Evidence Board). Do not invent support.
       const HYPOTHESES = [
-        ["H01", "Equal-information ternary storage can have lower total physical cost than binary storage under stated device assumptions.", "BLOCKED / Inv 10A — Ideal threshold derived; current RTL uses 2 binary bits/trit; physical cost untested."],
-        ["H02", "Balanced ternary can improve a specified signed arithmetic or rounding task at equal semantics and cost accounting.", "SPLIT (SCG-08 Option A) — Tier 1 Markov carry reduction SUPPORTED; Tier 2 software limb work FALSIFIED (12.9x–203.7x); Option B UNAUTHORIZED."],
-        ["H03", "Grouping four trits as Base-81 can provide a workload-specific interface or execution benefit beyond equivalent binary.", "UNVERIFIED — Four-trit grouping implemented; no grouping-specific performance advantage established."],
-        ["H04", "An explicitly defined adaptive ternary representation policy can beat fixed ternary and an equally capable adaptive binary policy.", "SCOPED / OPEN — Adaptive scheduler & reversible packing audited in CTest; no general comparative advantage established."],
-        ["H05", "A specified three-state primitive can reduce circuit or system cost against an equivalent Boolean implementation.", "UNVERIFIED — Hardware repo implements 8 ops over 2-bit trit signals; no Boolean cost advantage proven."],
-        ["H06", "Ternary weights or activations can improve accuracy-constrained inference versus equally optimized binary low-bit baselines.", "SCOPED LOCAL — Dual-Rail/AVX2/Metal/ANE kernels measured locally; no independent full-model accuracy/energy benchmark."],
-        ["H07", "Representation-independent governed execution can improve a defined auditability property.", "CLOSED — PARTIALLY SUPPORTED (REGIME-BOUNDED) on Apple M2 arm64 vs Wasmtime 51.0.0 + OPA 1.23.0."],
-        ["H08", "AI-assisted iteration improves research trustworthiness or discovery under an independently auditable process.", "IN PROGRESS — Research Commons records source claims, independent probes, and negative findings separately."]
+        ["H01", "Equal-information ternary storage can have lower total physical cost than binary storage under stated device and overhead assumptions.", "BLOCKED / Inv 10A — Ideal threshold derived (D); current RTL uses 2 binary bits/trit with no measured three-state-device advantage (B). Physical evaluation remains BLOCKED."],
+        ["H02", "Balanced ternary can improve a specified signed arithmetic or rounding task at equal semantics and cost accounting.", "SPLIT (SCG-08 Option A CLOSED) — Tier 1 H02-A Markov carry reduction SUPPORTED (f_occ≈0.25 vs ≈0.50); Tier 2 software limb W_ops FALSIFIED under >2.0× stop (≈12.9×–17.8× add, ≈176.8×–203.7× mul); Option B UNAUTHORIZED. See RFC-00E1."],
+        ["H03", "Grouping four trits as Base-81 can provide a workload-specific interface or execution benefit beyond equivalent binary packing.", "CONDITIONAL / OPEN — Four-trit grouping established (D) and surfaces exist (B); no grouping-specific performance advantage reproduced. Inv 09-E1 separately NOT SUPPORTED for TISC vs Wasm code density."],
+        ["H04", "An explicitly defined adaptive ternary representation policy can beat fixed ternary and an equally capable adaptive binary policy on a specified workload.", "UNDER-SPECIFIED / OPEN — Scheduler thresholds and promotion enums inspected (B); no verified mapping to equivalent semantic domains. H04-R01 capacity-trace discriminator is a declared refinement, not a reconstruction."],
+        ["H05", "A specified three-state primitive can reduce circuit or system cost against an equivalent Boolean implementation.", "UNVERIFIED / OPEN — Hardware repo implements eight ops over signed two-bit trit signals (B); no physical or synthesis comparison. Draft abstention-cost protocol: docs/research/proposals/H05_ABSTENTION_COST_PROTOCOL_v0.1.md."],
+        ["H06", "Ternary weights or activations can improve accuracy-constrained inference versus equally optimized binary low-bit alternatives.", "SCOPED LOCAL / OPEN — Implementations and prior reports exist (B/C); Dual-Rail/AVX2/Metal/ANE kernels measured locally. No independent full-model accuracy or device-energy reproduction here."],
+        ["H07", "Representation-independent governed execution can improve a defined auditability property.", "CLOSED — PARTIALLY SUPPORTED (REGIME-BOUNDED) on Apple M2 arm64 (2026-11-27) vs Wasmtime 51.0.0 + OPA 1.23.0 + OpenSSL Ed25519. Wins on footprint/RSS/policy-tail/governed-commit; loses on pure compute & cold-start. Protocol 001 NOT READY. Evidence: docs/research/H07_WASMTIME_OPA_COMPARISON.md."],
+        ["H08", "AI-assisted iteration improves research trustworthiness or discovery under an independently auditable process.", "UNTESTED COMPARATIVE — Continuity sessions record claims, probes, and math separately; not a controlled productivity study. Research Commons discovery is read-only and grants no execution rights."]
       ];
 
       const REPO_BLOB = "https://github.com/t81dev/t81-foundation/blob/main/";
       const HYP_REG_URL = REPO_BLOB + "docs/research/continuity/HYPOTHESIS_REGISTER_v1.json";
 
+      // Key subset of 117 RFC-*.md under spec/rfcs/ (+ one draft proposal outside that tree)
       const RFCS = [
         ["RFC-0026", "Accepted", "Phase-1 AI native opcodes (ATTN, QMATMUL, EMBED, WLOAD) & VM coherence", "spec/rfcs/RFC-0026-ai-native-inference-opcodes.md"],
         ["RFC-0030", "Accepted", "Deterministic soft-math floating-point conversion & arithmetic profile", "spec/rfcs/RFC-0030-deterministic-math-subsystem.md"],
         ["RFC-0048", "Accepted", "Deterministic surface definition and governance boundaries", "spec/rfcs/RFC-0048-deterministic-surface-definition-and-governance-boundaries.md"],
         ["RFC-0049", "Accepted", "Balanced ternary arithmetic conformance & edge-case semantics", "spec/rfcs/RFC-0049-canonical-ternary-arithmetic-semantics.md"],
         ["RFC-0054", "Accepted", "CanonFS object identity, CanonHash81, and persistence contract", "spec/rfcs/RFC-0054-canonfs-object-identity-and-persistence-contract.md"],
-        ["RFC-00D0", "Design-Led", "Base-81-aware TCP/IP stack (wire-compatible, trace-replayable)", "spec/rfcs/RFC-00D0-base81-aware-tcp-ip-stack.md"],
-        ["RFC-00D1", "Accepted", "CanonFS foreign-filesystem v1 JSON interchange contract (import/export)", "spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md"],
-        ["RFC-00D4", "Accepted", "Native C++23 Ed25519 signed agent execution receipts & DAG", "spec/rfcs/RFC-00D4-accountable-decision-bundle.md"],
-        ["RFC-00D4-PQC", "Draft", "Crypto-agility addendum (ML-DSA-65 via OpenSSL 3.5+ / liboqs, deferred)", "docs/research/proposals/RFC-00D4-PQC-crypto-agility-addendum.md"],
-        ["RFC-00D6", "Accepted", "TISC v1.9.0-Stable frozen core & offline receipt sealing", "spec/rfcs/RFC-00D6-versioned-tisc-state-transition-contract.md"],
-        ["RFC-00D8", "Accepted", "Compact JSON-RPC envelope framing for 17-tool native C++ MCP server", "spec/rfcs/RFC-00D8-mcp-compact-envelope.md"],
+        ["RFC-00D0", "Draft", "Base-81-aware TCP/IP stack (wire-compatible; deterministic internal replay from traces)", "spec/rfcs/RFC-00D0-base81-aware-tcp-ip-stack.md"],
+        ["RFC-00D1", "Accepted", "CanonFS foreign-filesystem v1 JSON interchange (import/export; archive/symlink/live-sync OOS)", "spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md"],
+        ["RFC-00D4", "Accepted", "Native C++23 Ed25519 signed agent execution receipts & DAG (auth ≠ authorization)", "spec/rfcs/RFC-00D4-accountable-decision-bundle.md"],
+        ["RFC-00D4-PQC", "Draft", "Crypto-agility addendum (ML-DSA-65 via OpenSSL 3.5+ / liboqs) — deferred", "docs/research/proposals/RFC-00D4-PQC-crypto-agility-addendum.md"],
+        ["RFC-00D6", "Accepted", "Versioned TISC state-transition contract; preserves frozen TISC v1.9.0 core", "spec/rfcs/RFC-00D6-versioned-tisc-state-transition-contract.md"],
+        ["RFC-00D8", "Accepted", "Compact MCP envelope framing for the 17-tool native C++ server (ratified 2026-12-08)", "spec/rfcs/RFC-00D8-mcp-compact-envelope.md"],
         ["RFC-00D9", "Accepted", "Receipt-backed capability elevation (TLA+ TernaryOSCapabilityElevation)", "spec/rfcs/RFC-00D9-receipt-backed-capability-elevation.md"],
-        ["RFC-00E1", "Accepted", "Balanced ternary multi-precision arithmetic contract (SCG-08 Option A)", "spec/rfcs/RFC-00E1-balanced-ternary-multi-precision-arithmetic-contract.md"]
+        ["RFC-00E1", "Accepted", "Balanced ternary multi-precision arithmetic contract (SCG-08 Option A closed)", "spec/rfcs/RFC-00E1-balanced-ternary-multi-precision-arithmetic-contract.md"]
       ];
 
+      // [id, title, path, one-line outcome]
       const ADRS = [
-        ["ADR-0001", "Dependency Firewall as Governance Boundary", "docs/architecture/adr/ADR-0001-dependency-firewall.md"],
-        ["ADR-0002", "Deterministic Core Profile Product Boundary", "docs/architecture/adr/ADR-0002-deterministic-core-profile.md"],
-        ["ADR-0003", "Public API Boundary at include/t81/**", "docs/architecture/adr/ADR-0003-public-api-boundary.md"],
-        ["ADR-0004", "Determinism Surface Registry as Release Gate Artifact", "docs/architecture/adr/ADR-0004-determinism-surface-registry.md"],
-        ["ADR-0005", "Additive Checked Float Conversion with Explicit Numerical Profile", "docs/architecture/adr/ADR-0005-checked-float-conversion.md"],
-        ["ADR-0006", "Read-Only Research Commons Discovery", "docs/architecture/adr/ADR-0006-research-commons-discovery.md"],
-        ["ADR-0007", "AXION-AI-001 — Isolated Interchangeable AI Workers", "docs/architecture/adr/ADR-0007-axion-ai-001-governance-broker.md"]
+        ["ADR-0001", "Dependency Firewall as Governance Boundary", "docs/architecture/adr/ADR-0001-dependency-firewall.md", "Accepted — dependency updates affecting freeze/DCP surfaces require governance + determinism evidence review."],
+        ["ADR-0002", "Deterministic Core Profile Product Boundary", "docs/architecture/adr/ADR-0002-deterministic-core-profile.md", "Accepted — DCP (`DETERMINISTIC_CORE_PROFILE.md`) is the release-claim boundary for deterministic guarantees."],
+        ["ADR-0003", "Public API Boundary at include/t81/**", "docs/architecture/adr/ADR-0003-public-api-boundary.md", "Accepted — only `include/t81/**` is the public C++ API; layout changes are freeze-sensitive (lock now v4.0.0)."],
+        ["ADR-0004", "Determinism Surface Registry as Release Gate Artifact", "docs/architecture/adr/ADR-0004-determinism-surface-registry.md", "Accepted — `DETERMINISM_SURFACE_REGISTRY.md` is mandatory evidence for DCP claims and freeze exceptions."],
+        ["ADR-0005", "Additive Checked Float Conversion with Explicit Numerical Profile", "docs/architecture/adr/ADR-0005-checked-float-conversion.md", "Proposed (approval pending) — additive checked conversion; legacy signatures retained until explicit migration."],
+        ["ADR-0006", "Read-Only Research Commons Discovery", "docs/architecture/adr/ADR-0006-research-commons-discovery.md", "Proposed for human review — offline read-only Commons CLI; discovery grants no execution or Protocol 001 rights."],
+        ["ADR-0007", "AXION-AI-001 — Isolated Interchangeable AI Workers", "docs/architecture/adr/ADR-0007-axion-ai-001-governance-broker.md", "Proposed / NON-NORMATIVE — Design B preferred research architecture only; F01 M1–M6 STOP and related holds intact; not implementation authority."]
       ];
 
       const hypBody = document.getElementById("hyp-table-body");
@@ -2148,8 +2750,13 @@ echo '{"tool":"Bash","command":"rm -rf /"}' \\
         hypBody.innerHTML = "";
         HYPOTHESES.filter((r) => !term || r.join(" ").toLowerCase().includes(term)).forEach(([id, claim, disp]) => {
           const tr = document.createElement("tr");
-          const cls = disp.startsWith("CLOSED") ? "stable" : disp.startsWith("BLOCKED") ? "hold" : disp.startsWith("SPLIT") ? "experimental" : "research";
-          tr.innerHTML = `<td><a href="${HYP_REG_URL}" target="_blank" rel="noopener"><strong><code>${id}</code></strong></a></td><td>${claim}</td><td><span class="tag ${cls}" style="margin-bottom:4px;">${disp.split("—")[0].trim()}</span><div class="muted">${disp}</div></td>`;
+          const tag = disp.split("—")[0].trim();
+          const cls = tag.startsWith("CLOSED") ? "stable"
+            : tag.startsWith("BLOCKED") ? "hold"
+            : tag.startsWith("SPLIT") ? "experimental"
+            : tag.startsWith("Proposed") ? "planned"
+            : "research";
+          tr.innerHTML = `<td><a href="${HYP_REG_URL}" target="_blank" rel="noopener"><strong><code>${id}</code></strong></a></td><td>${claim}</td><td><span class="tag ${cls}" style="margin-bottom:4px;">${tag}</span><div class="muted">${disp}</div></td>`;
           hypBody.appendChild(tr);
         });
 
@@ -2162,9 +2769,10 @@ echo '{"tool":"Bash","command":"rm -rf /"}' \\
         });
 
         adrBody.innerHTML = "";
-        ADRS.filter((r) => !term || r.join(" ").toLowerCase().includes(term)).forEach(([id, title, path]) => {
+        ADRS.filter((r) => !term || r.join(" ").toLowerCase().includes(term)).forEach(([id, title, path, outcome]) => {
           const tr = document.createElement("tr");
-          tr.innerHTML = `<td><a href="${REPO_BLOB + path}" target="_blank" rel="noopener"><code>${id}</code></a></td><td>${title}</td>`;
+          const otag = outcome.startsWith("Accepted") ? "stable" : "planned";
+          tr.innerHTML = `<td><a href="${REPO_BLOB + path}" target="_blank" rel="noopener"><code>${id}</code></a></td><td>${title}</td><td><span class="tag ${otag}" style="margin-bottom:4px;">${outcome.split("—")[0].trim()}</span><div class="muted">${outcome}</div></td>`;
           adrBody.appendChild(tr);
         });
       }
