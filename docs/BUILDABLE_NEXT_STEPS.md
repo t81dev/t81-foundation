@@ -22,6 +22,9 @@ If those answers are unclear, narrow the work before starting it.
 
 ### Now
 
+- Keep the **substrate silhouette** honest: airlock + CanonFS + CI boringness
+  first. Do not expand `RFC-00D0`, Horizon D / `DEC-004` neural OS, SCG-08
+  Option B, or F01 without explicit maintainer authorization.
 - CI and portability boringness:
   remove concrete toolchain/setup footguns, especially in build, demo, and
   smoke-test paths contributors are likely to try early.
@@ -30,6 +33,8 @@ If those answers are unclear, narrow the work before starting it.
   rejected lexical path, such as `nested/link.txt`) and built-in profile denial
   stays before host materialization. Do not add a symlink interchange format,
   profile names, or interchange formats.
+- Keep status docs aligned with `v4.0.0` (17-tool MCP, `t81==4.0.0`); treat
+  experimental frontends/TUI as opt-in or non-beginner in `--help`.
 
 ### Next
 

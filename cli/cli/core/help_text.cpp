@@ -464,43 +464,27 @@ Examples:
 
 void print_help_tui() {
   std::cerr << R"(
-T81 Dual TUI Frontends
+T81 Experimental TUI (single entry)
 
-COMMANDS
-  t81 studio                            Human Operator Interface
-  t81 agent [--resume <f>]              AI-Native / Agentic Interface
-             [--session <f>]
-  t81 ui                                Interactive launcher (choose studio/agent)
+Preferred entry:
+  t81 ui                                Interactive launcher
 
-STUDIO (t81 studio)
-  Navigation sidebar  7 views: Workspace, Compiler, Determinism,
-                      CanonFS, Axion, Trace, REPL
-  Ctrl+P              Command palette — fuzzy search all t81 commands
-  Enter               Activate selected item / submit REPL input
-  q / Escape          Quit
+Compatibility aliases (same dual-frontend help surface; not a separate product):
+  t81 studio                            Human-operator views
+  t81 agent [--resume <f>] [--session <f>]
+                                        Agentic slash-command views
 
-AGENT (t81 agent)
-  /help               List all slash commands
-  /compile <file>     Compile a .t81 source file
-  /run <file>         Compile and execute a .t81 file
-  /trace <file>       Show execution trace
-  /axion              Show Axion policy status
-  /policy <action>    Axion policy commands
-  /hash <file>        Compute determinism hash
-  /tier <n>           Set displayed cognitive tier
-  /trits              Toggle trit-probability display
-  /save               Save session to --session path
-  /clear              Clear conversation history
-  /quit               Exit
-  Escape              Exit
-
-FLAGS (t81 agent)
-  --resume <path>     Resume a saved JSONL session file
-  --session <path>    Auto-save session to this file on exit
+STATUS
+  Experimental / non-beginner. Not treated as a CI product-smoked primary surface.
+  Prefer `t81 mcp`, `t81 hook eval`, and `t81 code` for the v4.0.0 substrate path.
 
 BUILD
   Requires -DT81_BUILD_TUI=ON (default: ON).
   Disable with -DT81_BUILD_TUI=OFF; commands remain but print an error.
+
+AGENT FLAGS (when using `t81 agent`)
+  --resume <path>     Resume a saved JSONL session file
+  --session <path>    Auto-save session to this file on exit
 )";
 }
 
@@ -1048,11 +1032,10 @@ Advanced commands (supported expert workflows):
   vm <action> [args]                  VM-focused run/debug/trace/state/profile entry points
   tisc <action> [args]                TISC artifact inspection, validation, encode/decode
   ir <action> [args]                  IR inspection and export for frontend lowering
-  c <subcommand> [args]               Experimental C-subset frontend to MLIR
-  rust <subcommand> [args]            Experimental Rust-subset frontend to MLIR
-  python <subcommand> [args]          Experimental Python-subset frontend to MLIR
-  llvm <subcommand> [args]            LLVM IR backend: translate TISC to LLVM IR/bitcode
-  mlir <subcommand> [args]            MLIR frontend: translate TISC to MLIR / LLVM IR
+
+Opt-in frontends/backends (OFF in default builds — see `t81 help c|rust|python|llvm|mlir`):
+  c / rust / python                   Require matching -DT81_ENABLE_*_FRONTEND=ON (+ MLIR/LLVM)
+  llvm / mlir                         Require -DT81_ENABLE_LLVM=ON / -DT81_ENABLE_MLIR=ON
 
 Use:
   t81 help weights
@@ -1066,9 +1049,7 @@ Use:
   t81 help vm
   t81 help tisc
   t81 help ir
-  t81 help c
-  t81 help llvm
-  t81 help mlir
+  t81 help advanced
 )";
 }
 
@@ -1436,17 +1417,16 @@ Agent, MCP & Interactive:
   hook    eval --policy <apl> [args]    PreToolUse agent hook bridge (path & command gating)
   enclave run --payload ...             Experimental headless enclave runner (not in env doctor)
   repl                                  Start interactive REPL
-  studio                                Human Operator TUI
-  agent   [--resume <f>] [--session <f>] AI-Native / Agentic TUI
-  ui                                    Interactive TUI launcher (choose studio/agent)
+  ui                                    Experimental TUI entry (aliases: studio, agent; not beginner)
 
 Experimental Frontends, Backends & Utilities:
-  c     <subcommand> [args]             Experimental C-subset frontend to MLIR
-  rust  <subcommand> [args]             Experimental Rust-subset frontend to MLIR
-  python <subcommand> [args]            Experimental Python-subset frontend to MLIR
-  llvm  <subcommand> [args]             LLVM IR backend: translate TISC to LLVM IR/bitcode
-  mlir  <subcommand> [args]             MLIR frontend: translate TISC to MLIR / LLVM IR
-  internal <action> [args]              Internal/experimental command group
+  (Default builds: OFF — reconfigure with matching -DT81_ENABLE_*=ON before use.)
+  c     <subcommand> [args]             C→MLIR (needs C_FRONTEND + MLIR + LLVM)
+  rust  <subcommand> [args]             Rust→MLIR (needs RUST_FRONTEND + C + MLIR + LLVM)
+  python <subcommand> [args]            Python→MLIR (needs PYTHON_FRONTEND + C + MLIR + LLVM)
+  llvm  <subcommand> [args]             TISC→LLVM IR/bitcode (needs LLVM)
+  mlir  <subcommand> [args]             TISC→MLIR / LLVM IR (needs MLIR + LLVM)
+  internal <action> [args]              Internal/labs group (incl. llama-run if enabled)
   completion <shell>                    Print shell completion script
   man [--install-dir <dir>]             Show or install CLI manpage
   feedback <subcommand> [args]          Local CLI UX feedback loop

@@ -37,12 +37,16 @@ it is not part of the stable public automation contract.
 
 Support boundary:
 
-- Domain-first command families such as `code`, `project`, `env`, `canonfs`,
-  `determinism`, `vm`, `tisc`, `ir`, `weights`, `policy`, `axion`, `trace`,
-  `studio`, `agent`, and `ui` are the primary supported operator surface.
-- `internal ...` commands are available, but they are operations-focused or
-  experimental and should not be treated as beginner or long-term product UX.
-- `llama-run` is explicitly experimental and non-DCP.
+- Primary operator surface: `code` (preferred over `lang` aliases), `project`,
+  `env`, `mcp`, `hook`, `receipt`, `canonfs`, `determinism`, `vm`, `tisc`,
+  `ir`, `weights`, `model`, `policy`, `axion`, and `trace`.
+- Experimental TUI: prefer `t81 ui` (aliases `studio` / `agent`). Not a
+  beginner or CI product-smoked primary surface; requires `-DT81_BUILD_TUI=ON`.
+- Opt-in frontends (`c` / `rust` / `python` / `llvm` / `mlir`) are **OFF** in
+  default builds; they need matching `-DT81_ENABLE_*=ON` cmake flags.
+- `internal ...` commands are operations-focused or experimental and should
+  not be treated as beginner or long-term product UX.
+- `llama-run` is explicitly experimental and non-DCP (`-DT81_ENABLE_LLAMA_CPP=ON`).
 
 Determinism scope:
 
@@ -267,9 +271,9 @@ t81 trace stats <trace.txt> [--json]
 t81 trace filter <trace.txt> [--opcode <name>] [--trap <name>] [--pc-start <n>] [--pc-end <n>] [--json]
 t81 trace canonicalize <trace.txt> [-o <file>]
 t81 trace export <trace.txt> [--format <json|csv>] [-o <file>]
+t81 ui
 t81 studio
 t81 agent [--resume <f>] [--session <f>]
-t81 ui
 t81 project init <project_name>
 t81 project build [file.t81]
 t81 project run [file.t81] [--policy <p>]
@@ -707,7 +711,8 @@ Prints shell completion script to `stdout`.
 t81 c compile <file.c> [-o <file.mlir>] [--emit mlir] [--mode <compat|dcp>] [--dialect <standard|t81>] [--no-comments]
 ```
 
-Experimental C-subset frontend.
+Experimental C-subset frontend. **Opt-in:** default builds leave this OFF;
+reconfigure with `-DT81_ENABLE_C_FRONTEND=ON -DT81_ENABLE_MLIR=ON -DT81_ENABLE_LLVM=ON`.
 
 Current subset v0:
 
@@ -732,8 +737,8 @@ Behavior notes:
 t81 llvm compile <file.t81|file.tisc> [-o <file.ll|file.bc>] [--bitcode] [--no-comments]
 ```
 
-Compiles TISC input to LLVM IR text by default, or LLVM bitcode when `--bitcode`
-is present.
+**Opt-in:** requires `-DT81_ENABLE_LLVM=ON`. Compiles TISC input to LLVM IR text
+by default, or LLVM bitcode when `--bitcode` is present.
 
 Options:
 
@@ -748,6 +753,8 @@ t81 mlir compile <file.t81|file.tisc> [-o <file.mlir>] [--mode <compat|dcp>] [--
 t81 mlir lower <file.mlir> [-o <file.ll>]
 t81 mlir pipeline <file.t81|file.tisc> [-o <file.ll>] [--mode <compat|dcp>] [--dialect <standard|t81>] [--no-comments]
 ```
+
+**Opt-in:** requires `-DT81_ENABLE_MLIR=ON` and `-DT81_ENABLE_LLVM=ON`.
 
 MLIR frontend and lowering surface.
 
