@@ -1284,6 +1284,31 @@
               </div>
             </div>
           </div>
+
+          <div class="lcars-card cyan" id="role-card-cda">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+              <h3 style="margin:0;">Role View: CISA Cyber Defense Analyst (Work Role 511)</h3>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <span class="tag stable">PROTECT &amp; DEFEND · CODE 511</span>
+                <span class="tag stable">T0258 / T0259 / T0260</span>
+                <span class="tag stable">T0155 / T0043 / T0198</span>
+              </div>
+            </div>
+            <p>
+              Evaluating T81 as a SOC / CND Analyst? Treat it as a <strong>deterministic pre-side-effect airlock and offline forensic receipt engine</strong> in front of AI agents and sensitive detection/firewall repos:
+              <code>+1</code> commits allowlisted baselines, <code>0</code> freezes high-impact edits in zero-mutation <code>CanonFS</code> quarantine for distinct-key analyst review (<code>t81 receipt diff/reject/approve</code>), and <code>-1</code> fails closed on CISA KEV blocks (<code>kev-block:CVE-...</code>), tamper mismatches, and blocked shell commands (<code>t81 hook eval</code>).
+              The zero-dependency <code>analyst_workbench.py</code> emits <strong>Daily Shift Reports</strong> (<code>T0164</code>/<code>T0198</code>), <strong>ECS-friendly SIEM JSONL</strong> (<code>T0166</code>), and air-gapped <strong>Ed25519 Tier-2/IR Escalation Packets</strong> (<code>T0155</code>/<code>T0043</code>).
+            </p>
+            <p class="muted" style="margin-top:6px;">
+              <strong>Honest boundary:</strong> T81 is <em>not</em> a SIEM, IDS/IPS, NDR, packet sniffer, or EDR — wire telemetry and OS fingerprinting (<code>T0023</code>, <code>T0214</code>, <code>T0293</code>, <code>T0297</code>) stay in Suricata/Zeek/SIEM. <code>Axion</code> enforces authorization; Ed25519/<code>SHA3-512</code> receipts establish integrity and authenticity, not semantic truth of external inputs.
+            </p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+              <button class="lcars-pill-btn cyan" id="jump-cda-console" type="button">Open Analyst Workbench Commands</button>
+              <a class="lcars-pill-btn peach" href="https://github.com/t81dev/t81-foundation/blob/main/docs/user-guide/quickstart/CYBER_DEFENSE_ANALYST_GUIDE.md" target="_blank" rel="noopener">CISA 511 Analyst Guide</a>
+              <a class="lcars-pill-btn amber" href="https://github.com/t81dev/t81-foundation/tree/main/examples/cyber-defense-analyst" target="_blank" rel="noopener">Analyst Workbench &amp; Policy Kit</a>
+              <a class="lcars-pill-btn lilac" href="https://www.cisa.gov/careers/work-rolescyber-defense-analyst" target="_blank" rel="noopener">CISA Role 511 Reference</a>
+            </div>
+          </div>
         </section>
 
         <!-- ===============================================================
@@ -1615,6 +1640,7 @@
                 <button class="sim-btn active" data-qtab="cli" type="button">CLI Airlock</button>
                 <button class="sim-btn" data-qtab="python" type="button">Python SDK</button>
                 <button class="sim-btn" data-qtab="hook" type="button">PreToolUse Hook</button>
+                <button class="sim-btn" data-qtab="cda" type="button">CISA 511 Analyst</button>
               </div>
             </div>
             <div class="terminal-wrap">
@@ -2557,7 +2583,29 @@ echo '{"tool_input":{"command":"rm -rf /"}}' \\
 #   allow-cmd / path rules for src/** tests/** docs/**
 #   defer-cmd: git push*
 #   deny-cmd: rm -rf *, curl *
-# Axion authorizes; Ed25519+CanonFS only prove receipt integrity`
+# Axion authorizes; Ed25519+CanonFS only prove receipt integrity`,
+
+        cda: `# CISA Cyber Defense Analyst (Work Role 511) Workbench
+# Guide: docs/user-guide/quickstart/CYBER_DEFENSE_ANALYST_GUIDE.md
+# Kit:   examples/cyber-defense-analyst/ (zero third-party deps)
+
+# 1. Run full 8-act SOC shift simulation (+1/0/-1 triage, KEV block, diff/reject,
+#    offline Ed25519 escalation bundle, SIEM JSONL, and Daily Shift Report)
+python3 examples/cyber-defense-analyst/analyst_workbench.py demo --out build/cda-shift-demo
+
+# 2. Generate Daily Shift Summary (T0164/T0198) + ECS-style SIEM JSONL (T0166)
+python3 examples/cyber-defense-analyst/analyst_workbench.py summary \\
+  --ledger .t81_receipt_ledger \\
+  --md-out ./daily_shift_report.md \\
+  --siem-jsonl ./siem_events.jsonl
+
+# 3. Export & air-gap verify Tier-2/IR Escalation Packet (T0155/T0043)
+python3 examples/cyber-defense-analyst/analyst_workbench.py escalate \\
+  --ledger .t81_receipt_ledger --receipt <64-hex-ref> --root . \\
+  --out ./incident_escalation_packet --incident-id INC-2026-0511
+./build/t81 receipt inspect --bundle ./incident_escalation_packet/forensic_bundle --json
+
+# Note: T81 is NOT a SIEM/IDS/NDR/EDR; pair with Suricata/Zeek/SIEM for wire telemetry.`
       };
 
       const qCode = document.getElementById("quickstart-code");
@@ -2568,6 +2616,13 @@ echo '{"tool_input":{"command":"rm -rf /"}}' \\
         chirp(920, 0.04);
       }
       qBtns.forEach((b) => b.addEventListener("click", () => setQuickstart(b.dataset.qtab)));
+      const cdaJumpBtn = document.getElementById("jump-cda-console");
+      if (cdaJumpBtn) {
+        cdaJumpBtn.addEventListener("click", () => {
+          openDeck("mcp");
+          setQuickstart("cda");
+        });
+      }
       setQuickstart("cli");
 
       // Exact 17 tools from cli/cli/core/mcp_server.cpp :: build_tools_list_json()

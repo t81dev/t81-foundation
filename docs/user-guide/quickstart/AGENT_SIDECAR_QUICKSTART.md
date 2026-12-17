@@ -94,6 +94,7 @@ assert verdict.verdict_trit == 0
 
 ## Further Reading
 
+- [CISA Cyber Defense Analyst Guide (Work Role 511)](CYBER_DEFENSE_ANALYST_GUIDE.md) & [Runnable Analyst Workbench](../../../examples/cyber-defense-analyst/README.md)
 - [OS-Independent Control-Plane Substrate](../../architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md)
 - [RFC-00D4-PQC Crypto-Agility Addendum](../../research/proposals/RFC-00D4-PQC-crypto-agility-addendum.md)
 - [T81 Handoff](../../HANDOFF.md)
