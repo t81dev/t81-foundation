@@ -1,7 +1,7 @@
 # CI Gate Status
 
 Status: Active
-Last Updated: 2026-12-09
+Last Updated: 2026-12-14
 Owner: @t81dev
 Reference Mode: Rolling operational status page
 Current Main Head: Track current `main` in GitHub; do not treat this page as a single-SHA release snapshot
@@ -198,6 +198,19 @@ tracked here and must be addressed unless explicitly deferred.
   `scripts/ci/check_architecture_coherence.py`.
 
 ## Known Failures
+
+### macOS arm64 runner not acquired — Open (2026-12-14)
+
+| Field | Value |
+| :--- | :--- |
+| **Workflow** | `ci.yml` (`T81 Foundation CI`) run [49284778896](https://github.com/t81dev/t81-foundation/actions/runs/49284778896) (#5144, push to `main`) |
+| **SHA** | `2c1f5f9d5a1f141117ce1a9cbd7904c0edd4c36a` (`fix(cli): spin findings, model intake custody, external consumer path (#985)`) |
+| **Observed symptom** | `quality gate / required` (job `151659362417`) failed. `needs.build-and-test.result` was `abandoned`. The gate also saw `skipped` for jobs that `need: build-and-test` (`deterministic-profile-enforcement`, `t3k-cross-arch-bit-identity`, `t81lang-cross-arch-bit-identity`). |
+| **Cancelled leg** | `build / macos-arm64 / clang` (job `151647024017`) `conclusion=cancelled`, `runner_id=0`, `runner_name` empty, `steps` empty, logs HTTP 404. Created and started `2026-12-14T12:37:04Z`, completed `2026-12-14T12:52:04Z` (15 minutes). Check-run annotations: "The job was not acquired by Runner of type hosted even after multiple attempts" and "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times." |
+| **Other legs** | The other six `build-and-test` legs succeeded (`linux-x86_64` gcc and clang, `linux-arm64` clang, `macos-x86_64` gcc, `windows-x86_64` msvc and clang-cl). `determinism / macos-arm64` on the same SHA succeeded, so macOS arm64 capacity was not uniformly unavailable. |
+| **Classification** | GitHub-hosted runner acquisition failure. No workflow step ran, so this is not a test or build regression from #985. |
+| **Decision needed** | Re-run [run 49284778896](https://github.com/t81dev/t81-foundation/actions/runs/49284778896). Do not treat `abandoned` as success, and do not drop the macOS arm64 leg from the required `build-and-test` matrix to clear this SHA. The build lanes in the informational table above are not separate branch-protection contexts; one cancelled matrix leg fails `quality gate / required`. |
+| **Blocking** | Yes, until that run is re-run to success or a later `main` SHA completes `quality gate / required` with every `build-and-test` leg successful. |
 
 ### Windows CI Baseline & AI Status Freshness — Active (2026-11-13)
 
