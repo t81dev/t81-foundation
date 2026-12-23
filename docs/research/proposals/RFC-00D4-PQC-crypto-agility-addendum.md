@@ -1,5 +1,20 @@
 # RFC-00D4-PQC: Cryptographic Agility & Hybrid Post-Quantum Migration Addendum
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [RFC-00D4-PQC: Cryptographic Agility & Hybrid Post-Quantum Migration Addendum](#rfc-00d4-pqc-cryptographic-agility-&-hybrid-post-quantum-migration-addendum)
+  - [1. Motivation & Cryptographic Inventory](#1-motivation-&-cryptographic-inventory)
+  - [2. Additive Signature Envelope (`t81.sig-envelope.v1`)](#2-additive-signature-envelope-`t81sig-envelopev1`)
+    - [Approved Algorithm Registry (No Custom Cryptography)](#approved-algorithm-registry-no-custom-cryptography)
+  - [3. PQC Backend Roadmap (`v2.5.0`, Non-Blocking for `v2.4.0`)](#3-pqc-backend-roadmap-`v250`-non-blocking-for-`v240`)
+  - [4. `Axion` `{-1, 0, +1}` Crypto-Epoch Policy](#4-`axion`-`{-1-0-+1}`-crypto-epoch-policy)
+  - [5. Non-Claims](#5-non-claims)
+
+<!-- T81-TOC:END -->
+
+
 **Status:** Draft proposal (additive to accepted `RFC-00D4`; does not modify `docs/governance/PUBLIC_API_LOCK.json` `v2.3.1` or break existing `Ed25519` v1 bundles).
 **Date:** 2026-12-06
 

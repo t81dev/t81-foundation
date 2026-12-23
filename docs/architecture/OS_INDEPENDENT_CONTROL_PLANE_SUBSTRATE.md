@@ -1,5 +1,18 @@
 # T81 OS-Independent Control-Plane Substrate & Second-Frontier Architecture
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [T81 OS-Independent Control-Plane Substrate & Second-Frontier Architecture](#t81-os-independent-control-plane-substrate-&-second-frontier-architecture)
+  - [1. Strategic Posture: The Second Frontier (Cost-to-Outcome)](#1-strategic-posture-the-second-frontier-cost-to-outcome)
+  - [2. Settled Layered Architecture](#2-settled-layered-architecture)
+  - [3. Core Invariants (Non-Negotiable Across `v2.4.x`)](#3-core-invariants-non-negotiable-across-`v24x`)
+  - [4. Explicitly Gated, Retired, or Parked Tracks](#4-explicitly-gated-retired-or-parked-tracks)
+
+<!-- T81-TOC:END -->
+
+
 **Status:** Canonical architectural reference (updated 2026-12-06; does not alter `TISC v1.9.0`, `PUBLIC_API_LOCK.json` `v2.3.1`, or active research holds).
 
 ## 1. Strategic Posture: The Second Frontier (Cost-to-Outcome)

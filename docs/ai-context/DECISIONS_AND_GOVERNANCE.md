@@ -1,5 +1,34 @@
 # T81 Research Continuity — DECISIONS_AND_GOVERNANCE
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [T81 Research Continuity — DECISIONS_AND_GOVERNANCE](#t81-research-continuity-—-decisions_and_governance)
+  - [1. Documented Decisions, Contracts and Deferred Questions](#1-documented-decisions-contracts-and-deferred-questions)
+    - [1.1 Contract and Planning Inventory (Not a Record of New Acceptance)](#11-contract-and-planning-inventory-not-a-record-of-new-acceptance)
+    - [1.2 Rejected, Inconclusive and Deferred Alternatives](#12-rejected-inconclusive-and-deferred-alternatives)
+  - [2. Active RFC Status Catalog](#2-active-rfc-status-catalog)
+  - [3. Consequential Pull Request Lineage](#3-consequential-pull-request-lineage)
+  - [4. Governance Boundaries & Human Authorization Requirements](#4-governance-boundaries-&-human-authorization-requirements)
+    - [4.1 Local Prototype vs. Independent Enforcement](#41-local-prototype-vs-independent-enforcement)
+    - [4.2 Explicit Human Approval Thresholds](#42-explicit-human-approval-thresholds)
+  - [5. Constraints on Automated Research Agents](#5-constraints-on-automated-research-agents)
+  - [6. How to Amend or Supersede Documented Decisions](#6-how-to-amend-or-supersede-documented-decisions)
+  - [7. Dated governance and PR disposition addendum — 2026-10-29](#7-dated-governance-and-pr-disposition-addendum-—-2026-10-29)
+  - [8. Operational governance and publication boundaries — 2026-10-31](#8-operational-governance-and-publication-boundaries-—-2026-10-31)
+  - [2026-10-31 authorization clarification](#2026-10-31-authorization-clarification)
+  - [2026-11-01 AIOPT M2 — question separation, not authorization](#2026-11-01-aiopt-m2-—-question-separation-not-authorization)
+  - [9. Dated governance and CPA program disposition — 2026-11-05](#9-dated-governance-and-cpa-program-disposition-—-2026-11-05)
+    - [Maintainer Decision Boundaries](#maintainer-decision-boundaries)
+  - [10. Pending TISC semantic authority decision — 2026-11-05](#10-pending-tisc-semantic-authority-decision-—-2026-11-05)
+  - [11. Neural-Symbolic Boundary Invariant (`DEC-004`) — 2026-11-26](#11-neural-symbolic-boundary-invariant-`dec-004`-—-2026-11-26)
+  - [12. Holds Reevaluation (`#913`), Freeze Pins (`v2.3.1`) & Self-Hosting Branch Boundary (Merged via `#925`) — 2026-11-30](#12-holds-reevaluation-`#913`-freeze-pins-`v231`-&-self-hosting-branch-boundary-merged-via-`#925`-—-2026-11-30)
+  - [13. AI-context hygiene addendum — 2026-12-13](#13-ai-context-hygiene-addendum-—-2026-12-13)
+
+<!-- T81-TOC:END -->
+
+
 **Document ID:** `docs/ai-context/DECISIONS_AND_GOVERNANCE.md`
 **Version:** 1.1.2 · **Last Reviewed:** 2026-12-13
 **Source Snapshot:** branch `fix/spin-substrate-next` at `239a4d77` (tag `v4.0.0` remains `d9d27885`; PyPI still `t81==4.0.0`). The decision table below is a continuity inventory. `v4.0.0` recorded the substrate/ecosystem boundary in [`SUBSTRATE_ECOSYSTEM_BOUNDARY.md`](../architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md) and locked `t81.eval-packet-verify.v1` without lifting holds. Accepted `RFC-00D8` / `RFC-00D9` remain in `spec/rfcs/`. See §13 for the 2026-12-13 hygiene addendum.

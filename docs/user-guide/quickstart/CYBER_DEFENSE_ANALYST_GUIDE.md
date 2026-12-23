@@ -1,5 +1,34 @@
 # CISA Cyber Defense Analyst Guide (NICE Work Role 511)
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [CISA Cyber Defense Analyst Guide (NICE Work Role 511)](#cisa-cyber-defense-analyst-guide-nice-work-role-511)
+  - [1. Analyst Perception Check: What T81 Is (and Is Not)](#1-analyst-perception-check-what-t81-is-and-is-not)
+    - [Translating T81 Terms into SOC / CND Vocabulary](#translating-t81-terms-into-soc--cnd-vocabulary)
+  - [2. Mapping CISA Work Role 511 Core Tasks to T81 Capabilities](#2-mapping-cisa-work-role-511-core-tasks-to-t81-capabilities)
+    - [Core NICE Knowledge & Skill Alignment](#core-nice-knowledge-&-skill-alignment)
+  - [3. Core Shift Runbooks (Copy-Paste Commands)](#3-core-shift-runbooks-copy-paste-commands)
+    - [Runbook A: Run the End-to-End Cyber Defense Analyst Shift Demo (`2 Minutes`)](#runbook-a-run-the-end-to-end-cyber-defense-analyst-shift-demo-`2-minutes`)
+- [Build native CLI if not already built](#build-native-cli-if-not-already-built)
+- [Run full CISA Work Role 511 shift simulation + write artifacts](#run-full-cisa-work-role-511-shift-simulation-+-write-artifacts)
+    - [Runbook B: Continual Ledger Triage & Store Integrity Check (`T0258`, `T0259`)](#runbook-b-continual-ledger-triage-&-store-integrity-check-`t0258`-`t0259`)
+- [1. Inspect signed receipts & pending trit=0 quarantines in JSON](#1-inspect-signed-receipts-&-pending-trit=0-quarantines-in-json)
+- [2. Verify CanonFS evidence integrity (fails non-zero on tamper)](#2-verify-canonfs-evidence-integrity-fails-non-zero-on-tamper)
+- [3. Generate Daily Shift Summary + SIEM JSONL feed](#3-generate-daily-shift-summary-+-siem-jsonl-feed)
+    - [Runbook C: KEV / Shell Command Pre-Execution Triage (`T0258`, `T0260`)](#runbook-c-kev--shell-command-pre-execution-triage-`t0258`-`t0260`)
+- [Test a shell command against your SOC baseline policy (exit 0=allow, exit 2=ask/deny)](#test-a-shell-command-against-your-soc-baseline-policy-exit-0=allow-exit-2=askdeny)
+- [Preflight candidate file paths + KEV advisory check without mutating disk](#preflight-candidate-file-paths-+-kev-advisory-check-without-mutating-disk)
+    - [Runbook D: Quarantine Investigation, Separation-of-Duties Resolution & Tier-2 Escalation (`T0155`, `T0043`)](#runbook-d-quarantine-investigation-separation-of-duties-resolution-&-tier-2-escalation-`t0155`-`t0043`)
+- [1. Review exact staged diff and agent justification without touching live files](#1-review-exact-staged-diff-and-agent-justification-without-touching-live-files)
+- [2. Reject a malicious/unapproved change (enforces distinct analyst identity)](#2-reject-a-maliciousunapproved-change-enforces-distinct-analyst-identity)
+- [3. Package & offline-verify an air-gapped escalation packet for Tier-2 / IR](#3-package-&-offline-verify-an-air-gapped-escalation-packet-for-tier-2--ir)
+  - [4. Further Reading](#4-further-reading)
+
+<!-- T81-TOC:END -->
+
+
 **Reference Work Role:** [CISA Cyber Defense Analyst (`Work Role Code: 511`)](https://www.cisa.gov/careers/work-rolescyber-defense-analyst) — *Category: Protect and Defend · Specialty Area: Cyber Defense Analysis* (CND Analyst, SOC Analyst, Incident Analyst, Sensor Analyst, Security Operator).
 
 This guide translates T81 Foundation (`v4.0.0`) into **SOC / Cyber Defense Analysis operational terms** so an analyst can evaluate what T81 enables today, what stays in external security tooling, and how to run core analyst workflows immediately.
