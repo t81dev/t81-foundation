@@ -167,7 +167,7 @@ cmake -S . -B build -DT81_BUILD_TUI=ON
 cmake --build build --target t81
 ```
 
-FTXUI v5 is fetched automatically via CMake `FetchContent`.
+FTXUI v5 is fetched automatically via CMake `FetchContent`. The archive is pinned by SHA-256 and retried if GitHub returns a transient download error.
 
 ---
 

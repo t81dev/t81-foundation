@@ -94,6 +94,7 @@ jobs:
         run: |
           python3 tests/python/test_lychee_link_check.py
           python3 tests/python/test_apt_retry.py
+          python3 tests/python/test_download_url_with_retry.py
 
       - name: Test packed ternary device probe oracle
         shell: bash
