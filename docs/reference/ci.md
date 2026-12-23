@@ -78,6 +78,7 @@ ______________________________________________________________________
 - **Test failures:** run the failing binary from `build/tests/cpp/...` to see stdout/stderr.  
 - **CodeQL / static issues:** check GitHub comments for file references; run `codeql` locally if needed (install via GitHub CLI).  
 - **Docs mismatch:** ensure `../../build/api/html` and `benchmarks.md` match the current `build` artifacts before pushing.
+- **`quality gate / required` with no compiler or test log:** a `build-and-test` matrix leg can be `cancelled` before any step runs when GitHub never assigns a hosted runner. The job record then has an empty `runner_name`, `runner_id` 0, an empty `steps` array, and the logs API returns 404. The check-run annotation is "The job was not acquired by Runner of type hosted even after multiple attempts", often with a macOS arm64 capacity notice, after about 15 minutes. `needs.build-and-test.result` is `abandoned`, and jobs that need that matrix are `skipped`. The required gate still fails. Re-run the workflow. Do not treat `abandoned` as success.
 
 ## 4. Questions for Maintainers
 
