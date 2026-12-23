@@ -34,7 +34,19 @@ if(T81_BUILD_TUI)
   set(T81_FTXUI_ARCHIVE_PATH
     "${CMAKE_BINARY_DIR}/_deps/t81-downloads/ftxui-v5.0.0.tar.gz")
 
-  if(NOT FETCHCONTENT_SOURCE_DIR_FTXUI)
+  # Reuse an already populated tree so offline reconfigure does not need the
+  # network. FetchContent stores that tree at FETCHCONTENT_BASE_DIR/ftxui-src.
+  if(FETCHCONTENT_BASE_DIR)
+    set(_t81_ftxui_populated_src "${FETCHCONTENT_BASE_DIR}/ftxui-src")
+  else()
+    set(_t81_ftxui_populated_src "${CMAKE_BINARY_DIR}/_deps/ftxui-src")
+  endif()
+  set(_t81_ftxui_reuse_existing OFF)
+  if(FETCHCONTENT_SOURCE_DIR_FTXUI OR EXISTS "${_t81_ftxui_populated_src}/CMakeLists.txt")
+    set(_t81_ftxui_reuse_existing ON)
+  endif()
+
+  if(NOT _t81_ftxui_reuse_existing)
     t81_download_url_with_retry(
       URLS
         "${T81_FTXUI_ARCHIVE_URL}"
