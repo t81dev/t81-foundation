@@ -12,7 +12,7 @@ BOUNDS_LOG="$LOG_DIR/vm_bounds_trace.log"
 mkdir -p "$LOG_DIR"
 
 echo "Validating docs/governance/archive/policy/guards.axion"
-python3 "$REPO_ROOT/tools/axion_policy_validator.py" "$REPO_ROOT/docs/governance/archive/policy/guards.axion"
+python3 "$REPO_ROOT/cli/axion_policy_validator.py" "$REPO_ROOT/docs/governance/archive/policy/guards.axion"
 
 if [[ ! -x "$BUILD_DIR/axion_policy_runner" ]]; then
   echo "Building axion_policy_runner in $BUILD_DIR"
