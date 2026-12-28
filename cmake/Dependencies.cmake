@@ -21,10 +21,48 @@ endif()
 # FTXUI -- TUI frontends (RFC-0033)
 if(T81_BUILD_TUI)
   include(FetchContent)
-  FetchContent_Declare(
-    ftxui
-    URL https://github.com/ArthurSonzogni/FTXUI/archive/refs/tags/v5.0.0.tar.gz
-  )
+  include("${CMAKE_CURRENT_LIST_DIR}/download_url_with_retry.cmake")
+
+  # Pin the GitHub archive by SHA-256. FetchContent's default download is a
+  # single request with no retry; GitHub archive hosts intermittently return 504.
+  set(T81_FTXUI_ARCHIVE_SHA256
+    "a2991cb222c944aee14397965d9f6b050245da849d8c5da7c72d112de2786b5b")
+  set(T81_FTXUI_ARCHIVE_URL
+    "https://github.com/ArthurSonzogni/FTXUI/archive/refs/tags/v5.0.0.tar.gz")
+  set(T81_FTXUI_ARCHIVE_URL_FALLBACK
+    "https://codeload.github.com/ArthurSonzogni/FTXUI/tar.gz/refs/tags/v5.0.0")
+  set(T81_FTXUI_ARCHIVE_PATH
+    "${CMAKE_BINARY_DIR}/_deps/t81-downloads/ftxui-v5.0.0.tar.gz")
+
+  # Reuse an already populated tree so offline reconfigure does not need the
+  # network. FetchContent stores that tree at FETCHCONTENT_BASE_DIR/ftxui-src.
+  if(FETCHCONTENT_BASE_DIR)
+    set(_t81_ftxui_populated_src "${FETCHCONTENT_BASE_DIR}/ftxui-src")
+  else()
+    set(_t81_ftxui_populated_src "${CMAKE_BINARY_DIR}/_deps/ftxui-src")
+  endif()
+  set(_t81_ftxui_reuse_existing OFF)
+  if(FETCHCONTENT_SOURCE_DIR_FTXUI OR EXISTS "${_t81_ftxui_populated_src}/CMakeLists.txt")
+    set(_t81_ftxui_reuse_existing ON)
+  endif()
+
+  if(NOT _t81_ftxui_reuse_existing)
+    t81_download_url_with_retry(
+      URLS
+        "${T81_FTXUI_ARCHIVE_URL}"
+        "${T81_FTXUI_ARCHIVE_URL_FALLBACK}"
+      DEST "${T81_FTXUI_ARCHIVE_PATH}"
+      SHA256 "${T81_FTXUI_ARCHIVE_SHA256}")
+    FetchContent_Declare(
+      ftxui
+      URL "${T81_FTXUI_ARCHIVE_PATH}"
+      URL_HASH "SHA256=${T81_FTXUI_ARCHIVE_SHA256}")
+  else()
+    FetchContent_Declare(
+      ftxui
+      URL "${T81_FTXUI_ARCHIVE_URL}"
+      URL_HASH "SHA256=${T81_FTXUI_ARCHIVE_SHA256}")
+  endif()
   set(FTXUI_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
   set(FTXUI_BUILD_DOCS OFF CACHE BOOL "" FORCE)
   set(FTXUI_ENABLE_INSTALL OFF CACHE BOOL "" FORCE)
