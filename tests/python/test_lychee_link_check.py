@@ -313,6 +313,8 @@ class WorkflowContractTests(unittest.TestCase):
             '--exclude "https://t81dev.medium.com/*"',
             '--exclude "https://www.reddit.com/*"',
             "--exclude '^https://deepwiki[.]com/(badge[.]svg|t81dev/t81-foundation)$'",
+            "--exclude '^https://research[.]ibm[.]com/publications/"
+            "multilevel-cell-phase-change-memory-a-viable-technology$'",
             ".github/**/*.md",
             "spec/**/*.md",
             "docs/**/*.md",

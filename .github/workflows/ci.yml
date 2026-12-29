@@ -41,6 +41,7 @@ jobs:
         --exclude "https://t81dev.medium.com/*"
         --exclude "https://www.reddit.com/*"
         --exclude '^https://deepwiki[.]com/(badge[.]svg|t81dev/t81-foundation)$'
+        --exclude '^https://research[.]ibm[.]com/publications/multilevel-cell-phase-change-memory-a-viable-technology$'
         .github/**/*.md spec/**/*.md docs/**/*.md README.md CONTRIBUTING.md
 
     steps:
@@ -93,6 +94,7 @@ jobs:
         shell: bash
         run: |
           python3 tests/python/test_lychee_link_check.py
+          python3 tests/python/test_ibm_publication_link.py
           python3 tests/python/test_apt_retry.py
 
       - name: Test packed ternary device probe oracle
@@ -141,6 +143,19 @@ jobs:
             --attempts 3 \
             --sleep-seconds 20 \
             --lychee-args "$LYCHEE_ARGS"
+
+      # This exact IBM author-institution URL currently answers crawlers with a
+      # CloudFront/AWS WAF HTTP 403 or HTTP 202 challenge. The same URL returned
+      # HTTP 200 on the 2026-12-26 scheduled crawl. Check it separately: retry
+      # transient errors, accept a real 2xx page, and warn only when the block is
+      # a confirmed WAF response and Crossref still resolves the cited DOI.
+      # HTTP 404, a non-WAF 403, and a missing DOI still fail. No other IBM URLs
+      # are exempt.
+      - name: Check IBM publication link behind WAF
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/ci/check_ibm_publication_link.py
 
       # These exact URLs return persistent Vercel bot-challenge HTTP 429s.
       # Check them separately: retry first, warn on 429 (availability unverified),

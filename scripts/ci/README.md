@@ -14,6 +14,8 @@ CI policy and reproducibility gate scripts used by `.github/workflows/ci.yml`.
 - Benchmark runner bootstrap helper: `build_benchmark_runner.sh`
 - CLI docs parity guard: `check_cli_docs_parity.py`
 - CLI docs smoke guard: `check_cli_docs_smoke.py`
+- Markdown link retry classifier: `lychee_link_check.py`
+- IBM publication WAF-aware link check: `check_ibm_publication_link.py`
 - CLI JSON contract guard: `check_cli_json_contracts.py`
   - now also validates RFC-00D1 CanonFS interchange schema artifacts plus
     `canonfs import/export --json` contract surfaces
