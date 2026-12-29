@@ -1,71 +1,55 @@
-import sys
-import os
+"""Exercise the native numeric, tensor, and VM bindings of the installed SDK."""
 
-# Add build directory to path
-sys.path.append(os.path.abspath("build"))
+import unittest
 
-import t81_python
+import t81
 
-def test_t81int():
-    a = t81_python.T81Int(42)
-    b = t81_python.T81Int(10)
-    c = a + b
-    print(f"42 + 10 = {c}")
-    # Repr test
-    print(f"Repr: {repr(a)}")
+SOURCE = """
+fn main() -> i32 {
+    var x = 10;
+    var y = 20;
+    return x + y;
+}
+"""
 
-def test_t729tensor():
-    t = t81_python.T729DynamicTensor([2, 2], [1.0, 2.0, 3.0, 4.0])
-    print(f"Tensor shape: {t.shape}")
-    print(f"Tensor data: {t.data}")
-    assert t.shape == [2, 2]
-    assert t.data == [1.0, 2.0, 3.0, 4.0]
+# T81Lang returns the result of main in R2.
+RESULT_REGISTER = 2
 
-def test_vm():
-    source = """
-    fn main() -> i32 {
-        var x = 10;
-        var y = 20;
-        return x + y;
-    }
-    """
-    # Use the new compile_and_run helper
-    vm_temp = t81_python.make_interpreter_vm()
-    program = t81_python.compile(source)
-    vm_temp.load_program(program)
-    vm_temp.run_to_halt()
-    result = vm_temp.get_register(0)
-    print(f"VM result: {result}")
-    print("Trace:")
-    for t in vm_temp.trace:
-        print(f"  {t}")
 
-    assert result == 30
+class BindingsTest(unittest.TestCase):
+    def test_t81int(self):
+        a = t81.T81Int(42)
+        b = t81.T81Int(10)
+        self.assertEqual(int(a + b), 52)
+        self.assertEqual(repr(a), "<t81.T81Int value=42>")
 
-    # Test explicit VM usage and register mutation
-    program = t81_python.compile(source)
-    vm = t81_python.make_interpreter_vm()
-    vm.load_program(program)
+    def test_bigint_round_trips_signed_values(self):
+        for value in (0, 1, -1, 2, -2, 10**18, -(10**18)):
+            with self.subTest(value=value):
+                self.assertEqual(int(t81.BigInt(value)), value)
 
-    # Mutate register before running (though it will be overwritten by the program)
-    vm.set_register(1, 100)
-    print(f"R1 before run: {vm.get_register(1)}")
-    assert vm.get_register(1) == 100
+    def test_t729tensor(self):
+        tensor = t81.T729DynamicTensor([2, 2], [1.0, 2.0, 3.0, 4.0])
+        self.assertEqual(tensor.shape, [2, 2])
+        self.assertEqual(tensor.data, [1.0, 2.0, 3.0, 4.0])
 
-    vm.run_to_halt()
-    print(f"R0 after run: {vm.get_register(0)}")
-    assert vm.get_register(0) == 30
+    def test_vm_runs_compiled_program(self):
+        vm = t81.make_interpreter_vm()
+        vm.load_program(t81.compile(SOURCE))
+        vm.run_to_halt()
+        self.assertTrue(vm.halted)
+        self.assertEqual(vm.get_register(RESULT_REGISTER), 30)
+        self.assertTrue(vm.trace)
 
-    # Check axion log for mutation
-    print("Axion Log:")
-    for entry in vm.axion_log:
-        print(f"  {entry}")
+    def test_register_mutation_is_logged(self):
+        vm = t81.make_interpreter_vm()
+        vm.load_program(t81.compile(SOURCE))
+        vm.set_register(1, 100)
+        self.assertEqual(vm.get_register(1), 100)
+        vm.run_to_halt()
+        self.assertEqual(vm.get_register(RESULT_REGISTER), 30)
+        self.assertTrue(any("register mutation R1" in entry for entry in vm.axion_log))
 
-    mutation_found = any("register mutation R1" in entry for entry in vm.axion_log)
-    assert mutation_found
 
 if __name__ == "__main__":
-    test_t81int()
-    test_t729tensor()
-    test_vm()
-    print("All Python binding tests passed!")
+    unittest.main()

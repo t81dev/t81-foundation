@@ -1,8 +1,8 @@
 # T81 Research Continuity — DECISIONS_AND_GOVERNANCE
 
 **Document ID:** `docs/ai-context/DECISIONS_AND_GOVERNANCE.md`
-**Version:** 1.1.2 · **Last Reviewed:** 2026-12-13
-**Source Snapshot:** branch `fix/spin-substrate-next` at `239a4d77` (tag `v4.0.0` remains `d9d27885`; PyPI still `t81==4.0.0`). The decision table below is a continuity inventory. `v4.0.0` recorded the substrate/ecosystem boundary in [`SUBSTRATE_ECOSYSTEM_BOUNDARY.md`](../architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md) and locked `t81.eval-packet-verify.v1` without lifting holds. Accepted `RFC-00D8` / `RFC-00D9` remain in `spec/rfcs/`. See §13 for the 2026-12-13 hygiene addendum.
+**Version:** 1.1.3 · **Last Reviewed:** 2026-12-29
+**Source Snapshot:** branch `fix/substrate-ci-kit-continuity` at `c191072f9` (PR `#993`, based on `origin/main` `cc82b445a`; tag `v4.0.0` remains `d9d27885`). See §14 for the 2026-12-29 maintenance addendum. The decision table below is a continuity inventory. `v4.0.0` recorded the substrate/ecosystem boundary in [`SUBSTRATE_ECOSYSTEM_BOUNDARY.md`](../architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md) and locked `t81.eval-packet-verify.v1` without lifting holds. Accepted `RFC-00D8` / `RFC-00D9` remain in `spec/rfcs/`. See §13 for the 2026-12-13 hygiene addendum.
 **Status:** Non-normative decision and RFC-status index; does not grant acceptance, merge or activation authority
 
 ---
@@ -61,6 +61,7 @@ The AD identifiers below are continuity-index labels, not substitutes for formal
 | **PR #560** | Witness Corrective Hardening | Addressed snapshot rollback vulnerabilities in SQLite witness stores. |
 | **PR #561** | Foundation Phase 2 Advancement | Advanced core runtime interfaces towards DCP determinism targets. |
 | **PR #565 / #566** | Governance Validation & Protocol 001 | Under review; CodeQL passed; marked NOT READY pending evidence gates. |
+| **PR #993** | CI repairs, substrate kit, and repository refresh | **Open at this snapshot** (2026-12-29, head `c191072f9`); see §14. |
 | **PRs #632–#637** | EXP-T81-COMP3-01 protocol/harness revisions | **Open/unmerged at this snapshot**, with divergent protocol blobs and incomplete acceptance. #634 head `21095d65cc0c849f5a6f2599a962cbce032b5cea`; #635 `b37005ceda6a3f4349ec9027b2a9be84ea176aa9`; #637 `1a71733cdd266a34a174d13185c78e5b6a07c68e`. Do not infer a frozen approved protocol from PR titles. |
 
 ---
@@ -228,3 +229,18 @@ To prevent architectural drift as T81 explores Horizon D (Stratified Neural-Symb
 3. **Operational next actions:** Oct/Nov “H04/CMP3 reconciliation” instructions in `BOOTSTRAP.md` and `ACTIVE_RESEARCH_HANDOFF.md` §4 are demoted as dated history. The next gate at that date was recorded in `CURRENT_STATE.json` view `2026-12-13-ai-context-hygiene`; the live next gate is the `selected_view`.
 4. **Not changed:** `TISC v1.9.0`, `PUBLIC_API_LOCK.json` `4.0.0`, hypothesis identities H01–H08, and all historical negative evidence.
 
+---
+
+## 14. `v4.0.0` maintenance decisions on PR `#993` — 2026-12-29
+
+**Authority:** Non-normative record of choices committed at `c191072f9` on open PR `#993`. They take effect on `main` only if the maintainer merges that PR. No RFC was accepted and no hold was lifted.
+
+1. **Supported versions:** `v4.x` is active, `v3.x` receives security fixes only, and versions before `v3.0` are unsupported ([`SECURITY.md`](../../SECURITY.md), [`VERSIONING.md`](../reference/VERSIONING.md)).
+2. **Governance classes:** The native MCP control plane, Ed25519 receipts, provider governance, Python SDK, and CLI are classified Governed non-DCP in [`GOVERNANCE_SURFACE_REGISTER.md`](../governance/GOVERNANCE_SURFACE_REGISTER.md).
+3. **Dependency firewall:** The seven recorded violations were fixed in code. The waiver table stays empty ([`DEPENDENCY_FIREWALL.md`](../architecture/DEPENDENCY_FIREWALL.md)).
+4. **Hardening backlog:** DOC-02 and RFC-00D1-H1 are closed. CI-04 stays open with a 2027-01-31 target ([`HARDENING_BACKLOG.md`](../status/HARDENING_BACKLOG.md)).
+5. **`T81BigInt::str()`:** The frozen function is unchanged. Internal callers use `runtime/src/core/canonical_bigint_str.hpp`. Changing `str()` waits for a governed major API version bump.
+6. **AI Experiments CI:** The workflow runs the AI checks that exist on this tree. Stale status docs fail only for changes under `research/experimental/ai/` ([`CI_WORKFLOW_CONFIRMATION.md`](../status/CI_WORKFLOW_CONFIRMATION.md)).
+7. **Research continuity:** `docs/research/HUMAN_AI_RESEARCH_INITIATIVE.md` quotes the current H07 register entry, and the Research Commons workflow runs `tests/python/test_initiative_reconciliation.py`.
+
+Full status review: [T81_STATUS_2026-12-29_V400_MAINTENANCE.md](history/T81_STATUS_2026-12-29_V400_MAINTENANCE.md).

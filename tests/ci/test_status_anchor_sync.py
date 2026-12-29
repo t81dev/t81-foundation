@@ -72,6 +72,16 @@ class TestStatusAnchorSync(unittest.TestCase):
             self.assertTrue(any(e.startswith("sdk/python/README.md") for e in errors), errors)
             self.assertTrue(any("cites PUBLIC_API_LOCK.json 2.3.1" in e for e in errors), errors)
 
+    def test_windows_sparse_checkout_includes_status_anchors(self) -> None:
+        workflow = ROOT / ".github" / "workflows" / "ci.yml"
+        if not workflow.is_file():
+            self.skipTest("checkout without workflow files")
+        text = workflow.read_text(encoding="utf-8")
+        for rel in (*checker.VERSIONED_DOCS, *checker.SDK_DOCS):
+            top = rel.split("/", 1)[0]
+            covered = f"/{rel}\n" in text or f"/{top}/**\n" in text
+            self.assertTrue(covered, f"Windows sparse checkout omits {rel}")
+
 
 if __name__ == "__main__":
     unittest.main()

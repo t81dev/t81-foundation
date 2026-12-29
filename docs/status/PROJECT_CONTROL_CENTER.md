@@ -76,7 +76,7 @@ This is the dashboard. One page. If you need detail, follow a cross-reference.
 | Axion Governance Kernel | Controlled | Governed non-DCP; important governance/runtime surface with active evidence, but broader kernel behavior is not automatically a verified deterministic surface |
 | Axion OS | Medium | Governed non-DCP / experimental kernel track; significant implementation progress, but whole-system promotion remains evidence-gated and outside the current DCP |
 | T81Graph | Medium | Governed non-DCP; useful language/VM surface, but not yet a promoted verified deterministic surface |
-| MCP Control Plane and Receipts | Controlled | Accepted RFC-00D8, RFC-00D4, RFC-00D6, and RFC-00D9; Promotion State in `IMPLEMENTATION_MATRIX.md` is not assigned |
+| MCP Control Plane and Receipts | Controlled | Governed non-DCP under accepted RFC-00D8, RFC-00D4, RFC-00D6, and RFC-00D9 |
 | Experimental | — | Experimental / non-DCP by definition |
 
 Full decomposition: `DRIFT_DECOMPOSITION.md`

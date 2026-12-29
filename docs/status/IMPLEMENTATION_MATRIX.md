@@ -4,7 +4,7 @@ Status: Active
 Last Updated: 2026-12-29
 Owner: @t81dev
 
-Refresh note (2026-12-29, `v4.0.0`): Promotion State values were **not** changed in this refresh. The MCP, receipt, CanonFS interchange, Python SDK, and CLI rows were updated, and source paths were moved to the current layout. Other rows keep their prior review dates until someone re-verifies them. See the **Subsystem Gap Review** section below.
+Refresh note (2026-12-29, `v4.0.0`): The MCP, receipt, CanonFS interchange, Python SDK, and CLI rows were updated and assigned the Governed non-DCP Promotion State. Existing Promotion State values on other rows were not changed, and source paths were moved to the current layout. Other rows keep their prior review dates until someone re-verifies them. See the **Subsystem Gap Review** section below.
 
 Alignment truth. One row per subsystem. No narrative.
 

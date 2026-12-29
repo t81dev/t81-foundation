@@ -156,7 +156,7 @@ repo.
     hardening, not a fourth composition unless a concrete consumer justifies it.
 13. (DONE) Review RFC-00D1 for partial contract promotion after behavior stops moving.
     Current state:
-    RFC-00D1 now explicitly names the current CanonFS interchange v1 candidate
+    RFC-00D1 now explicitly names the accepted CanonFS interchange v1
     contract instead of leaving contributors to infer it from code and tests.
     The RFC now calls out:
     - the stable CLI operations, schema ids, source/target kinds, and
@@ -165,11 +165,11 @@ repo.
       `message`
     - the explicit result linkage fields `provenance_schema` and
       `manifest_schema`
-    - the remaining promotion blockers that still keep the broader RFC in
-      `draft`
+    - the surfaces deferred beyond v1, such as archive/bundle export, symlink
+      interchange, and live-sync
 
     The practical result is that a contributor can now tell which interchange
-    fields are the current v1 candidate surface and which questions are still
+    fields are the accepted v1 surface and which questions are still
     intentionally deferred.
 14. (DONE) Promote the bounded native `t81 ai inference run` lane into a reusable runtime state path.
     Current state:
@@ -325,32 +325,32 @@ Definition of done:
 - CLI and core API remain aligned
 - schema artifacts and emitted JSON stay aligned
 
-## 2. RFC-00D1 contract promotion review
+## 2. RFC-00D1 v1 contract maintenance
 
 Why this matters:
 
-- the subsystem is implemented enough that some parts may be ready to stop moving
+- the RFC-00D1 v1 JSON interchange contract was accepted on 2026-12-06, so changes must stay backward compatible
 
 Concrete work:
 
-- review which RFC-00D1 surfaces are stable enough to promote from `draft`
-- separate stable interchange contract from still-fluid implementation choices
-- tighten docs around supported v1 source/target kinds and explicit deferrals
+- check interchange changes against the RFC-00D1 contract review checklist
+- keep the golden example and negative fixtures aligned with CLI and core behavior
+- keep archive/bundle export, symlink interchange, and live-sync out of v1
 
 Key files:
 
 - [RFC-00D1-canonfs-foreign-filesystem-interchange.md](../spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md)
+- [RFC_00D1_CONTRACT_REVIEW_CHECKLIST.md](reference/RFC_00D1_CONTRACT_REVIEW_CHECKLIST.md)
 - [spec/rfcs/index.md](../spec/rfcs/index.md)
-- [docs/HANDOFF.md](HANDOFF.md)
 
 Definition of done:
 
-- a contributor can tell which RFC-00D1 surfaces are stable
-- promotion blockers are written down explicitly
+- existing v1 interchange inputs keep working
+- any new behavior has matching tests and documentation
 
 Suggested first read:
 
-- [RFC-00D1-canonfs-foreign-filesystem-interchange.md](../spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md)
+- [RFC_00D1_CONTRACT_REVIEW_CHECKLIST.md](reference/RFC_00D1_CONTRACT_REVIEW_CHECKLIST.md)
 - [docs/HANDOFF.md](HANDOFF.md)
 
 ## 3. RFC-00D0 resolver prototype

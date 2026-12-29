@@ -17,7 +17,7 @@ Feature work, new capabilities, and API additions live elsewhere.
 
 ## Review (2026-12-29)
 
-- CI-04: Windows 13-test parity landed in `v3.0.0`, but scheduled CI on `main` was red on 2026-12-29. The item stays open and is re-targeted to 2027-01-31.
+- CI-04: Windows 13-test parity landed in `v3.0.0`, but scheduled CI on `main` was red on 2026-12-29. The item stays open and is re-targeted to 2027-01-31. The Windows sparse checkout now includes the status anchor docs, and `tests/ci/test_status_anchor_sync.py` fails if one is missing.
 - DOC-02: Closed. The documentation refresh aligned the status and handoff docs with `v4.0.0`, and `scripts/ci/check_status_anchor_sync.py` now enforces version alignment across them.
 - RFC-00D1-H1: Closed. The accepted v1 contract has a golden example, frozen negative fixtures, and structured error tests.
 - FW-03: Closed. The seven dependency firewall violations exposed by the layout remap were fixed, and the waiver table remains empty.
