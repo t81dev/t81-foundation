@@ -16,7 +16,7 @@
 
 ## Structural Integrity Status
 
-- `docs/status/STRUCTURAL_INTEGRITY_REPORT.md` reviewed: [ ] yes [ ] no
+- `archive/records/audits/STRUCTURAL_INTEGRITY_REPORT.md` reviewed: [ ] yes [ ] no
 - Required structural checks pass: [ ] yes [ ] no
 
 ## Required-Context Verification
@@ -50,12 +50,12 @@
 - Experimental surfaces touched (list):
 - Classification validated against:
   - `docs/governance/DETERMINISM_SURFACE_REGISTRY.md` [ ] yes [ ] no
-  - `docs/status/GOVERNED_AGI_PROMOTION_PIPELINE.md` [ ] yes [ ] no
+  - `archive/records/status-history/GOVERNED_AGI_PROMOTION_PIPELINE.md` [ ] yes [ ] no
 
 ## Cross-References
 
-- `docs/product/RELEASE_DISCIPLINE.md`
-- `docs/product/DETERMINISTIC_CORE_PROFILE.md`
+- `docs/process/product/RELEASE_DISCIPLINE.md`
+- `docs/process/product/DETERMINISTIC_CORE_PROFILE.md`
 - `docs/governance/FREEZE_ENFORCEMENT.md`
 - `docs/governance/DETERMINISM_SURFACE_REGISTRY.md`
-- `docs/status/GOVERNED_AGI_PROMOTION_PIPELINE.md`
+- `archive/records/status-history/GOVERNED_AGI_PROMOTION_PIPELINE.md`

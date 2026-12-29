@@ -2,8 +2,8 @@
 t81 — Python bindings for T81 Foundation.
 
 The Python bindings provide ternary number and tensor types, a compiler and
-VM, structured VM audit events, and raw CanonFS storage. The standalone T81 CLI
-and MCP server are separate native builds.
+VM, structured VM audit events, and raw CanonFS storage. The native T81 CLI
+is bundled in the wheel and located by ``t81.cli_path()``.
 
 Quick start
 -----------

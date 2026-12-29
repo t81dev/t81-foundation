@@ -52,7 +52,7 @@ Required contexts must be `completed` + `success`:
 
 ### 1d. Structural Integrity
 
-- [ ] Run dependency firewall check: `scripts/ci/check_core_numeric_wrapper_thinness.py`
+- [ ] Run dependency firewall check: `scripts/architecture/check_dependency_firewall.py`
 - [ ] Verify `include/t81/` contains no experimental headers
 - [ ] Verify dependency firewall waiver table is empty or all entries are explicitly justified
 

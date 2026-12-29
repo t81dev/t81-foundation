@@ -42,6 +42,35 @@ class TestStatusAnchorSync(unittest.TestCase):
             errors = checker.check_repo(root)
             self.assertTrue(any("version mismatch" in e for e in errors), errors)
             self.assertTrue(any("stale status phrase" in e for e in errors), errors)
+            self.assertTrue(any("missing status anchor" in e for e in errors), errors)
+
+    def test_detects_drift_in_extended_docs(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs" / "governance").mkdir(parents=True)
+            (root / "pyproject.toml").write_text('version = "4.0.0"\n', encoding="utf-8")
+            (root / "docs" / "governance" / "PUBLIC_API_LOCK.json").write_text(
+                json.dumps({"version": "4.0.0"}), encoding="utf-8"
+            )
+            (root / "docs" / "governance" / "SUBSTRATE_CONTRACTS.json").write_text(
+                json.dumps({"substrate_version": "3.0.0"}), encoding="utf-8"
+            )
+            for rel in ("AGENTS.md", "docs/ROADMAP.md", *checker.VERSIONED_DOCS, *checker.SDK_DOCS):
+                path = root / rel
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("t81==4.0.0\n", encoding="utf-8")
+            (root / "docs" / "HANDOFF.md").write_text("v3.0.0\n", encoding="utf-8")
+            (root / "sdk" / "python" / "README.md").write_text("t81==3.3.0\n", encoding="utf-8")
+            (root / "CONTRIBUTING.md").write_text(
+                "4.0.0 `docs/governance/PUBLIC_API_LOCK.json` `v2.3.1`\n", encoding="utf-8"
+            )
+
+            errors = checker.check_repo(root)
+            self.assertEqual(len(errors), 4, errors)
+            self.assertTrue(any("SUBSTRATE_CONTRACTS.json" in e for e in errors), errors)
+            self.assertTrue(any(e.startswith("docs/HANDOFF.md") for e in errors), errors)
+            self.assertTrue(any(e.startswith("sdk/python/README.md") for e in errors), errors)
+            self.assertTrue(any("cites PUBLIC_API_LOCK.json 2.3.1" in e for e in errors), errors)
 
 
 if __name__ == "__main__":

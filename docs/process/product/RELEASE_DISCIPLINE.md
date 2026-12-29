@@ -49,9 +49,9 @@ SemVer mapping:
 - [ ] Registry status reviewed: `docs/governance/DETERMINISM_SURFACE_REGISTRY.md`
 - [ ] DCP scope validated: `docs/process/product/DETERMINISTIC_CORE_PROFILE.md`
 - [ ] Structural integrity status validated:
-      `docs/status/STRUCTURAL_INTEGRITY_REPORT.md`
+      `archive/records/audits/STRUCTURAL_INTEGRITY_REPORT.md`
 - [ ] Verified surface audit current:
-      `docs/status/VERIFIED_SURFACE_AUDIT.md`
+      `archive/records/audits/VERIFIED_SURFACE_AUDIT.md`
 - [ ] No open freeze exception labels for target release scope
 - [ ] No open determinism incident at Severity 2 or Severity 3
 - [ ] Release boundary classification completed for all touched surfaces:
@@ -105,7 +105,7 @@ must be dispositioned before release decision:
 - `docs/governance/DETERMINISM_THREAT_MODEL.md`
 - `docs/governance/INCIDENT_RESPONSE.md`
 - `docs/process/product/DETERMINISTIC_CORE_PROFILE.md`
-- `docs/status/GOVERNED_AGI_PROMOTION_PIPELINE.md`
+- `archive/records/status-history/GOVERNED_AGI_PROMOTION_PIPELINE.md`
 
 ## Versioning Statement
 

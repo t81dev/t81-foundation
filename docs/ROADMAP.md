@@ -199,9 +199,9 @@ This phase favors stabilization over new subsystem breadth.
 
 **Priority: Maintained, not an automatic research blocker**
 
-**Primary goal:** Preserve and improve the RFC-00D1 interchange seed as a usable engineering contract.
+**Primary goal:** Preserve and harden the accepted RFC-00D1 v1 interchange contract.
 
-### Existing seed surface
+### Accepted v1 surface
 
 - `canonfs import` and `canonfs export`.
 - `t81.canonfs-import.v1` and `t81.canonfs-export.v1`.
@@ -215,13 +215,13 @@ This phase favors stabilization over new subsystem breadth.
 ### Recommended work
 
 - Strengthen negative and edge-case tests.
-- Clarify stable versus draft RFC-00D1 behavior.
+- Keep the out-of-scope v1 areas (archive/bundle export, symlink interchange, live-sync) clearly marked.
 - Maintain interoperability fixtures.
 - Avoid widening the stable contract without evidence and review.
 
 ### Success criteria
 
-Contributors can build against the documented seed contract without assuming that all RFC-00D1 proposals are implemented.
+Contributors can build against the accepted v1 contract without assuming that deferred RFC-00D1 work is implemented.
 
 ## Phase 6: Evaluate narrowly scoped architectural extensions
 
@@ -310,17 +310,19 @@ If these cannot be stated clearly, narrow the task before implementation.
 
 ## AI-Native Deterministic Control Plane Trajectory
 
-Alongside the scientific phases below, engineering execution is structured around T81's demonstrated strength as a **local, deterministic, fail-closed AI-agent control plane and ternary-semantic runtime on binary hosts**:
+Alongside the scientific phases above, engineering execution is structured around T81's demonstrated strength as a **local, deterministic, fail-closed AI-agent control plane and ternary-semantic runtime on binary hosts**:
 
-### Completed / Pinned Baseline (observed at `b74d33f9` on 2026-12-08, post-`v3.0.0` tag `db5683ca`)
-- **Frozen Core (`DCP Verified`):** `TISC v1.9.0-Stable` (`RFC-00D6` accepted), `PUBLIC_API_LOCK.json` `v3.0.0` (`include/t81/**/*.hpp` preserved), `T81VM` interpreter + NEON/AVX2 Dual-Rail `(P, N)` `TMatMul` + `SBDR1T2D` CanonFS caching (`t81_dualrail_sbdr_vm_test`), and `T3_K` / `T81Lang` reproducibility gates.
-- **Bounded Control Plane, Receipts & Self-Hosting Loop (`v3.0.0`):** Fail-closed `Axion` policy engine (`axion_root.apl`, path + command gating), `CanonFS` (**accepted** `RFC-00D1` v1 JSON interchange, denial-before-materialization + `#912`/`#914` lexical symlink & imported `source_sha3_512` binding), 3-member Bounded AI OS-Object family (`assess-fixed`/`route-fixed`/`classify-fixed`), native C++23 RFC 8032/Wycheproof Ed25519 receipt sealing (`RFC-00D4`, `t81 receipt inspect`/`diff`/`approve`/`reject`/`export`), 17-tool native C++ MCP + `t81 hook eval` + `DPE` transactional control plane (`t81 mcp init`/`serve`, `--root` jail, `t81.policy_preflight`, `t81.receipt_inspect`, `expected_read_hashes`, KEV/advisory fail-closed gating, Three-Plane `ERR_PLANE_BYPASS_DENIED`, `23/23` `ai_usability_eval.py` trials, TLA+ `TernaryOSTransactions` / `DpeBatchCommit` / `PlaneTransitionInvariant`), pure-Python `t81.McpClient` + `DEC-004` Plane 2 `AdvisoryProposer` + `t81.eval_compare`, atomic `30 → 12` top-level directory reorganization, and `#925` Sprints 1–3.
-- **Provider, Regime & SDK Foundations:** `M1`–`M3` `ProviderGovernor` (`t81.provider.evidence.v1`, `PyProviderGovernor`), `t81==3.0.0` Python SDK (`sdk/python/t81/`, CPython `3.9–3.14`), 2B BitNet chunked streaming + `H06-MEM-04` Apple M2 Metal/CPU regime dispatch, experimental `t81 enclave run`, and `H07` closed (`#906`, `PARTIALLY SUPPORTED (REGIME-BOUNDED)` vs `Wasmtime 51.0.0 + OPA 1.23.0`).
+### Completed / Pinned Baseline (observed at `cc82b445a` on 2026-12-29, after `v4.0.0` tag `d9d27885`)
+- **Frozen Core (`DCP Verified`):** `TISC v1.9.0-Stable` (`RFC-00D6` accepted), `PUBLIC_API_LOCK.json` `v4.0.0` (`include/t81/**/*.hpp` preserved), `T81VM` interpreter, and `T3_K` / `T81Lang` reproducibility gates. NEON/AVX2 Dual-Rail `(P, N)` `TMatMul` and `SBDR1T2D` CanonFS caching (`t81_dualrail_sbdr_vm_test`) are governed non-DCP.
+- **Bounded Control Plane and Receipts:** Fail-closed `Axion` policy engine (`axion_root.apl`, path and command gating), `CanonFS` (**accepted** `RFC-00D1` v1 JSON interchange, denial-before-materialization, `#912`/`#914` lexical symlink and imported `source_sha3_512` binding), the 3-member Bounded AI OS-Object family (`assess-fixed`/`route-fixed`/`classify-fixed`), native C++23 RFC 8032/Wycheproof Ed25519 receipt sealing (`RFC-00D4`, `t81 receipt inspect`/`diff`/`approve`/`reject`/`export`/`verify-packet`), and the 17-tool native C++ MCP server with `t81 hook eval` and `DPE` transactional isolation (`t81 mcp init`/`serve`, `--root` jail, `t81.policy_preflight`, `t81.receipt_inspect`, `expected_read_hashes`, KEV/advisory fail-closed gating, Three-Plane `ERR_PLANE_BYPASS_DENIED`, TLA+ `TernaryOSTransactions` / `TernaryOSQuarantineResolution` / `DpeBatchCommit` / `PlaneTransitionInvariant`).
+- **`v3.1.0` to `v4.0.0` additions:** Accepted [`RFC-00D8`](../spec/rfcs/RFC-00D8-mcp-compact-envelope.md) with MCP internals in `cli/cli/core/mcp_internal/`; accepted [`RFC-00D9`](../spec/rfcs/RFC-00D9-receipt-backed-capability-elevation.md) capability elevation with TLC-verified `spec/formal/TernaryOSCapabilityElevation.tla`; `t81 env doctor --smoke`; federated handoff and signature envelope verification; `docs/governance/SUBSTRATE_CONTRACTS.json`; and the [substrate and ecosystem boundary](architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md).
+- **Provider, Regime & SDK Foundations:** `M1`–`M3` `ProviderGovernor` (`t81.provider.evidence.v1`, `PyProviderGovernor`), `t81==4.0.0` Python SDK (`sdk/python/t81/`, CPython `3.9–3.14`) with `McpClient`, `AdvisoryProposer`, `eval_compare`, `base81_resolver`, `crypto_agility`, and `federated_handoff`, 2B BitNet chunked streaming + `H06-MEM-04` Apple M2 Metal/CPU regime dispatch, experimental `t81 enclave run`, and `H07` closed (`#906`, `PARTIALLY SUPPORTED (REGIME-BOUNDED)` vs `Wasmtime 51.0.0 + OPA 1.23.0`).
 
-### Next Bounded Engineering Lanes (`v3.0.x` → `v3.1.0`, Gated by Verification & Maintainer Authorization)
-- **MCP Server Modularization & `RFC-00D8` Acceptance (Landed in `v3.1.0` wave):** `cli/cli/core/mcp_server.cpp` split into `cli/cli/core/mcp_internal/{mcp_json,mcp_io_jail,mcp_policy_eval,mcp_tisc_subgraph}.{hpp,cpp}` with direct C++ unit tests; [`spec/rfcs/RFC-00D8-mcp-compact-envelope.md`](../spec/rfcs/RFC-00D8-mcp-compact-envelope.md) ratified (`17/17` tools verified in `test_native_mcp.py`, `check_agent_synthesis_gate.py` PASSED).
-- **`RFC-00D9` Capability Elevation (Accepted) & `RFC-00D0` Resolver Seed:** [`spec/rfcs/RFC-00D9-receipt-backed-capability-elevation.md`](../spec/rfcs/RFC-00D9-receipt-backed-capability-elevation.md) ratified with TLC-verified `spec/formal/TernaryOSCapabilityElevation.tla`, offline Ed25519 `t81 receipt grant-elevation`/`revoke-elevation`/`verify-elevation`, and ledger-counted `max_uses` enforcement in `t81.policy_preflight`/`t81.tx_commit` (`t81_rfc00d9_capability_elevation_test`); bounded `DEC-004` D1 Plane 2 prototype (`t81_dec004_d1_advisory_test`); and narrow zero-network `RFC-00D0` Base-81 resolver seed (`sdk/python/t81/base81_resolver.py`, `t81_base81_resolver_test`).
+### Next Bounded Engineering Lanes (`v4.0.x`, Gated by Verification & Maintainer Authorization)
+- **CI and portability boringness:** Restore green scheduled CI on `main` and keep Windows and ARM64 lanes reliable.
+- **MCP and receipt stability:** Maintain the accepted RFC-00D8 and RFC-00D9 surfaces and the locked substrate contracts.
 - **Model-Artifact Intake Wedge (`safetensors` / `gguf`):** Maintain the narrow CanonFS-backed `model import` / `model diff` provenance lane without widening into a general AI runtime.
+- **External consumer path:** Keep `examples/external-consumer-template/` working against `t81>=4.0.0,<5.0.0`.
 - **Cross-Platform Regime & Comparator Follow-Through (`Governed non-DCP`):** Secondary Linux `x86_64` verification of bounded benchmarks (including `#555` dual-rail AVX-512 / memory-bound kernel inquiry) and `AcceleratorBackend` maintenance without overclaiming DCP determinism.
 
 ### Horizon D: Stratified Neural-Symbolic AI OS (`Deterministic` / `Stochastic` / `Hybrid`) — *Planned / Design Target*
@@ -339,11 +341,11 @@ Architecture blueprint: [`docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md`](arch
 | **`T81-AIOPT-001` M1 / M2** | **M1 FALSIFIED · M2 FROZEN** | M1 4-trit catalog filtering reduces to $O(1)$ scalar lookup; M2 execution remains frozen (`7` P1 blockers in PR `#673`). |
 | **`H01` / Investigation 10A (Physical Silicon)** | **PHYSICAL EVALUATION BLOCKED** | No matched 3-state semiconductor cell characterization data available; no physical ternary silicon exists in-repo. |
 | **`F01-HOST-BOLQ-v1`** | **NOT ADOPTED (`M1–M6 STOP`)** | Residual physical-overrun risks not accepted; `linux_relock_required=true`; PR `#812` `UNSUPPORTED` retained. |
-| **`SCG-08` (`EXP-SCG08-01` Campaign Option A) & `AXION-AI-001`** | **Option A CLOSED (`H02-A SUPPORTED` · `H02 Software Limbs FALSIFIED`) · Option B UNAUTHORIZED · `HD01–HD06` open** | `RFC-00E1` ratified (`#938`); over $10^7$ contiguous carry steps (`c_0=0`), Tier 1 Markov carry reduction is `SUPPORTED` (`f_occ=0.25003` vs `0.50058`), while Tier 2 software limb `W_ops` is `FALSIFIED` under the `> 2.0×` stopping rule (`12.9×–17.8×` add, `176.8×–203.7×` mul); `#789`–`#791` remain held. |
+| **`SCG-08` (`EXP-SCG08-01` Campaign Option A) & `AXION-AI-001`** | **Option A CLOSED (`H02-A SUPPORTED` · `H02 Software Limbs FALSIFIED`) · Option B UNAUTHORIZED · `AXION-AI-001` archived/inactive** | `RFC-00E1` ratified (`#938`); over $10^7$ contiguous carry steps (`c_0=0`), Tier 1 Markov carry reduction is `SUPPORTED` (`f_occ=0.25003` vs `0.50058`), while Tier 2 software limb `W_ops` is `FALSIFIED` under the `> 2.0×` stopping rule (`12.9×–17.8×` add, `176.8×–203.7×` mul); `#789`–`#791` were closed and archived. |
 
 ## Near-term execution sequence
 
-Observed 2026-12-08 against `origin/main` at `b74d33f9` (post-`v3.0.0` tag `db5683ca`, PRs `#957`–`#960`). `pyproject.toml` and `PUBLIC_API_LOCK.json` are `3.0.0`. Rows are ordered for the next maintenance slice. Scientific holds stay in force: `SCG-08` Campaign Option B remains unauthorized, `H01`/10A remains blocked, `AXION-AI-001` `HD01–HD06` remain archived/inactive, and `F01` M1–M6 remain stopped. The packet [2026-11-29-hold-reevaluation](../archive/records/audits/2026-11-29-hold-reevaluation/README.md) re-reads those holds and leaves every execution block in place.
+Observed 2026-12-29 against `origin/main` at `cc82b445a`. `pyproject.toml` and `PUBLIC_API_LOCK.json` are `4.0.0`. Rows are ordered for the next maintenance slice. Scientific holds stay in force: `SCG-08` Campaign Option B remains unauthorized, `H01`/10A remains blocked, `AXION-AI-001` `HD01–HD06` remain archived/inactive, and `F01` M1–M6 remain stopped. The packet [2026-11-29-hold-reevaluation](../archive/records/audits/2026-11-29-hold-reevaluation/README.md) re-reads those holds and leaves every execution block in place.
 
 | Order | Work | Completion condition |
 |---|---|---|
@@ -352,7 +354,7 @@ Observed 2026-12-08 against `origin/main` at `b74d33f9` (post-`v3.0.0` tag `db56
 | 3 | Gate 2 authorization & execution for SCG-08 (Option A) | **DONE (`#938`, 2026-12-02):** Campaign Option A ($10^7$ contiguous steps + 5-band Tier 2 `ExactBigIntOracle` check) executed under pre-execution authorization `24c8022a3`: Tier 1 `H02-A` `SUPPORTED` (`5/5` intervals), Tier 2 `H02` software limb work `FALSIFIED` (`> 2.0×` stopping rule). Option B remains unauthorized. |
 | 4 | Investigate one subsystem-specific ternary effect | One falsifiable bounded result, with the matched control named in advance. |
 | 5 | Revisit physical feasibility where matched evidence becomes available | Supported physical disposition or a documented block. |
-| Ongoing | Runtime, CanonFS, CI, and contributor maintenance | Existing contracts remain reliable. Push CI on `c08b321f8` (`T81 Foundation CI` `#46685114956`) completed success after `#931` registered `index.html` in the root freeze, and `#935` (`f6a90d760`) repaired the `ai-kms-rotation.yml` action SHA pin (`120/120` pinned workflow actions). |
+| Ongoing | Runtime, CanonFS, CI, and contributor maintenance | Existing contracts remain reliable. Scheduled `T81 Foundation CI` run `#52501466236` on `cc82b445a` failed on 2026-12-29; repairs are on `fix/substrate-ci-kit-continuity`. |
 
 Retired from this queue on 2026-11-22: reconcile PRs #747, #748, and #750. All three were closed unmerged (#747 on 2026-11-13, #748 and #750 on 2026-11-15). Do not reopen them as the next action.
 

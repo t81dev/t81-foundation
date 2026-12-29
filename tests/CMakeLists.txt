@@ -386,6 +386,7 @@ add_test(NAME t81lang_surface_gate_test COMMAND t81lang_surface_gate_test)
 
   add_executable(t81_numeric_format_test ${CMAKE_SOURCE_DIR}/tests/cpp/t81_numeric_format_test.cpp)
   target_link_libraries(t81_numeric_format_test PRIVATE t81_core)
+  target_include_directories(t81_numeric_format_test PRIVATE ${CMAKE_SOURCE_DIR}/runtime/src)
 
   add_executable(axion_recursion_guardrails_test ${CMAKE_SOURCE_DIR}/tests/cpp/axion_recursion_guardrails_test.cpp)
   target_link_libraries(axion_recursion_guardrails_test PRIVATE t81_vm t81_core)

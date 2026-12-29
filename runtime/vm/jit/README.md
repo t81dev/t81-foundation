@@ -14,10 +14,10 @@ specification authority, freeze boundaries, or determinism claim scope.
 
 ## Navigation
 
-- ../../docs/product/DETERMINISTIC_CORE_PROFILE.md
-- ../../docs/governance/DETERMINISM_SURFACE_REGISTRY.md
+- ../../../docs/process/product/DETERMINISTIC_CORE_PROFILE.md
+- ../../../docs/governance/DETERMINISM_SURFACE_REGISTRY.md
 
 ## Versioning Statement
 
 Operational index only. Authority hierarchy remains:
-/spec > docs/architecture/OVERVIEW.md > /docs > /book.
+/spec > docs/architecture/OVERVIEW.md > /docs > /docs/book.

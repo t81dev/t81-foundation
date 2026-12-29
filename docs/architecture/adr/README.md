@@ -1,7 +1,7 @@
 # Architecture Decision Records
 
 Status: Active index
-Last Updated: 2026-11-29
+Last Updated: 2026-12-29
 
 This index lists the numbered ADR files in this directory. It records the
 status line already written in each file. It does not accept, supersede, or
@@ -22,11 +22,12 @@ Template: [ADR_TEMPLATE.md](ADR_TEMPLATE.md).
 
 ## Number check
 
-On 2026-11-29 this directory has one file each for ADR-0001 through ADR-0007.
+On 2026-12-29 this directory has one file each for ADR-0001 through ADR-0007.
 ADR-0008 is unused here.
 
-Open drafts `#790` and `#791` still title themselves as ADR-0007 amendments.
-The 2026-11-17 PM note in `docs/ai-context/history/T81_PM_STATUS_2026-11-17.md`
-flagged those drafts for an ADR-0008 renumber. That renumber is absent from
-`main`. The in-tree ADR-0007 file remains
-`ADR-0007-axion-ai-001-governance-broker.md`.
+Drafts `#790` and `#791`, which titled themselves as ADR-0007 amendments, were
+closed on 2026-12-06. The 2026-11-17 PM note in
+`docs/ai-context/history/T81_PM_STATUS_2026-11-17.md` had flagged those drafts
+for an ADR-0008 renumber. The in-tree ADR-0007 file remains
+`ADR-0007-axion-ai-001-governance-broker.md`. `AXION-AI-001` is archived and
+inactive, so ADR-0007 stays a non-normative candidate.

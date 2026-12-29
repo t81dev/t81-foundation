@@ -44,7 +44,7 @@ By enforcing **functional role separation and adversarial incentive alignment**:
 
 #### 5. What research governance is necessary before inviting outside contributors?
 1. An explicit **Hypothesis & Evidence Classification Ledger** (SPECIFIED through CONTRADICTED).
-2. Automated CI guardrails enforcing claim bounding (e.g., link checks, API semver checks, and determinism claim checks bounded by the [Determinism Surface Registry](/docs/governance/DETERMINISM_SURFACE_REGISTRY.md)).
+2. Automated CI guardrails enforcing claim bounding (e.g., link checks, API semver checks, and determinism claim checks bounded by the [Determinism Surface Registry](../governance/DETERMINISM_SURFACE_REGISTRY.md)).
 3. Clear attribution and provenance standards distinguishing human intent/design from AI generation.
 4. An open, reproducible benchmark suite with one-command execution scripts (`run_verification.py`, `run_experiments.py`).
 
@@ -84,7 +84,7 @@ Execute **Immediate Action Plan Step 1**: Implement C++ production subsystem sub
 - **Mission Statement:** To rigorously investigate computational representation, policy-governed execution, and scientific human–AI research methodologies through empirical, falsifiable, and independently reproducible computer science experiments.
 - **Scope:**
   - **Track R (Representation & Arithmetic):** Balanced ternary arithmetic, packed SIMD representation, and adaptive radix efficiency bounds.
-  - **Track F (Foundation & Governance Systems):** Deterministic execution (bounded by the [Determinism Surface Registry](/docs/governance/DETERMINISM_SURFACE_REGISTRY.md)), content-addressed evidence infrastructure (CanonFS / RFC-00D1), and pre-side-effect policy enforcement (Axion / RFC-00D4).
+  - **Track F (Foundation & Governance Systems):** Deterministic execution (bounded by the [Determinism Surface Registry](../governance/DETERMINISM_SURFACE_REGISTRY.md)), content-addressed evidence infrastructure (CanonFS / RFC-00D1), and pre-side-effect policy enforcement (Axion / RFC-00D4).
   - **Track M (Methodology & Meta-Science):** Multi-AI collaborative workflows, adversarial falsification protocols, and reproducible provenance tracking.
 
 ---
@@ -244,15 +244,25 @@ All collaborative steps are recorded in machine-readable JSON format. Specific A
 | **H04** | Track R | An explicitly defined adaptive ternary representation policy can beat fixed ternary and an equally capable adaptive binary policy on a specified workload. | Refined by **H04-R01** trace discriminator. Yields **conditional model support with explicit counterexamples** (e.g., $M=256$, $C_3/C_2=1.5$ yields higher cost for ternary), not physical hardware proof. |
 | **H05** | Track R | A specified three-state primitive can reduce circuit or system cost against an equivalent Boolean implementation. | Exploratory. In-VM pre-dispatch policy evaluation (`eval_axion_call`) prevents unauthorized side effects ($0.0\%$ breach rate) in T81VM, but host capability boundaries in Wasm provide equivalent protection. |
 | **H06** | Track R | Ternary weights or activations can improve accuracy-constrained inference versus equally optimized binary low-bit alternatives. | On-disk 2-bit weight format (`.t81w`) validated for storage; CPU speedup disproven on binary SIMD. |
-| **H07** | Track F | Representation-independent governed execution can improve a defined auditability property. | **Register evidence tiers: B, C.** Separate engineering track. PRs #565/#566 remain open/draft: both CodeQL pass, required quality gate fails. Existing source/test reports are not a new independent security certification here. **Confidence:** Current PR metadata checked; prior security tests not rerun in this session. **Next action:** Maintain the bounded CI/security investigation separately; Protocol 001 remains NOT READY. |
+| **H07** | Track F | Representation-independent governed execution can improve a defined auditability property. | **Register evidence tiers: A, B.** A: CLOSED — PARTIALLY SUPPORTED (REGIME-BOUNDED) on 2026-11-27 via reproducible Apple M2 arm64 head-to-head benchmark (benchmarks/h07_wasmtime_opa/results/m2_arm64_2026-11-27.json, docs/research/H07_WASMTIME_OPA_COMPARISON.md) comparing T81 v2.3.0 against Wasmtime 51.0.0 (precompiled .cwasm) + OPA 1.23.0 (opa eval / persistent HTTP server) + OpenSSL 3.6.2 Ed25519. Both stacks achieved 100% (3/3) fail-closed fault rejection. T81 won on binary footprint (5.48 MB vs 83.36 MB, 15.2x), daemon RSS (3.38 MiB vs 40.14 MiB, 11.9x), policy p99 tail latency (298 us vs 446 us, N=1000), CLI-glued governed commit+Ed25519 (2.75 ms vs 10.64 ms), offline verification (9.12 ms vs 10.12 ms), and built-in policy/receipt integration. Wasmtime+OPA won decisively on pure compute (8.52 ms vs 157.11 ms, 18.4x), end-to-end cold-start (54.23 ms vs 168.22 ms, 3.1x), and median warm policy-only p50 (152.1 us vs 166.1 us). Observed T81 advantages are representation-independent single-binary systems integration, not ternary arithmetic superiority. **Confidence:** High for measured Apple M2 arm64 regime boundaries; Linux x86_64 and custom embedded Rust/Go Wasmtime+OPA host remain secondary comparison points. **Next action:** H07 closed as PARTIALLY SUPPORTED (REGIME-BOUNDED); retain CI smoke test (t81_h07_wasmtime_opa_smoke_test); Protocol 001 remains NOT READY. |
 | **H08** | Track M | AI-assisted iteration improves research trustworthiness or discovery under an independently auditable process. | **Register evidence tiers: C, E.** This session records source claims, independent extraction probes and mathematical derivation separately; it is not a controlled study of AI productivity. **Confidence:** Researcher intent authoritative; comparative benefit untested. **Next action:** Append session handoffs and preserve failed claims rather than rewriting the narrative. |
 
-The H07/H08 dispositions above quote the register's **2026-10-25** snapshot;
-its PR/CI metadata is historical, not a current readiness check. Tier **B** means
-source inspected, not executed integration; **C** means historical/user report or
-AI synthesis not independently verified; **E** means proposal/speculation.
-Additional source/test reports retain their own tested scope and do not promote
-these hypotheses to established findings.
+The H07/H08 dispositions above quote the register, whose snapshot date is
+**2026-10-25**. H07 was updated in the register on 2026-11-27 (`#906`), and this
+table was resynchronized on 2026-12-29. Tier **A** means reproduced on pinned
+source with artifacts (scope explicit); **B** means source inspected, not
+executed integration; **C** means historical/user report or AI synthesis not
+independently verified; **E** means proposal/speculation. The register's
+`benchmarks/h07_wasmtime_opa/` path now lives at
+`research/benchmarks/h07_wasmtime_opa/`. Additional source/test reports retain
+their own tested scope and do not promote these hypotheses to established findings.
+
+<details>
+<summary>Superseded H07 disposition (2026-10-25)</summary>
+
+**Register evidence tiers: B, C.** Separate engineering track. PRs #565/#566 remain open/draft: both CodeQL pass, required quality gate fails. Existing source/test reports are not a new independent security certification here. **Confidence:** Current PR metadata checked; prior security tests not rerun in this session. **Next action:** Maintain the bounded CI/security investigation separately; Protocol 001 remains NOT READY.
+
+</details>
 
 - **H07 limits:** The register requires a conventional runtime with an explicit
   authorization/evidence boundary under equal threat model and host trust.
@@ -274,7 +284,7 @@ these hypotheses to established findings.
 | **H-INIT-R1** | Track R | Sparse 2-bit packed ternary SWAR vector arithmetic outperforms bit-aligned INT2/INT4 binary SIMD under severe memory bandwidth constraints ($K \ge 4096$). | Throughput advantage over optimized INT2/INT4 SIMD is $< 1.10\times$ on commodity AVX2/NEON hardware. |
 | **H-INIT-M1** | Track M | Multi-AI adversarial review pipelines reduce ungrounded architectural overclaims in software research documentation. | Overclaim regression rate $> 0\%$ in automated governance audits. |
 
-*Note: All deterministic claims are bounded by the [Determinism Surface Registry](/docs/governance/DETERMINISM_SURFACE_REGISTRY.md).*
+*Note: All deterministic claims are bounded by the [Determinism Surface Registry](../governance/DETERMINISM_SURFACE_REGISTRY.md).*
 
 ---
 
@@ -412,5 +422,5 @@ Every paper submission will be accompanied by an open-access **Artifact Evaluati
 - **Human Principal Investigator Approval Status:** `DOCUMENTATION INTAKE RECORDED (PR #607 MERGE)`
   - *Note:* Merge of PR #607 constitutes administrative intake and charter registration into the repository documentation structure. It does not imply prior human PI approval or scientific certification of unverified or speculative claims. Specific scientific assertions remain subject to empirical falsification and explicit PI sign-off.
 - **Lead AI Research Assistant Role:** `AI-Architect`
-- **Determinism Boundary Verification:** Confirmed bounded by the [Determinism Surface Registry](/docs/governance/DETERMINISM_SURFACE_REGISTRY.md).
+- **Determinism Boundary Verification:** Confirmed bounded by the [Determinism Surface Registry](../governance/DETERMINISM_SURFACE_REGISTRY.md).
 - **Root Structure Integrity:** Compliant with `scripts/governance/check_root_structure.py`.

@@ -61,7 +61,7 @@ T = \{-1, 0, +1\}
 | **自适应分层（`H04-R02`）** | 有条件（`0`） | 建模成本优势取决于负载、元数据与转换假设；物理速度尚未解决。 | [H04-R02 结果](research/experiments/h04_r02_adaptive_representation/RESULTS.md) |
 | **模式匹配（`T81-AIOPT-001`）** | M1 无定论 / M2 `EXECUTION_BLOCKED` | 当负载可化简为序数比较时，通过正确性测试不能确立优化优势。 | [T81-AIOPT-001](docs/research/aiopt/) |
 | **跨环境确定性（`CPA-004`/`005`）** | 已验证（有边界） | 351 字节 / 17 条指令规范程序在 3 次托管 VM 与 3 次 AArch64 QEMU 启动中完全匹配预言机。 | [确定性注册表](docs/governance/DETERMINISM_SURFACE_REGISTRY.md) |
-| **进位传播（`SCG-08`）** | Gate 1 已验证 / Option A 已结案 · Option B 未授权 | 64–1024 位算术工作量测试台已验证；Gate 2 实证基准测试仍处于冻结状态。 | `experiments/scg08_arithmetic_work/` |
+| **进位传播（`SCG-08`）** | Option A 已结案（`H02-A` 获支持 / `H02` 软件分段被证伪）· Option B 未授权 | `RFC-00E1` 已批准；马尔可夫进位缩减在 $10^7$ 步上获得支持，而软件多精度分段的 `W_ops` 未通过 `>2.0×` 停止规则（加法 `12.9×–17.8×`，乘法 `176.8×–203.7×`）。 | [`gate2_option_a/README.md`](research/experiments/scg08_arithmetic_work/gate2_option_a/README.md) |
 | **受治理执行（`H07`）** | 已关闭 — 部分支持（区间有界） | T81 在体积、常驻内存、`p99` 策略尾延迟与回执集成占优；`Wasmtime + OPA` 在 AOT 计算（`18.4×`）与冷启动（`3.1×`）占优。 | [H07 对比报告](docs/research/H07_WASMTIME_OPA_COMPARISON.md) |
 | **物理三进制芯片（`H01` / 调查 10A）** | `BLOCKED` | 二进制 CPU 上的软件模拟无法裁定原生三进制硬件；缺乏匹配的器件表征证据。 | [研究章程](docs/research/RESEARCH_CHARTER.md) |
 
@@ -178,7 +178,7 @@ ctest --test-dir build --output-on-failure
 
 *（在 `8 GB` 统一内存主机如 Apple Silicon M2 上，建议使用按目标构建 `cmake --build build --target <target> -j4` 与过滤测试 `ctest --test-dir build -R <regex>`。）*
 
-### 2. 60 秒验证（`stranger_proof`，`v3.0.0`）
+### 2. 60 秒验证（`stranger_proof`，`v4.0.0`）
 
 运行自包含的 **BitNet-2B 流式导入 + 受治理 MCP 会话 + 离线 Ed25519 回执校验** 验证流程。
 
@@ -254,13 +254,13 @@ T81 严格执行证据层级，不同标签不可互换：
 | [`docs/architecture/OVERVIEW.md`](docs/architecture/OVERVIEW.md) | 权威架构快照、分层边界与四平面对齐 |
 | [`docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md`](docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md) | 分层神经-符号 AI OS 蓝图（*规划 / 设计目标 — 地平线 D*，`DEC-004`） |
 | [`docs/research/`](docs/research/) | 主要科学调查、基准测试与研究连续性记录 |
-| [`experiments/`](research/experiments/) | 有边界实验测试台与证据记录 |
+| [`research/experiments/`](research/experiments/) | 有边界实验测试台与证据记录 |
 | [`spec/`](spec/) | 冻结 ISA 规范与已接受 RFC |
 | [`docs/governance/`](docs/governance/) | 冻结边界、权威模型与[确定性表面注册表](docs/governance/DETERMINISM_SURFACE_REGISTRY.md) |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | 维护通道与研究推进顺序 |
 | [`docs/ai-context/START_HERE.md`](docs/ai-context/START_HERE.md) | 面向 AI 协作者的连续性上下文与实时状态 |
 | [`include/t81/`](include/t81/) | 冻结的公共 C++ 头文件与 API 契约 |
-| [`vm/`](vm/)、[`kernel/axion/`](runtime/kernel/axion/)、[`fs/`](fs/) | 核心运行时实现（`T81VM`、`Axion`、`CanonFS`） |
+| [`runtime/vm/`](runtime/vm/)、[`runtime/kernel/axion/`](runtime/kernel/axion/)、[`runtime/fs/`](runtime/fs/) | 核心运行时实现（`T81VM`、`Axion`、`CanonFS`） |
 | [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md) | 仓库目录结构说明 |
 | [`SUPPORT_TAXONOMY.md`](SUPPORT_TAXONOMY.md) | 支持层级、平台边界与配置说明 |
 

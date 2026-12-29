@@ -56,8 +56,8 @@ add_executable(canonfs_performance_standalone
 
 target_link_libraries(canonfs_performance_standalone PRIVATE t81_core)
 
-# Experimental demos moved to experimental/ directory
-# See: experimental/ai_integration_demos/
+# Experimental demos moved to research/experimental/ directory
+# See: research/experimental/ai_integration_demos/
 
 # Skip problematic controlled AI backend for now
 # list(APPEND TOOL_SOURCES

@@ -3,6 +3,9 @@ flowchart TD
     E --> P{Policy loaded?}
     P -- no --> A[default allow path]
     P -- yes --> B[PolicyEngine::evaluate_internal]
-    B --> C[limits checks]
-    C --> D[trace/segment/match requirements]
-    D --> R[Verdict Allow/Warn/Deny + reason]
+    B --> C[limits: stack/instructions/recursion/reflection/meta]
+    C --> D[requirements: loop/match/segment/axion/alignment]
+    D --> R[Verdict Allow/Deny/Defer/Warn/Quarantine + reason]
+    AG[MCP tool call or hook eval] --> PR[path and command rule evaluation]
+    PR --> T[trit +1 / 0 / -1]
+    T --> RC[Ed25519 receipt on MCP tx_commit]

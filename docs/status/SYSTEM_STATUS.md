@@ -1,13 +1,13 @@
 # System Status
 
 Status: Active
-Last Updated: 2026-04-01
+Last Updated: 2026-12-29
 Owner: Status / Governance
 
 ## Purpose
 
 Provide a concise operational view of subsystem maturity and governance-critical
-status boundaries.
+status boundaries for the `v4.0.0` substrate. See `docs/reference/STATUS.md` for the release snapshot and active holds.
 
 ## Classification Note
 
@@ -19,14 +19,18 @@ status boundaries.
 
 | Component | Maturity | Compliance Posture | Evidence Surface |
 | :--- | :--- | :--- | :--- |
-| **TISC ISA** | Stable | Frozen boundary enforced | Tests + freeze governance docs |
+| **TISC ISA** | Stable | Frozen boundary enforced at `TISC v1.9.0` (209 opcodes; `0–173` frozen) | Tests + freeze governance docs |
 | **T81VM** | Stable | DCP / verified deterministic surface for interpreter execution on the current supported-platform matrix; broader VM-adjacent acceleration remains governed separately | Tests + implementation matrix + `archive/records/audits/T81VM_STABLE_PROMOTION_EVIDENCE_2026-03-15.md` |
 | **Axion Governance Kernel** | Stable | Governed non-DCP overall; bounded evidence exists, but the broader governance/kernel surface is not automatically a verified deterministic surface | Tests + implementation matrix + `archive/records/audits/AXION_STABLE_PROMOTION_EVIDENCE_2026-03-15.md` |
 | **T81Lang** | Stable | Governed non-DCP overall; language-spec stability is closed, but compiler/toolchain-wide deterministic promotion remains bounded by explicit evidence | `archive/records/audits/T81LANG_STABLE_PROMOTION_EVIDENCE_2026-03-16.md` + implementation matrix |
-| **Data Types** | Implemented (Stable) | Frozen boundary enforced; determinism audit completed 2026-02-27 — `Cell` overflow UB fixed, `T81Float` signed-zero canonicalized, `T81Map`/`T81Set` type enforcement hardened. | `docs/status/reports/determinism_types_audit.md` + `tests/determinism/` + `tests/cpp/` |
+| **Data Types** | Implemented (Stable) | Frozen boundary enforced; determinism audit completed 2026-02-27 — `Cell` overflow UB fixed, `T81Float` signed-zero canonicalized, `T81Map`/`T81Set` type enforcement hardened. | `archive/records/archive/project-reports/determinism_types_audit.md` + `tests/determinism/` + `tests/cpp/` |
 | **T81Graph** | Beta | Governed non-DCP; useful and implemented, but not yet a promoted verified deterministic surface as a whole | Implementation matrix + `archive/records/audits/BG-09_IMPLEMENTATION_EVIDENCE_T81GRAPH_SERIALIZATION.md` |
-| **Cognitive Tiers** | Concept / Experimental | Experimental / non-DCP / non-verified unless promoted through governance | `docs/status/EXPERIMENTAL_SURFACE_INVENTORY.md`, `spec/cognitive-tiers.md` |
+| **Cognitive Tiers** | Concept / Experimental | Experimental / non-DCP / non-verified unless promoted through governance | `archive/records/status-history/EXPERIMENTAL_SURFACE_INVENTORY.md`, `spec/cognitive-tiers.md` |
 | **Hanoi VM** | Concept | Experimental / non-DCP / non-verified unless promoted through governance | Experimental inventory and specs |
+| **CanonFS** | Stable (bounded) | Governed non-DCP; RFC-00D1 v1 interchange contract accepted 2026-12-06 | `spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md` |
+| **Native C++ MCP Control Plane** | Stable (bounded) | Governed non-DCP under accepted RFC-00D8; 17 tools | `spec/rfcs/RFC-00D8-mcp-compact-envelope.md`, `cli/cli/core/mcp_server.cpp` |
+| **Ed25519 Receipts** | Stable (bounded) | Governed non-DCP under RFC-00D4, RFC-00D6, and RFC-00D9 | `runtime/src/crypto/ed25519_bundle.cpp`, `cli/cli/core/cmd_receipt.cpp` |
+| **Python SDK (`t81`)** | Stable (bounded) | `t81==4.0.0`; exports locked in `docs/governance/SUBSTRATE_CONTRACTS.json` | `sdk/python/t81/`, `tests/python/` |
 
 ## Program Risks (Current)
 
@@ -34,6 +38,19 @@ status boundaries.
 - Determinism overclaim risk outside registry-backed verified surfaces.
 - CI portability churn across Windows and ARM64 lanes.
 - Governance and handoff maintenance risk if control-surface docs are not refreshed alongside code.
+
+## Operational Notes (2026-12-29)
+
+- **Release surface is `v4.0.0`.** `pyproject.toml`, `PUBLIC_API_LOCK.json`, and
+  `SUBSTRATE_CONTRACTS.json` are at `4.0.0`, and PyPI serves `t81==4.0.0`.
+- **Accepted contracts.** RFC-00D1 v1, RFC-00D4, RFC-00D6, RFC-00D8, RFC-00D9, and RFC-00E1
+  are accepted. RFC-00D0, RFC-00D2, RFC-00D5, and RFC-00D4-PQC remain drafts.
+- **Repository layout.** Since `v3.0.0`, runtime code is in `runtime/`, the CLI in `cli/`,
+  the SDK in `sdk/`, and research code in `research/`.
+- **CI on `main`.** Scheduled `T81 Foundation CI` run 52501466236 failed in `lint / spec & docs`
+  on `cc82b445a`. Repairs are on branch `fix/substrate-ci-kit-continuity`.
+- **Documentation refresh.** Architecture, contributor, governance, and user docs were updated
+  to the `v4.0.0` state. Older operational notes below are retained as history.
 
 ## Operational Notes (2026-04-01)
 
@@ -123,7 +140,7 @@ status boundaries.
 - `docs/status/PROJECT_CONTROL_CENTER.md`
 - `docs/status/IMPLEMENTATION_MATRIX.md`
 - `docs/status/ACTIVE_RISKS.md`
-- `docs/status/T81LANG_PROMOTION_GATE.md`
+- `docs/status/archive/T81LANG_PROMOTION_GATE.md`
 - `docs/governance/DETERMINISM_SURFACE_REGISTRY.md`
 - `docs/process/product/DETERMINISTIC_CORE_PROFILE.md`
 - `spec/rfcs/RFC-0048-deterministic-surface-definition-and-governance-boundaries.md`

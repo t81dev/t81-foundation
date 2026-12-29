@@ -15,22 +15,22 @@ come from the experiment adapter, not a new Axion language feature.
 
 ## Reconciliation with existing research
 
-- [Research charter](../../docs/research/RESEARCH_CHARTER.md): treat the architecture
+- [Research charter](../../../docs/research/RESEARCH_CHARTER.md): treat the architecture
   as falsifiable. Its identical internal-bundle criterion is narrowed here to
   protocol outcomes; native instruction traces/addresses retain their differences.
   Its 10x complexity/latency threshold is a hypothesis, not a prior measurement.
-- [Experiment framework](../../docs/research/ACCOUNTABLE_COMPUTATION_EXPERIMENT_FRAMEWORK.md):
+- [Experiment framework](../../../docs/research/ACCOUNTABLE_COMPUTATION_EXPERIMENT_FRAMEWORK.md):
   reuse inventory replenishment, mutable authority, detached audit and adversaries.
   Its three-way design is sequenced as A/B first; no Python/OPA/database arm yet.
   Timing cannot choose revocation order. Duplicate, malformed, interrupted and
   malicious-producer cases are additional first-class observations.
-- [Baseline-X proposal](../../docs/research/BASELINE_X_PROTOTYPE.md): use a standard
+- [Baseline-X proposal](../../../docs/research/BASELINE_X_PROTOTYPE.md): use a standard
   Wasm runtime and a host capability boundary; do not build another VM, CanonFS or
   policy language. Its ~500 LOC, latency and determinism table contains targets
   and assertions, not measured controls. SQLite, Sigstore and JSON-LD are not
   necessary to test this local write boundary. Omitting a signature means origin
   remains deliberately unauthenticated, not implicitly supplied by content hashes.
-- [Ternary closure](../../docs/research/TERNARY_RESEARCH_CLOSURE_AND_NEXT_HYPOTHESIS.md):
+- [Ternary closure](../../../docs/research/TERNARY_RESEARCH_CLOSURE_AND_NEXT_HYPOTHESIS.md):
   retain the CPU ternary optimization stop. Candidate 3 motivates provenance
   work but supplies no benchmark result for this transaction. Neither its math
   overhead target nor numerical conformance is tested here.
@@ -40,7 +40,7 @@ come from the experiment adapter, not a new Axion language feature.
   unsigned evidence and explicitly absent transaction/revocation claim do not
   substitute for this boundary comparison. Preserve v1 failures and all existing
   numerical exclusions; no float API is exercised here.
-- [RFC-00D4](../../spec/rfcs/RFC-00D4-accountable-decision-bundle.md): its six
+- [RFC-00D4](../../../spec/rfcs/RFC-00D4-accountable-decision-bundle.md): its six
   primitives inform the protocol: request/effect, hash evidence, fixed method,
   live authority, responsible host and independent challenge. This experiment is
   **not full RFC conformance**: no signature, timestamp or asserted signer; a
@@ -48,8 +48,8 @@ come from the experiment adapter, not a new Axion language feature.
   blanket ALLOW-only verifier does not model that). Rehashing all six fields
   cannot make an invented history factual. A future protocol needs a pinned
   trust policy and authenticated execution/commit witness, not a self-declared key.
-- CanonFS [RFC-00D1](../../spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md),
-  [identity/persistence RFC-0054](../../spec/rfcs/RFC-0054-canonfs-object-identity-and-persistence-contract.md)
+- CanonFS [RFC-00D1](../../../spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md),
+  [identity/persistence RFC-0054](../../../spec/rfcs/RFC-0054-canonfs-object-identity-and-persistence-contract.md)
   and `include/t81/canonfs/canon_driver.hpp`: object identity is preserved;
   externally serialized callbacks are not a concurrent or transactional authority
   service. This experiment neither promotes interchange schema maturity nor

@@ -1,10 +1,10 @@
-# `core/types`
+# `runtime/isa/types`
 
-Directory documentation for `core/types`.
+Directory documentation for `runtime/isa/types`.
 
 ## Purpose
-- Describe what this module/folder owns.
-- Point contributors to related code and docs.
+- Compatibility adapters for the core numeric types (`bigint.cpp`, `fraction.cpp`).
+- Public type headers live in `include/t81/types/`.
 
 ## Expectations
 - Keep behavior deterministic and reproducible.
@@ -12,5 +12,5 @@ Directory documentation for `core/types`.
 
 ## See Also
 - Root `README.md`
-- `../../docs/explanation/ARCHITECTURE.md`
+- `../../../docs/explanation/ARCHITECTURE.md`
 - Relevant docs under `docs/`

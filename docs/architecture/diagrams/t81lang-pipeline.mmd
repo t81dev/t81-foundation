@@ -1,0 +1,8 @@
+flowchart LR
+    SRC[T81Lang source] --> LEX[Lexer]
+    LEX --> PAR[Parser]
+    PAR --> AST[AST]
+    AST --> SEM[Semantic analyzer]
+    SEM --> IR[IR generator]
+    IR --> EMIT[TISC binary emitter]
+    EMIT --> PROG[TISC Program]

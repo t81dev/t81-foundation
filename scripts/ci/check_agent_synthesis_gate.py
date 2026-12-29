@@ -20,18 +20,13 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 CORE_SRC_DIRS = ("runtime/vm", "runtime/fs", "runtime/kernel/axion", "cli/cli/core")
 
-# Shrink-only baseline of pre-existing unlinked legacy .cpp files (ratcheted 30 -> 17 -> 11 on 2026-11-23).
-# Remaining 11 entries are invoked by vm/run_*_tests.sh, tools/experimental/test_completeness_checker.cpp, or RFC-00D1 docs.
+# Shrink-only baseline of pre-existing unlinked legacy .cpp files (ratcheted 30 -> 17 -> 11 on 2026-11-23, 6 on 2026-12-29).
+# Remaining 6 entries are invoked by runtime/vm/run_advanced_ai_tests.sh, cli/experimental/test_completeness_checker.cpp, or RFC-00D1 docs.
 # Any NEW orphan .cpp file outside this set fails the gate immediately.
 KNOWN_LEGACY_ORPHAN_CPP = frozenset(
     {
         "runtime/vm/advanced_ai_integration.cpp",
-        "runtime/vm/csi_integration.cpp",
         "runtime/vm/test_advanced_ai_syntax.cpp",
-        "runtime/vm/test_csi_end_to_end.cpp",
-        "runtime/vm/test_csi_integration.cpp",
-        "runtime/vm/test_csi_syntax.cpp",
-        "runtime/vm/test_csi_vm_dispatch.cpp",
         "runtime/fs/canonfs_enhanced_errors.cpp",
         "runtime/fs/canonical_optimization_decision.cpp",
         "runtime/fs/deep_learning_optimizer.cpp",

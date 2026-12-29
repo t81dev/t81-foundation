@@ -63,9 +63,9 @@ language targeting the T81 Foundation VM.
 
 Grammar keywords are derived directly from the lexer token table at
 `include/t81/frontend/lexer.hpp` and the parser annotation list in
-`lang/frontend/parser.cpp`. Keep them in sync when new language features land.
+`runtime/lang/frontend/parser.cpp`. Keep them in sync when new language features land.
 
 Stdlib completions track `include/t81/frontend/builtin_registry.hpp`.
 
-To test locally: open the `tools/vscode-t81/` folder in VS Code and press
+To test locally: open the `cli/vscode-t81/` folder in VS Code and press
 `F5` to launch an Extension Development Host.

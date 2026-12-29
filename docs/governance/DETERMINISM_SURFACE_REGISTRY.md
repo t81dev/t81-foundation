@@ -1,5 +1,9 @@
 # Determinism Surface Registry
 
+Last Updated: 2026-12-29
+
+The 2026-12-29 refresh updates paths and references for `v4.0.0`. It does not add, remove, or reclassify any determinism surface.
+
 ## 1. Purpose
 
 Define what is and is not guaranteed to be deterministic in the T81 system.
@@ -13,7 +17,7 @@ Reference:
 * `spec/supplemental/deterministic-core-profile-v1.md` (Core Definitions)
 * `docs/governance/FREEZE_ENFORCEMENT.md` (Break Protocols)
 * `docs/governance/SPEC_AUTHORITY_MODEL.md` (Hierarchy)
-* `docs/status/VERIFIED_SURFACE_AUDIT.md` (Traceability Audit)
+* `archive/records/audits/VERIFIED_SURFACE_AUDIT.md` (Traceability Audit)
 * `docs/developer-guide/internals/jit-equivalence-plan.md` (Future Roadmap)
 * `spec/rfcs/RFC-0042-deterministic-backend-equivalence-contract.md` (backend substitution constitution)
 * `spec/rfcs/RFC-0043-deterministic-conformance-validation-framework.md` (proof and CI model)
@@ -52,7 +56,7 @@ Clarify:
 | **TISC Opcode Semantics** | Instruction Behavior | Bit-Exact | `tests/cpp/vm_determinism_property_test.cpp`<br>`tests/cpp/test_tritwise_backend_equivalence.cpp` | Yes (`ci.yml`) | **Verified** |
 | **VM Interpreter Execution** | Dispatch Loop | Bit-Exact | `tests/cpp/vm_trace_test.cpp`<br>`tests/cpp/vm_determinism_property_test.cpp`<br>`tests/cpp/vm_tensor_get_set_conformance_test.cpp`<br>`tests/cpp/vm_state_transition_conformance_matrix_test.cpp` | Yes (`ci.yml`) | **Verified** |
 | **Data Type Canonical Encoding** | Binary Format (Trit/Tryte) | Bit-Exact | `tests/cpp/v1_canonical_numeric_contract_test.cpp`<br>`tests/cpp/tisc_binary_io_determinism_test.cpp` | Yes (`ci.yml`) | **Verified** |
-| **Soft-Float Deterministic Math** | `T81Float` Operations | Strict Rounding | `tests/cpp/test_T81Float_arithmetic.cpp`<br>`tests/cpp/test_T81Float_rounding.cpp` | Yes (`ci.yml`) | **Verified** |
+| **Soft-Float Deterministic Math** | `T81Float` Operations | Strict Rounding | `tests/cpp/test_T81Float.cpp`<br>`tests/cpp/test_T81Float_rounding.cpp` | Yes (`ci.yml`) | **Verified** |
 | **Compiler Bytecode Emission** | T81Lang to TISC | Bit-Exact (Fixtures) | `scripts/ci/t81lang_repro_gate.py` | Yes (`repro-ledger.yml`) | **Partial** |
 | **T3K Quantization** | GGUF Encoding | Bit-Exact | `scripts/ci/t3k_repro_gate.py` | Yes (`repro-ledger.yml`) | **Verified** |
 
@@ -76,6 +80,7 @@ Clarify:
 | **RFC-0053** | **accepted** | Distributed deterministic execution protocol for future cross-node execution |
 | **RFC-0054** | **accepted** | CanonFS object identity and persistence contract (payload-only hash rule) |
 | **RFC-0055** | **accepted** | Native ternary hardware target classification and interop governance |
+| **RFC-00D6** | **accepted** | Versioned TISC state-transition contract preserving the frozen `0–173` core |
 
 RFCs marked `accepted` are fully integrated and binding.  Draft RFCs define
 governance direction but do not yet expand verified guarantees.
@@ -97,9 +102,13 @@ Explicitly list areas that are:
 * **Hardware FPU**: Native hardware floating-point behavior (outside of `T81Float` soft-float wrappers) is not guaranteed.
 * **Performance Determinism**: Runtime latency is not guaranteed to be constant.
 
+**Governed non-DCP control-plane surfaces:**
+
+* **MCP control plane and receipts** (`cli/cli/core/mcp_server.cpp`, `runtime/src/crypto/ed25519_bundle.cpp`): accepted RFC-00D4, RFC-00D8, and RFC-00D9 are Governed non-DCP. These surfaces are outside the verified determinism surfaces in §3.
+
 **Experimental / Planned:**
 
-* **Distributed Cognitive Tiers** (`experimental/tiers/`, `experimental/distributed/`): Consensus determinism is planned but not verified.
+* **Distributed Cognitive Tiers** (`research/experimental/tiers/`, `research/experimental/distributed/`): Consensus determinism is planned but not verified.
 * **JIT Optimizations**: Trace-JIT equivalence remains constrained by RFC-0042, RFC-0043, and RFC-0047 direction, but is not yet a fully verified surface.
 * **Axion Epoch Runtime (TernaryOS + DPE)**: governed non-DCP proof surface with CI-enforced scheduler/audit parity in the experimental kernel lane; not part of the interpreter DCP boundary.
 * **Backend Acceleration Beyond Current Verified CPU Paths**: Any future backend must satisfy RFC-0042 equivalence, RFC-0043 validation, RFC-0049 arithmetic, and RFC-0051 accelerator-boundary requirements before deterministic claims are expanded.
@@ -117,7 +126,7 @@ Explicitly list areas that are:
 | **VM Memory / State Determinism** | `tests/cpp/vm_tensor_get_set_conformance_test.cpp`<br>`tests/cpp/vm_state_transition_conformance_matrix_test.cpp` | `ci.yml` (`determinism-slice`) | N/A |
 | **Tritwise Backend Equivalence** (RFC-0042) | `tests/cpp/test_tritwise_backend_equivalence.cpp` — scalar vs SWAR vs AVX2/NEON, sizes 1–4097 trits | `ci.yml` | N/A |
 | **Arithmetic Backend Equivalence** (RFC-0042 + RFC-0049) | `tests/cpp/test_arithmetic_backend_equivalence.cpp` — scalar trit oracle vs T81BigInt for ADD/SUB/MUL/NEG/comparison/carry | `ci.yml` | N/A |
-| **Axion Epoch Runtime (scheduler + audit parity)** | `experimental/ternaryos/tests/epoch_submission_test.cpp`<br>`experimental/ternaryos/tests/epoch_audit_test.cpp` | `ci.yml` (`axion-epoch-determinism`) | N/A |
+| **Axion Epoch Runtime (scheduler + audit parity)** | `research/ternaryos/tests/epoch_submission_test.cpp`<br>`research/ternaryos/tests/epoch_audit_test.cpp` | `ci.yml` (`axion-epoch-determinism`) | N/A |
 | **Compiler Repro** | `tests/fixtures/t81lang_determinism/*.t81` | `repro-ledger.yml` | `scripts/ci/t81lang_repro_gate.py` |
 | **Quantization** | N/A | `repro-ledger.yml` | `scripts/ci/t3k_repro_gate.py` |
 

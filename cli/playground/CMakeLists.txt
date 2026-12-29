@@ -1,4 +1,4 @@
-# tools/playground/CMakeLists.txt
+# cli/playground/CMakeLists.txt
 #
 # T81Lang In-Browser Playground — Emscripten Wasm build
 #
@@ -10,10 +10,10 @@
 #   cmake --build build-wasm --target t81_playground
 #
 # Outputs:
-#   build-wasm/tools/playground/t81vm.js
-#   build-wasm/tools/playground/t81vm.wasm
+#   build-wasm/cli/playground/t81vm.js
+#   build-wasm/cli/playground/t81vm.wasm
 #
-# Copy both files next to tools/playground/web/ and open index.html.
+# Copy both files next to cli/playground/web/ and open index.html.
 
 cmake_minimum_required(VERSION 3.16)
 

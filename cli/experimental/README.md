@@ -68,8 +68,8 @@ This directory contains **experimental CLI tools** that are **not part of stable
 ## **For Production Use**
 
 **Use the stable T81 CLI tools:**
-- **Core CLI**: `tools/cli/core/` - Essential production commands
-- **Stable APIs**: `include/t81/` - 100% tested interfaces
+- **Core CLI**: `cli/cli/core/` - Core CLI commands
+- **Stable APIs**: `include/t81/` - Frozen public C++ API
 - **Production Documentation**: Main project README.md
 
 ## **Experimental Tool Categories**
@@ -116,4 +116,4 @@ Experimental tool contributions are welcome but must:
 
 ---
 
-**Remember**: For production use, rely on the **stable T81 deterministic runtime** with 100% test coverage and proven reliability.
+**Remember**: For regular use, rely on the core T81 deterministic runtime and its documented CLI.

@@ -16,7 +16,7 @@ fixture corpus and its aggregate reproducibility hash. That is the operator
 entry point for the determinism evidence surfaced by the CLI and CI gates.
 
 For the newer governed CLI workflow replay ritual, see
-[CLI_REPLAY_BUNDLES.md](/docs/reference/CLI_REPLAY_BUNDLES.md).
+[CLI_REPLAY_BUNDLES.md](CLI_REPLAY_BUNDLES.md).
 
 ## 2. Supported Environment
 
@@ -93,7 +93,7 @@ We actively mitigate the following sources of nondeterminism:
 - **Timestamps:** We strip build timestamps from binaries where possible or use `SOURCE_DATE_EPOCH`.
 - **File Order:** We sort source file lists in build and compile inputs.
 - **Concurrency:** Parallel builds (`--parallel`) must not affect output linking order determinism.
-- **ASLR/mmap:** JIT compilation uses deterministic memory mapping strategies (see `spec/vm/jit-determinism.md`).
+- **ASLR/mmap:** JIT compilation uses deterministic memory mapping strategies (see `docs/developer-guide/internals/jit-equivalence-plan.md`).
 
 Out of scope for this guide:
 

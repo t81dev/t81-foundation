@@ -77,7 +77,7 @@ Additional actions for AGI-triggered Severity 2+ incidents:
    revalidation completes.
 2. Re-run governed AGI promotion gates before restoring prior status.
 3. Record remediation linkage to
-   `docs/status/GOVERNED_AGI_PROMOTION_PIPELINE.md`.
+   `archive/records/status-history/GOVERNED_AGI_PROMOTION_PIPELINE.md`.
 
 ## 4. Postmortem Template
 
@@ -122,7 +122,7 @@ Use the following template for every Severity 2+ incident.
 - `docs/governance/DETERMINISM_SURFACE_REGISTRY.md`
 - `docs/governance/DETERMINISM_THREAT_MODEL.md`
 - `docs/process/product/RELEASE_DISCIPLINE.md`
-- `docs/status/GOVERNED_AGI_PROMOTION_PIPELINE.md`
+- `archive/records/status-history/GOVERNED_AGI_PROMOTION_PIPELINE.md`
 
 ## Versioning Statement
 

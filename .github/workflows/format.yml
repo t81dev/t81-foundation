@@ -27,14 +27,14 @@ jobs:
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             git fetch --no-tags --depth=1 origin "${{ github.base_ref }}"
             mapfile -t changed < <(git diff --name-only "origin/${{ github.base_ref }}...${{ github.sha }}" \
-              | grep -E '^(src|include|tests|examples)/.*\.(cpp|hpp|c|h)$' || true)
+              | grep -E '^(runtime/src|include|tests|examples)/.*\.(cpp|hpp|c|h)$' || true)
           else
             if git rev-parse --verify HEAD^ >/dev/null 2>&1; then
               mapfile -t changed < <(git diff --name-only HEAD^ HEAD \
-                | grep -E '^(src|include|tests|examples)/.*\.(cpp|hpp|c|h)$' || true)
+                | grep -E '^(runtime/src|include|tests|examples)/.*\.(cpp|hpp|c|h)$' || true)
             else
               mapfile -t changed < <(git ls-files \
-                | grep -E '^(src|include|tests|examples)/.*\.(cpp|hpp|c|h)$' || true)
+                | grep -E '^(runtime/src|include|tests|examples)/.*\.(cpp|hpp|c|h)$' || true)
             fi
           fi
 

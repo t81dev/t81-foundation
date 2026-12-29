@@ -42,7 +42,7 @@ When drift is detected, the following remediation steps are mandatory:
 
 Drift is permissible **only** under these conditions:
 
-1.  **Experimental Features:** Code in `src/experimental/` or headers marked `[[experimental]]` may lead the spec.
+1.  **Experimental Features:** Code in `research/experimental/` or headers marked `[[experimental]]` may lead the spec.
 2.  **Internal Implementation Details:** Helper classes/functions not part of the public API do not need spec coverage.
 3.  **Draft Specs:** Specs marked "Status: Draft" may describe future states not yet implemented.
 

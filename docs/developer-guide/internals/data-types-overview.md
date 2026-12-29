@@ -6,7 +6,7 @@
 
 - [T81 Data Types Overview](#t81-data-types-overview)
   - [Categories Covered](#categories-covered)
-  - [Example: `examples/data_types.t81`](#example-`examplesdata_typest81`)
+  - [Example: `examples/core-language/data_types.t81`](#example-`examplescore-languagedata_typest81`)
   - [Run the Demos](#run-the-demos)
   - [Highlights: High-Rank Tensor and Graph Demos](#highlights-high-rank-tensor-and-graph-demos)
   - [Next steps](#next-steps)
@@ -138,7 +138,7 @@
 
 
 
-This guide introduces a curated set of T81 data types through a runnable example (`examples/data_types.t81`). The goal is to show how primitives, strings, and structural types behave once compiled with the `t81` CLI.
+This guide introduces a curated set of T81 data types through a runnable example (`examples/core-language/data_types.t81`). The goal is to show how primitives, strings, and structural types behave once compiled with the `t81` CLI.
 
 ## Categories Covered
 
@@ -147,7 +147,7 @@ This guide introduces a curated set of T81 data types through a runnable example
 | Primitives | `i32`, `T81Float`, `T81String` | Basic arithmetic, floating-point adjustments, and string literals |
 | Structural | `Option[T]`, `Result[T, E]` | Pattern-match both constructors and inspect the canonical TISC branches |
 
-## Example: `examples/data_types.t81`
+## Example: `examples/core-language/data_types.t81`
 
 ```t81
 fn demo_primitives() -> i32 { ... }
@@ -164,40 +164,40 @@ The example showcases:
 ## Run the Demos
 
 ```bash
-./build/t81 code build examples/data_types.t81 -o /tmp/data_types.tisc
+./build/t81 code build examples/core-language/data_types.t81 -o /tmp/data_types.tisc
 ./build/t81 code run /tmp/data_types.tisc
 
-./build/t81 code build examples/fraction_demo.t81 -o /tmp/fraction_demo.tisc
+./build/t81 code build examples/math-and-tensors/fraction_demo.t81 -o /tmp/fraction_demo.tisc
 ./build/t81 code run /tmp/fraction_demo.tisc
 
-./build/t81 code build examples/tensor_demo.t81 -o /tmp/tensor_demo.tisc
+./build/t81 code build examples/math-and-tensors/tensor_demo.t81 -o /tmp/tensor_demo.tisc
 ./build/t81 code run /tmp/tensor_demo.tisc
 
-./build/t81 code build examples/bigint_demo.t81 -o /tmp/bigint_demo.tisc
+./build/t81 code build examples/math-and-tensors/bigint_demo.t81 -o /tmp/bigint_demo.tisc
 ./build/t81 code run /tmp/bigint_demo.tisc
 
-./build/t81 code build examples/float_demo.t81 -o /tmp/float_demo.tisc
+./build/t81 code build examples/math-and-tensors/float_demo.t81 -o /tmp/float_demo.tisc
 ./build/t81 code run /tmp/float_demo.tisc
 
-./build/t81 code build examples/string_demo.t81 -o /tmp/string_demo.tisc
+./build/t81 code build examples/core-language/string_demo.t81 -o /tmp/string_demo.tisc
 ./build/t81 code run /tmp/string_demo.tisc
 
-./build/t81 code build examples/vector_demo.t81 -o /tmp/vector_demo.tisc
+./build/t81 code build examples/math-and-tensors/vector_demo.t81 -o /tmp/vector_demo.tisc
 ./build/t81 code run /tmp/vector_demo.tisc
 
-./build/t81 code build examples/matrix_demo.t81 -o /tmp/matrix_demo.tisc
+./build/t81 code build examples/math-and-tensors/matrix_demo.t81 -o /tmp/matrix_demo.tisc
 ./build/t81 code run /tmp/matrix_demo.tisc
 
-./build/t81 code build examples/cell_demo.t81 -o /tmp/cell_demo.tisc
+./build/t81 code build examples/math-and-tensors/cell_demo.t81 -o /tmp/cell_demo.tisc
 ./build/t81 code run /tmp/cell_demo.tisc
 
-./build/t81 code build examples/quaternion_demo.t81 -o /tmp/quaternion_demo.tisc
+./build/t81 code build examples/math-and-tensors/quaternion_demo.t81 -o /tmp/quaternion_demo.tisc
 ./build/t81 code run /tmp/quaternion_demo.tisc
 
-./build/t81 code build examples/high_rank_tensor_demo.t81 -o /tmp/high_rank_tensor_demo.tisc
+./build/t81 code build examples/math-and-tensors/high_rank_tensor_demo.t81 -o /tmp/high_rank_tensor_demo.tisc
 ./build/t81 code run /tmp/high_rank_tensor_demo.tisc
 
-./build/t81 code build examples/graph_demo.t81 -o /tmp/graph_demo.tisc
+./build/t81 code build examples/math-and-tensors/graph_demo.t81 -o /tmp/graph_demo.tisc
 ./build/t81 code run /tmp/graph_demo.tisc
 ```
 
@@ -205,13 +205,13 @@ Use `scripts/run-demos.sh` (which now runs match, primitive, fraction, tensor, b
 
 ## Highlights: High-Rank Tensor and Graph Demos
 
-- `examples/high_rank_tensor_demo.t81` declares a `Tensor[i32, 2, 2, 2]` literal, performs nested indexing to reach opposite corners of the block, and returns the balanced ternary sum so you can see deterministic reductions across three dimensions.
-- `examples/graph_demo.t81` treats an adjacency matrix as a `Matrix[i32, 3, 3]`, reads pairs of matrix entries that represent edges, and totals them to demonstrate how graphs can be encoded as tensors in T81Lang.
+- `examples/math-and-tensors/high_rank_tensor_demo.t81` declares a `Tensor[i32, 2, 2, 2]` literal, performs nested indexing to reach opposite corners of the block, and returns the balanced ternary sum so you can see deterministic reductions across three dimensions.
+- `examples/math-and-tensors/graph_demo.t81` treats an adjacency matrix as a `Matrix[i32, 3, 3]`, reads pairs of matrix entries that represent edges, and totals them to demonstrate how graphs can be encoded as tensors in T81Lang.
 
 ## Next steps
 
 - Add more vector/matrix demos that perform shape-aware arithmetic (broadcasting, reshaping) and hook them into this guide.
-- Experiment with advanced `T81Fraction` operations (normalization, comparisons) by modifying `examples/fraction_demo.t81`.
+- Experiment with advanced `T81Fraction` operations (normalization, comparisons) by modifying `examples/math-and-tensors/fraction_demo.t81`.
 - Build demos for other core handles (`T81Graph`, `T81Stream`, `T81Promise`, etc.) using this page and the scripts as templates so the evolution stays systematic.
 
 ## Blueprint: Handle-heavy Types (Streams / Promises / Agents)

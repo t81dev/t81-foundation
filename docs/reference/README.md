@@ -14,7 +14,7 @@ specification authority, freeze boundaries, or determinism claim scope.
 
 ## Navigation
 
-- ../spec/
+- ../../spec/
 - ../governance/
 - ../status/
 - ../explanation/T81_FOUNDATION_PROJECT_PROFILE.md
@@ -35,4 +35,4 @@ Moved to `archive/records/archive/reference/`:
 ## Versioning Statement
 
 Operational index only. Authority hierarchy remains:
-/spec > docs/architecture/OVERVIEW.md > /docs > /book.
+/spec > docs/architecture/OVERVIEW.md > /docs > /docs/book.

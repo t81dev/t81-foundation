@@ -1,4 +1,6 @@
+#include "core/canonical_bigint_str.hpp"
 #include "t81/lang/numeric_format.hpp"
+#include "test_runtime_check.hpp"
 
 #include <cassert>
 #include <iostream>
@@ -14,6 +16,12 @@ int main() {
   assert(bigint_s == format_canonical(bigint));
   assert(bigint_s.size() >= 3);
   assert(bigint_s.substr(bigint_s.size() - 3) == "t81");
+
+  using t81::core::internal::canonical_bigint_str;
+  T81_TEST_CHECK(canonical_bigint_str(T81BigInt(0)) == "0");
+  T81_TEST_CHECK(canonical_bigint_str(T81BigInt(2)) == "+-");
+  T81_TEST_CHECK(canonical_bigint_str(T81BigInt(-2)) == "-+");
+  T81_TEST_CHECK(canonical_bigint_str(T81BigInt(-3)) == "-0");
 
   const auto f = T81Float<72, 9>::from_double(1.25);
   const std::string float_s = format_canonical(f);

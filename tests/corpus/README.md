@@ -63,8 +63,8 @@ Format requirement:
 
 - `docs/governance/DETERMINISM_SURFACE_REGISTRY.md`
 - `docs/governance/DETERMINISM_THREAT_MODEL.md`
-- `docs/product/DETERMINISTIC_CORE_PROFILE.md`
-- `docs/status/DETERMINISTIC_CORPUS_MANIFEST.md`
+- `docs/process/product/DETERMINISTIC_CORE_PROFILE.md`
+- `archive/records/audits/DETERMINISTIC_CORPUS_MANIFEST.md`
 
 ## Versioning Statement
 

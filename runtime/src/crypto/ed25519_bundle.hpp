@@ -1,10 +1,10 @@
 #pragma once
 
-// src/crypto/ed25519_bundle.hpp
+// runtime/src/crypto/ed25519_bundle.hpp
 //
 // Zero-dependency RFC 8032 Ed25519 signing/verification and RFC-00D4
 // Accountable Decision Bundle detached-signature & multi-agent DAG verifier.
-// Staged under src/crypto/ to preserve docs/governance/PUBLIC_API_LOCK.json (v2.2.0).
+// Staged under runtime/src/crypto/ to preserve docs/governance/PUBLIC_API_LOCK.json.
 
 #include <array>
 #include <cstdint>

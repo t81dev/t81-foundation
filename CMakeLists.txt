@@ -30,14 +30,14 @@ add_subdirectory(runtime/src)
 # Opt-in research instrumentation; no production decoder or policy changes.
 option(T81_BUILD_INVESTIGATION08_PROBE "Build Investigation 08 differential tensor probe" OFF)
 if(T81_BUILD_INVESTIGATION08_PROBE)
-  add_executable(t81_investigation08_probe experiments/integrated_system_advantage/parity_probe.cpp)
+  add_executable(t81_investigation08_probe research/experiments/integrated_system_advantage/parity_probe.cpp)
   target_include_directories(t81_investigation08_probe PRIVATE ${PROJECT_SOURCE_DIR})
   target_link_libraries(t81_investigation08_probe PRIVATE t81_decode t81_tool_cli t81_vm t81_core)
 endif()
 
 option(T81_BUILD_ARCHITECTURE_CHALLENGE "Build isolated inventory architecture comparison" OFF)
 if(T81_BUILD_ARCHITECTURE_CHALLENGE)
-  add_executable(t81_architecture_arm_a experiments/architecture_challenge/arm_a.cpp)
+  add_executable(t81_architecture_arm_a research/experiments/architecture_challenge/arm_a.cpp)
   target_link_libraries(t81_architecture_arm_a PRIVATE t81_vm t81_axion t81_core)
 endif()
 
@@ -178,7 +178,7 @@ endif()
 find_package(Doxygen)
 if(DOXYGEN_FOUND)
   add_custom_target(docs
-    COMMAND ${DOXYGEN_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile
+    COMMAND ${DOXYGEN_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/docs/reference/Doxyfile
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
     COMMENT "Generating API documentation with Doxygen"
     VERBATIM)
@@ -314,7 +314,7 @@ install(FILES
 
   # RFC-0032 diagnostics (float-domain; gated; NOT part of the deterministic core)
   if(T81_BUILD_DIAGNOSTICS)
-    add_executable(t81_codec_metrics_tool tools/diagnostics/ternary_codec_metrics.cpp)
+    add_executable(t81_codec_metrics_tool cli/diagnostics/ternary_codec_metrics.cpp)
     target_link_libraries(t81_codec_metrics_tool PRIVATE t81_math_quantization)
     target_compile_definitions(t81_codec_metrics_tool PRIVATE T81_BUILD_DIAGNOSTICS=1)
   endif()
@@ -327,6 +327,6 @@ if(T81_BUILD_PLAYGROUND)
     message(WARNING "T81_BUILD_PLAYGROUND requires Emscripten. "
                     "Re-configure with the Emscripten CMake toolchain file.")
   else()
-    add_subdirectory(tools/playground)
+    add_subdirectory(cli/playground)
   endif()
 endif()

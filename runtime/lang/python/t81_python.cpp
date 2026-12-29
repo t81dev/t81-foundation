@@ -8,6 +8,7 @@
 #include <sstream>
 #include <string>
 #include <utility>
+#include "core/canonical_bigint_str.hpp"
 #include "crypto/ed25519_bundle.hpp"
 #include "provider/controlled_provider.hpp"
 #include "provider/provider_governor.hpp"
@@ -90,15 +91,12 @@ py::object exact_python_int(const T81Int<81>& number) {
 }
 
 py::object exact_bigint_python_int(const v1::T81BigInt& number) {
-  const std::string digits = number.str();
-  const bool negative = number.is_negative();
   py::object result = py::int_(0);
   const auto radix = py::int_(3);
-  for (std::size_t i = negative ? 1 : 0; i < digits.size(); ++i) {
-    const char digit = digits[i];
+  for (const char digit : t81::core::internal::canonical_bigint_str(number)) {
     result = result * radix + py::int_(digit == '+' ? 1 : digit == '-' ? -1 : 0);
   }
-  return negative ? py::int_(0) - result : result;
+  return result;
 }
 
 }  // namespace

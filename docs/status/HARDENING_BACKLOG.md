@@ -1,6 +1,6 @@
 # Hardening Backlog
 
-Last Updated: 2026-12-11
+Last Updated: 2026-12-29
 Owner: @t81dev
 
 **This is not a feature backlog.**
@@ -15,13 +15,20 @@ Feature work, new capabilities, and API additions live elsewhere.
 
 ---
 
+## Review (2026-12-29)
+
+- CI-04: Windows 13-test parity landed in `v3.0.0`, but scheduled CI on `main` was red on 2026-12-29. The item stays open and is re-targeted to 2027-01-31.
+- DOC-02: Closed. The documentation refresh aligned the status and handoff docs with `v4.0.0`, and `scripts/ci/check_status_anchor_sync.py` now enforces version alignment across them.
+- RFC-00D1-H1: Closed. The accepted v1 contract has a golden example, frozen negative fixtures, and structured error tests.
+- FW-03: Closed. The seven dependency firewall violations exposed by the layout remap were fixed, and the waiver table remains empty.
+
 ## Open Items
 
 | ID | Category | Surface | Gap | Acceptance Criteria | Owner | Target | State |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| CI-04 | Structural hardening | Windows / ARM64 portability lanes | Recent CI regressions have clustered around host-compiler and ABI portability edges rather than product semantics | `T81 Foundation CI` runs clean across Windows/MSVC, Windows/clang-cl, and Linux/ARM64 with no new portability-only failures | @t81dev | 2026-03-31 | Open — overdue as of 2026-11-30 (owner decision: re-target or close) |
-| DOC-02 | Structural hardening | Status / handoff control surface | New handoff docs and `AGENTS.md` increase the number of high-signal status documents that can drift from repo reality | `README`, `HANDOFF`, `BUILDABLE_NEXT_STEPS`, `AGENTS`, and `/docs/status` stay mutually consistent for current priorities and maturity claims | @t81dev | 2026-03-31 | Open — overdue as of 2026-11-30 (owner decision: re-target or close) |
-| RFC-00D1-H1 | Determinism tightening / promotion evidence | CanonFS interchange lane | RFC-00D1 has real code, schemas, and tests, but examples and negative-path semantics still need tightening to make the lane easier to finish by a new contributor | One golden example plus stronger negative tests and explicit error semantics keep CLI/schema/docs aligned | @t81dev | 2026-04-05 | Open — overdue as of 2026-11-30 (owner decision: re-target or close) |
+| CI-04 | Structural hardening | Windows / ARM64 portability lanes | Recent CI regressions have clustered around host-compiler and ABI portability edges rather than product semantics | `T81 Foundation CI` runs clean across Windows/MSVC, Windows/clang-cl, and Linux/ARM64 with no new portability-only failures | @t81dev | 2027-01-31 | Open — re-targeted on 2026-12-29 |
+| DOC-02 | Structural hardening | Status / handoff control surface | New handoff docs and `AGENTS.md` increase the number of high-signal status documents that can drift from repo reality | **✅ COMPLETED** — `README`, `HANDOFF`, `BUILDABLE_NEXT_STEPS`, `AGENTS`, and the main `/docs/status` docs are aligned with `v4.0.0`, and `scripts/ci/check_status_anchor_sync.py` checks their release version in CI | @t81dev | 2026-12-29 | **Closed** |
+| RFC-00D1-H1 | Determinism tightening / promotion evidence | CanonFS interchange lane | RFC-00D1 has real code, schemas, and tests, but examples and negative-path semantics still need tightening to make the lane easier to finish by a new contributor | **✅ COMPLETED** — `examples/storage-and-canonfs/canonfs-interchange/` provides the golden example and frozen negative fixtures, and `tests/cpp/canonfs_interchange_test.cpp` covers structured error semantics | @t81dev | 2026-12-29 | **Closed** |
 | BG-06 | Determinism tightening | `T81List`, `T81Map`, `T81Set`, `T81Tree` | No run-to-run determinism tests for collection types; populated-constructor determinism unverified | **✅ COMPLETED - T81Map/T81Set use canonical sorted vector storage; T81_DETERMINISTIC enforcement; explicit iteration order guarantees; cross-platform determinism tests passing** | @t81dev | 2026-05-15 | **Closed** |
 | BG-07 | Scope reduction / determinism tightening | `T81BigInt` | VM aliases BigInt to 64-bit; >64-bit literals silently truncated — spec claims arbitrary-precision | **✅ COMPLETED** — No silent truncation remains on IR→binary→VM literal path. Oversized literals lower to `LiteralKind::BigIntHandle` with deterministic transport (`Program::bigint_pool` + emitter/IO round-trip coverage). VM `LOADI` materializes BigInt as canonical `FractionHandle` (`BigInt/1`), JIT explicitly deopts `BigIntHandle` to preserve interpreter precision semantics, and narrowing back to `Int` (`Frac2I`) now fails closed on non-`int64` values. Governance decision recorded in `docs/status/DECISION_LOG.md` (2026-03-05). | @t81dev | 2026-05-15 | **Closed** |
 | BG-08 | Determinism tightening | `T81Complex` | Binary pool serialization absent in `binary_io.cpp` — persistence gap | **Round-trip binary serialization for T81Complex passes determinism test; complete implementation with RFC-0024 compliance** | @t81dev | 2026-05-15 | **Closed** |
@@ -30,11 +37,11 @@ Feature work, new capabilities, and API additions live elsewhere.
 | AX-M6 | Promotion evidence | Axion §1.10 — CanonFS Observability | End-to-end persistence lifecycle audit closure gap | **✅ Evidence path maps full persistence lifecycle audit beyond hook/segment-event trace** | @t81dev | 2026-03-12 | **Closed** |
 | AX-M7 | Promotion evidence | Axion §1.3 — Complexity Measurement | Call-graph and branch/path-divergence evidence not mapped | **✅ Evidence path maps call-graph complexity measurement; governance review accepted as Beta-gate evidence** | @t81dev | 2026-03-14 | **Closed** |
 | T3K-S1 | Scope reduction | T3K Quantization | No `spec/t3k-quantization-spec.md` — surface has registry evidence but no normative spec | **✅ `spec/t3k-quantization-spec.md` authored and tracked as governed non-spec surface** | @t81dev | 2026-04-30 | **Closed** |
-| FW-01 | Structural hardening | `core/vm/vm.cpp` | Experimental promotion include reached through controlled waiver | **✅ COMPLETED** — VM tier-promotion path now uses an in-module helper; dependency firewall waiver retired and waiver table is empty (2026-03-05). | @t81dev | 2026-03-05 | **Closed** |
+| FW-01 | Structural hardening | `runtime/vm/vm.cpp` | Experimental promotion include reached through controlled waiver | **✅ COMPLETED** — VM tier-promotion path now uses an in-module helper; dependency firewall waiver retired and waiver table is empty (2026-03-05). | @t81dev | 2026-03-05 | **Closed** |
 | FW-02 | Structural hardening | VM policy-trace bridge | Opcode dispatch concentration in policy-trace bridge not fully extracted | **✅ COMPLETED** — Axion opcodes now pre-dispatch outside the main VM opcode switch via `dispatch_axion_opcode_from_step`; `AxCheck`/`AxReport`/`AxRead`/`AxSet`/`AxVerify`/`AxHalt` helper paths are fully extracted and routed through centralized `handle_axion_opcode`; dispatch concentration reduced below threshold (2026-03-05). | @t81dev | 2026-04-15 | **Closed** |
 | DOC-01 | Structural hardening | `docs/` directory | Documentation organized by legacy directory names rather than content | **✅ COMPLETED** — Content-based reorganization implemented with user-guide/, developer-guide/, and process/ separation; 47 files reorganized; README.md links updated; status files audited and fixed | @t81dev | 2026-03-06 | **Closed** |
-| SEC-01 | Structural hardening | `core/vm/vm.cpp` + fuzz infra | Fuzz harnesses absent; 3 VM opcodes (SymLoad, ReflCap, ReflJustify) accessed `register_tags[insn.b]` without `reg_ok()` guard — triggered SEGFAULT under fuzz | **✅ COMPLETED** — `fuzz_parser` and `fuzz_vm` harnesses added; `reg_ok(insn.b)` guard applied to all 3 dispatch cases; TLoadHash conformance tests (3/3) now pass; fuzz workaround removed; `85a0b438` | @t81dev | 2026-03-10 | **Closed** |
-| SEC-02 | Structural hardening | `core/isa/binary_io.cpp` | Length-prefix deserialization had no sanity cap — corrupt/empty `.tisc` caused `vec.resize()` with attacker-controlled count up to 2⁶⁴ elements → OOM-kill (exit 137) | **✅ COMPLETED** — `read_checked_size()` helper added; throws on stream EOF or count > 16M (kMaxDeserialiseCount); applied at all 9 deserialization sites; `85a0b438` | @t81dev | 2026-03-10 | **Closed** |
+| SEC-01 | Structural hardening | `runtime/vm/vm.cpp` + fuzz infra | Fuzz harnesses absent; 3 VM opcodes (SymLoad, ReflCap, ReflJustify) accessed `register_tags[insn.b]` without `reg_ok()` guard — triggered SEGFAULT under fuzz | **✅ COMPLETED** — `fuzz_parser` and `fuzz_vm` harnesses added; `reg_ok(insn.b)` guard applied to all 3 dispatch cases; TLoadHash conformance tests (3/3) now pass; fuzz workaround removed; `85a0b438` | @t81dev | 2026-03-10 | **Closed** |
+| SEC-02 | Structural hardening | `runtime/isa/binary_io.cpp` | Length-prefix deserialization had no sanity cap — corrupt/empty `.tisc` caused `vec.resize()` with attacker-controlled count up to 2⁶⁴ elements → OOM-kill (exit 137) | **✅ COMPLETED** — `read_checked_size()` helper added; throws on stream EOF or count > 16M (kMaxDeserialiseCount); applied at all 9 deserialization sites; `85a0b438` | @t81dev | 2026-03-10 | **Closed** |
 | QA-01 | Structural hardening | `tests/cpp/cli_stress_test.cpp` + CMakeLists | CLI stress test absent from CTest; interactive commands (`vm debug`, `lang debug`) hung on stdin; corrupt-file OOM masked as exit 137 | **✅ COMPLETED** — `cli_stress_test` wired into CMake (300s timeout); `/dev/null` stdin redirect for interactive commands; all 6 test failures fixed; suite now covers 338 tests; `85a0b438` | @t81dev | 2026-03-10 | **Closed** |
 
 ---
@@ -43,6 +50,9 @@ Feature work, new capabilities, and API additions live elsewhere.
 
 | ID | Category | What Was Hardened | Closed |
 | :--- | :--- | :--- | :--- |
+| **DOC-02** | **Structural hardening** | **Status and handoff docs aligned with `v4.0.0`** — `scripts/ci/check_status_anchor_sync.py` enforces release-version alignment | **2026-12-29** |
+| **RFC-00D1-H1** | **Determinism tightening / promotion evidence** | **CanonFS interchange v1 contract accepted** with a golden example, negative fixtures, and structured error tests | **2026-12-29** |
+| **FW-03** | **Structural hardening** | **Dependency firewall drift resolved** — see `docs/architecture/DEPENDENCY_FIREWALL.md` | **2026-12-29** |
 | **BG-06** | **Determinism tightening** | **Collection determinism implemented** - T81Map/T81Set use canonical sorted vector storage; T81_DETERMINISTIC enforcement; explicit iteration order guarantees; cross-platform determinism tests passing | **2026-03-04** |
 | **BG-08** | **Determinism tightening** | **Complex number serialization completed** - Round-trip binary serialization for T81Complex passes determinism test; complete implementation with RFC-0024 compliance | **2026-03-04** |
 | **BG-09** | **Determinism tightening** | **T81Graph serialization completed** - Language runtime invokes `serialize_canonical` for T81Graph; stable serialization signature verified by test | **2026-03-04** |
@@ -54,15 +64,15 @@ Feature work, new capabilities, and API additions live elsewhere.
 | **SEC-02** | **Structural hardening** | **binary_io OOM-on-corrupt-input hardened** — `read_checked_size()` throws on EOF or count > 16M at all 9 deserialization sites; exit-137 crash eliminated | **2026-03-10** |
 | **QA-01** | **Structural hardening** | **CLI stress test wired into CTest (338 tests)** — full command surface covered; `/dev/null` stdin fix; 6 test failures resolved; 338/338 passing | **2026-03-10** |
 | **GOV-01** | **Scope reduction** | **Deputy approval delegation policy published** - governance criteria and delegated GO/HOLD controls documented in `docs/governance/APPROVAL_DELEGATION.md` | **2026-03-05** |
-| **FW-02 (Slice 1)** | **Structural hardening** | **VM policy bridge extraction started** - `AxCheck`/`AxReport` handling moved to dedicated helpers in `core/vm/vm.cpp`; full dispatch concentration reduction still open | **2026-03-05** |
-| **FW-02 (Slice 2)** | **Structural hardening** | **VM policy bridge extraction advanced** - `AxRead`/`AxSet`/`AxVerify`/`AxHalt` handling moved to dedicated helpers in `core/vm/vm.cpp`; full dispatch concentration reduction still open | **2026-03-05** |
-| **FW-02 (Slice 3)** | **Structural hardening** | **Axion opcode routing centralized** - `Ax*` opcode handling now routes through `handle_axion_opcode` in `core/vm/vm.cpp`; residual concentration work still open | **2026-03-05** |
-| **FW-02 (Slice 4)** | **Structural hardening** | **Axion case consolidation** - duplicate `Ax*` switch-case blocks collapsed into grouped dispatch paths in `core/vm/vm.cpp`; residual concentration work still open | **2026-03-05** |
+| **FW-02 (Slice 1)** | **Structural hardening** | **VM policy bridge extraction started** - `AxCheck`/`AxReport` handling moved to dedicated helpers in `runtime/vm/vm.cpp`; full dispatch concentration reduction still open | **2026-03-05** |
+| **FW-02 (Slice 2)** | **Structural hardening** | **VM policy bridge extraction advanced** - `AxRead`/`AxSet`/`AxVerify`/`AxHalt` handling moved to dedicated helpers in `runtime/vm/vm.cpp`; full dispatch concentration reduction still open | **2026-03-05** |
+| **FW-02 (Slice 3)** | **Structural hardening** | **Axion opcode routing centralized** - `Ax*` opcode handling now routes through `handle_axion_opcode` in `runtime/vm/vm.cpp`; residual concentration work still open | **2026-03-05** |
+| **FW-02 (Slice 4)** | **Structural hardening** | **Axion case consolidation** - duplicate `Ax*` switch-case blocks collapsed into grouped dispatch paths in `runtime/vm/vm.cpp`; residual concentration work still open | **2026-03-05** |
 | **FW-02 (Slice 5)** | **Structural hardening** | **Axion dispatch locality improved** - `AxHalt` case moved into consolidated `Ax*` switch block; Axion dispatch no longer split across distant switch regions | **2026-03-05** |
 | **FW-02 (Slice 6)** | **Structural hardening** | **Axion dispatch entrypoint unified** - `AxRead`/`AxSet`/`AxVerify` case labels moved into the same `Ax*` switch region as `AxCheck`/`AxReport`/`AxSign`/`AxLineage`/`AxCanon`/`AxHalt` | **2026-03-05** |
 | **FW-02 (Slice 7)** | **Structural hardening** | **Axion memory-op sub-dispatch isolated** - `AxRead`/`AxSet`/`AxVerify` routing in `handle_axion_opcode` now flows through `handle_ax_memory_opcode`, reducing policy-bridge switch concentration | **2026-03-05** |
 | **FW-02 (Slice 8 / Closure)** | **Structural hardening** | **Axion pre-dispatch isolated from VM main switch** - `step()` now routes `Ax*` opcodes through `dispatch_axion_opcode_from_step` before entering the large opcode switch, removing Axion case concentration from the primary dispatch block | **2026-03-05** |
-| **FW-01** | **Structural hardening** | **Dependency firewall waiver retired** - `core/vm/vm.cpp` no longer includes `t81/experimental/cog/promotion.hpp`; tier promotion logic is now local and `scripts/architecture/dependency_firewall_waivers.tsv` has no active waivers | **2026-03-05** |
+| **FW-01** | **Structural hardening** | **Dependency firewall waiver retired** - `runtime/vm/vm.cpp` no longer includes `t81/experimental/cog/promotion.hpp`; tier promotion logic is now local and `scripts/architecture/dependency_firewall_waivers.tsv` has no active waivers | **2026-03-05** |
 | **AX-M5** | **Promotion evidence** | **Determinism stewardship evidence map completed** | **2026-03-04** |
 | **AX-M6** | **Promotion evidence** | **CanonFS observability lifecycle evidence completed** | **2026-03-04** |
 | **AX-M7** | **Promotion evidence** | **Complexity measurement evidence completed** | **2026-03-04** |
@@ -105,6 +115,6 @@ When ordering work from this backlog:
 
 - `docs/status/DRIFT_DECOMPOSITION.md`
 - `docs/status/FROZEN_CORE_PROFILE.md`
-- `docs/status/DETERMINISM_AUDIT_LOG.md`
-- `docs/status/AXION_STATUS.md`
+- `docs/status/archive/DETERMINISM_AUDIT_LOG.md`
+- `archive/records/status-history/AXION_STATUS.md`
 - `docs/governance/DETERMINISM_SURFACE_REGISTRY.md`

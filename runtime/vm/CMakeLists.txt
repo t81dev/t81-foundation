@@ -30,8 +30,6 @@ if(NOT DEFINED T81_MAIN_CMAKE)
         PUBLIC
             ${CMAKE_CURRENT_SOURCE_DIR}
             ${CMAKE_SOURCE_DIR}/include
-        PRIVATE
-            ${CMAKE_SOURCE_DIR}/research/experimental/ai/csi
     )
     
     set(T81_VM_TARGET t81_vm_test)
@@ -39,39 +37,6 @@ else()
     # Included from main CMakeLists.txt
     set(T81_VM_TARGET t81_vm)
 endif()
-
-# CSI Integration (Experimental)
-option(T81_BUILD_CSI_INTEGRATION "Build CSI VM integration (Experimental)" OFF)
-
-if(T81_BUILD_CSI_INTEGRATION)
-    # CSI integration sources
-    set(CSI_SOURCES
-        csi_integration.cpp
-        csi_integration.hpp
-    )
-    
-    # Add CSI to VM library
-    target_sources(${T81_VM_TARGET} PRIVATE ${CSI_SOURCES})
-    
-    # Link with CSI subsystem if available
-    if(TARGET t81_csi)
-        target_link_libraries(${T81_VM_TARGET} PRIVATE t81_csi)
-    endif()
-    
-    # Add compile definitions for experimental status
-    target_compile_definitions(${T81_VM_TARGET} PRIVATE T81_CSI_EXPERIMENTAL)
-    
-    message(STATUS "CSI VM integration enabled (EXPERIMENTAL)")
-endif()
-
-# Add CSI headers to include directory
-target_include_directories(${T81_VM_TARGET}
-    PUBLIC
-        ${CMAKE_CURRENT_SOURCE_DIR}
-        ${CMAKE_SOURCE_DIR}/include
-    PRIVATE
-        ${CMAKE_SOURCE_DIR}/research/experimental/ai/csi
-)
 
 # Advanced AI VM Integration (RFC-00E2)
 option(T81_BUILD_ADVANCED_AI "Enable Advanced AI VM integration (experimental)" OFF)
@@ -121,8 +86,6 @@ if(T81_BUILD_ADVANCED_AI)
         PUBLIC
             ${CMAKE_CURRENT_SOURCE_DIR}
             ${CMAKE_SOURCE_DIR}/include
-        PRIVATE
-            ${CMAKE_SOURCE_DIR}/research/experimental/ai/csi
     )
     
     # Advanced AI dependencies

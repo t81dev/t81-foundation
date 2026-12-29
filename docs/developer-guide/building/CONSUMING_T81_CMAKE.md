@@ -5,7 +5,7 @@ This guide shows how an external CMake project can consume T81 using installed p
 ## Public API Rule
 
 External consumers must include headers from `include/t81/**` only.
-Do not include from `core/**`, `internal/**`, `kernel/**`, `runtime/**`, or relative source paths.
+Do not include from `runtime/**`, `cli/**`, or relative source paths.
 
 ## Install T81
 
@@ -24,10 +24,10 @@ Installed package configs:
 
 ## Build External Consumer
 
-Example consumer lives at `examples/consumer_cmake/`.
+Example consumer lives at `examples/compiler-and-ffi/consumer_cmake/`.
 
 ```bash
-cmake -S examples/consumer_cmake -B /tmp/t81_consumer_build -DCMAKE_PREFIX_PATH=/tmp/t81_install
+cmake -S examples/compiler-and-ffi/consumer_cmake -B /tmp/t81_consumer_build -DCMAKE_PREFIX_PATH=/tmp/t81_install
 cmake --build /tmp/t81_consumer_build --parallel
 /tmp/t81_consumer_build/t81_consumer
 ```

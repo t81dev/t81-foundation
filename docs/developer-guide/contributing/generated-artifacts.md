@@ -20,7 +20,7 @@ Generated artifacts include (non-exhaustive):
 cmake --build build --target docs
 ```
 
-`docs/api/` is reserved for authored documentation, not generated HTML snapshots.
+The Doxygen configuration is `docs/reference/Doxyfile`, and the `docs` target exists only when Doxygen is installed.
 
 ## Contribution Rules
 

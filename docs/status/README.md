@@ -1,7 +1,7 @@
 # /docs/status — Control Surface
 
 Last Updated: 2026-11-24
-Authority: `/spec` > `docs/architecture/OVERVIEW.md` > `/docs` > `/book`
+Authority: `/spec` > `docs/architecture/OVERVIEW.md` > `/docs` > `/docs/book`
 
 This directory is a cockpit, not an archive.
 
@@ -98,24 +98,24 @@ or absorbed into the documents above:
 | DETERMINISM_VERIFICATION_REPORT_LANGUAGE_SURFACE.md | `DETERMINISM_AUDIT_LOG.md` |
 | DETERMINISTIC_CORPUS_MANIFEST.md | `FROZEN_CORE_PROFILE.md §7` |
 | RELEASE_DISCIPLINE_CHECKLIST.md | `GOVERNANCE_REVIEW_CADENCE.md §1` |
-| T81LANG_PROMOTION_GATE.md | `GOVERNANCE_REVIEW_CADENCE.md §5` → `records/status-history/` |
+| T81LANG_PROMOTION_GATE.md | `GOVERNANCE_REVIEW_CADENCE.md §5` → `archive/records/status-history/` |
 | T81LANG_SURFACE_INVENTORY.md | `DRIFT_DECOMPOSITION.md` |
 | T81LANG_ENGINEERING_BACKLOG_2026-03.md | `HARDENING_BACKLOG.md` |
 | AXION_STATUS.md | `DRIFT_DECOMPOSITION.md` + `IMPLEMENTATION_MATRIX.md` |
-| EXECUTION_PLAN_2026-03.md | (completed; `records/`) |
-| RELEASE_READINESS_PACKET_2026-03.md | (time-bound; `records/audits/`) |
-| C2_MONTH_CLOSE_* | (`records/status-history/`) |
-| FULL_SYSTEM_ARCHITECTURAL_STRATEGIC_AUDIT_2026-03.md | (`records/audits/`) |
-| BEHAVIORAL_CONFORMANCE_EXPANSION_PHASE3_*.md | (`records/status-history/`) |
-| STDLIB_STABILIZATION_PLAN_2026-03.md | (`records/status-history/`) |
-| T81LANG_PROMOTION_GATE_SNAPSHOT.md | (`records/status-history/`) |
-| STDLIB_PROMOTION_SNAPSHOT_2026-03.md | (`records/status-history/`) |
-| STDLIB_PROMOTION_SNAPSHOT_2026-03-14.md | (`records/status-history/`) — supersedes 2026-03-01 snapshot |
-| T81LANG_IMPLEMENTATION_TASK_QUEUE_2026-03.md | (`records/status-history/`) |
-| T81LANG_TRACEABILITY_MATRIX.md | placeholder — `records/` |
-| AUDIT_REMEDIATION_CROSSWALK.md | placeholder — `records/` |
-| GOVERNANCE_BOUNDARIES_CLARIFICATION.md | placeholder — `records/` |
-| JIT_EQUIVALENCE_GAP.md | placeholder — `records/` |
+| EXECUTION_PLAN_2026-03.md | (completed; `archive/records/`) |
+| RELEASE_READINESS_PACKET_2026-03.md | (time-bound; `archive/records/audits/`) |
+| C2_MONTH_CLOSE_* | (`archive/records/status-history/`) |
+| FULL_SYSTEM_ARCHITECTURAL_STRATEGIC_AUDIT_2026-03.md | (`archive/records/audits/`) |
+| BEHAVIORAL_CONFORMANCE_EXPANSION_PHASE3_*.md | (`archive/records/status-history/`) |
+| STDLIB_STABILIZATION_PLAN_2026-03.md | (`archive/records/status-history/`) |
+| T81LANG_PROMOTION_GATE_SNAPSHOT.md | (`archive/records/status-history/`) |
+| STDLIB_PROMOTION_SNAPSHOT_2026-03.md | (`archive/records/status-history/`) |
+| STDLIB_PROMOTION_SNAPSHOT_2026-03-14.md | (`archive/records/status-history/`) — supersedes 2026-03-01 snapshot |
+| T81LANG_IMPLEMENTATION_TASK_QUEUE_2026-03.md | (`archive/records/status-history/`) |
+| T81LANG_TRACEABILITY_MATRIX.md | placeholder — `archive/records/` |
+| AUDIT_REMEDIATION_CROSSWALK.md | placeholder — `archive/records/` |
+| GOVERNANCE_BOUNDARIES_CLARIFICATION.md | placeholder — `archive/records/` |
+| JIT_EQUIVALENCE_GAP.md | placeholder — `archive/records/` |
 | CI_WORKFLOW_CONFIRMATION.md | lightweight freshness-governed workflow marker; detailed gate state lives in `CI_GATE_STATUS.md` |
-| RFC_0026_RESIDUAL_EXCEPTIONS.md | point-in-time analysis — `records/status-history/` |
-| RFC_TRIAGE_MATRIX.md | triage complete; live status in `spec/rfcs/index.md` — `records/status-history/` |
+| RFC_0026_RESIDUAL_EXCEPTIONS.md | point-in-time analysis — `archive/records/status-history/` |
+| RFC_TRIAGE_MATRIX.md | triage complete; live status in `spec/rfcs/index.md` — `archive/records/status-history/` |

@@ -3,6 +3,7 @@
 Python-based tests and utilities for repo validation.
 
 ## Scope
+- Python SDK and MCP client tests.
 - Tooling checks where Python is the most practical implementation.
 - Cross-checks complementing C++ test coverage.
 

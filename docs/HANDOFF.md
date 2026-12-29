@@ -4,24 +4,29 @@ The [current research overview](../README.md) and [Master Continuity Charter](re
 
 This document is the shortest practical handoff for a new maintainer or serious contributor.
 
+**Last Updated:** 2026-12-29. The current release is [`v4.0.0`](releases/v4.0.0.md); see [STATUS.md](reference/STATUS.md) for the operational snapshot and active holds.
+
 ## T81 in one paragraph
 
-T81 is an experimental computing architecture and systems research platform investigating alternative representations and governed computation. Its deterministic VM/runtime, CanonFS artifact identity, and Axion policy mechanisms are research instruments with surface-specific evidence. The project also includes an in-progress guest OS and bare-metal kernel direction, but the clearest usable value today is: governed execution, reproducible traces, content-addressed artifacts, a small bounded AI OS-object family, and a spec-first architecture that treats determinism as a system property rather than a best-effort runtime flag.
+T81 is an experimental computing architecture and systems research platform investigating alternative representations and governed computation. Its deterministic VM/runtime, CanonFS artifact identity, and Axion policy mechanisms are research instruments with surface-specific evidence. The project also includes an in-progress guest OS and bare-metal kernel direction, but the clearest usable value today is: governed execution, a policy-gated MCP control plane for agents, signed receipts, reproducible traces, content-addressed artifacts, a small bounded AI OS-object family, and a spec-first architecture that treats determinism as a system property rather than a best-effort runtime flag.
 
 ## What is real today
 
 - Deterministic VM/runtime with cross-platform reproducibility gates
 - Axion policy engine with fail-closed behavior and audit surfaces
 - CanonFS immutable object storage and provenance-oriented workflows
+- Native C++ MCP control plane with 17 tools (`t81 mcp init`/`serve`), compact framing under accepted RFC-00D8, and the `t81 hook eval` PreToolUse bridge
+- Ed25519-sealed receipts under RFC-00D4 and RFC-00D6, with `t81 receipt inspect`, `diff`, `approve`, `reject`, `export`, and `verify-packet`
+- Python SDK `t81==4.0.0` under `sdk/python/t81/`, including `McpClient`
 - Working CLI, install path, Docker path, and QEMU demos
 - Large accepted RFC corpus with active CI enforcement
-- CanonFS foreign file system interchange seed from RFC-00D1:
+- CanonFS foreign file system interchange under the accepted RFC-00D1 v1 contract:
   - import/export CLI
   - core interchange module
   - schema artifacts
   - validation tooling
   - basic policy-profile support
-  - stable-enough seed contract:
+  - accepted v1 contract:
     `t81.canonfs-import.v1`, `t81.canonfs-export.v1`,
     `t81.canonfs-import-provenance.v1`,
     `t81.canonfs-export-provenance.v1`,
@@ -53,7 +58,8 @@ T81 is an experimental computing architecture and systems research platform inve
 - Canonical serialization and hash identity behavior
 - Axion fail-closed and pre-side-effect enforcement posture
 - Accepted RFC contract language in `spec/rfcs/`
-- Public API boundaries under `include/t81/` without explicit compatibility review
+- Public API boundaries under `include/t81/` (`PUBLIC_API_LOCK.json` `v4.0.0`) and frozen TISC v1.9.0 without explicit compatibility review
+- The MCP envelope contract (RFC-00D8) and receipt formats (RFC-00D4, RFC-00D6, RFC-00D9)
 
 ## What can be simplified
 
@@ -73,6 +79,8 @@ When in doubt, prefer these in order:
 5. Keep draft work explicitly draft until the boundary is truly stable.
 
 ## Current phase
+
+Since `v4.0.0`, this repository holds the substrate: the runtime, CLI, MCP control plane, receipts, and Python SDK. IDE plugins, CI actions, orchestrators, and dashboards belong in separate repositories, as described in [SUBSTRATE_ECOSYSTEM_BOUNDARY.md](architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md).
 
 The bounded AI OS-object family is now a protected subsystem, not an exploratory
 lane. Treat `assess-fixed`, `route-fixed`, and `classify-fixed` as the current
@@ -97,6 +105,9 @@ If those answers are weak, narrow the work before building it.
 ## Current best entry points
 
 - Public overview: [README.md](../README.md)
+- Current status: [docs/reference/STATUS.md](reference/STATUS.md)
+- Architecture: [docs/architecture/OVERVIEW.md](architecture/OVERVIEW.md)
+- Agent sidecar quickstart: [docs/user-guide/quickstart/AGENT_SIDECAR_QUICKSTART.md](user-guide/quickstart/AGENT_SIDECAR_QUICKSTART.md)
 - RFC catalog: [spec/rfcs/index.md](../spec/rfcs/index.md)
 - Documentation index: [docs/README.md](README.md)
 - Contributing guide: [CONTRIBUTING.md](../CONTRIBUTING.md)
@@ -111,8 +122,8 @@ If those answers are weak, narrow the work before building it.
 
 The short version:
 
-- `Now`: RFC-00D1 policy-profile depth plus CI/portability boringness
-- `Next`: runtime-first docs cleanup plus narrow RFC-00D1 contract-promotion follow-through
+- `Now`: RFC-00D1 interchange hardening, MCP and receipt stability, and CI/portability boringness
+- `Next`: runtime-first docs cleanup and keeping docs aligned with the accepted contracts
 - `Later`: RFC-00D0 resolver prototype, kept narrow
 
 ## If you only have 30 minutes

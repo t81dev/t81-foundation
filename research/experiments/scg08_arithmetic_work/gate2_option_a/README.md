@@ -1,8 +1,8 @@
 # SCG-08 Gate 2 Campaign Option A Artifacts
 
 **Status:** Completed (`2026-12-02`)  
-**Authorization Record:** [`../../../docs/records/audits/2026-12-02-scg08-gate2-option-a/AUTHORIZATION_DECISION.md`](../../../docs/records/audits/2026-12-02-scg08-gate2-option-a/AUTHORIZATION_DECISION.md) (`24c8022a389e1911391fdc5f274f2b8bc5e83ee2`)  
-**Full Scientific Report:** [`../../../docs/records/audits/2026-12-02-scg08-gate2-option-a/GATE2_OPTION_A_RESULTS.md`](../../../docs/records/audits/2026-12-02-scg08-gate2-option-a/GATE2_OPTION_A_RESULTS.md)
+**Authorization Record:** [`../../../../archive/records/audits/2026-12-02-scg08-gate2-option-a/AUTHORIZATION_DECISION.md`](../../../../archive/records/audits/2026-12-02-scg08-gate2-option-a/AUTHORIZATION_DECISION.md) (`24c8022a389e1911391fdc5f274f2b8bc5e83ee2`)  
+**Full Scientific Report:** [`../../../../archive/records/audits/2026-12-02-scg08-gate2-option-a/GATE2_OPTION_A_RESULTS.md`](../../../../archive/records/audits/2026-12-02-scg08-gate2-option-a/GATE2_OPTION_A_RESULTS.md)
 
 ## Files
 

@@ -11,33 +11,30 @@ from pathlib import Path
 
 
 INCLUDE_RE = re.compile(r'^\s*#\s*include\s*[<"]([^>"]+)[>"]')
-CMAKE_ADD_SUBDIR_RE = re.compile(r"add_subdirectory\s*\(\s*experiments/ai(?:\s+|\))", re.IGNORECASE)
+AI_SANDBOX = "research/experimental/ai/"
+CMAKE_ADD_SUBDIR_RE = re.compile(
+    r"add_subdirectory\s*\(\s*(?:\$\{(?:PROJECT|CMAKE)_SOURCE_DIR\}/)?research/experimental/ai(?:\s+|/|\))",
+    re.IGNORECASE,
+)
 SCRIPT_EXTS = {".c", ".cc", ".cpp", ".cxx", ".h", ".hh", ".hpp", ".hxx", ".ipp", ".cmake", ".txt"}
 SCRIPT_FILES = {"CMakeLists.txt"}
-BLOCKED_DEP_PREFIXES = ("experiments/ai/", "experiments\\ai\\")
+BLOCKED_DEP_PREFIXES = ("experimental/ai/", "experimental\\ai\\")
 
 GUARDED_SOURCE_ROOTS = (
-    "core",
-    "kernel",
     "runtime",
     "include/t81",
-    "src",
     "tests",
     "spec",
-    "tooling",
-    "tools",
+    "cli",
+    "cmake",
 )
 
 FORBIDDEN_CORE_DIFF_PREFIXES = (
-    "core/",
-    "kernel/",
     "runtime/",
     "include/t81/",
-    "src/",
     "tests/",
     "spec/",
 )
-
 
 @dataclass
 class Violation:
@@ -52,7 +49,7 @@ def iter_guarded_files(repo_root: Path) -> list[Path]:
     for rel_root in GUARDED_SOURCE_ROOTS:
         root = repo_root / rel_root
         if not root.exists():
-            continue
+            raise FileNotFoundError(f"missing guarded source root: {rel_root}")
         for path in root.rglob("*"):
             if not path.is_file():
                 continue
@@ -73,7 +70,7 @@ def check_forbidden_ai_references(repo_root: Path) -> list[Violation]:
             include_match = INCLUDE_RE.match(line)
             if include_match:
                 include_target = include_match.group(1)
-                if include_target.startswith(BLOCKED_DEP_PREFIXES):
+                if any(prefix in include_target.lower() for prefix in BLOCKED_DEP_PREFIXES):
                     violations.append(
                         Violation(
                             code="CORE_INCLUDES_AI_SANDBOX",
@@ -85,7 +82,7 @@ def check_forbidden_ai_references(repo_root: Path) -> list[Violation]:
                 continue
 
             lowered = line.lower()
-            if "experiments/ai/" in lowered or "experiments\\ai\\" in lowered:
+            if any(prefix in lowered for prefix in BLOCKED_DEP_PREFIXES):
                 if rel == "CMakeLists.txt" and CMAKE_ADD_SUBDIR_RE.search(line):
                     # Top-level CMake add_subdirectory is checked separately with
                     # guard-aware parsing.
@@ -159,7 +156,7 @@ def check_diff_boundary(repo_root: Path, base_ref: str, head_ref: str) -> list[V
     if not files:
         return []
 
-    touched_ai = [p for p in files if p.startswith("experiments/ai/")]
+    touched_ai = [p for p in files if p.startswith(AI_SANDBOX)]
     touched_core = [p for p in files if p.startswith(FORBIDDEN_CORE_DIFF_PREFIXES)]
     if touched_ai and touched_core:
         return [

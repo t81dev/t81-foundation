@@ -16,9 +16,9 @@ specification authority, freeze boundaries, or determinism claim scope.
 
 - frontend/
 - stdlib/
-- ../spec/t81lang-spec.md
+- ../../spec/t81lang-spec.md
 
 ## Versioning Statement
 
 Operational index only. Authority hierarchy remains:
-/spec > docs/architecture/OVERVIEW.md > /docs > /book.
+/spec > docs/architecture/OVERVIEW.md > /docs > /docs/book.

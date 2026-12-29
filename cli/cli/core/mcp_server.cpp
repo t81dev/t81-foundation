@@ -19,7 +19,7 @@
 #include "t81/isa/encoding.hpp"
 #include "t81/isa/opcodes.hpp"
 #include "t81/vm/vm.hpp"
-#include "runtime/vm/internal/tensor_helpers.hpp"
+#include "vm/dualrail_telemetry.hpp"
 
 #include <algorithm>
 #include <atomic>

@@ -1,10 +1,10 @@
-# `src/codec`
+# `runtime/codec`
 
-Directory documentation for `src/codec`.
+Directory documentation for `runtime/codec`.
 
 ## Purpose
-- Describe what this module/folder owns.
-- Point contributors to related code and docs.
+- Base-243, Base-81, and trit packing codecs.
+- GGUF parsing and ternary quantization helpers.
 
 ## Expectations
 - Keep behavior deterministic and reproducible.

@@ -1,4 +1,4 @@
-// src/axion/userenv/user_env.cpp
+// runtime/kernel/axion/userenv/user_env.cpp
 //
 // RFC-00B9 — Implementation of service_registry, session_manager, and t81sh.
 

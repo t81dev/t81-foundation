@@ -24,14 +24,14 @@ title: TISC and VM Guide
 
 This guide provides an overview of the TISC instruction set and the T81 Virtual Machine (VM) that executes it.
 
-**Last Updated:** February 17, 2026
+**Last Updated:** December 29, 2026
 
 **Companion Documents:**
 - **Specification:** [`spec/tisc-spec.md`](../../../spec/tisc-spec.md), [`spec/t81vm-spec.md`](../../../spec/t81vm-spec.md)
 - **Key Source Files:**
     - [`include/t81/isa/opcodes.hpp`](../../../include/t81/isa/opcodes.hpp): The `Opcode` enum.
-    - [`vm/vm.cpp`](../../../runtime/vm/vm.cpp): The VM implementation.
-- **Tests:** `tests/cpp/t81_vm_*_test.cpp`, `tests/cpp/e2e_*_test.cpp`
+    - [`runtime/vm/vm.cpp`](../../../runtime/vm/vm.cpp): The VM implementation.
+- **Tests:** `tests/cpp/vm_*_test.cpp`, `tests/cpp/e2e_*_test.cpp`
 
 ______________________________________________________________________
 
@@ -47,15 +47,15 @@ This separation ensures that the compiler and the VM are decoupled, connected on
 
 ### Register and Memory Model
 
-- **Registers:** The VM has a flat bank of general-purpose registers. By convention, `r0` is often used for return values.
-- **Memory:** The VM's memory model is currently a **simple linear address space**. The full stack and heap model described in the spec is not yet implemented.
-- **Program Counter (PC):** A special register, `_pc`, tracks the address of the next instruction to be executed.
+- **Registers:** The VM has 243 general-purpose registers (`R0`..`R242`). Function return values travel on the stack; the Python bindings read a finished `main` result from register 2.
+- **Memory:** `MemoryLayout` in `include/t81/vm/state.hpp` divides memory into `code`, `stack`, `heap`, `tensor`, and `meta` segments.
+- **Program Counter (PC):** `ThreadContext::pc` tracks the address of the next instruction to be executed.
 
 ______________________________________________________________________
 
 ## 2. Implemented Opcodes
 
-The following TISC opcodes are defined in `opcodes.hpp` and implemented in the VM.
+TISC `v1.9.0` defines 209 opcodes. The table below is a partial list; see `include/t81/isa/opcodes.hpp` and `spec/tisc-spec.md` for the full set.
 
 | Category | Opcodes |
 |---|---|
@@ -134,6 +134,8 @@ The frontend IR generator attaches a `ComparisonRelation` to the `CMP` instructi
 
 ## 3. How to Add a New TISC Opcode
 
+> **Frozen contract:** TISC `v1.9.0` is frozen, including opcodes 0–173. `include/t81/**/*.hpp` is locked by `docs/governance/PUBLIC_API_LOCK.json`. Any new opcode requires an accepted RFC and governance approval.
+
 This section provides a conceptual walkthrough for adding a new instruction to the TISC and the VM. We will use the example of adding a hypothetical `MOD` (modulo) instruction.
 
 ### Step 1: Define the New Opcode
@@ -143,14 +145,14 @@ This section provides a conceptual walkthrough for adding a new instruction to t
 
 ### Step 2: Implement the Opcode in the VM
 
-In `core/vm/vm.cpp`, find the main `switch` statement in the `execute` or `run` method and add a new `case` for your opcode. The logic should:
+In `runtime/vm/vm.cpp`, find the main `switch` statement in `Interpreter::step()` (some arms live in `runtime/vm/internal/*.inc`) and add a new `case` for your opcode. The logic should:
 1.  Fetch the operands (registers or immediate values).
 2.  Perform the core operation.
 3.  Store the result in the destination register.
 4.  Handle any potential faults according to the spec (e.g., division by zero).
 
 ```cpp
-// in VM::execute() in core/vm/vm.cpp
+// illustrative pseudocode for the dispatch switch in runtime/vm/vm.cpp
 switch (instruction.opcode) {
     // ...
     case Opcode::MOD: {
@@ -176,5 +178,5 @@ switch (instruction.opcode) {
 ### Step 3: Write a Test
 
 1.  **Create a Test File:** Add a new file in `tests/cpp/`, such as `vm_my_opcode_test.cpp`.
-2.  **Write the Test:** The test should manually construct a `tisc::Program` with your new instruction, set up the initial VM state (registers), execute the program, and assert that the final state is correct. See `tests/cpp/t81_vm_divmod_test.cpp` for a good example.
-3.  **Add to CMake:** Add your new test file as an executable and test target in the root `CMakeLists.txt`.
+2.  **Write the Test:** The test should manually construct a `tisc::Program` with your new instruction, set up the initial VM state (registers), execute the program, and assert that the final state is correct. See `tests/cpp/vm_bounds_test.cpp` for a good example.
+3.  **Add to CMake:** Add your new test file as an executable and test target in `tests/CMakeLists.txt`.

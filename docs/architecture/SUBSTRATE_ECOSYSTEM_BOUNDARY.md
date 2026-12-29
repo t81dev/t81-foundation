@@ -1,7 +1,7 @@
 # T81 Substrate / Ecosystem Boundary (`v4.0.0`)
 
 Status: Active
-Last Updated: 2026-12-11
+Last Updated: 2026-12-29
 Maturity: Stable
 
 Architectural guidance aligned with `PUBLIC_API_LOCK.json` `4.0.0` and `SUBSTRATE_CONTRACTS.json` `4.0.0` on `origin/main` at `d9d27885`, which is also tag `v4.0.0`. PyPI serves `t81==4.0.0`. This file does not move IDE plugins, CI actions, orchestrators, dashboards, external evaluation campaigns, or hardware targets into this repository.
@@ -17,7 +17,7 @@ Architectural guidance aligned with `PUBLIC_API_LOCK.json` `4.0.0` and `SUBSTRAT
 | Deterministic VM & ISA | `TISC v1.9.0` (209 opcodes), `T81VM`, Dual-Rail `(P, N)` | Frozen opcode registry |
 | Public C++ Headers | `include/t81/**/*.hpp` | `docs/governance/PUBLIC_API_LOCK.json` |
 | Policy & Storage | `Axion` fail-closed engine (`-1` / `0` / `+1`), `CanonFS` (SHA3-512) | `RFC-00D1` (accepted) |
-| Cryptographic Custody | Ed25519 + NIST PQC (`ML-DSA`, `SLH-DSA`) envelopes, `crypto-epoch:` floor | `RFC-00D4`, `RFC-00D4-PQC`, `RFC-00D9` |
+| Cryptographic Custody | Ed25519 + NIST PQC (`ML-DSA`, `SLH-DSA`) envelopes, `crypto-epoch:` floor | `RFC-00D4`, `RFC-00D9`, and the `sig_envelope_verify` contract in `docs/governance/SUBSTRATE_CONTRACTS.json`. `RFC-00D4-PQC` remains a draft addendum. |
 | Control-Plane CLI & MCP | 17-tool native C++ MCP server, `t81 hook eval`, `t81 receipt *`, `t81 env doctor --smoke` | `RFC-00D8`, `docs/governance/SUBSTRATE_CONTRACTS.json` |
 | Python SDK | `sdk/python/t81/` (`t81` package, `CPython 3.9–3.14`) | `docs/governance/SUBSTRATE_CONTRACTS.json` |
 | Formal & Research Governance | TLA+ invariants (`spec/formal/`), Research Commons, active holds | `AGENTS.md`, `CURRENT_STATE.json` |

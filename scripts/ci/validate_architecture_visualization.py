@@ -4,12 +4,17 @@ validate_architecture_visualization.py
 Deterministic validation script ensuring referential integrity, source existence,
 line bounds, semantic compatibility, trace provenance, and schema correctness
 for docs/architecture/visualization/ datasets.
+
+The datasets are a historical snapshot. Integrity checks resolve source paths and
+line numbers at SNAPSHOT_COMMIT when that commit is available locally.
 """
 
 import json
 import os
 import sys
 import hashlib
+import subprocess
+from functools import lru_cache
 
 DATA_DIR = "docs/architecture/visualization"
 REQUIRED_FILES = [
@@ -95,14 +100,60 @@ def load_json(name, base_dir=DATA_DIR):
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
 
-def check_file_and_line(filepath, line, context_desc):
-    if not os.path.exists(filepath):
+@lru_cache(maxsize=None)
+def baseline_tree(commit):
+    """Return the file and directory paths recorded at a pinned baseline commit."""
+    if not commit:
+        return None
+    try:
+        out = subprocess.check_output(
+            ["git", "ls-tree", "-r", "-t", "-z", "--name-only", f"{commit}^{{commit}}"],
+            stderr=subprocess.DEVNULL,
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return frozenset(p for p in out.decode("utf-8").split("\0") if p)
+
+
+# The datasets describe a historical tree. Their source paths and line numbers were
+# last synchronized at this commit, before the v3.0.0 repository restructure.
+SNAPSHOT_COMMIT = "fc1c8800b7a78cbc88171f79f9f91ecad763e9f2"
+
+
+def dataset_baseline(data):
+    commit = data.get("baseline_commit") or data.get("authoritative_baseline_commit") or data.get("pinned_baseline")
+    if not commit:
+        return None
+    if baseline_tree(SNAPSHOT_COMMIT) is not None:
+        return SNAPSHOT_COMMIT
+    return commit if baseline_tree(commit) is not None else None
+
+
+def source_exists(filepath, baseline=None):
+    if baseline:
+        return filepath.rstrip("/") in baseline_tree(baseline)
+    return os.path.exists(filepath)
+
+
+@lru_cache(maxsize=None)
+def baseline_blob(baseline, filepath):
+    return subprocess.check_output(["git", "show", f"{baseline}:{filepath}"])
+
+
+def read_source(filepath, baseline=None):
+    if baseline:
+        return baseline_blob(baseline, filepath)
+    with open(filepath, "rb") as f:
+        return f.read()
+
+
+def check_file_and_line(filepath, line, context_desc, baseline=None):
+    if not source_exists(filepath, baseline):
         raise FileNotFoundError(f"{context_desc}: Referenced file does not exist: {filepath}")
     if line is not None:
         if not isinstance(line, int) or line < 1:
             raise ValueError(f"{context_desc}: Line number must be a positive integer, got: {line}")
-        with open(filepath, "r", encoding="utf-8", errors="replace") as f:
-            total_lines = sum(1 for _ in f)
+        total_lines = len(read_source(filepath, baseline).decode("utf-8", errors="replace").splitlines())
         if line > total_lines:
             raise ValueError(f"{context_desc}: Line {line} out of bounds for {filepath} (total lines: {total_lines})")
 
@@ -170,7 +221,7 @@ def validate(data_dir=DATA_DIR, allow_missing_evidence_index=False):
 
         # Validate that cited source files exist and have bounds
         for sp in n.get("source_paths", []):
-            check_file_and_line(sp, None, f"Node {nid}")
+            check_file_and_line(sp, None, f"Node {nid}", dataset_baseline(nodes_data))
 
     print(f" [PASS] Validated {len(node_ids)} nodes and their source file paths.")
 
@@ -202,7 +253,7 @@ def validate(data_dir=DATA_DIR, allow_missing_evidence_index=False):
             reftype = ev.get("reference_type")
             if reftype not in VALID_REFERENCE_TYPES:
                 raise ValueError(f"Edge {eid} evidence has invalid reference_type: {reftype}")
-            check_file_and_line(sf, line, f"Edge {eid}")
+            check_file_and_line(sf, line, f"Edge {eid}", dataset_baseline(edges_data))
 
             # Semantic compatibility enforcement:
             # COMMENT, DECLARATION, or DESCRIPTIVE_FILE cannot be used as proof of runtime invocation or dataflow
@@ -244,26 +295,28 @@ def validate(data_dir=DATA_DIR, allow_missing_evidence_index=False):
                     raise ValueError(f"Path {p['id']} runtime_trace_evidence missing required field: {req_field}")
 
             trace_file = rtev["trace_identity"]
-            if not os.path.exists(trace_file):
+            trace_base = dataset_baseline(paths_data)
+            if trace_base and not source_exists(trace_file, trace_base):
+                trace_base = None
+            if not source_exists(trace_file, trace_base):
                 raise FileNotFoundError(f"Path {p['id']} trace file not found: {trace_file}")
 
             expected_sha = rtev.get("sha256")
-            actual_sha = hashlib.sha256(open(trace_file, "rb").read()).hexdigest()
+            actual_sha = hashlib.sha256(read_source(trace_file, trace_base)).hexdigest()
             if expected_sha != actual_sha:
                 raise ValueError(f"Path {p['id']} trace SHA-256 mismatch: expected {expected_sha}, got {actual_sha}")
 
         for s in p.get("steps", []):
             if s["module"] not in node_ids:
                 raise ValueError(f"Execution path step references unknown node: {s['module']}")
-            check_file_and_line(s["file"], s.get("line"), f"Path {p['id']} Step {s.get('step_number')}")
+            check_file_and_line(s["file"], s.get("line"), f"Path {p['id']} Step {s.get('step_number')}", dataset_baseline(paths_data))
 
             # Dispatch action semantics: control-flow switch/dispatch sites must be classified as DISPATCH_SITE
             action_lower = s.get("action", "").lower()
             if ("switch" in action_lower or "dispatch" in action_lower) and s.get("reference_type") in {"FUNCTION_DEFINITION", "CALL_SITE"}:
                 # Verify if target line is a switch/dispatch statement in source
                 try:
-                    with open(s["file"], "r", encoding="utf-8") as src_f:
-                        src_lines = src_f.readlines()
+                    src_lines = read_source(s["file"], dataset_baseline(paths_data)).decode("utf-8").splitlines()
                     target_line = src_lines[s["line"] - 1].strip()
                     if target_line.startswith("switch") or "switch " in target_line:
                         raise ValueError(
@@ -377,11 +430,12 @@ def validate_component_evidence_index(data, nodes, layer_ids):
         receipt_files = c.get("receipt_files", [])
 
         # Check files referenced in evidence exist
+        base = dataset_baseline(data)
         for tf in test_files:
-            if not os.path.exists(tf):
+            if not source_exists(tf, base):
                 raise FileNotFoundError(f"Component {cid}: test file does not exist: {tf}")
         for rf in receipt_files:
-            if not os.path.exists(rf):
+            if not source_exists(rf, base):
                 raise FileNotFoundError(f"Component {cid}: receipt file does not exist: {rf}")
 
         # Classification Integrity: Enforce prerequisites for VERIFIED promotion
@@ -417,9 +471,10 @@ def validate_component_evidence_index(data, nodes, layer_ids):
     if missing_nodes:
         raise ValueError(f"Component evidence index missing entries for nodes: {sorted(missing_nodes)}")
 
-def detect_drift(data_dir=DATA_DIR):
+def detect_drift(data_dir=DATA_DIR, baseline=None):
     """
-    Performs deterministic architecture drift detection against the current repository tree.
+    Performs deterministic architecture drift detection against the current repository tree,
+    or against a pinned baseline commit when one is given.
     Returns a dictionary of drift anomalies:
       - missing_source_paths
       - stale_line_references
@@ -444,7 +499,7 @@ def detect_drift(data_dir=DATA_DIR):
     # 1. Check Node source paths
     for nid, node in node_ids.items():
         for sp in node.get("source_paths", []):
-            if not os.path.exists(sp):
+            if not source_exists(sp, baseline):
                 anomalies["missing_source_paths"].append({
                     "context": f"Node {nid}",
                     "path": sp
@@ -456,7 +511,7 @@ def detect_drift(data_dir=DATA_DIR):
         ev = e.get("evidence", {})
         sf = ev.get("source_file")
         if sf:
-            if not os.path.exists(sf):
+            if not source_exists(sf, baseline):
                 anomalies["missing_source_paths"].append({
                     "context": f"Edge {eid}",
                     "path": sf
@@ -471,8 +526,7 @@ def detect_drift(data_dir=DATA_DIR):
                     })
                 lstart = ev.get("line_start")
                 lend = ev.get("line_end")
-                with open(sf, "r", encoding="utf-8", errors="replace") as f:
-                    total_lines = sum(1 for _ in f)
+                total_lines = len(read_source(sf, baseline).decode("utf-8", errors="replace").splitlines())
                 if lstart is not None and (lstart < 1 or lstart > total_lines):
                     anomalies["stale_line_references"].append({
                         "context": f"Edge {eid}",
@@ -498,14 +552,13 @@ def detect_drift(data_dir=DATA_DIR):
             reftype = s.get("reference_type")
             ctx = f"Path {pid} Step {snum}"
 
-            if not os.path.exists(sf):
+            if not source_exists(sf, baseline):
                 anomalies["missing_source_paths"].append({
                     "context": ctx,
                     "path": sf
                 })
             else:
-                with open(sf, "r", encoding="utf-8", errors="replace") as f:
-                    total_lines = sum(1 for _ in f)
+                total_lines = len(read_source(sf, baseline).decode("utf-8", errors="replace").splitlines())
                 if line is not None and (line < 1 or line > total_lines):
                     anomalies["stale_line_references"].append({
                         "context": ctx,
@@ -535,14 +588,13 @@ def detect_drift(data_dir=DATA_DIR):
         line = ev.get("line")
         ctx = f"Gap {gid}"
         if sf:
-            if not os.path.exists(sf):
+            if not source_exists(sf, baseline):
                 anomalies["missing_source_paths"].append({
                     "context": ctx,
                     "path": sf
                 })
             elif line is not None:
-                with open(sf, "r", encoding="utf-8", errors="replace") as f:
-                    total_lines = sum(1 for _ in f)
+                total_lines = len(read_source(sf, baseline).decode("utf-8", errors="replace").splitlines())
                 if line < 1 or line > total_lines:
                     anomalies["stale_line_references"].append({
                         "context": ctx,
@@ -575,13 +627,13 @@ def detect_drift(data_dir=DATA_DIR):
         for c in ev_data.get("components", []):
             cid = c.get("component_id", "unknown")
             for tf in c.get("test_files", []):
-                if not os.path.exists(tf):
+                if not source_exists(tf, baseline):
                     anomalies["missing_source_paths"].append({
                         "context": f"Component {cid} test_files",
                         "path": tf
                     })
             for rf in c.get("receipt_files", []):
-                if not os.path.exists(rf):
+                if not source_exists(rf, baseline):
                     anomalies["missing_source_paths"].append({
                         "context": f"Component {cid} receipt_files",
                         "path": rf
@@ -755,6 +807,7 @@ if __name__ == "__main__":
     parser.add_argument("--drift-check", action="store_true", help="Perform architecture drift detection")
     parser.add_argument("--allow-missing-evidence-index", action="store_true", help="Explicit legacy mode permitting omitted component_evidence_index.json")
     parser.add_argument("--comparison-ref", default="HEAD", help="Git reference for ancestry comparison (default: HEAD)")
+    parser.add_argument("--drift-baseline", default=None, help="Git commit to compare drift against (default: working tree)")
     parser.add_argument("--report-inventory", action="store_true", help="Output dataset baseline provenance inventory")
     args = parser.parse_args()
 
@@ -764,7 +817,9 @@ if __name__ == "__main__":
         print_baseline_inventory(inv_data)
 
     if args.drift_check:
-        drift = detect_drift(args.data_dir)
+        if args.drift_baseline and baseline_tree(args.drift_baseline) is None:
+            sys.exit(f"Drift baseline commit unavailable: {args.drift_baseline}")
+        drift = detect_drift(args.data_dir, args.drift_baseline)
         total_anomalies = sum(len(v) for v in drift.values())
         print(f"== Architecture Drift Detection Results ==")
         print(f"Missing source paths: {len(drift['missing_source_paths'])}")

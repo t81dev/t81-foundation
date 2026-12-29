@@ -1,4 +1,4 @@
-// tools/playground/web/playground.js
+// cli/playground/web/playground.js
 // T81Lang Playground — Wasm glue + editor + output logic
 
 // ── Sample programs ──────────────────────────────────────────────────────────

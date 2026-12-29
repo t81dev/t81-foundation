@@ -6,7 +6,13 @@ ______________________________________________________________________
 
 ## 1. Getting Started
 
-If you are new to the project, start here. These documents provide the high-level overview and practical steps needed to get started with the C++ codebase.
+If you are new to the project, start here. These documents describe the `v4.0.0` substrate and how to start using it.
+
+- **[Agent Sidecar Quickstart](user-guide/quickstart/AGENT_SIDECAR_QUICKSTART.md)**
+  - Start the MCP control plane, evaluate a hook, and inspect a signed receipt.
+
+- **[Python SDK Quickstart](user-guide/quickstart/PYTHON_SDK_QUICKSTART.md)**
+  - Install `t81==4.0.0` and use `McpClient`.
 
 - **[C++ Quickstart Guide](user-guide/getting-started/cpp-quickstart.md)**
   - A hands-on guide to cloning, building, and running the core tests and demos. The fastest way to get the code working.
@@ -59,11 +65,9 @@ For contributors looking to modify the codebase, these resources provide detaile
 - **[llama.cpp Integration Guide](user-guide/tutorials/llama_cpp_integration_guide.md)**
   - The current live guide for weight/model integration and governed llama.cpp workflows.
 - **[Guide: Data Types Overview](developer-guide/internals/data-types-overview.md)**
-  - A runnable sample that exercises primitive and structural data types inside `examples/data_types.t81`, plus dedicated high-rank tensor and graph demos for exploring multidimensional indexing behaviors.
-- **[Benchmark Report](../research/benchmarks/results/archive/benchmarks.md)**
-  - Auto-generated archive of T81/binary throughput/latency comparisons produced by `./build/t81 internal benchmark`.
-- **[Benchmark Highlights (README)](../README.md#benchmark-highlights)**
-  - Summary badges and table excerpted from the latest `docs/../benchmarks/results/archive/benchmarks.md` results so visitors see at-a-glance which families currently lead.
+  - A runnable sample that exercises primitive and structural data types inside `examples/core-language/data_types.t81`, plus dedicated high-rank tensor and graph demos for exploring multidimensional indexing behaviors.
+- **[Archived Benchmark Report](../research/benchmarks/results/archive/benchmarks.md)**
+  - Historical archive of T81/binary throughput and latency measurements. Current research findings are summarized in [README.md](../README.md).
 
 - **[Guide: VM Opcodes](developer-guide/internals/vm-opcodes.md)**
   - The process for extending the virtual machine with new instructions.
@@ -83,5 +87,8 @@ ______________________________________________________________________
 - **[CONTRIBUTING.md](../CONTRIBUTING.md)**
   - The rules and guidelines for contributing code, including the RFC process for proposing changes.
 
-- **[ROADMAP.md](process/roadmaps-plans/ROADMAP.md)**
+- **[ROADMAP.md](ROADMAP.md)**
   - The high-level plan and priorities for the project's development.
+
+- **[BUILDABLE_NEXT_STEPS.md](BUILDABLE_NEXT_STEPS.md)**
+  - The smallest finishable maintenance tasks.

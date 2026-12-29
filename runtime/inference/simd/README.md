@@ -1,4 +1,4 @@
-# `src/simd`
+# `runtime/inference/simd`
 
 SIMD-accelerated numeric kernels used by ternary/base-81 pathways.
 

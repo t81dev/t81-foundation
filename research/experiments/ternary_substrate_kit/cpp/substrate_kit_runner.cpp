@@ -15,7 +15,8 @@
 // T81BigInt::str() is reported separately: its output is compared with the
 // canonical balanced-ternary string. Mismatches for negative values are a known,
 // recorded discrepancy and do not fail the run; a mismatch for a non-negative
-// value does.
+// value does. The staged canonical_bigint_str() renderer must match for every
+// value.
 
 #include <cstddef>
 #include <cstdint>
@@ -29,6 +30,7 @@
 #include <utility>
 #include <vector>
 
+#include "core/canonical_bigint_str.hpp"
 #include "t81/packed_trit_vector.hpp"
 #include "t81/ternary/arith.hpp"
 #include "t81/types/T81BigInt.hpp"
@@ -94,8 +96,8 @@ struct Tally {
 
 template <std::size_t N>
 std::string run_fixed(const Row& r) {
-  const t81::T81Int<N> a(std::stoll(r.a_dec));
-  const t81::T81Int<N> b(std::stoll(r.b_dec));
+  const t81::T81Int<N> a(static_cast<std::int64_t>(std::stoll(r.a_dec)));
+  const t81::T81Int<N> b(static_cast<std::int64_t>(std::stoll(r.b_dec)));
   try {
     const auto res = r.op == "add_fixed" ? a + b : a * b;
     return "value:" + std::to_string(res.to_int64());
@@ -172,6 +174,8 @@ int main(int argc, char** argv) {
         tally.record("bigint", r, ok, got);
         if (ok) {
           ++str_checked;
+          const std::string canonical = t81::core::internal::canonical_bigint_str(res);
+          tally.record("bigint_canonical_str", r, canonical == r.expect, canonical);
           if (res.str() != r.expect) {
             if (res.is_negative()) {
               ++str_negative_mismatch;

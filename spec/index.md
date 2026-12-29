@@ -21,6 +21,14 @@ This is the canonical index for top-level specs in `spec/`.
 | `cognitive-tiers.md` | Tier model and constraints | normative |
 | `determinism-profile.md` | Strict Determinism Profile (Tier A) | normative |
 
+## Additional Top-Level Documents
+
+| Document | Role | Status |
+| :--- | :--- | :--- |
+| `t81lang_features.md` | T81Lang feature maturity registry | active registry (RFC-0029) |
+| `t3k-quantization-spec.md` | T3K quantization | governed non-spec surface |
+| `tisc/` | TISC opcode registry, semantics, and freeze records | see `tisc/README.md` |
+
 ## Supplemental Specs (`spec/supplemental/`)
 
 | Document | Role | Status |
@@ -30,6 +38,16 @@ This is the canonical index for top-level specs in `spec/`.
 | `supplemental/axion-policy-grammar.md` | APL grammar and verification targets | supplemental |
 | `supplemental/cpp-mapping.md` | Legacy-to-current API mapping notes | supplemental |
 | `supplemental/constitution.md` | Governance principles | supplemental |
+| `supplemental/deterministic-core-profile-v1.md` | Deterministic Core Profile v1 | supplemental |
+| `supplemental/axion-event-registry.md` | Axion AI hook event registry | supplemental |
+
+## Conformance, Formal Models, and Contracts
+
+| Directory | Role |
+| :--- | :--- |
+| `conformance/` | Executable conformance suite (RFC-0027) |
+| `formal/` | TLA+ models for transactions, quarantine resolution, and capability elevation |
+| `contracts/` | Runtime compatibility manifests |
 
 ## Historical Companion (`spec/companion/`)
 

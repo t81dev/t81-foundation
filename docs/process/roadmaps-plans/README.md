@@ -2,12 +2,12 @@
 
 Status: Active
 Owner: Program Management / Governance
-Last Updated: 2026-02-25
+Last Updated: 2026-12-29
 
 ## Purpose
 
 Provide the single entrypoint for roadmap and plan navigation in
-`docs/roadmaps-plans/`.
+`docs/process/roadmaps-plans/`. The current project roadmap is [`docs/ROADMAP.md`](../../ROADMAP.md).
 
 ## Scope
 
@@ -18,11 +18,12 @@ not duplicate detailed milestones owned by the linked artifacts.
 
 This roadmap index is planning guidance only. It does not override normative
 authority:
-`/spec` > `docs/architecture/OVERVIEW.md` > `/docs` > `/book`.
+`/spec` > `docs/architecture/OVERVIEW.md` > `/docs` > `/docs/book`.
 
 ## Roadmap Index
 
-- Strategic roadmap: `ROADMAP.md`
+- Current roadmap: [`../../ROADMAP.md`](../../ROADMAP.md)
+- Historical March 2026 roadmap: `ROADMAP.md`
 - Determinism plan: `DETERMINISM_IMPLEMENTATION_PLAN.md`
 - Remediation plan: `T81_REMEDIATION_PLAN.md`
 - C++ migration roadmap: `cpp-migration-roadmap.md`
@@ -34,7 +35,7 @@ authority:
 
 ## Execution Backlogs
 
-- General tasks: `TASKS.md`
+- Archived general tasks: `docs/status/archive/TASKS.md`
 - Spec-focused tasks: `TASKS-t81-spec.md`
 - Maintainer process notes: `MAINTAINERS.md`
 - Release process notes: `RELEASING.md`

@@ -2,7 +2,7 @@
 
 > **Source of Truth:** This document defines the **supported versions** and **vulnerability reporting process**.
 
-**Last Updated:** October 27, 2026
+**Last Updated:** December 29, 2026
 
 ## 1. Research Scope and Security Evidence
 
@@ -19,13 +19,13 @@ Consult the [determinism threat model](docs/governance/DETERMINISM_THREAT_MODEL.
 
 ## 2. Supported Versions
 
-The declared maintenance policy covers v1.x; older releases are unsupported as listed below. This is a maintenance commitment, not an independent security certification of every release or experiment.
+The support window follows the [versioning policy](docs/reference/VERSIONING.md): the current major version and the immediately preceding major version receive critical security fixes. Older releases are unsupported. This is a maintenance commitment, not an independent security certification of every release or experiment.
 
 | Version    | Supported | Notes                                           |
 | :--------- | :-------- | :---------------------------------------------- |
-| **v1.x**   | ✅ Yes    | **Active:** Critical fixes and feature updates. |
-| **v0.x**   | ❌ No     | **End of Life:** No longer supported.           |
-| **< v1.0** | ❌ No     | Deprecated.                                     |
+| **v4.x**   | ✅ Yes    | **Active:** Critical fixes and feature updates. |
+| **v3.x**   | ✅ Yes    | **Maintenance:** Critical security fixes only.  |
+| **< v3.0** | ❌ No     | **End of Life:** No longer supported.           |
 
 ## 3. Reporting a Vulnerability
 
@@ -48,6 +48,7 @@ Security-relevant areas include:
 - Axion policy enforcement surfaces,
 - CanonFS persistence and trace integrity,
 - CLI/runtime artifact handling,
+- the MCP control plane, `t81 hook eval`, and receipt verification,
 - workflow/CI supply-chain integrity.
 
 ## 5. Response Goals

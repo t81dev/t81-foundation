@@ -11,7 +11,7 @@ cmake --build "${BUILD_DIR}" --target \
 
 ctest --test-dir "${BUILD_DIR}" -R 't81_vm_rfc0040_swar_test' --output-on-failure
 "./${BUILD_DIR}/jit_trace_equivalence_test"
-"./${BUILD_DIR}/benchmarks/benchmark_runner" \
+"./${BUILD_DIR}/research/benchmarks/benchmark_runner" \
   --benchmark_filter='BM_(ComputeTAnd_Phase2A|ComputeTOr_Phase2A|ComputeTNot_Phase2A|ComputeTAnd_Phase2B_LUT|ComputeTOr_Phase2B_LUT|ComputeTNot_Phase2B_LUT|ComputeTAnd_Phase2C_SWAR|ComputeTOr_Phase2C_SWAR|ComputeTNot_Phase2C_SWAR)/(64|256)' \
   --benchmark_min_time=0.01s \
   --benchmark_format=json \

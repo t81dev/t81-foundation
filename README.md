@@ -160,7 +160,7 @@ T81 organizes its implemented runtime and future Horizon D design target into fo
 | **T81 Core & Python SDK** | Stable | Frozen C++ headers (`PUBLIC_API_LOCK.json` `v4.0.0`) and `sdk/python/t81/` (`t81==4.0.0` on PyPI; pure-Python `McpClient`, `AdvisoryProposer`, `DifficultyRouter`, `eval_compare`) |
 | **T81Lang** | Stable | Language frontend, standard library, and compiler targeting TISC |
 | **Stratified AI OS (Horizon D)** | Planned / Design Target | Four-plane neural-symbolic target ([`AI_OS_STRATIFIED_BLUEPRINT.md`](docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md), `DEC-004`); Plane 2 neural OS subsystems are **not implemented** |
-| **Draft Proposals** | Draft (Non-Blocking) | [`RFC-00D4-PQC`](docs/research/proposals/RFC-00D4-PQC-crypto-agility-addendum.md) (crypto agility targeting OpenSSL 3.5+ / `liboqs` `ML-DSA-65` for `v2.5.0`), [`RFC-00D9`](docs/research/proposals/RFC-00D9-receipt-backed-capability-elevation.md) (human-co-signed capability elevation), [`RFC-00D2`](spec/rfcs/RFC-00D2-daios-target-architecture-and-sequencing.md) (DAIOS concept) |
+| **Draft Proposals** | Draft (Non-Blocking) | [`RFC-00D4-PQC`](docs/research/proposals/RFC-00D4-PQC-crypto-agility-addendum.md) (crypto agility targeting OpenSSL 3.5+ / `liboqs` `ML-DSA-65` for `v2.5.0`), [`RFC-00D2`](spec/rfcs/RFC-00D2-daios-target-architecture-and-sequencing.md) (DAIOS concept) |
 
 ---
 
@@ -177,6 +177,7 @@ python3 examples/agent-airlock-ci/run_agent_airlock.py
 python3 examples/cost-to-outcome-frontier/run_workflow_hygiene_triage.py
 
 # 60-second stranger proof (BitNet-2B streaming + governed MCP + offline Ed25519 verify)
+python3 -m pip install .
 python3 -m t81.examples.stranger_proof --keep-dir ./t81_proof_out
 python3 -m t81.examples.stranger_proof --verify-bundle ./t81_proof_out/forensic_bundle
 
@@ -219,7 +220,7 @@ T81 does **not** claim:
 | [`docs/architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md`](docs/architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md) | Control-plane substrate posture across Linux, macOS, and Windows |
 | [`docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md`](docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md) | Stratified Neural-Symbolic AI OS Blueprint (*Planned / Design Target — Horizon D*, `DEC-004`) |
 | [`docs/research/`](docs/research/) | Primary scientific investigations, benchmarks, and continuity records |
-| [`experiments/`](research/experiments/) | Bounded experimental harnesses and evidence records |
+| [`research/experiments/`](research/experiments/) | Bounded experimental harnesses and evidence records |
 | [`spec/`](spec/) | Frozen ISA specifications and accepted RFCs (`RFC-00D1`, `RFC-00E1`, `RFC-0030`) |
 | [`docs/governance/`](docs/governance/) | Freeze boundaries, `PUBLIC_API_LOCK.json`, and [Determinism Surface Registry](docs/governance/DETERMINISM_SURFACE_REGISTRY.md) |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Maintenance lanes and active research sequencing |

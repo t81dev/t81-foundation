@@ -16,10 +16,10 @@ ROOT_README_PAIRS = [
 ]
 
 BOOK_TRANSLATION_DIRS = [
-    "book/book-cn",
-    "book/book-es",
-    "book/book-pt",
-    "book/book-ru",
+    "docs/book/book-cn",
+    "docs/book/book-es",
+    "docs/book/book-pt",
+    "docs/book/book-ru",
 ]
 
 
@@ -54,7 +54,7 @@ def english_commits_after(path: str, after_unix: int, repo_root: Path) -> int:
 
 def book_chapter_pairs(repo_root: Path) -> list[tuple[str, str]]:
     pairs: list[tuple[str, str]] = []
-    en_dir = repo_root / "book/book-en"
+    en_dir = repo_root / "docs/book/book-en"
     en_by_prefix = {
         p.name[:2]: p.relative_to(repo_root).as_posix()
         for p in en_dir.glob("[0-9][0-9]_*.md")
@@ -77,7 +77,10 @@ def main() -> int:
     issues: list[str] = []
     scanned = 0
 
-    pairs = [*ROOT_README_PAIRS, *book_chapter_pairs(repo_root)]
+    book_pairs = book_chapter_pairs(repo_root)
+    if not book_pairs:
+        issues.append("no book translation pairs found under docs/book")
+    pairs = [*ROOT_README_PAIRS, *book_pairs]
     for en_path, trans_path in pairs:
         scanned += 1
         en_ct = last_commit_unix(en_path, repo_root)

@@ -21,7 +21,7 @@ CI policy and reproducibility gate scripts used by `.github/workflows/ci.yml`.
   - now also validates RFC-00D1 CanonFS interchange schema artifacts plus
     `canonfs import/export --json` contract surfaces
 - AI sandbox boundary guard: `check_ai_experiment_boundary.py`
-- AI status document freshness guard: `check_ai_status_doc_freshness.py`
+- AI status document freshness guard: `check_ai_status_doc_freshness.py` (`--advisory-age` turns staleness into a warning)
 - AI status document freshness expectation contract (global default max/warn age with per-doc overrides): `ai_status_doc_freshness_expectations.json`
 - AI evidence bundle collector: `collect_ai_evidence_bundle.py`
 - Core CLI replay bundle collector: `collect_cli_replay_bundle.py`

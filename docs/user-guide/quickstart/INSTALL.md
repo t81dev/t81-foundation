@@ -88,7 +88,7 @@ The runner defaults to a fast local `smoke` profile.
 cmake --build build --target benchmark_runner
 
 # Default smoke profile; outputs to JSON
-./build/benchmarks/benchmark_runner \
+./build/research/benchmarks/benchmark_runner \
   --benchmark_format=json \
   --benchmark_out=bench.json
 ```
@@ -96,12 +96,12 @@ cmake --build build --target benchmark_runner
 **Advanced Benchmarking Profiles:**
 ```bash
 # Human-usable full profile:
-T81_BENCHMARK_PROFILE=full ./build/benchmarks/benchmark_runner \
+T81_BENCHMARK_PROFILE=full ./build/research/benchmarks/benchmark_runner \
   --benchmark_format=json \
   --benchmark_out=bench-full.json
 
 # Exhaustive research/nightly profile:
-T81_BENCHMARK_PROFILE=deep ./build/benchmarks/benchmark_runner \
+T81_BENCHMARK_PROFILE=deep ./build/research/benchmarks/benchmark_runner \
   --benchmark_format=json \
   --benchmark_out=bench-deep.json
 

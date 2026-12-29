@@ -17,7 +17,8 @@ This document defines the strict enforcement rules for "Frozen" subsystems withi
 The rules below apply to the subsystems in §1. The identifiers recorded for those frozen contracts on this tree are:
 
 *   **TISC ISA:** `v1.9.0` (`spec/tisc-spec.md`, with the versioned state-transition record in accepted `RFC-00D6`).
-*   **Public C++ API lock:** `docs/governance/PUBLIC_API_LOCK.json`, field `version` `2.3.1`, scope `include/t81/**/*.hpp`. The `v2.3.1` tag is unpushed; PyPI still serves `t81==2.3.0`.
+*   **Public C++ API lock:** `docs/governance/PUBLIC_API_LOCK.json`, field `version` `4.0.0`, scope `include/t81/**/*.hpp`. The `v4.0.0` tag is `d9d27885`, and PyPI serves `t81==4.0.0`.
+*   **Substrate contracts:** `docs/governance/SUBSTRATE_CONTRACTS.json` `4.0.0` records the locked substrate surfaces.
 
 The phrase "v1.0 release" in §1 is the original discipline statement for the frozen surface. The public API lock version is the SemVer field in `PUBLIC_API_LOCK.json`. Editing this paragraph leaves both the lock file and the ISA contract unchanged. A break still follows §3.
 
@@ -30,7 +31,7 @@ The following subsystems are designated as **Frozen**. Modifications to these ar
 For a concise summary of frozen vs. experimental components, see the [Deterministic Core Profile](../../spec/supplemental/deterministic-core-profile-v1.md).
 
 ### A. Data Types
-*   **Scope:** `include/t81/types/`, `isa/types/bigint.cpp`, `isa/types/fraction.cpp`, `spec/t81-data-types.md`
+*   **Scope:** `include/t81/types/`, `runtime/isa/types/bigint.cpp`, `runtime/isa/types/fraction.cpp`, `spec/t81-data-types.md`
 *   **Frozen Surface:**
     *   Binary representation of `Trit`, `Tryte`, `T81Float`, `T81Fraction`.
     *   Canonicalization rules for all composite types.
@@ -39,7 +40,7 @@ For a concise summary of frozen vs. experimental components, see the [Determinis
 *   **Allowed:** Performance optimizations that do not alter binary output.
 
 ### B. TISC ISA
-*   **Scope:** `include/t81/isa/`, `isa/base81_view.cpp`, `isa/binary_emitter.cpp`, `isa/binary_io.cpp`, `isa/encoding.cpp`, `isa/pretty_printer.cpp`, `vm/` (including `vm/internal/`), `spec/tisc-spec.md`
+*   **Scope:** `include/t81/isa/`, `runtime/isa/base81_view.cpp`, `runtime/isa/binary_emitter.cpp`, `runtime/isa/binary_io.cpp`, `runtime/isa/encoding.cpp`, `runtime/isa/pretty_printer.cpp`, `runtime/vm/` (including `runtime/vm/internal/`), `spec/tisc-spec.md`
 *   **Frozen Surface:**
     *   Opcode values and encoding.
     *   Instruction semantics (state transitions).
@@ -99,7 +100,7 @@ If a freeze boundary **must** be broken (e.g., to fix a critical design flaw or 
 4.  **Add Migration Notes**:
     *   Create a migration guide in `docs/how-to/migration/` (e.g., `v1_to_v2_migration.md`).
 5.  **Bump MAJOR Version**:
-    *   Update the project version in `CMakeLists.txt` and `package.json` (if applicable).
+    *   Update the project version in `CMakeLists.txt`, `pyproject.toml`, `docs/governance/PUBLIC_API_LOCK.json`, and `docs/governance/SUBSTRATE_CONTRACTS.json`.
 6.  **Update Changelog**:
     *   Add a distinct "BREAKING CHANGES" section to the changelog.
 7.  **Deprecate Previous Major**:

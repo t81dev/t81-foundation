@@ -1,10 +1,10 @@
-# `tooling/model`
+# `cli/model`
 
-Directory documentation for `tooling/model`.
+Directory documentation for `cli/model`.
 
 ## Purpose
-- Describe what this module/folder owns.
-- Point contributors to related code and docs.
+- Model weight import and `t81w` emission (`weights.cpp`, `weights_t81w_emitter.cpp`).
+- GGUF import and llama.cpp adapters.
 
 ## Expectations
 - Keep behavior deterministic and reproducible.

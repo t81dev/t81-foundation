@@ -62,7 +62,7 @@ If those answers are unclear, narrow the work before starting it.
 - Public-story cleanup:
   keep the runtime-first story, handoff docs, and contributor roadmap aligned
   with the strongest usable surfaces
-- Bounded family       stabilization:
+- Bounded family stabilization:
   keep the admitted AI OS-object family baseline, identity invariant,
   admission gate, negative-path enforcement, and maintainer status note
   aligned; do not add a fourth composition unless there is a concrete need
@@ -119,7 +119,7 @@ repo.
 4. Keep interchange JSON payloads, schema IDs, and docs aligned.
 5. Add or refresh one golden CanonFS interchange example under `examples/`.
    Current seed example: `examples/storage-and-canonfs/canonfs-interchange/`.
-6. (IN PROGRESS — major splits landed) Move reusable behavior out of CLI/VM monoliths (`cli/cli/core/main.cpp` split into `cmd_*.{hpp,cpp}` + `help_text.{hpp,cpp}`, including `cmd_receipt.{hpp,cpp}` extracting `1,433` lines of `t81 receipt` logic; `vm/vm.cpp` split `-59.6%` into `vm_support.{hpp,cpp}` + 6 `vm/internal/vm_*_opcodes.inc` groups; `cli/cli/core/mcp_server.cpp` split `-29.5%` from `4,173` to `2,943` lines into `cli/cli/core/mcp_internal/{mcp_json,mcp_io_jail,mcp_policy_eval,mcp_tisc_subgraph}.{hpp,cpp}`).
+6. (IN PROGRESS — major splits landed) Move reusable behavior out of CLI/VM monoliths (`cli/cli/core/main.cpp` split into `cmd_*.{hpp,cpp}` + `help_text.{hpp,cpp}`, including `cmd_receipt.{hpp,cpp}` extracting `1,433` lines of `t81 receipt` logic; `runtime/vm/vm.cpp` split `-59.6%` into `vm_support.{hpp,cpp}` + 6 `runtime/vm/internal/vm_*_opcodes.inc` groups; `cli/cli/core/mcp_server.cpp` split `-29.5%` from `4,173` to `2,943` lines into `cli/cli/core/mcp_internal/{mcp_json,mcp_io_jail,mcp_policy_eval,mcp_tisc_subgraph}.{hpp,cpp}`).
 7. Add fail-fast checks for remaining QEMU/EFI toolchain and smoke-path footguns.
 8. Trim the highest-friction contributor-path docs so they stay short and current.
 9. Review workflow overlap and consolidate only where it lowers maintenance cost.
@@ -370,7 +370,7 @@ Key files:
 
 - [RFC-00D0-base81-aware-tcp-ip-stack.md](../spec/rfcs/RFC-00D0-base81-aware-tcp-ip-stack.md)
 - [spec/rfcs/index.md](../spec/rfcs/index.md)
-- likely new code under `fs/`, `tools/`, or a future `net/` module
+- existing resolver seed in `sdk/python/t81/base81_resolver.py`; any further code would likely sit under `runtime/fs/`, `cli/`, or a future network module
 
 Definition of done:
 

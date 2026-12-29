@@ -18,17 +18,18 @@ record their application:
 1. **Out of scope:** behavior excluded from the current deterministic/governance claim boundary.
 
 A frozen ISA is not a production-readiness certificate. A passing test, accepted
-RFC, public header, or location outside `experimental/` does not independently
+RFC, public header, or location outside `research/experimental/` does not independently
 establish DCP status. Read [SECURITY.md](SECURITY.md) for security evidence limits.
 
 ## Finding the implementation
 
 Use [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) and the CMake targets to trace
-current locations. For example, the interpreter source is `vm/vm.cpp`, CanonFS
-implementations are in `fs/`, Axion is in `kernel/axion/`, and frontend code is
-in `lang/frontend/`; `src/` largely assembles build targets. Some registry path
-labels predate this layout. Preserve their classifications and resolve path drift
-against source, without silently changing governance status.
+current locations. For example, the interpreter source is `runtime/vm/vm.cpp`, CanonFS
+implementations are in `runtime/fs/`, Axion is in `runtime/kernel/axion/`, frontend code is
+in `runtime/lang/frontend/`, and the MCP server is in `cli/cli/core/`; `runtime/src/`
+largely assembles build targets. Some older registry path labels predate this layout.
+Preserve their classifications and resolve path drift against source, without silently
+changing governance status.
 
 T81's research mission, canonical H01–H08 lineage, and evidence standards are
 introduced in the [README](README.md) and [continuity charter](docs/research/continuity/MASTER_CONTINUITY_CHARTER_v1.0.md).

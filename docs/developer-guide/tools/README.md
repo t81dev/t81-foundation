@@ -1,11 +1,11 @@
-# Benchmark documentation index
+# Developer tools and benchmark documentation index
 
 Status: Active
-Last Updated: 2026-02-25
+Last Updated: 2026-12-29
 
 ## Purpose
 
-Benchmark methodology, outputs, and interpretation guidance.
+Debugging guidance and benchmark methodology, outputs, and interpretation guidance.
 
 ## Scope
 
@@ -14,11 +14,17 @@ specification authority, freeze boundaries, or determinism claim scope.
 
 ## Navigation
 
-- ../status/
-- ../../benchmarks/
-- ../records/audits/
+- [debugger-guide.md](debugger-guide.md)
+- [BENCHMARK_METHODOLOGY.md](BENCHMARK_METHODOLOGY.md)
+- [LATEST_RESULTS.md](LATEST_RESULTS.md) (historical)
+- [benchmarks_engineering.md](benchmarks_engineering.md)
+- [benchmarks_AVX2.md](benchmarks_AVX2.md)
+- [benchmarks_neon.md](benchmarks_neon.md)
+- [docs/status/](../../status/)
+- [research/benchmarks/](../../../research/benchmarks/)
+- [archive/records/audits/](../../../archive/records/audits/)
 
 ## Versioning Statement
 
 Operational index only. Authority hierarchy remains:
-/spec > docs/architecture/OVERVIEW.md > /docs > /book.
+/spec > docs/architecture/OVERVIEW.md > /docs > /docs/book.

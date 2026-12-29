@@ -76,7 +76,7 @@ before privileged opcodes execute.
 - `ctest --test-dir build -R axion_segment_trace_test --output-on-failure` prints canonical segment/guard strings and includes them in CI logs.
 - `tests/cpp/axion_policy_match_guard_test.cpp` validates `(require-match-guard  (enum Color) (variant Blue) (payload i32) (result pass))`.
 - `tests/cpp/axion_policy_segment_event_test.cpp` ensures `(require-segment-event (segment stack) (action "stack frame allocated"))`.
-- `scripts/capture-axion-trace.sh` reruns `examples/axion_policy_runner.cpp` (policy guaranteed to include guards/segments) and saves `build/artifacts/axion_policy_runner.log`. Include that log with your release artifacts.
+- `scripts/capture-axion-trace.sh` reruns `examples/governance/axion_policy_runner.cpp` (policy guaranteed to include guards/segments) and saves `build/artifacts/axion_policy_runner.log`. Include that log with your release artifacts.
 
 ## 5. Matching policies to traces
 
@@ -90,6 +90,8 @@ For any Axion policy clause:
 If the policy fails because a string is missing, inspect `State::axion_log` or rerun `:trace` in the REPL; the policy engine checks that the canonical string already exists before allowing the privileged opcode.
 
 ## 6. Related references
+
+- `docs/architecture/layers/mcp-control-plane.md` for MCP policy preflight, `t81 hook eval`, and receipt verification.
 
 - `docs/developer-guide/internals/axion-trace.md` for quick reference and CLI/REPL samples.
 - `docs/user-guide/reference/cli-user-manual.md` for the CLI commands we just covered.

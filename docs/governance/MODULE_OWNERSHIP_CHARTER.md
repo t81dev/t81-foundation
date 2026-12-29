@@ -3,7 +3,9 @@
 Status: Active
 Version: 1.0.0
 Owner: Governance
-Last Updated: 2026-02-25
+Last Updated: 2026-12-29
+
+> Path update (2026-12-29): module paths now follow the `v3.0.0` repository layout. Freeze classes are unchanged. `runtime/vm/tracing/` and `runtime/vm/jit/` keep their own classes inside `runtime/vm/`, and `runtime/isa/types/` keeps its own row inside `runtime/isa/`.
 
 ## Purpose
 
@@ -14,14 +16,14 @@ for architecture, determinism, and public API changes.
 
 This charter applies to:
 
-- `core/types/`
-- `core/isa/`
-- `core/vm/`
-- `kernel/axion/`
-- `runtime/tracing/`
-- `runtime/jit/`
-- `experimental/*`
-- `tools/*`
+- `runtime/isa/types/`
+- `runtime/isa/`
+- `runtime/vm/`
+- `runtime/kernel/axion/`
+- `runtime/vm/tracing/`
+- `runtime/vm/jit/`
+- `research/experimental/*`
+- `cli/*`
 - `include/t81/**` (public API surface)
 
 ## Definitions
@@ -35,14 +37,14 @@ This charter applies to:
 
 | Module | Path | Freeze Class |
 | --- | --- | --- |
-| Core Data Types | `core/types/` | Frozen |
-| TISC ISA | `core/isa/` | Frozen |
-| T81VM | `core/vm/` | Frozen (for DCP-covered semantics) |
-| Axion Governance Kernel | `kernel/axion/` | Controlled / Partial |
-| Runtime Tracing | `runtime/tracing/` | Controlled |
-| Runtime JIT | `runtime/jit/` | Experimental / Non-DCP unless promoted |
-| Experimental Surfaces | `experimental/*` | Experimental |
-| Tooling Utilities | `tools/*` | Controlled |
+| Core Data Types | `runtime/isa/types/` | Frozen |
+| TISC ISA | `runtime/isa/` | Frozen |
+| T81VM | `runtime/vm/` | Frozen (for DCP-covered semantics) |
+| Axion Governance Kernel | `runtime/kernel/axion/` | Controlled / Partial |
+| Runtime Tracing | `runtime/vm/tracing/` | Controlled |
+| Runtime JIT | `runtime/vm/jit/` | Experimental / Non-DCP unless promoted |
+| Experimental Surfaces | `research/experimental/*` | Experimental |
+| Tooling Utilities | `cli/*` | Controlled |
 | Public API Surface | `include/t81/**` | Frozen for compatibility discipline |
 
 ## Ownership Model
@@ -54,14 +56,14 @@ This charter applies to:
    - public API modification
 3. Experimental modules require one owner approval.
 4. Ownership assignments do not supersede authority ordering:
-   `/spec` > `docs/architecture/OVERVIEW.md` > `/docs` > `/book`.
+   `/spec` > `docs/architecture/OVERVIEW.md` > `/docs` > `/docs/book`.
 
 ## Freeze Escalation Rules
 
 The following change classes require escalation:
 
-- TISC ISA changes (`core/isa/`, relevant `/spec` surfaces)
-- Core Data Type changes (`core/types/`, canonical encoding/semantics)
+- TISC ISA changes (`runtime/isa/`, relevant `/spec` surfaces)
+- Core Data Type changes (`runtime/isa/types/`, canonical encoding/semantics)
 - Deterministic Core Profile surface changes
 
 Mandatory controls:

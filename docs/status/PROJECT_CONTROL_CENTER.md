@@ -1,9 +1,9 @@
 # Project Control Center
 
 Status: Active
-Last Updated: 2026-11-30
+Last Updated: 2026-12-29
 Owner: @t81dev
-Version: 1.10.0
+Version: 1.11.0
 
 This is the dashboard. One page. If you need detail, follow a cross-reference.
 
@@ -11,7 +11,7 @@ This is the dashboard. One page. If you need detail, follow a cross-reference.
 
 ## Phase
 
-**Handoff Hardening / RFC-00D1 Contract Clarification** — core release surface remains active; the highest-value work is currently keeping `main` boring, keeping status and handoff docs trustworthy, and preserving RFC-00D1 as a narrow finishable draft-to-code lane.
+**`v4.0.0` Substrate Maintenance** — `v4.0.0` shipped on 2026-12-11 and separates the substrate in this repository from ecosystem projects. The highest-value work is keeping `main` boring, keeping status and handoff docs trustworthy, hardening the accepted RFC-00D1 v1 contract, and maintaining the MCP control plane and receipts.
 
 ---
 
@@ -27,11 +27,11 @@ This is the dashboard. One page. If you need detail, follow a cross-reference.
 
 | Dimension | Status |
 | :--- | :--- |
-| Overall | Green / Watch — core posture is healthy, with the main watch items now being portability churn and status/control-surface freshness rather than missing subsystem implementation |
-| Release Readiness | **GO** for the shipped deterministic core profile; newer lanes remain governed by DCP / non-DCP / experimental boundaries and active CI evidence |
-| Current Main | Rolling `main` — see GitHub for exact SHA/run state; this page is the control summary, not the per-commit audit |
-| Open Blockers | No confirmed product blocker on current head; active concern is keeping portability-sensitive lanes and status/control docs boring and current |
-| Frozen Core | Intact — AgentInvoke added as freeze exception (RFC-0015, §5.16) |
+| Overall | Watch — the released substrate is at `v4.0.0`. Scheduled CI on `main` failed on 2026-12-29 (run 52501466236, `lint / spec & docs`), and the cross-platform determinism run 52528265941 had its `macos-arm64` job cancelled. |
+| Release Readiness | `v4.0.0` is released. Any further release is a maintainer decision governed by DCP / non-DCP / experimental boundaries and current CI evidence |
+| Current Main | `cc82b445a` (`#988`) as of 2026-12-29; see GitHub for later SHAs and run state |
+| Open Blockers | Red scheduled CI on `main`; repairs are on branch `fix/substrate-ci-kit-continuity` (PR `#993`) |
+| Frozen Core | Intact — `TISC v1.9.0` (209 opcodes) and `PUBLIC_API_LOCK.json` `4.0.0`; AgentInvoke was added as a freeze exception (RFC-0015, §5.16) |
 | Determinism Registry | Verified surfaces remain the only source of DCP-strength deterministic claims |
 | Structural Integrity | Green — conformance, freeze, and determinism enforcement remain the governing release criteria |
 
@@ -41,6 +41,9 @@ This is the dashboard. One page. If you need detail, follow a cross-reference.
 
 | Gate | Date | State |
 | :--- | :--- | :--- |
+| RFC-00D1 v1 interchange contract | 2026-12-06 | **Closed** — accepted in `#948` |
+| RFC-00D8 and RFC-00D9 | 2026-12-08 | **Closed** — accepted in `#961` |
+| Active research holds | 2026-12-29 | **Held** — `F01` M1–M6 `STOP`, `H01`/10A `BLOCKED`, `SCG-08` Option B unauthorized, `T81-AIOPT-001` M2 `EXECUTION_BLOCKED`, `DEC-004` Horizon D planned-only |
 | Deterministic-surface governance chain (RFC-0042..RFC-0053) | 2026-03-19 | **Open** — full horizontal and expansion draft layer added; backend/tritwise/epoch proof slices are now entering active CI and governance enforcement |
 | C2 Month-Close execution | 2026-03-31 | **Closed** — executed 2026-03-14; post-close addendum 2026-03-16; all 6 checklist items PASS; March 2026 governance window closed clean |
 | T81Lang Stable promotion | 2026-03-16 | **Closed** — language-spec stability review completed; this does not by itself promote the entire language toolchain into DCP / verified deterministic status |
@@ -67,12 +70,13 @@ This is the dashboard. One page. If you need detail, follow a cross-reference.
 | Surface | Drift | Ref |
 | :--- | :--- | :--- |
 | TISC ISA | None | Frozen |
-| Data Types | None | Frozen; audit closed 2026-02-27 |
+| Data Types | Recorded discrepancy | Frozen; audit closed 2026-02-27. `T81BigInt::str()` renders some negative results as sign-magnitude (`research/experiments/ternary_substrate_kit/discrepancies/bigint_str_sign_magnitude.json`); `runtime/src/core/canonical_bigint_str.hpp` provides the canonical rendering |
 | T81VM | Controlled | DCP / verified deterministic surface for interpreter execution and current supported-platform replay parity; broader VM-adjacent acceleration remains governed by the registry and RFC-0042..RFC-0053 |
 | T81Lang | Controlled | Governed non-DCP overall; language spec is stable, but compiler/toolchain-wide deterministic promotion remains partial and evidence-bound |
 | Axion Governance Kernel | Controlled | Governed non-DCP; important governance/runtime surface with active evidence, but broader kernel behavior is not automatically a verified deterministic surface |
 | Axion OS | Medium | Governed non-DCP / experimental kernel track; significant implementation progress, but whole-system promotion remains evidence-gated and outside the current DCP |
 | T81Graph | Medium | Governed non-DCP; useful language/VM surface, but not yet a promoted verified deterministic surface |
+| MCP Control Plane and Receipts | Controlled | Accepted RFC-00D8, RFC-00D4, RFC-00D6, and RFC-00D9; Promotion State in `IMPLEMENTATION_MATRIX.md` is not assigned |
 | Experimental | — | Experimental / non-DCP by definition |
 
 Full decomposition: `DRIFT_DECOMPOSITION.md`
@@ -95,10 +99,7 @@ Full register: `ACTIVE_RISKS.md`
 
 | Item | Owner | Target |
 | :--- | :--- | :--- |
-| CI-04 — Windows / ARM64 portability churn closure | @t81dev | 2026-04-15 (past due; not re-verified in the 2026-11-30 refresh) |
-| DOC-02 — handoff / status control-surface coherence refresh | @t81dev | 2026-04-05 (past due; partially addressed by the 2026-11-30 refresh of this page, STATUS, CHANGELOG, and the CLI manual MCP section) |
-| RFC-00D1-H2 — seed-contract clarification and remaining negative-path review | @t81dev | 2026-04-12 (past due; not re-verified in the 2026-11-30 refresh) |
-| MCP airlock hardening + Receipt & Airlock Inspector | @t81dev | PR `#927` open; merge and `v2.3.1` tag await maintainer approval |
+| CI-04 — Windows / ARM64 portability churn closure | @t81dev | 2027-01-31 |
 
 Full backlog: `HARDENING_BACKLOG.md`
 
@@ -116,11 +117,10 @@ Full boundary: `EXTENSION_PROFILE.md`
 
 ## Next Decision Points
 
-1. **Now** — Merge PR `#927` once required checks are green (maintainer action; auto-merge is off)
-2. **After merge** — Maintainer approval to push the annotated `v2.3.1` tag, which triggers `python-wheels.yml` and PyPI publication. PyPI still serves `t81==2.3.0` until then.
-3. **Now** — Keep `main` boring on the current workflow set, with particular attention to Windows, ARM64, and required-context stability
-4. **Next** — Re-verify the past-due April items (CI-04, RFC-00D1-H2) against current CI before reusing their targets
-5. **Next after RFC-00D1 follow-through** — Narrow RFC-00D0 into a resolver/descriptor prototype before any broader TCP/IP implementation work
+1. **Now** — Review PR `#993` and restore green scheduled CI on `main` (maintainer action)
+2. **Now** — Keep `main` boring on the current workflow set, with particular attention to Windows, ARM64, and required-context stability
+3. **Next** — Close CI-04 once Windows and Linux/ARM64 CI run clean on `main`
+4. **Later** — Keep RFC-00D0 narrow; `sdk/python/t81/base81_resolver.py` is the current resolver seed
 
 ---
 
@@ -128,6 +128,7 @@ Full boundary: `EXTENSION_PROFILE.md`
 
 | Question | Document |
 | :--- | :--- |
+| What is the current status? | `docs/reference/STATUS.md` |
 | What is frozen? | `FROZEN_CORE_PROFILE.md` |
 | What is drifting? | `DRIFT_DECOMPOSITION.md` |
 | What is risky? | `ACTIVE_RISKS.md` |

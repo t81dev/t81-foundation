@@ -1,10 +1,10 @@
 # Cross-Cutting: Execution Model
 
 Status: Active  
-Last Verified (UTC): 2026-11-30
+Last Verified (UTC): 2026-12-29
 
 > **Architecture File Style Guide**
-> - Terminology mapping: "Interpreter" -> `vm/vm.cpp`; "Trace JIT" -> `vm/jit/jit_compiler.cpp`; "Trace object" -> `include/t81/jit/jit.hpp`.
+> - Terminology mapping: "Interpreter" -> `runtime/vm/vm.cpp`; "Trace JIT" -> `runtime/vm/jit/jit_compiler.cpp`; "Trace object" -> `include/t81/jit/jit.hpp`.
 > - Link style: repo-relative markdown links to concrete files only.
 > - Diagram conventions: GitHub-renderable Mermaid only.
 > - Maturity labels: `Frozen`, `Stable`, `Experimental`, `Stubbed`.
@@ -34,8 +34,9 @@ Diagram source: [`../diagrams/execution-model-flow.mmd`](../diagrams/execution-m
 ## Current Maturity
 
 - Interpreter path: `Stable`, DCP-covered (including `canonical_fixed_authoritative()` scalar checks and `t81 vm run --canonfs-root --verify-determinism --json` repeat-digest verification, merged via #925 from `cursor/self-hosting-ternary-ai`).
-- Trace/JIT path: `Experimental`, non-DCP until equivalence promotion (added via #925, `vm/jit/jit_compiler.cpp` guards comparison opcodes on `Int` register tags and deopts tagged float/fraction operands back to the interpreter).
+- Trace/JIT path: `Experimental`, non-DCP until equivalence promotion (added via #925, `runtime/vm/jit/jit_compiler.cpp` guards comparison opcodes on `Int` register tags and deopts tagged float/fraction operands back to the interpreter).
 - Non-canonical host-float transformer fast paths & `Tier5 -> Tier6` (`72,171` shape ceiling, merged via #925): bounded runtime inference paths (`SBDR1T2D` Dual-Rail + `t81.verify_subgraph` repair loop in `sdk/python/t81/tisc_codegen.py` + `examples/self-hosting-loop/bootstrap_loop.py`), kept explicitly distinct from DCP scalar guarantees.
+- MCP subgraph path: `t81.run_subgraph` verifies and then executes a narrowed TISC subgraph in T81VM and returns a SHA3-512 receipt.
 - Future native ternary execution profile: planned in spec/governance references, not current default runtime profile.
 
 ## Key Invariants
@@ -51,13 +52,14 @@ Diagram source: [`../diagrams/execution-model-flow.mmd`](../diagrams/execution-m
 
 ## Evidence
 
-- [`vm/vm.cpp`](../../../runtime/vm/vm.cpp)
-- [`vm/internal/vm_ai_opcodes.inc`](../../../runtime/vm/internal/vm_ai_opcodes.inc)
+- [`runtime/vm/vm.cpp`](../../../runtime/vm/vm.cpp)
+- [`runtime/vm/internal/vm_ai_opcodes.inc`](../../../runtime/vm/internal/vm_ai_opcodes.inc)
+- [`cli/cli/core/mcp_server.cpp`](../../../cli/cli/core/mcp_server.cpp)
 - [`cli/cli/core/cmd_vm_tisc_ir.cpp`](../../../cli/cli/core/cmd_vm_tisc_ir.cpp)
 - [`sdk/python/t81/tisc_codegen.py`](../../../sdk/python/t81/tisc_codegen.py)
 - [`examples/self-hosting-loop/bootstrap_loop.py`](../../../examples/self-hosting-loop/bootstrap_loop.py)
 - [`include/t81/jit/jit.hpp`](../../../include/t81/jit/jit.hpp)
-- [`vm/jit/jit_compiler.cpp`](../../../runtime/vm/jit/jit_compiler.cpp)
-- [`vm/jit/README.md`](../../../runtime/vm/jit/README.md)
+- [`runtime/vm/jit/jit_compiler.cpp`](../../../runtime/vm/jit/jit_compiler.cpp)
+- [`runtime/vm/jit/README.md`](../../../runtime/vm/jit/README.md)
 - [`docs/process/product/DETERMINISTIC_CORE_PROFILE.md`](../../process/product/DETERMINISTIC_CORE_PROFILE.md)
 - [`docs/governance/DETERMINISM_SURFACE_REGISTRY.md`](../../governance/DETERMINISM_SURFACE_REGISTRY.md)

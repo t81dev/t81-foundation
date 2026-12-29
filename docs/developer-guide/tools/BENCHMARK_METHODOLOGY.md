@@ -6,7 +6,7 @@ T81 benchmarks serve two purposes:
 2.  **Determinism Verification**: Ensuring that performance optimizations do not alter semantic behavior.
 
 ## 2. Benchmark Suite Structure
-The benchmark suite is located in `/benchmarks` and consists of Google Benchmark binaries.
+The benchmark suite is located in `research/benchmarks/` and consists of Google Benchmark binaries.
 
 | Benchmark Harness | Target Subsystem | Key Metric |
 | :--- | :--- | :--- |
@@ -19,18 +19,16 @@ The benchmark suite is located in `/benchmarks` and consists of Google Benchmark
 To run the full suite:
 
 ```bash
-cd build
-cmake -DCMAKE_BUILD_TYPE=Release ..
-cmake --build . --target benchmarks
-./benchmarks/runner/run_all.sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DT81_BUILD_BENCHMARKS=ON
+cmake --build build --target benchmark_runner
+T81_BENCHMARK_PROFILE=full ./build/research/benchmarks/benchmark_runner
 ```
 
 ## 4. Deterministic Performance Gating
-We enforce a "Zero Regression Policy" on specific "Hot Path" benchmarks:
-*   **Threshold**: Any regression > 5% on 3 consecutive runs triggers a CI failure.
-*   **Environment**: Benchmarks must be run on pinned hardware (Reference Node) for official gating.
-*   **Workload-level VM gate**: CI now enforces `BM_VMSimulation_Dispatch` vs `BM_NativeCall_Loop`
-    ratio guardrails (`scripts/ci/check_vm_workload_benchmark_regression.py`) for args `32` and `256`.
+*   **Workload-level VM gate**: CI enforces `BM_VMSimulation_Dispatch` vs `BM_NativeCall_Loop`
+    ratio guardrails (`scripts/ci/check_vm_workload_benchmark_regression.py`) for args `32` and `256`. The ratio limit is `3.0x`.
+*   **Environment**: Compare results only on the same hardware and build configuration.
+*   **Other lanes**: See `docs/reference/ci.md` for the scheduled and manual benchmark workflows.
 
 ## 5. Artifact Retention
-Raw benchmark outputs (`.json` or `.txt`) are stored in `benchmarks/results/` and committed if they represent a release baseline.
+Raw benchmark outputs (`.json` or `.txt`) are stored in `research/benchmarks/results/` and committed if they represent a release baseline.

@@ -16,10 +16,10 @@ specification authority, freeze boundaries, or determinism claim scope.
 
 - `RFC_0040_SWAR_MIGRATION.md`
 - ../roadmaps-plans/
-- ../status/
-- ../records/
+- ../../status/
+- ../../../archive/records/
 
 ## Versioning Statement
 
 Operational index only. Authority hierarchy remains:
-/spec > docs/architecture/OVERVIEW.md > /docs > /book.
+/spec > docs/architecture/OVERVIEW.md > /docs > /docs/book.

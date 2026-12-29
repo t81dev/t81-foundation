@@ -1,11 +1,11 @@
 # Experimental Tiers and Hanoi Concepts Layer
 
 Status: Active  
-Last Verified (UTC): 2026-11-30  
+Last Verified (UTC): 2026-12-29  
 Maturity: `Experimental` / `Stubbed`
 
 > **Architecture File Style Guide**
-> - Terminology mapping: "Cognitive tiers" -> `experimental/tiers/` + `include/t81/experimental/cog/`; "Hanoi concepts" -> `experimental/hanoi/`.
+> - Terminology mapping: "Cognitive tiers" -> `research/experimental/tiers/` + `include/t81/experimental/cog/`; "Hanoi concepts" -> `research/experimental/hanoi/`.
 > - Link style: repo-relative markdown links to concrete files only.
 > - Diagram conventions: GitHub-renderable Mermaid only.
 > - Maturity labels: `Frozen`, `Stable`, `Experimental`, `Stubbed`.
@@ -19,17 +19,17 @@ Provide non-DCP experimentation surfaces for cognitive-tier behavior and histori
 - Tier identifiers/status  
   [`include/t81/experimental/cog/tier.hpp`](../../../include/t81/experimental/cog/tier.hpp)
 - Tier implementation modules  
-  [`experimental/tiers/`](../../../research/experimental/tiers)
+  [`research/experimental/tiers/`](../../../research/experimental/tiers)
 - Hanoi experimental modules  
-  [`experimental/hanoi/`](../../../research/experimental/hanoi), [`include/t81/experimental/hanoi/`](../../../include/t81/experimental/hanoi)
+  [`research/experimental/hanoi/`](../../../research/experimental/hanoi), [`include/t81/experimental/hanoi/`](../../../include/t81/experimental/hanoi)
 
 ## Structural View
 
 ```mermaid
 flowchart TD
-    T[Tier0..Tier5 status/model] --> VM[VM tier checks/integration paths]
-    COG[experimental/tiers/cog/*] --> VM
-    HAN[experimental/hanoi/*] -. historical/experimental .-> VM
+    T[Tier0..Tier5 status/model + VM-internal Tier6] --> VM[VM tier checks/integration paths]
+    COG[research/experimental/tiers/cog/*] --> VM
+    HAN[research/experimental/hanoi/*] -. historical/experimental .-> VM
     AX[Axion policy engine] --> VM
 ```
 Diagram source: [`../diagrams/experimental-tiers-structure.mmd`](../diagrams/experimental-tiers-structure.mmd)
@@ -37,7 +37,7 @@ Diagram source: [`../diagrams/experimental-tiers-structure.mmd`](../diagrams/exp
 ## Key Invariants / Guarantees
 
 1. These surfaces are not part of DCP by default.
-2. Core/frozen semantics must remain unaffected by experimental-tier evolution (as merged via #925 at `fc1c8800b`, `Tier5 -> Tier6` runtime promotion in `vm/vm_support.cpp` raises only the VM-internal tensor shape ceiling to `72,171` without modifying `include/t81/experimental/cog/tier.hpp` or frozen `include/` headers).
+2. Core/frozen semantics must remain unaffected by experimental-tier evolution (as merged via #925 at `fc1c8800b`, `Tier5 -> Tier6` runtime promotion in `runtime/vm/vm_support.cpp` raises only the VM-internal tensor shape ceiling to `72,171` without modifying `include/t81/experimental/cog/tier.hpp` or frozen `include/` headers).
 3. Promotions/enforcement interactions occur through explicit VM/Axion integration points.
 4. Historical Hanoi spec/docs are archived/non-normative for current core behavior.
 
@@ -56,11 +56,11 @@ Diagram source: [`../diagrams/experimental-tiers-structure.mmd`](../diagrams/exp
 
 ## Evidence
 
-- [`experimental/tiers/README.md`](../../../research/experimental/tiers/README.md)
-- [`experimental/hanoi/README.md`](../../../research/experimental/hanoi/README.md)
+- [`research/experimental/tiers/README.md`](../../../research/experimental/tiers/README.md)
+- [`research/experimental/hanoi/README.md`](../../../research/experimental/hanoi/README.md)
 - [`include/t81/experimental/cog/tier.hpp`](../../../include/t81/experimental/cog/tier.hpp)
-- [`vm/vm.cpp`](../../../runtime/vm/vm.cpp)
-- [`vm/vm_support.cpp`](../../../runtime/vm/vm_support.cpp)
+- [`runtime/vm/vm.cpp`](../../../runtime/vm/vm.cpp)
+- [`runtime/vm/vm_support.cpp`](../../../runtime/vm/vm_support.cpp)
 - [`spec/cognitive-tiers.md`](../../../spec/cognitive-tiers.md)
 - [`spec/supplemental/hanoi-kernel-spec.md`](../../../spec/supplemental/hanoi-kernel-spec.md)
 - [`docs/process/product/DETERMINISTIC_CORE_PROFILE.md`](../../process/product/DETERMINISTIC_CORE_PROFILE.md)

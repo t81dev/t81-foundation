@@ -1,8 +1,15 @@
 # CI Workflow Confirmation
 
 Status: Active
-Last Updated: 2026-12-09
+Last Updated: 2026-12-29
 
+
+## December 29 confirmation
+
+- The latest `main` run of `AI Experiments CI` (`49284778938`, 2026-12-14) succeeded. The stages gated on the `t81_ai` target were skipped in that run.
+- `scripts/ci/check_ai_experiment_boundary.py` now uses the current repository layout and guards `research/experimental/ai/`.
+- The six tracked status documents were reviewed on 2026-12-29. The freshness window is now 30 days for every document, with a warning from day 21.
+- The earlier workflow never ran its `t81_ai` stages: Ninja lists targets as `t81_ai: phony`, which the probe did not match. Those stages also depended on the retired `experiments/ai/ux_tools/t81_ai` CLI, an uncommitted `model.gguf`, and signing keys that expired on 2026-06-30. The earlier workflow is preserved in `archive/records/status-history/ai-experiments-ci-2026-12-29.yml`.
 
 ## November 13 enforcement and CI audit
 
@@ -17,5 +24,18 @@ This document confirms the active trigger and gating posture of `.github/workflo
 
 ### Triggers
 
-- **Push:** Runs on `main` and `feature/ai-*` when changes match AI experiment, AI CI script/keyring, `CMakeLists.txt`, or tracked AI status document paths (`docs/status/AI_RFC_BACKLOG.md`, `docs/status/CI_WORKFLOW_CONFIRMATION.md`, `docs/status/CI_GATE_STATUS.md`, etc.).
-- **Pull requests:** Runs on PRs touching the same path-filtered surface (or when shared workflow inputs such as `CMakeLists.txt` or tracked status/script files are present in the PR diff).
+- **Push:** Runs on `main` and `feature/ai-*` when changes match `research/experimental/ai/**`, `CMakeLists.txt`, `cli/cli/ai/**`, the AI CLI and phase-1 opcode sources, the AI CI scripts it runs, the workflow file itself, or any of the six tracked status documents.
+- **Pull requests:** Runs on PRs to `main` touching the same path-filtered surface.
+- **Manual:** `workflow_dispatch` is enabled.
+
+### Gating
+
+Every stage runs on each invocation.
+
+1. `Enforce AI sandbox boundary` runs `scripts/ci/check_ai_experiment_boundary.py`.
+2. `Validate AI status document freshness` checks all six documents. Stale documents fail when the change touches `research/experimental/ai/` and warn otherwise. Missing files, dates, or headings always fail.
+3. CMake configures a Release build with `-DT81_ENABLE_AI_EXPERIMENTS=ON`.
+4. `scripts/test_ai_simple.sh` checks `t81_ai --help` and the ready `t81 ai inference run` probe.
+5. The RFC-0025 TLOADHASH tests, VM trace evidence, and RFC-0026 phase-1 opcode conformance and provenance checks run.
+
+These stages passed locally on macOS arm64 on 2026-12-29. The reworked workflow has not yet run on GitHub Actions.

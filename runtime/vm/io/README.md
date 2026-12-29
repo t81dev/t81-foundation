@@ -1,6 +1,6 @@
 # t81 IO Utilities
 
-Small C++ helpers that require compilation (live under `src/io/`) and pair with
+Small C++ helpers that require compilation (live under `runtime/vm/io/`) and pair with
 header APIs in `include/t81/io/`.
 
 ## Tensor Text IO
@@ -13,7 +13,7 @@ header APIs in `include/t81/io/`.
 
 **Implementation**
 
-- `src/io/tensor_loader.cpp`
+- `runtime/vm/io/tensor_loader.cpp`
 
 **Format**
 
@@ -38,18 +38,14 @@ void t81::io::save_tensor_txt_file(const std::string& path, const t81::T729Dynam
 
 ### CMake
 
-The `t81_io` target compiles IO sources and links against the header-only `t81`:
+The `t81_io` target in `runtime/src/io/CMakeLists.txt` compiles IO sources and links against `t81_core`:
 
 ```cmake
 add_library(t81_io STATIC
-  src/io/tensor_loader.cpp
+  ${PROJECT_SOURCE_DIR}/runtime/vm/io/tensor_loader.cpp
 )
-target_link_libraries(t81_io PUBLIC t81)
+target_link_libraries(t81_io PUBLIC t81_core)
 ```
-
-### Bazel
-
-`//:t81` already includes `src/io/tensor_loader.cpp` in its `srcs`.
 
 ## Tests
 

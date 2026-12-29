@@ -2,14 +2,14 @@
 
 # --- Project Details ---
 PROJECT_NAME           = "T81 Foundation"
-PROJECT_NUMBER         = 1.0.0
+PROJECT_NUMBER         = 4.0.0
 PROJECT_BRIEF          = "The Ternary-Native Computing Stack"
 OUTPUT_DIRECTORY       = build/api
 CREATE_SUBDIRS         = YES
 OUTPUT_LANGUAGE        = English
 
 # --- Source Code Configuration ---
-INPUT                  = include src
+INPUT                  = include runtime/src
 RECURSIVE              = YES
 FILE_PATTERNS          = *.hpp *.cpp *.h *.c
 EXCLUDE                =

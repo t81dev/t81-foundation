@@ -5,10 +5,10 @@ This directory is the canonical RFC-00D1 v1 contract fixture set.
 The JSON files here are meant to be read as frozen examples of the current
 CanonFS interchange contract, not as a new interchange request format.
 
-This fixture set is the current build-against seed for RFC-00D1, not proof that
-the entire RFC has been promoted out of `draft`.
+This fixture set is the build-against reference for the RFC-00D1 v1 contract
+accepted on 2026-12-06.
 
-The current seed boundary here is intentionally narrow:
+The v1 boundary here is intentionally narrow:
 
 - `canonfs import` / `canonfs export`
 - `t81.canonfs-import.v1` / `t81.canonfs-export.v1`
@@ -34,14 +34,14 @@ The policy reading here is intentionally narrow too:
 - the result may therefore be `ok` or `error` here without introducing new
   built-in profile names
 
-These frozen fixtures cover the smallest current `host-file` seed.
+These frozen fixtures cover the smallest `host-file` slice.
 For the broader checked-in `host-directory` example, including `partial`
 results under explicit policy narrowing, pair this fixture set with:
 
 - `examples/storage-and-canonfs/canonfs-interchange/README.md`
 
-This fixture set demonstrates the current seed contract. It does not settle
-deferred RFC-00D1 questions such as symlink posture, archive/bundle export, or
+This fixture set demonstrates the accepted v1 contract. It does not cover
+out-of-scope RFC-00D1 questions such as symlink posture, archive/bundle export, or
 text output as a co-equal contract.
 
 For each case:

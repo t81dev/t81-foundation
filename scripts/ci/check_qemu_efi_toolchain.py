@@ -215,9 +215,9 @@ class QEMUEFIChecker:
         
         # Check for T81 QEMU scripts
         t81_qemu_scripts = [
-            "ternaryos/scripts/qemu_shell_handoff.py",
-            "ternaryos/scripts/qemu_monitor_test.sh",
-            "drivers/qemu/scripts/qemu_monitor_test.sh"
+            "research/ternaryos/scripts/qemu_shell_handoff.py",
+            "research/ternaryos/qemu_monitor_test.sh",
+            "runtime/drivers/qemu/scripts/qemu_monitor_test.sh"
         ]
         
         for script in t81_qemu_scripts:

@@ -20,7 +20,7 @@ Offline verification on another machine needs only `forensic_bundle/` (and optio
 
 ```bash
 # Any Python with the t81 wheel (native Ed25519 verify_dag), run from a repo checkout:
-python ffi/python/t81/examples/stranger_proof.py --verify-bundle forensic_bundle
+python sdk/python/t81/examples/stranger_proof.py --verify-bundle forensic_bundle
 
 # Demo verifier: adds artifact and gate bindings. Uses t81.verify_dag if installed, else OpenSSL 3 Ed25519.
 python3 examples/pre-commit-gate-demo/drive_demo.py --verify-bundle forensic_bundle \

@@ -1,4 +1,6 @@
-version: "0.1.0"
+version: "0.2.0"
+last_updated: "2026-12-29"
+substrate_version: "4.0.0"
 system:
   name: "T81 Foundation"
   thesis: >
@@ -10,6 +12,7 @@ system:
     notes:
       - "This map is the canonical architectural inventory once adopted."
       - "Where map and docs disagree, mark drift explicitly rather than silently reconciling."
+      - "No script consumes this map. docs/architecture/OVERVIEW.md is the canonical layer snapshot."
 
 design_center:
   primary_objective:
@@ -19,9 +22,9 @@ design_center:
     - "Replayable post-execution consumption"
   non_goals:
     - "General workflow engine"
-    - "Dynamic agent loop substrate"
+    - "In-repository agent orchestrator (belongs in external repositories per SUBSTRATE_ECOSYSTEM_BOUNDARY.md)"
     - "Streaming inference control plane"
-    - "Arbitrary external API contract"
+    - "External API contracts outside docs/governance/SUBSTRATE_CONTRACTS.json"
   litmus_test: >
     Does this strengthen canonical decision objects and their trustworthy
     downstream consumption without widening the admitted family?
@@ -31,6 +34,7 @@ layers:
     name: "T81Lang"
     kind: "language"
     status: "admitted"
+    source: "runtime/lang/"
     responsibilities:
       - "Frontend language surface"
       - "Program expression for deterministic execution"
@@ -48,14 +52,17 @@ layers:
     proofs:
       specs:
         - "spec/t81lang-spec.md"
-      tests: []
+      tests:
+        - "t81lang_conformance_baseline_test"
       demos: []
 
   - id: "tisc"
     name: "TISC"
     kind: "instruction_set"
     status: "frozen"
-    version: "1.1.0"
+    version: "1.9.0"
+    opcode_count: 209
+    source: "runtime/isa/"
     responsibilities:
       - "Deterministic instruction semantics"
       - "Stable executable target for VM/runtime"
@@ -68,7 +75,9 @@ layers:
     forbidden_dependencies: []
     proofs:
       specs:
-        - "spec/tisc-v1.1.0"
+        - "spec/tisc-spec.md"
+        - "spec/tisc/opcode-registry.md"
+        - "spec/rfcs/RFC-00D6-versioned-tisc-state-transition-contract.md"
       tests:
         - "freeze_integrity"
       demos: []
@@ -77,6 +86,7 @@ layers:
     name: "T81VM"
     kind: "runtime"
     status: "admitted"
+    source: "runtime/vm/"
     responsibilities:
       - "Deterministic interpretation/execution"
       - "Object production during governed execution"
@@ -91,7 +101,8 @@ layers:
       - "canonfs"
     forbidden_dependencies: []
     proofs:
-      specs: []
+      specs:
+        - "spec/t81vm-spec.md"
       tests:
         - "determinism_slice"
       demos: []
@@ -100,6 +111,7 @@ layers:
     name: "Axion"
     kind: "governance_kernel"
     status: "admitted"
+    source: "runtime/kernel/axion/"
     responsibilities:
       - "Policy evaluation close to execution"
       - "Admission control for governed actions"
@@ -113,8 +125,10 @@ layers:
     depends_on: []
     forbidden_dependencies: []
     proofs:
-      specs: []
-      tests: []
+      specs:
+        - "spec/axion-kernel.md"
+      tests:
+        - "axion_policy_conformance_matrix_test"
       demos:
         - "governance_demo"
 
@@ -122,6 +136,7 @@ layers:
     name: "CanonFS"
     kind: "content_addressed_store"
     status: "admitted"
+    source: "runtime/fs/"
     responsibilities:
       - "Canonical object storage"
       - "Content-addressed identity"
@@ -134,8 +149,86 @@ layers:
     depends_on: []
     forbidden_dependencies: []
     proofs:
-      specs: []
-      tests: []
+      specs:
+        - "spec/supplemental/canonfs-spec.md"
+        - "spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md"
+      tests:
+        - "canonfs_interchange_test"
+      demos: []
+
+  - id: "receipts"
+    name: "Ed25519 Receipts"
+    kind: "cryptographic_custody"
+    status: "admitted"
+    source: "runtime/src/crypto/"
+    responsibilities:
+      - "Seal and verify RFC-00D4 receipts"
+      - "Offline receipt inspection and export"
+      - "RFC-00D9 capability elevation"
+    produces:
+      - "signed_receipt"
+    consumes:
+      - "policy_decision"
+    depends_on:
+      - "canonfs"
+      - "axion"
+    forbidden_dependencies: []
+    proofs:
+      specs:
+        - "spec/rfcs/RFC-00D4-accountable-decision-bundle.md"
+        - "spec/rfcs/RFC-00D9-receipt-backed-capability-elevation.md"
+      tests:
+        - "tests/python/test_rfc00d9_capability_elevation.py"
+      demos: []
+
+  - id: "mcp_control_plane"
+    name: "Native C++ MCP Control Plane"
+    kind: "control_plane"
+    status: "admitted"
+    tool_count: 17
+    source: "cli/cli/core/mcp_server.cpp"
+    responsibilities:
+      - "Policy-gated agent transactions"
+      - "PreToolUse hook evaluation"
+      - "trit=0 quarantine in CanonFS"
+    produces:
+      - "signed_receipt"
+    consumes:
+      - "policy_artifacts"
+    depends_on:
+      - "axion"
+      - "canonfs"
+      - "t81vm"
+      - "receipts"
+    forbidden_dependencies: []
+    proofs:
+      specs:
+        - "spec/rfcs/RFC-00D8-mcp-compact-envelope.md"
+      tests:
+        - "examples/research/agent-receipt-sidecar/test_native_mcp.py"
+      demos:
+        - "examples/agent-airlock-kit/"
+
+  - id: "python_sdk"
+    name: "Python SDK"
+    kind: "sdk"
+    status: "admitted"
+    version: "4.0.0"
+    source: "sdk/python/t81/"
+    responsibilities:
+      - "Native runtime bindings"
+      - "Pure-Python control-plane clients"
+    produces: []
+    consumes: []
+    depends_on:
+      - "t81vm"
+      - "mcp_control_plane"
+    forbidden_dependencies: []
+    proofs:
+      specs:
+        - "docs/governance/SUBSTRATE_CONTRACTS.json"
+      tests:
+        - "tests/python/test_substrate_contracts.py"
       demos: []
 
 surfaces:
@@ -219,6 +312,16 @@ objects:
     properties:
       - "optional_for_bundle_only_consumers"
       - "evidence-bearing"
+
+  - id: "signed_receipt"
+    kind: "receipt"
+    status: "admitted"
+    description: >
+      Ed25519-sealed RFC-00D4 record of a {-1, 0, +1} control-plane verdict.
+    properties:
+      - "signed"
+      - "content-addressed"
+      - "offline-verifiable"
 
 bundle_consumption_modes:
   - id: "bundle_only"

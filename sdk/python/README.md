@@ -1,11 +1,13 @@
 # T81 Python SDK
 
 T81 provides a T81Lang compiler and VM, ternary numbers and tensors, read-only
-VM audit events, and CanonFS content-addressed storage from Python. It is an
-experimental systems research project.
+VM audit events, CanonFS content-addressed storage, and a client for the native
+MCP control plane from Python. It is an experimental systems research project.
+
+The current release is `t81==4.0.0` and supports CPython 3.9–3.14.
 
 ```sh
-python -m pip install t81
+python -m pip install t81==4.0.0
 ```
 
 ```python
@@ -45,9 +47,41 @@ ref = t81.CanonRef.from_hex(input("Saved digest: ").strip())
 assert t81.make_persistent_driver(store).read_object_bytes(ref) == b"123\n"
 ```
 
-The native CLI and MCP server are separate builds. If you have the native
-`t81` CLI on your path, copy the printed `verify` and `get` commands. The CLI
-reads the original store and `get` writes the original bytes to stdout.
+The wheel bundles the native `t81` CLI at `t81.cli_path()`. Replace the leading
+`t81` in the printed `verify` and `get` commands with that path. The CLI reads
+the original store and `get` writes the original bytes to stdout.
+
+## MCP control plane
+
+`t81.McpClient` starts `t81 mcp serve` and exposes the 17 native MCP tools.
+
+```python
+import t81
+
+with t81.McpClient(".") as client:
+    boot = client.session_bootstrap(".")
+    pre = client.policy_preflight("axion_root.apl", ["src/app.py"])
+    summary = client.receipt_inspect()
+```
+
+Create a starter policy first with `t81 mcp init --root .`.
+
+## Modules
+
+| Module | Purpose |
+| :--- | :--- |
+| `t81.mcp_client` | `McpClient` for the native MCP server |
+| `t81.advisory` | `AdvisoryProposer` for advisory proposals behind the deterministic control plane |
+| `t81.eval_compare` | Cost-to-outcome comparison (`compare_providers`, `DifficultyRouter`) |
+| `t81.inspector` | Offline receipt and ledger inspection (`t81-inspect`) |
+| `t81.base81_resolver` | Draft RFC-00D0 Base-81 service descriptor seed |
+| `t81.crypto_agility` | Draft RFC-00D4-PQC signature envelopes and crypto-epoch policy |
+| `t81.federated_handoff` | Offline-verifiable federated handoff bundles |
+| `t81.tisc_codegen` | Experimental TISC graph compiler |
+| `t81.examples.stranger_proof` | End-to-end proof (`t81-stranger-proof`) |
+
+The native bindings also provide `sha3_512_hex`, `validate_policy`, Dual-Rail
+helpers, `ProviderGovernor`, `sign_rfc00d4_payload`, and `verify_dag`.
 
 ## Execution limits and audit events
 
@@ -60,4 +94,5 @@ strings. These events describe the VM run under its configured policy.
 
 - [Native CLI installation](https://github.com/t81dev/t81-foundation/blob/main/docs/user-guide/quickstart/INSTALL.md)
 - [Python decision-table quickstart](https://github.com/t81dev/t81-foundation/blob/main/docs/user-guide/quickstart/PYTHON_SDK_QUICKSTART.md)
+- [Agent sidecar quickstart](https://github.com/t81dev/t81-foundation/blob/main/docs/user-guide/quickstart/AGENT_SIDECAR_QUICKSTART.md)
 - [Project repository](https://github.com/t81dev/t81-foundation)

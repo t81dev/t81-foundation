@@ -6,11 +6,11 @@ import sys
 from pathlib import Path
 
 BOOK_DIRS = [
-    "book/book-en",
-    "book/book-cn",
-    "book/book-es",
-    "book/book-pt",
-    "book/book-ru",
+    "docs/book/book-en",
+    "docs/book/book-cn",
+    "docs/book/book-es",
+    "docs/book/book-pt",
+    "docs/book/book-ru",
 ]
 REQUIRED_PREFIXES = {f"{n:02d}" for n in range(1, 16)}
 
@@ -39,20 +39,18 @@ def main() -> int:
     root = Path(__file__).resolve().parents[2]
     issues: list[str] = []
 
-    if (root / "book").is_dir():
-        for rel in BOOK_DIRS:
-            path = root / rel
-            if not path.is_dir():
-                issues.append(f"missing directory: {rel}")
-                continue
-            found = chapter_prefixes(path)
-            missing = sorted(REQUIRED_PREFIXES - found)
-            if missing:
-                issues.append(f"{rel}: missing chapter prefixes {', '.join(missing)}")
-    else:
-        for rel in ACTIVE_DOC_DIRS:
-            if not (root / rel).is_dir():
-                issues.append(f"missing active docs directory: {rel}")
+    for rel in BOOK_DIRS:
+        path = root / rel
+        if not path.is_dir():
+            issues.append(f"missing directory: {rel}")
+            continue
+        found = chapter_prefixes(path)
+        missing = sorted(REQUIRED_PREFIXES - found)
+        if missing:
+            issues.append(f"{rel}: missing chapter prefixes {', '.join(missing)}")
+    for rel in ACTIVE_DOC_DIRS:
+        if not (root / rel).is_dir():
+            issues.append(f"missing active docs directory: {rel}")
 
     if issues:
         print("docs structure check FAILED")
@@ -61,10 +59,8 @@ def main() -> int:
         return 1
 
     print("docs structure check PASSED")
-    if (root / "book").is_dir():
-        print("- verified chapter prefix coverage 01..15 across book language directories")
-    else:
-        print(f"- verified {len(ACTIVE_DOC_DIRS)} active docs/ directories")
+    print("- verified chapter prefix coverage 01..15 across book language directories")
+    print(f"- verified {len(ACTIVE_DOC_DIRS)} active docs/ directories")
     return 0
 
 

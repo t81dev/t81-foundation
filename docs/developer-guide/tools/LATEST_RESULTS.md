@@ -1,5 +1,7 @@
 # Latest Benchmark Results
 
+> **Historical snapshot.** These figures have no recorded revision and do not describe `v4.0.0`. For current results, see `research/benchmarks/results/inference_comparison.md` and `docs/reference/benchmarks.md`.
+
 **Last Updated**: 2024-05-22
 **Commit**: `HEAD`
 
@@ -28,4 +30,4 @@
 | Context Switch | ~150ns |
 
 ## Raw Data
-Raw data files are archived in `/benchmarks/results/`.
+Raw data files are archived in `research/benchmarks/results/`.

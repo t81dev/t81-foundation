@@ -3,13 +3,13 @@
 Top-level layout is guarded by [`scripts/governance/check_root_structure.py`](scripts/governance/check_root_structure.py) (`12` primary directories).
 
 ## Core Runtime, CLI & SDK
-- [`include/t81/`](include/t81/) — Frozen public C++ headers (`PUBLIC_API_LOCK.json` `v3.0.0`, never moved)
+- [`include/t81/`](include/t81/) — Frozen public C++ headers (`PUBLIC_API_LOCK.json` `v4.0.0`, never moved)
 - [`runtime/`](runtime/) — Core C++ libraries (`vm/`, `kernel/`, `fs/`, `isa/`, `codec/`, `crypto/`, `lang/`, `drivers/`, `inference/`, `src/`)
-- [`cli/`](cli/) — Native C++ `t81` binary, 17-tool MCP server (`t81 mcp init`/`serve`), `t81 hook eval`, `t81 receipt inspect`/`diff`/`approve`/`reject`/`export`, and TUI
+- [`cli/`](cli/) — Native C++ `t81` binary, 17-tool MCP server (`t81 mcp init`/`serve`), `t81 hook eval`, `t81 receipt inspect`/`diff`/`approve`/`reject`/`export`/`verify-packet`, and TUI
 - [`sdk/`](sdk/) — Python SDK (`sdk/python/t81/`: `McpClient`, `DEC-004` Plane 2 `AdvisoryProposer`, `DifficultyRouter`, `eval_compare`, `crypto_agility`, native bindings)
 
 ## Specs, Tests & Examples
-- [`spec/`](spec/) — Frozen `TISC v1.9.0`, accepted RFCs (`RFC-00D1`, `RFC-00E1`, `RFC-0030`), and `spec/contracts/`
+- [`spec/`](spec/) — Frozen `TISC v1.9.0`, accepted RFCs (`RFC-00D1`, `RFC-00D4`, `RFC-00D6`, `RFC-00D8`, `RFC-00D9`, `RFC-00E1`, `RFC-0030`), `spec/contracts/`, `spec/conformance/`, and `spec/formal/`
 - [`tests/`](tests/) — C++ unit/contract/fuzz/TSan suites, cross-platform Windows/POSIX CLI parity tests, Python SDK tests, and QEMU verification
 - [`examples/`](examples/) — Curated runnable examples (`examples/agent-airlock-ci/`, `examples/cost-to-outcome-frontier/`, stranger proof, and research labs)
 

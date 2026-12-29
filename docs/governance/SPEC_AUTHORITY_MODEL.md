@@ -3,6 +3,8 @@
 **Effective Date:** 2024-10-27
 **Status:** **Active**
 
+> Path update (2026-12-29): directory paths now follow the `v3.0.0` repository layout. Authority levels are unchanged.
+
 This document establishes the canonical hierarchy of documentation, defines the "Frozen" state for core components, and mandates the protocols for modifying specifications and implementation.
 
 ---
@@ -16,9 +18,9 @@ The T81 documentation ecosystem is stratified by authority. In the event of a co
 | **1** | `/spec/**` | **Normative Specs** | **Absolute**. Defines the "law" of the system. |
 | **2** | `/docs/architecture/OVERVIEW.md` | **Architecture** | **High**. Defines system boundaries and invariants. |
 | **3** | `/docs/**` | **Descriptive Docs** | **Medium**. Explains the specs and architecture. |
-| **4** | `/docs/developer-guide/book/**` | **Narrative** | **Low**. Educational and illustrative. |
-| **5** | `/notebooks/**`, `/examples/**` | **Experimental** | **None**. Use at your own risk. |
-| **N/A** | `/artifacts/**`, `/benchmarks/results/**` | **Generated** | **None**. Ephemeral outputs. |
+| **4** | `/docs/book/**` | **Narrative** | **Low**. Educational and illustrative. |
+| **5** | `/docs/research/notebooks/**`, `/examples/**` | **Experimental** | **None**. Use at your own risk. |
+| **N/A** | `/artifacts/**`, `/research/benchmarks/results/**` | **Generated** | **None**. Ephemeral outputs. |
 
 ---
 
@@ -26,7 +28,7 @@ The T81 documentation ecosystem is stratified by authority. In the event of a co
 
 1.  **Spec vs. Docs**: If a statement in `/docs` conflicts with `/spec`, the **`/spec` definition is correct**. The documentation must be updated to match the spec.
 2.  **README vs. Architecture**: If the root `README.md` conflicts with `/docs/architecture/OVERVIEW.md`, the **`OVERVIEW.md` is correct**.
-3.  **Book vs. Specs/Docs**: The `/book` directory is a monograph and may lag behind the bleeding edge. If it conflicts with `/docs` or `/spec`, the **`/docs` or `/spec` prevails**.
+3.  **Book vs. Specs/Docs**: The `/docs/book` directory is a monograph and may lag behind the bleeding edge. If it conflicts with `/docs` or `/spec`, the **`/docs` or `/spec` prevails**.
 4.  **Code vs. Spec**: If the implementation in `src/` behaves differently than defined in `/spec/`, **it is a bug in the code**, unless the spec is explicitly marked as "Draft". See `docs/governance/SPEC_DRIFT_POLICY.md` for enforcement details.
 
 ---
@@ -84,7 +86,7 @@ All changes must adhere to the following protocols based on their nature.
     4.  **Changelog**: Explicit entry in the changelog.
 
 ### E. Experimental Addition
-*   **Allowed**: Adding files to `/notebooks/`, `/examples/`, or `src/experimental/`.
+*   **Allowed**: Adding files to `/docs/research/notebooks/`, `/examples/`, or `research/experimental/`.
 *   **Requirement**: Must not be linked from normative specs or core architecture docs as a dependency.
 
 ### F. New Root File
@@ -120,12 +122,12 @@ Subsystems own specific directories. New files must be placed accordingly.
 
 | Subsystem | Owner Directory | Implementation | Specification |
 | :--- | :--- | :--- | :--- |
-| **Core Types** | `core/types/` | `core/types/` | `spec/t81-data-types.md` |
-| **TISC ISA** | `core/isa/` | `core/isa/` | `spec/tisc-spec.md` |
-| **VM** | `core/vm/` | `core/vm/` | `spec/t81vm-spec.md` |
-| **Language** | `lang/stdlib/` | `lang/stdlib/` | `spec/t81lang-spec.md` |
-| **Axion** | `kernel/axion/` | `kernel/axion/` | `spec/axion-kernel.md` |
+| **Core Types** | `runtime/isa/types/` | `runtime/isa/types/` | `spec/t81-data-types.md` |
+| **TISC ISA** | `runtime/isa/` | `runtime/isa/` | `spec/tisc-spec.md` |
+| **VM** | `runtime/vm/` | `runtime/vm/` | `spec/t81vm-spec.md` |
+| **Language** | `runtime/lang/stdlib/` | `runtime/lang/stdlib/` | `spec/t81lang-spec.md` |
+| **Axion** | `runtime/kernel/axion/` | `runtime/kernel/axion/` | `spec/axion-kernel.md` |
 | **Docs** | `docs/` | N/A | `spec/index.md` |
-| **Book** | `/docs/developer-guide/book/` | N/A | N/A |
+| **Book** | `/docs/book/` | N/A | N/A |
 
 ---

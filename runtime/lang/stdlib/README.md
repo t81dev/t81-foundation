@@ -1,10 +1,9 @@
-# `lang/stdlib`
+# `runtime/lang/stdlib`
 
-Directory documentation for `lang/stdlib`.
+Directory documentation for `runtime/lang/stdlib`.
 
 ## Purpose
-- Describe what this module/folder owns.
-- Point contributors to related code and docs.
+- T81Lang standard library sources under `std/`.
 
 ## Expectations
 - Keep behavior deterministic and reproducible.
@@ -12,5 +11,5 @@ Directory documentation for `lang/stdlib`.
 
 ## See Also
 - Root `README.md`
-- `../../docs/explanation/ARCHITECTURE.md`
+- `../../../docs/explanation/ARCHITECTURE.md`
 - Relevant docs under `docs/`

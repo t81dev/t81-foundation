@@ -1,39 +1,27 @@
-# Python SDK quickstart for a deterministic decision table
+# Python SDK quickstart
 
-Run a small T81Lang decision table, store its canonical result bytes in
-CanonFS, and recover them in a fresh Python process. This example covers
-execution and storage. Axion policy enforcement is outside its scope. The
-native `t81` CLI and MCP server are separate builds.
+Install `t81==4.0.0`, run a small T81Lang decision table, store its canonical
+result bytes in CanonFS, and recover them in a fresh Python process. Then use
+`t81.McpClient` to talk to the native MCP server. The decision-table example
+covers execution and storage. Axion policy enforcement is outside that example's
+scope.
 
-## 1. Install the PR candidate
+## 1. Install the SDK
 
-This Apple Silicon candidate requires macOS 11 or later and CPython 3.12.
-This build adds `CanonRef.to_cli_handle()`. It shares its filename and version
-with the PyPI wheel and the earlier PR candidate. Use the download below in a
-fresh environment and check the hash before installing.
-
-- [PR #840 candidate wheel](https://github.com/t81dev/t81-foundation/releases/download/sdk-candidate-pr840-cli-handle-34cab2569/t81-2.1.0-cp312-cp312-macosx_11_0_arm64.whl)
-- [Matching Python example](https://github.com/t81dev/t81-foundation/releases/download/sdk-candidate-pr840-cli-handle-34cab2569/canonfs_decision_workflow.py)
-- [Downloadable checksum](https://github.com/t81dev/t81-foundation/releases/download/sdk-candidate-pr840-cli-handle-34cab2569/SHA256SUMS)
-- Wheel source revision `34cab256980f3c1fe898e69a295236f934588145`
-- Wheel SHA-256 `65be95a4a1b3d125e7d133d133521178024930f7efe95423c321989407db96eb`
-
-The [candidate release record](https://github.com/t81dev/t81-foundation/releases/tag/sdk-candidate-pr840-cli-handle-34cab2569)
-records the exact PR head for the downloadable example and this quickstart.
-Paste this block in macOS Terminal. It creates a clean working directory and
-verifies the wheel before installing from the local file.
+The SDK supports CPython 3.9–3.14. The wheel bundles the native `t81` CLI, and
+`t81.cli_path()` returns its location.
 
 ```bash
-demo_dir=$(mktemp -d "${TMPDIR:-/tmp}/t81-pr840.XXXXXX") &&
-cd "$demo_dir" &&
-base=https://github.com/t81dev/t81-foundation/releases/download/sdk-candidate-pr840-cli-handle-34cab2569 &&
-wheel=t81-2.1.0-cp312-cp312-macosx_11_0_arm64.whl &&
-curl -fLO "$base/$wheel" &&
-curl -fLO "$base/canonfs_decision_workflow.py" &&
-printf '%s  %s\n' 65be95a4a1b3d125e7d133d133521178024930f7efe95423c321989407db96eb "$wheel" | shasum -a 256 -c - &&
-python3.12 -m venv .venv-t81 &&
-source .venv-t81/bin/activate &&
-python -m pip install --no-index --no-deps "./$wheel"
+python3 -m venv .venv-t81
+source .venv-t81/bin/activate
+python -m pip install t81==4.0.0
+```
+
+Get the example script from the repository, or download the copy tagged for
+this release:
+
+```bash
+curl -fLO https://raw.githubusercontent.com/t81dev/t81-foundation/v4.0.0/examples/python/canonfs_decision_workflow.py
 ```
 
 ## 2. Run and recover a decision
@@ -57,9 +45,10 @@ The same run emits `cli_handle` and prints `Native verify:` and `Native get:`
 commands. `CanonRef.to_cli_handle()` returns the native `sha3-256:<Base-81 hash>`
 form. Use `.hex()` and `CanonRef.from_hex()` for Python digest round trips.
 
-With a [separately built native `t81`](INSTALL.md) on `PATH`, copy the commands after
-`Native verify:` and `Native get:`. If your binary is elsewhere, replace the
-leading `t81` with its path. Both commands already contain the quoted handle and
+Copy the commands after `Native verify:` and `Native get:`. Replace the leading
+`t81` with the bundled binary path printed by
+`python -c "import t81; print(t81.cli_path())"`, or use a
+[native `t81` install](INSTALL.md) on `PATH`. Both commands already contain the quoted handle and
 the same absolute `--canonfs-root` used by Python. `verify` checks the stored
 object. `get` sends its original bytes directly to stdout. Use the printed
 `get` command as-is for raw bytes. This path requires neither a staging file nor
@@ -103,3 +92,46 @@ change that leaves the payload identical can produce the same digest.
 prefixes. `CanonRef.from_bytes()` requires 32 bytes. Invalid lengths or content
 raise `ValueError`, and incorrect types raise `TypeError`. A valid digest missing
 from the store raises `RuntimeError` with `NotFound`.
+
+## 5. Drive the MCP server with `McpClient`
+
+Create a workspace with a starter Axion policy:
+
+```bash
+t81_bin=$(python -c "import t81; print(t81.cli_path())")
+mkdir -p workspace
+"$t81_bin" mcp init --root workspace
+```
+
+Then inspect the server and dry-run the policy from Python:
+
+```python
+import t81
+
+with t81.McpClient("workspace") as client:
+    print(len(client.list_tools()))  # 17
+    boot = client.session_bootstrap("workspace")
+    print(boot["axion_policy_present"])
+    pre = client.policy_preflight("axion_root.apl", ["src/app.py", "config/prod.json"])
+    for result in pre["results"]:
+        print(result["path"], result["verdict"])
+```
+
+With the starter policy, `src/app.py` is `Allow` and `config/prod.json` is
+`Defer`. `McpClient` also wraps `tx_begin`, `tx_commit`, `tx_abort`,
+`policy_validate`, and `receipt_inspect`. Use `client.call(name, arguments)` for
+any other tool. See the [Agent Sidecar Quickstart](AGENT_SIDECAR_QUICKSTART.md)
+for a full transaction.
+
+## 6. Other SDK modules
+
+| Module | Purpose |
+| :--- | :--- |
+| `t81.advisory` | `AdvisoryProposer` routes advisory proposals through the deterministic control plane |
+| `t81.eval_compare` | Cost-to-outcome comparison with `compare_providers` and `DifficultyRouter` |
+| `t81.inspector` | Offline receipt and ledger inspection (`t81-inspect`) |
+| `t81.base81_resolver` | Draft RFC-00D0 Base-81 service descriptor seed |
+| `t81.crypto_agility` | Draft RFC-00D4-PQC signature envelopes and crypto-epoch policy |
+| `t81.federated_handoff` | Offline-verifiable federated handoff bundles |
+| `t81.tisc_codegen` | Experimental TISC graph compiler |
+| `t81.examples.stranger_proof` | End-to-end proof (`t81-stranger-proof`) |

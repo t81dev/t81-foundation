@@ -61,7 +61,7 @@ La investigación solo es útil cuando los resultados desfavorables, negativos y
 | **Niveles adaptativos (`H04-R02`)** | Condicional (`0`) | Las ventajas de costo modeladas dependen de supuestos de carga, metadatos y conversión; la velocidad física sigue sin resolverse. | [Resultados H04-R02](research/experiments/h04_r02_adaptive_representation/RESULTS.md) |
 | **Coincidencia de patrones (`T81-AIOPT-001`)** | M1 no concluyente / M2 `EXECUTION_BLOCKED` | Superar pruebas de corrección no demuestra optimización cuando la carga se reduce a una comparación ordinal. | [T81-AIOPT-001](docs/research/aiopt/) |
 | **Determinismo entre perfiles (`CPA-004`/`005`)** | Verificado (acotado) | Programa canónico de 351 bytes / 17 opcodes coincidió con el oráculo en 3 ejecuciones VM y 3 arranques QEMU AArch64. | [Registro de Determinismo](docs/governance/DETERMINISM_SURFACE_REGISTRY.md) |
-| **Propagación de acarreo (`SCG-08`)** | Opción A cerrada (`H02-A` respaldada / `H02` falsada) · Opción B no autorizada | Arnés aritmético verificado en 64–1024 bits; el benchmark empírico Gate 2 sigue retenido. | `experiments/scg08_arithmetic_work/` |
+| **Propagación de acarreo (`SCG-08`)** | Opción A cerrada (`H02-A` respaldada / `H02` falsada) · Opción B no autorizada | `RFC-00E1` ratificado; la reducción de acarreo de Markov se respalda en $10^7$ pasos, mientras que el `W_ops` de los limbs multiprecisión en software no cumplió la regla de parada `>2.0×` (`12.9×–17.8×` suma, `176.8×–203.7×` multiplicación). | [`gate2_option_a/README.md`](research/experiments/scg08_arithmetic_work/gate2_option_a/README.md) |
 | **Ejecución gobernada (`H07`)** | Cerrado — Parcialmente respaldado (acotado por régimen) | T81 ganó en tamaño binario, RSS, latencia `p99` de políticas e integración de recibos; `Wasmtime + OPA` ganó en cómputo AOT (`18.4×`) y arranque en frío (`3.1×`). | [Comparación H07](docs/research/H07_WASMTIME_OPA_COMPARISON.md) |
 | **Silicio ternario físico (`H01` / Inv 10A)** | `BLOCKED` | La emulación por software en CPUs binarias no resuelve el hardware ternario nativo; faltan datos equiparables de caracterización de dispositivos. | [Carta de Investigación](docs/research/RESEARCH_CHARTER.md) |
 
@@ -178,7 +178,7 @@ ctest --test-dir build --output-on-failure
 
 *(En equipos con `8 GB` de memoria unificada como Apple Silicon M2, prefiera compilaciones selectivas `cmake --build build --target <target> -j4` y pruebas filtradas `ctest --test-dir build -R <regex>`.)*
 
-### 2. Prueba de 60 segundos (`stranger_proof`, `v3.0.0`)
+### 2. Prueba de 60 segundos (`stranger_proof`, `v4.0.0`)
 
 Ejecuta una prueba autónoma de **ingesta en streaming BitNet-2B + sesión MCP gobernada + verificación Ed25519 sin conexión**.
 
@@ -254,13 +254,13 @@ T81 aplica una escalera estricta de evidencia; estas etiquetas no son intercambi
 | [`docs/architecture/OVERVIEW.md`](docs/architecture/OVERVIEW.md) | Instantánea canónica de arquitectura, límites de capas y alineación de cuatro planos |
 | [`docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md`](docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md) | Plano de AI OS Neuro-Simbólico Estratificado (*Planificado / Objetivo de diseño — Horizonte D*, `DEC-004`) |
 | [`docs/research/`](docs/research/) | Investigaciones científicas principales, benchmarks y continuidad |
-| [`experiments/`](research/experiments/) | Arneses experimentales acotados y registros de evidencia |
+| [`research/experiments/`](research/experiments/) | Arneses experimentales acotados y registros de evidencia |
 | [`spec/`](spec/) | Especificaciones congeladas de ISA y RFCs aceptados |
 | [`docs/governance/`](docs/governance/) | Límites de congelación, modelo de autoridad y [Registro de Determinismo](docs/governance/DETERMINISM_SURFACE_REGISTRY.md) |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Líneas de mantenimiento y secuencia de investigación |
 | [`docs/ai-context/START_HERE.md`](docs/ai-context/START_HERE.md) | Contexto de continuidad y estado actual para colaboradores de IA |
 | [`include/t81/`](include/t81/) | Cabeceras C++ públicas congeladas y contratos de API |
-| [`vm/`](vm/), [`kernel/axion/`](runtime/kernel/axion/), [`fs/`](fs/) | Implementaciones principales del runtime (`T81VM`, `Axion`, `CanonFS`) |
+| [`runtime/vm/`](runtime/vm/), [`runtime/kernel/axion/`](runtime/kernel/axion/), [`runtime/fs/`](runtime/fs/) | Implementaciones principales del runtime (`T81VM`, `Axion`, `CanonFS`) |
 | [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md) | Mapa de directorios del repositorio |
 | [`SUPPORT_TAXONOMY.md`](SUPPORT_TAXONOMY.md) | Taxonomía de niveles de soporte, plataformas y perfiles |
 

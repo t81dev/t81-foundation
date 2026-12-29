@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 3.16)
 
 add_executable(t81_substrate_kit_runner cpp/substrate_kit_runner.cpp)
 target_link_libraries(t81_substrate_kit_runner PRIVATE t81_core)
+target_include_directories(t81_substrate_kit_runner PRIVATE ${PROJECT_SOURCE_DIR}/runtime/src)
 
 if(T81_BUILD_TESTS AND Python3_EXECUTABLE)
   set(_kit_tsv ${CMAKE_CURRENT_BINARY_DIR}/corpus.v1.tsv)
