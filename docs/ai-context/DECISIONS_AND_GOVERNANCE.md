@@ -225,6 +225,6 @@ To prevent architectural drift as T81 explores Horizon D (Stratified Neural-Symb
 
 1. **Factual corrections applied:** TISC opcode count in `RESEARCH_IDENTITY.md` corrected to **209**; `RFC-00D8`/`RFC-00D9` listed as Accepted in §2; RFC-00D1 v1 described as Accepted with explicit out-of-scope remainder; H07 identity summary aligned to the closed `#906` regime-bounded disposition.
 2. **Hold wording:** Prefer the retired/parked classification from `docs/BUILDABLE_NEXT_STEPS.md` over older “open/NO-GO” banner fragments when they conflict.
-3. **Operational next actions:** Oct/Nov “H04/CMP3 reconciliation” instructions in `BOOTSTRAP.md` and `ACTIVE_RESEARCH_HANDOFF.md` §4 are demoted as dated history. Live next gate is recorded in `CURRENT_STATE.json` view `2026-12-13-ai-context-hygiene`.
+3. **Operational next actions:** Oct/Nov “H04/CMP3 reconciliation” instructions in `BOOTSTRAP.md` and `ACTIVE_RESEARCH_HANDOFF.md` §4 are demoted as dated history. The next gate at that date was recorded in `CURRENT_STATE.json` view `2026-12-13-ai-context-hygiene`; the live next gate is the `selected_view`.
 4. **Not changed:** `TISC v1.9.0`, `PUBLIC_API_LOCK.json` `4.0.0`, hypothesis identities H01–H08, and all historical negative evidence.
 

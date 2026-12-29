@@ -8,3 +8,21 @@ Future entries must identify revised hypotheses, old and new falsifiers, changed
   preserves prior invalid reports, corrects cost/DP/crossover contracts and
   implements reversible Base-243 packing. Conditional findings leave H04 open;
   see experiments/h04_r02_adaptive_representation/RESULTS.md.
+- 2026-12-18: Add ARCH-003 external evidence watch (observation only).
+  QEMU 11.2.0, the arm64 fp-stress KVM series, and the CCA Realm v8 series
+  were re-checked against primary or mirrored archives; the CCA item was
+  corrected from v7 to v8. None closes the host-suspend gap. H05
+  `HOST_CLOCK_ENFORCEMENT_BLOCKED` and ARCH-003 authorization are unchanged.
+  See ARCH003_EXTERNAL_EVIDENCE_WATCH.md.
+- 2026-12-18: Add the ternary substrate conformance kit v0.1.0
+  (research/experiments/ternary_substrate_kit/), an experimental,
+  correctness-only corpus for the RFC-0055 conformance requirement. No
+  hypothesis status, falsifier or hold changes; no performance measurement.
+  It surfaced one discrepancy (T81BigInt::str() renders negatives as
+  sign-magnitude), recorded as a proposed Commons record without changing
+  the frozen headers.
+- 2026-12-28: Re-pin the substrate kit discrepancy to origin/main
+  `cc82b445a`. Keep `T81BigInt::str()` unchanged under the frozen
+  `include/t81/**` lock. ARCH-003 host-suspend gap and H05
+  `HOST_CLOCK_ENFORCEMENT_BLOCKED` remain unresolved. No hypothesis
+  status, falsifier, or hold changes.

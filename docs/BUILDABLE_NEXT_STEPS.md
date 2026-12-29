@@ -27,7 +27,10 @@ If those answers are unclear, narrow the work before starting it.
   Option B, or F01 without explicit maintainer authorization.
 - CI and portability boringness:
   remove concrete toolchain/setup footguns, especially in build, demo, and
-  smoke-test paths contributors are likely to try early.
+  smoke-test paths contributors are likely to try early. The FTXUI archive
+  fetch now retries, Investigation 10A citation outages and the IBM WAF block
+  produce bounded warnings, and a hosted runner miss is rerun once. Next:
+  confirm those paths on hosted CI and review the open PR queue.
 - Keep RFC-00D1 v1 boring:
   symlink imports remain reported as `symlink_not_supported` (naming the
   rejected lexical path, such as `nested/link.txt`) and built-in profile denial

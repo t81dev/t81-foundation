@@ -1,3 +1,5 @@
+> **Substrate CI + kit/watch handoff (2026-12-29):** `origin/main` is `cc82b445a` after `#988`. Branch `fix/substrate-ci-kit-continuity` carries CI boringness repairs (FTXUI retry equivalent to open `#991`; bounded warnings for Investigation 10A citation outages and the IBM WAF block; one automatic rerun after a hosted runner miss), the ternary substrate kit, and the ARCH-003 observation watch. C++ kit re-run locally: arithmetic surfaces pass; `str()` discrepancy unchanged. Do not thaw `include/t81/**`, lift holds, execute H05, or treat ARCH-003 as qualified. [CURRENT_STATE.json](CURRENT_STATE.json) `selected_view` is `2026-12-29-substrate-ci-kit-continuity`.
+
 > **AI-context hygiene handoff (2026-12-13):** Branch `fix/spin-substrate-next` @ `239a4d77` (4 commits ahead of `origin/main` `b9dfa53e`). Continuity docs received factual/hold-wording hygiene without erasing dated overlays. Live hold ledger: `F01` retired STOP; `SCG-08` Option A closed / Option B unauthorized; `H01`/10A BLOCKED; `AXION-AI-001` archived/inactive; `T81-AIOPT-001` M2 retired; `DEC-004` planned-only; `TISC v1.9.0` + locks `4.0.0` frozen. **§4 “Primary Next Research Action — Read-Only Reconciliation” is demoted** (historical Oct 29 H04/CMP3 task). Current next: record this hygiene view, keep GHCR/`cli/docker` publish defect visible, and do not reopen closed ALU / Option A / H07 regimes. [CURRENT_STATE.json](CURRENT_STATE.json) `selected_view` is `2026-12-13-ai-context-hygiene`.
 
 > **`v4.0.0` Substrate / Ecosystem Separation handoff (2026-12-11):** `origin/main` is `d9d27885` after `#980` (version locks `4.0.0`, `t81.eval-packet-verify.v1` in `SUBSTRATE_CONTRACTS.json`, release notes). `#979` (`8cc9cc53`) is the native `t81 receipt verify-packet` command and [`SUBSTRATE_ECOSYSTEM_BOUNDARY.md`](../architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md). The architecture entry points refreshed with this handoff are [`OVERVIEW.md`](../architecture/OVERVIEW.md) and [`docs/architecture/README.md`](../architecture/README.md). Tag `v4.0.0` is `d9d27885`. The GitHub release and PyPI `t81==4.0.0` are published. The GHCR push failed because `Dockerfile` still copied `tools/docker`. External consumer repositories are not created. [CURRENT_STATE.json](CURRENT_STATE.json) `selected_view` is `2026-12-11-v400-tagged`. Frozen `TISC v1.9.0` and active holds (`F01 M1–M6 STOP`, `H01`/10A `BLOCKED`, `SCG-08` Option B unauthorized, `T81-AIOPT-001` M2 `EXECUTION_BLOCKED`, `DEC-004` Horizon D planned-only) remain intact.
@@ -41,9 +43,9 @@
 # T81 Research Continuity — ACTIVE_RESEARCH_HANDOFF
 
 **Document ID:** `docs/ai-context/ACTIVE_RESEARCH_HANDOFF.md`
-**Version:** 1.0.2 · **Original Snapshot:** 2026-10-29T07:15:00Z · **Correction reviewed:** 2026-12-13
+**Version:** 1.0.2 · **Original Snapshot:** 2026-10-29T07:15:00Z · **Correction reviewed:** 2026-12-29
 **Repository:** `t81dev/t81-foundation`
-**Verified branch reference:** `fix/spin-substrate-next` @ `239a4d77c00c6563a77629aa0788df22c6a86642` (2026-12-13; `origin/main` observed `b9dfa53e`; tag `v4.0.0` remains `d9d27885`)
+**Verified branch reference:** `fix/substrate-ci-kit-continuity` based on `origin/main` `cc82b445a79205521954dd8f4c029f7ceedb53dc` (2026-12-29; tag `v4.0.0` remains `d9d27885`)
 **Status:** Non-normative, dated research handoff; not an experiment authorization or live monitor
 
 ---
@@ -87,7 +89,7 @@ T81 is studying representation advantage (Track R), bounded deterministic/policy
 
 ## 4. Primary Next Research Action — Read-Only Reconciliation
 
-> **Demoted (2026-12-13):** Section 4 below is retained as dated 2026-10-29 history. It is **not** the live primary next action. Prefer the 2026-12-13 top banner and `CURRENT_STATE.json` view `2026-12-13-ai-context-hygiene`.
+> **Demoted (2026-12-13):** Section 4 below is retained as dated 2026-10-29 history. It is **not** the live primary next action. Prefer the newest top banner and the `selected_view` in `CURRENT_STATE.json`.
 
 ### Action
 **Reconcile the completed H04-R02 evidence and the competing CMP3 protocol/harness revisions before selecting another experiment.** *(Historical.)*

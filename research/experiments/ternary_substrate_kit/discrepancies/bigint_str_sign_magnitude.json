@@ -1,0 +1,56 @@
+{
+ "schema": "t81.research-commons.evidence-discrepancy.v1",
+ "id": "DISC-SUBSTRATE-KIT-001-bigint-str-sign-magnitude",
+ "status": "proposed",
+ "hypothesis_id": "H02",
+ "attribution": {
+  "name": "Grok Build coding agent (session with t81dev)",
+  "kind": "agent",
+  "model": null,
+  "role": "author of the ternary substrate conformance kit; found while binding T81BigInt to the corpus"
+ },
+ "repository_revision": "cc82b445a79205521954dd8f4c029f7ceedb53dc",
+ "evidence": [
+  {
+   "source_ref": "include/t81/types/T81BigInt.hpp (str(), comment 'Balanced-ternary string representation. Digits: -, 0, +')",
+   "relationship": "contradictory",
+   "scope": "Documented contract of str() at the pinned revision"
+  },
+  {
+   "source_ref": "research/experiments/ternary_substrate_kit/cpp/substrate_kit_runner.cpp (bigint_str report)",
+   "relationship": "contradictory",
+   "scope": "Executed locally on macOS arm64 (Apple clang, C++23) against corpus.v1.json v0.1.0 (vectors_sha3_512 prefix 5a5f9bc74fd45159, 4388 vectors) on 2026-12-18 and re-run on 2026-12-28 at cc82b445a: 691 of 1816 correct T81BigInt results rendered by str() differ from canonical balanced ternary; all 691 are negative values, every non-negative value matched"
+  },
+  {
+   "source_ref": "include/t81/lang/numeric_format.hpp (format_canonical(T81BigInt) = str() + \"t81\")",
+   "relationship": "context",
+   "scope": "Code inspection only: the language-level 'canonical' literal is built on str()"
+  },
+  {
+   "source_ref": "runtime/lang/frontend/lexer.cpp (Lexer::number)",
+   "relationship": "context",
+   "scope": "Code inspection only, not executed: t81-suffixed literals are scanned as decimal digits, so strings such as '+-t81' are not numeric literals"
+  },
+  {
+   "source_ref": "tests/cpp/t81_numeric_format_test.cpp",
+   "relationship": "context",
+   "scope": "Existing test asserts format_canonical is stable (s == s), not that it is canonical or re-parseable"
+  }
+ ],
+ "uncertainty": "The arithmetic itself is correct: to_decimal_string() matched the oracle on every vector. Only the textual rendering is affected. Whether any external consumer parses str() or format_canonical output was not investigated. The lexer round-trip failure is inferred from code inspection, not from an executed parse.",
+ "human_authorization": {
+  "status": "not_requested",
+  "human": null,
+  "record": null
+ },
+ "conflicting_claims": [
+  "T81BigInt::str() returns a balanced-ternary string using digits '-', '0', '+'.",
+  "For negative values, str() returns '-' followed by the balanced-ternary digits of the magnitude (for example -2 -> '-+-'), which read as canonical balanced ternary denotes -7."
+ ],
+ "affected_sources": [
+  "include/t81/types/T81BigInt.hpp",
+  "include/t81/lang/numeric_format.hpp"
+ ],
+ "observed_difference": "Canonical balanced ternary of -n is the digit-wise negation of n (for example -2 -> '-+'). str() instead prefixes a sign character to the magnitude, so its output is ambiguous with canonical strings of other values and is not RFC-0049 canonical form.",
+ "proposed_resolution": "Both affected files are under the frozen include/t81/** public API, so no change is made here. Options for a human decision: (a) correct the str() comment to say sign-magnitude rendering; (b) add a separate canonical balanced-ternary renderer outside the frozen surface; (c) change str() under a governed API version bump. Until then the kit treats str() mismatches on negative values as a known discrepancy and fails only if a non-negative value mismatches."
+}

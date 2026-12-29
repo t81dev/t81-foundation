@@ -2,7 +2,7 @@
 
 > **Source of Truth:** This document defines the **current operational state** of the project (what is true today). Prefer this page together with [`../architecture/OVERVIEW.md`](../architecture/OVERVIEW.md) and [`../releases/v4.0.0.md`](../releases/v4.0.0.md). For future plans, see [`../ROADMAP.md`](../ROADMAP.md) / [`../BUILDABLE_NEXT_STEPS.md`](../BUILDABLE_NEXT_STEPS.md). For version history, see [CHANGELOG.md](CHANGELOG.md).
 
-**Last Updated:** 2026-12-15  
+**Last Updated:** 2026-12-29  
 **Status:** Active research instrument on locked substrate **`v4.0.0`** (governance-controlled core with mixed maturity). Not production-ready. Software ternary on binary hosts does not establish native ternary hardware superiority.
 
 ## 1. Snapshot
@@ -10,7 +10,7 @@
 - **Release surface:** Tag / PyPI / locks at **`4.0.0`** — `PUBLIC_API_LOCK.json`, `SUBSTRATE_CONTRACTS.json`, `pyproject.toml` (`t81==4.0.0`), frozen **TISC v1.9.0** (209 opcodes; core `0–173` frozen). See [`SUBSTRATE_ECOSYSTEM_BOUNDARY.md`](../architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md).
 - **Clearest shippable value:** OS-independent **Axion** `{-1,0,+1}` agent airlock — **17-tool** native C++ MCP (`t81 mcp init`/`serve`, RFC-00D8), `t81 hook eval`, DPE `tx_begin`/`tx_commit`/`tx_abort` (TLA+ `DpeBatchCommit`), CanonFS + RFC-00D1 interchange, native Ed25519 receipts (`RFC-00D4`/`00D6`, including `t81 receipt verify-packet`).
 - **Runtime:** Deterministic VM interpreter (DCP-bounded), Dual-Rail / SBDR1T2D research kernels (governed non-DCP), T81Lang frontend, fail-closed Axion before side effects.
-- **Observation (2026-12-15):** `main` includes squash merge of PR `#985` (`2c1f5f9d5`). Local `ctest -N` inventory reported **459** targets (drifts with merges). Public headers under `include/t81/**` ≈ **253**.
+- **Observation (2026-12-29):** `origin/main` is `cc82b445a` (`#988`, Axion trace validator path). Branch `fix/substrate-ci-kit-continuity` adds CI boringness repairs, the experimental ternary substrate kit, and the ARCH-003 observation watch. Public headers under `include/t81/**` remain frozen; `T81BigInt::str()` sign-magnitude rendering is a recorded discrepancy, not a header change.
 - Determinism claims remain strictly registry-bounded ([`DETERMINISM_SURFACE_REGISTRY.md`](../governance/DETERMINISM_SURFACE_REGISTRY.md)).
 
 ### Active holds (unchanged)
