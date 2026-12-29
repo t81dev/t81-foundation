@@ -10,7 +10,7 @@ This document defines the strict enforcement rules for "Frozen" subsystems withi
 
 *   `spec/supplemental/deterministic-core-profile-v1.md` (What is frozen)
 *   `docs/governance/SPEC_DRIFT_POLICY.md` (Code/Spec divergence)
-*   `docs/records/audits/VERIFIED_SURFACE_AUDIT.md` (Verification status)
+*   `archive/records/audits/VERIFIED_SURFACE_AUDIT.md` (Verification status)
 
 ## Current frozen identifiers
 
@@ -97,7 +97,7 @@ If a freeze boundary **must** be broken (e.g., to fix a critical design flaw or 
 3.  **Update Implementation Matrix**:
     *   Update `docs/status/IMPLEMENTATION_MATRIX.md` to reflect the new spec version.
 4.  **Add Migration Notes**:
-    *   Create a migration guide in `docs/migration/` (e.g., `v1_to_v2_migration.md`).
+    *   Create a migration guide in `docs/how-to/migration/` (e.g., `v1_to_v2_migration.md`).
 5.  **Bump MAJOR Version**:
     *   Update the project version in `CMakeLists.txt` and `package.json` (if applicable).
 6.  **Update Changelog**:

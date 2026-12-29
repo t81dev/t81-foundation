@@ -2,7 +2,7 @@
 
 Status: Constitutional — Do Not Edit Without Major Version Bump
 Last Updated: 2026-03-19
-Authority: `spec/tisc-spec.md` > `docs/product/DETERMINISTIC_CORE_PROFILE.md` > this document
+Authority: `spec/tisc-spec.md` > `docs/process/product/DETERMINISTIC_CORE_PROFILE.md` > this document
 
 ## What This Document Is
 
@@ -140,7 +140,7 @@ unresolved regardless of PR scope.
 
 - `spec/tisc-spec.md` (frozen authority)
 - `docs/governance/DETERMINISM_SURFACE_REGISTRY.md` (registry authority)
-- `docs/product/DETERMINISTIC_CORE_PROFILE.md` (product boundary)
+- `docs/process/product/DETERMINISTIC_CORE_PROFILE.md` (product boundary)
 - `docs/governance/FREEZE_ENFORCEMENT.md` (breach protocol)
 - `docs/status/DRIFT_DECOMPOSITION.md` (where the core drifts)
 - `docs/status/DETERMINISM_AUDIT_LOG.md` (audit history)

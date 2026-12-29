@@ -50,7 +50,7 @@ this preparation does not rerun that record's checker or its historical checks.
 | Reference | Baseline repository path | SHA-256 |
 |---|---|---|
 | ADR | `docs/architecture/adr/ADR-0007-axion-ai-001-governance-broker.md` | `5c176eb6766f81cdb6ae1a0716d3f6ab60bab2c9a0377478ab6bfad53b591e2d` |
-| ADR-VALIDATION | `docs/records/audits/2026-11-17-axion-ai-001-adr-001/VALIDATION.md` | `26fe74592076053bcd5998df805b315a6a93e0e04e50d3076d9c1978a9fe111c` |
+| ADR-VALIDATION | `archive/records/audits/2026-11-17-axion-ai-001-adr-001/VALIDATION.md` | `26fe74592076053bcd5998df805b315a6a93e0e04e50d3076d9c1978a9fe111c` |
 | D3 | `spec/rfcs/RFC-00D3-model-manifest-schema.json` | `a7c2cf69c9fc3b2030075cca2ea902fc5c28c53ebd28dc80b65ac4f5c3b8cbe8` |
 | PROVENANCE | `scripts/ci/check_ai_model_provenance_gate.py` | `8aaa2ddc1c130baae2ac58159751677a3b72b1ba27b58ba4ed4e34d82d4ecba9` |
 | KEYRING | `scripts/ci/ai_model_provenance_keyring.json` | `cb698a9b70ffdc2d01835fca94add39fa3deb335fd020c793a0f5546a10394da` |
@@ -89,7 +89,7 @@ Executed source/document operations:
   cb9216f42f63e95e58709a71e08d38139c71e48b, parent
   56db3a18909a029042f7ceded2e19d96aec57cdc.
 - `git show origin/main:docs/architecture/adr/ADR-0007-axion-ai-001-governance-broker.md`
-  and the corresponding `docs/records/audits/2026-11-17-axion-ai-001-adr-001/VALIDATION.md`:
+  and the corresponding `archive/records/audits/2026-11-17-axion-ai-001-adr-001/VALIDATION.md`:
   exit 0. Longer output was read in additional bounded portions.
 - `git show` / `git grep` / text reads inspected the source references. A bounded
   Python standard-library text/hash operation read their Git blobs, produced the

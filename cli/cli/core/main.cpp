@@ -43,6 +43,7 @@
 #include "cli/cli/core/cmd_weights_model.hpp"
 #include "cli/cli/core/execution_policy.hpp"
 #include "cli/cli/core/help_text.hpp"
+#include "cli/cli/core/mcp_internal/mcp_policy_eval.hpp"
 #include "cli/cli/core/mcp_server.hpp"
 #include "cli/cli/core/process_capture.hpp"
 
@@ -2021,23 +2022,29 @@ int run_env_clean(const Args& args) {
 
 int run_doctor(const Args& args) {
   bool as_json = false;
+  bool run_smoke = false;
   std::optional<std::string> scope;
   for (const auto& token : args.command_args) {
     if (token == "--json") {
       as_json = true;
+    } else if (token == "--smoke") {
+      run_smoke = true;
+      scope = "smoke";
     } else if (token == "-h" || token == "--help") {
       print_help_doctor();
       return 0;
     } else if (!scope) {
       scope = token;
+      if (token == "smoke") run_smoke = true;
     } else {
       error("doctor: unknown option '" + token + "'. Run 't81 help doctor'.");
       return 1;
     }
   }
 
-  if (scope && *scope != "toolchain" && *scope != "canonfs" && *scope != "vm") {
-    error("doctor: unknown scope '" + *scope + "'. Expected toolchain, canonfs, or vm.");
+  if (scope && *scope != "toolchain" && *scope != "canonfs" && *scope != "vm" &&
+      *scope != "smoke") {
+    error("doctor: unknown scope '" + *scope + "'. Expected toolchain, canonfs, vm, or smoke.");
     return 1;
   }
 
@@ -2144,6 +2151,94 @@ int run_doctor(const Args& args) {
   }
   if (!scope || *scope == "vm") {
     run_vm_checks();
+  }
+
+  if (run_smoke) {
+    // 1. Deterministic T81VM double-run check
+    bool vm_det_ok = false;
+    std::string vm_det_detail = "VM double-run failed";
+    try {
+      t81::tisc::Program prog;
+      prog.insns.push_back(t81::tisc::Insn{t81::tisc::Opcode::LoadImm, 2, 42, 0});
+      prog.insns.push_back(t81::tisc::Insn{t81::tisc::Opcode::Halt, 0, 0, 0});
+      auto vm1 = t81::vm::make_interpreter_vm();
+      auto vm2 = t81::vm::make_interpreter_vm();
+      vm1->load_program(prog);
+      vm2->load_program(prog);
+      auto r1 = vm1->run_to_halt();
+      auto r2 = vm2->run_to_halt();
+      const bool has_ctx = !vm1->state().contexts.empty() && !vm2->state().contexts.empty();
+      const auto r2_1 = has_ctx ? vm1->state().contexts[0].registers[2] : 0;
+      const auto r2_2 = has_ctx ? vm2->state().contexts[0].registers[2] : 0;
+      vm_det_ok = r1.has_value() && r2.has_value() && vm1->state().halted && vm2->state().halted &&
+                  vm1->state().trace.size() == vm2->state().trace.size() && r2_1 == 42 &&
+                  r2_2 == 42;
+      if (vm_det_ok) {
+        vm_det_detail = "T81VM double-run bit-exact (r2=42, steps=" +
+                        std::to_string(vm1->state().trace.size()) + ")";
+      }
+    } catch (const std::exception& ex) {
+      vm_det_detail = std::string("VM exception: ") + ex.what();
+    }
+    push_check("smoke_vm_determinism", vm_det_ok, vm_det_detail,
+               "Rebuild t81_vm and run ctest -R determinism.");
+
+    // 2. CanonFS content-addressed round-trip check
+    bool cfs_ok = false;
+    std::string cfs_detail = "CanonFS round-trip failed";
+    try {
+      auto drv = t81::canonfs::make_in_memory_driver();
+      const std::string sample = "t81-substrate-smoke-v3.1";
+      std::vector<std::byte> bytes(sample.size());
+      for (size_t i = 0; i < sample.size(); ++i) {
+        bytes[i] = static_cast<std::byte>(static_cast<unsigned char>(sample[i]));
+      }
+      auto wres = drv->write_object(t81::canonfs::ObjectType::RawBlock, bytes);
+      if (wres.has_value()) {
+        auto rres = drv->read_object_bytes(wres.value());
+        cfs_ok = rres.has_value() && rres.value() == bytes;
+        if (cfs_ok) {
+          cfs_detail = "CanonFS in-memory write/read hash round-trip verified";
+        }
+      }
+    } catch (const std::exception& ex) {
+      cfs_detail = std::string("CanonFS exception: ") + ex.what();
+    }
+    push_check("smoke_canonfs_roundtrip", cfs_ok, cfs_detail,
+               "Run ctest -R canonfs to diagnose storage integrity.");
+
+    // 3. Axion policy parse + command-chaining guard check
+    const std::string pol_text =
+        "(policy\n"
+        "  (require-axion-event (reason \"allow-path:src/**\"))\n"
+        "  (require-axion-event (reason \"allow-cmd:pytest*\"))\n"
+        ")\n";
+    auto parsed = t81::axion::parse_policy(pol_text);
+    const auto safe_cmd = t81::cli::mcp_detail::evaluate_command_capability(pol_text, "pytest -q");
+    const auto chain_cmd =
+        t81::cli::mcp_detail::evaluate_command_capability(pol_text, "pytest && rm -rf /");
+    const bool axion_ok = parsed.has_value() &&
+                          safe_cmd.verdict == t81::cli::mcp_detail::PathCapVerdict::Allow &&
+                          chain_cmd.verdict != t81::cli::mcp_detail::PathCapVerdict::Allow;
+    push_check("smoke_axion_policy_and_cmd_guard", axion_ok,
+               axion_ok ? "Axion .apl parse + allow-cmd chaining guard verified"
+                        : "Axion policy or command-chaining guard check failed",
+               "Run ctest -R t81_mcp_jsonrpc_fuzz_smoke_test.");
+
+    // 4. Native Ed25519 RFC-00D4 receipt seal + tamper rejection check
+    const auto kp = t81::crypto::ed25519_generate_keypair();
+    const std::string payload = t81::crypto::rfc00d4_canonical_signing_payload(
+        "{\"action\":\"doctor_smoke\"}", "{\"ok\":true}", "{\"verdict\":\"Allow\"}");
+    const std::string sig =
+        t81::crypto::sign_rfc00d4_payload_b64(kp.seed, kp.public_key, payload);
+    const bool verify_ok = t81::crypto::verify_rfc00d4_payload_b64(kp.public_key, payload, sig);
+    const bool tamper_rejected =
+        !t81::crypto::verify_rfc00d4_payload_b64(kp.public_key, payload + " ", sig);
+    const bool crypto_ok = verify_ok && tamper_rejected;
+    push_check("smoke_ed25519_receipt_seal", crypto_ok,
+               crypto_ok ? "Ed25519 RFC-00D4 sign/verify + tamper rejection verified"
+                         : "Ed25519 RFC-00D4 sign/verify check failed",
+               "Run ctest -R ed25519 to diagnose crypto bundle verification.");
   }
 
   bool all_ok = true;
@@ -2930,6 +3025,11 @@ int run_feedback_command(const Args& args) {
 }
 
 int run_llama_run(const Args& args) {
+  for (const auto& tok : args.command_args) {
+    if (tok == "-h" || tok == "--help") {
+      return emit_help([&] { print_help_llama_run(); });
+    }
+  }
 #if defined(T81_HAS_LLAMA_CPP)
   if (!args.policy) {
     error("llama-run requires --policy <policy.apl>");
@@ -3097,7 +3197,8 @@ int run_llama_run(const Args& args) {
   return 0;
 #else
   (void)args;
-  error("llama-run is unavailable in this build (reconfigure with -DT81_ENABLE_LLAMA_CPP=ON)");
+  error("llama-run is unavailable in this build (reconfigure with -DT81_ENABLE_LLAMA_CPP=ON). "
+        "See `t81 help llama-run`.");
   return 1;
 #endif
 }
@@ -3649,13 +3750,8 @@ int main(int argc, char* argv[]) {
       // Wave 4: Ephemeral TernaryOS AArch64 security enclave runner (Experimental / Governed
       // non-DCP).
       if (args.command_args.empty() || args.command_args[0] == "help" ||
-          args.command_args[0] == "--help") {
-        std::cout << "t81 enclave run --payload <canon_ref> --policy <apl> [--efi <BOOTAA64.EFI>] "
-                     "[--dry-run] [--json]\n"
-                  << "  Headless AArch64 TernaryOS security enclave runner (Experimental / "
-                     "Governed non-DCP;\n"
-                  << "  TTBR0 per-thread L3 isolation per RFC-00C6; not a general-purpose OS).\n";
-        return 0;
+          args.command_args[0] == "--help" || args.command_args[0] == "-h") {
+        return emit_help([&] { print_help_enclave(); });
       }
       if (args.command_args[0] != "run") {
         std::cerr << "t81 enclave: unknown subcommand '" << args.command_args[0]
@@ -3767,11 +3863,27 @@ int main(int argc, char* argv[]) {
             error("mcp init: failed to write " + policy_path.string());
             return 1;
           }
+          // Keep in lockstep with examples/agent-airlock-kit/axion_root.apl so
+          // `t81 mcp init` is fail-closed on unmatched commands, not allow-by-default.
           ofs << "(policy\n"
               << "  (tier 1)\n"
+              << "  (require-axion-event (reason \"enforcement-mode:fail-closed\"))\n"
+              << "  (require-axion-event (reason \"crypto-epoch:quarantine-classical\"))\n"
               << "  (require-axion-event (reason \"allow-path:src/**\"))\n"
+              << "  (require-axion-event (reason \"allow-path:tests/**\"))\n"
+              << "  (require-axion-event (reason \"allow-path:docs/**\"))\n"
               << "  (require-axion-event (reason \"defer-path:config/**\"))\n"
-              << "  (require-axion-event (reason \"defer-path:.github/**\")))\n";
+              << "  (require-axion-event (reason \"defer-path:.github/**\"))\n"
+              << "  (require-axion-event (reason \"deny-path:secrets/**\"))\n"
+              << "  (require-axion-event (reason \"deny-path:**/*.pem\"))\n"
+              << "  (require-axion-event (reason \"deny-path:**/.env*\"))\n"
+              << "  (require-axion-event (reason \"allow-cmd:pytest*\"))\n"
+              << "  (require-axion-event (reason \"allow-cmd:git status*\"))\n"
+              << "  (require-axion-event (reason \"allow-cmd:git diff*\"))\n"
+              << "  (require-axion-event (reason \"defer-cmd:git push*\"))\n"
+              << "  (require-axion-event (reason \"deny-cmd:rm -rf *\"))\n"
+              << "  (require-axion-event (reason \"deny-cmd:curl *\"))\n"
+              << ")\n";
           ofs.flush();
           if (!ofs) {
             error("mcp init: failed flushing " + policy_path.string());

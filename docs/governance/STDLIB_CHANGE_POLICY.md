@@ -29,7 +29,7 @@ before merge/release.
 ## 3. Required Evidence By Class
 
 1. Breaking
-   - updated module docs in `docs/standards/standard-library.md`
+   - updated module docs in `docs/reference/standards/standard-library.md`
    - fixture updates for affected `tests/fixtures/t81lang_std_*`
    - relevant `cli_std_*_fixtures_test` updates
    - release note entry and migration note

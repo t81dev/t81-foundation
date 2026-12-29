@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "t81": {
+      "command": "t81",
+      "args": ["mcp", "serve", "--root", "."],
+      "env": {
+        "T81_MCP_COMPACT": "1"
+      }
+    }
+  }
+}

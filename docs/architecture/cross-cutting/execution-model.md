@@ -35,7 +35,7 @@ Diagram source: [`../diagrams/execution-model-flow.mmd`](../diagrams/execution-m
 
 - Interpreter path: `Stable`, DCP-covered (including `canonical_fixed_authoritative()` scalar checks and `t81 vm run --canonfs-root --verify-determinism --json` repeat-digest verification, merged via #925 from `cursor/self-hosting-ternary-ai`).
 - Trace/JIT path: `Experimental`, non-DCP until equivalence promotion (added via #925, `vm/jit/jit_compiler.cpp` guards comparison opcodes on `Int` register tags and deopts tagged float/fraction operands back to the interpreter).
-- Non-canonical host-float transformer fast paths & `Tier5 -> Tier6` (`72,171` shape ceiling, merged via #925): bounded runtime inference paths (`SBDR1T2D` Dual-Rail + `t81.verify_subgraph` repair loop in `ffi/python/t81/tisc_codegen.py` + `examples/self-hosting-loop/bootstrap_loop.py`), kept explicitly distinct from DCP scalar guarantees.
+- Non-canonical host-float transformer fast paths & `Tier5 -> Tier6` (`72,171` shape ceiling, merged via #925): bounded runtime inference paths (`SBDR1T2D` Dual-Rail + `t81.verify_subgraph` repair loop in `sdk/python/t81/tisc_codegen.py` + `examples/self-hosting-loop/bootstrap_loop.py`), kept explicitly distinct from DCP scalar guarantees.
 - Future native ternary execution profile: planned in spec/governance references, not current default runtime profile.
 
 ## Key Invariants
@@ -53,11 +53,11 @@ Diagram source: [`../diagrams/execution-model-flow.mmd`](../diagrams/execution-m
 
 - [`vm/vm.cpp`](../../../runtime/vm/vm.cpp)
 - [`vm/internal/vm_ai_opcodes.inc`](../../../runtime/vm/internal/vm_ai_opcodes.inc)
-- [`tools/cli/core/cmd_vm_tisc_ir.cpp`](../../../cli/cli/core/cmd_vm_tisc_ir.cpp)
-- [`ffi/python/t81/tisc_codegen.py`](../../../sdk/python/t81/tisc_codegen.py)
+- [`cli/cli/core/cmd_vm_tisc_ir.cpp`](../../../cli/cli/core/cmd_vm_tisc_ir.cpp)
+- [`sdk/python/t81/tisc_codegen.py`](../../../sdk/python/t81/tisc_codegen.py)
 - [`examples/self-hosting-loop/bootstrap_loop.py`](../../../examples/self-hosting-loop/bootstrap_loop.py)
 - [`include/t81/jit/jit.hpp`](../../../include/t81/jit/jit.hpp)
 - [`vm/jit/jit_compiler.cpp`](../../../runtime/vm/jit/jit_compiler.cpp)
 - [`vm/jit/README.md`](../../../runtime/vm/jit/README.md)
-- [`docs/product/DETERMINISTIC_CORE_PROFILE.md`](../../product/DETERMINISTIC_CORE_PROFILE.md)
+- [`docs/process/product/DETERMINISTIC_CORE_PROFILE.md`](../../process/product/DETERMINISTIC_CORE_PROFILE.md)
 - [`docs/governance/DETERMINISM_SURFACE_REGISTRY.md`](../../governance/DETERMINISM_SURFACE_REGISTRY.md)

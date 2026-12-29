@@ -34,7 +34,7 @@ This report delivers the corrected system-level architectural evaluation of the 
 | **T81Lang Frontend** | **TISC ISA** | **EXECUTED / TESTED** | `src/lang/frontend/ir_generator.cpp`, `tests/cpp/cli_e2e_test.cpp` | AST to TISC IR emission & assembly. |
 | **CanonFS CAS** | **T81VM Execution** | **EXECUTED / TESTED** | `src/vm/io/tensor_loader.cpp`, `src/fs/persistent_driver.cpp` | `TLoadHash` opcode loads tensors from `.t81_canonfs`. |
 | **Axion Policy Engine** | **T81VM Execution** | **EXECUTED / TESTED** | `src/vm/policy_trace_bridge.cpp`, `tests/cpp/controlled_ai_authorization_test.cpp` | Instruction-level & task-level APL policy gating. |
-| **T81 CLI (`t81 ai task`)** | **All Subsystems** | **EXECUTED / TESTED** | `tools/cli/ai/t81_ai_cli.cpp`, `examples/ai-and-inference/model-load-canonfs/` | Unified end-to-end command-line interface. |
+| **T81 CLI (`t81 ai task`)** | **All Subsystems** | **EXECUTED / TESTED** | `cli/cli/ai/t81_ai_cli.cpp`, `examples/ai-and-inference/model-load-canonfs/` | Unified end-to-end command-line interface. |
 
 ---
 

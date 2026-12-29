@@ -13,7 +13,7 @@ REQUIRED_MARKERS: dict[str, list[str]] = {
         "Cognitive Tiers",
         "Experimental, non-DCP, non-verified unless promoted through governance",
     ],
-    "docs/product/DETERMINISTIC_CORE_PROFILE.md": [
+    "docs/process/product/DETERMINISTIC_CORE_PROFILE.md": [
         "Experimental tiers",
         "non-DCP and non-verified unless promoted through governance",
     ],

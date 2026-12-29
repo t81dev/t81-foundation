@@ -35,6 +35,8 @@ Depending on your background and goals, we recommend the following learning path
     Start in `core-language/` to see basic syntax (`hello_world.t81`), native types (`data_types.t81`), and error handling (`option_result_match.t81`).
 *   **Safety & Governance Researchers:**
     Dive into `governance/` to see the Axion Kernel in action. Start with `governance/governance-demo/governed_matmul.t81` to understand how mathematical operations are policy-gated, then review the `.apl` (Axion Policy Language) traces. This path also needs a `--weights-model` runtime model or the demo script.
+*   **Cyber Defense / SOC Analysts (CISA Work Role 511):**
+    Start with [`cyber-defense-analyst/`](cyber-defense-analyst/README.md) and [`docs/user-guide/quickstart/CYBER_DEFENSE_ANALYST_GUIDE.md`](../docs/user-guide/quickstart/CYBER_DEFENSE_ANALYST_GUIDE.md) for KEV/advisory fail-closed gating, `PreToolUse` shell triage, offline Ed25519 escalation packets, SIEM JSONL correlation feeds, and daily shift summaries.
 *   **AI/ML & Systems Engineers:**
     Explore `ai-and-inference/` and `model-load-canonfs/`. These examples demonstrate how T81 securely parses external `.safetensors` or `.gguf` weights, probes layers immutably via CanonFS, and executes tensor operations deterministically.
     For the current review-first model-artifact wedge, start with

@@ -63,4 +63,4 @@ Diagram source: [`../diagrams/experimental-tiers-structure.mmd`](../diagrams/exp
 - [`vm/vm_support.cpp`](../../../runtime/vm/vm_support.cpp)
 - [`spec/cognitive-tiers.md`](../../../spec/cognitive-tiers.md)
 - [`spec/supplemental/hanoi-kernel-spec.md`](../../../spec/supplemental/hanoi-kernel-spec.md)
-- [`docs/product/DETERMINISTIC_CORE_PROFILE.md`](../../product/DETERMINISTIC_CORE_PROFILE.md)
+- [`docs/process/product/DETERMINISTIC_CORE_PROFILE.md`](../../process/product/DETERMINISTIC_CORE_PROFILE.md)

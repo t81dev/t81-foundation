@@ -9,7 +9,7 @@ Preserves unique research, review, audit, and negative-result Markdown reports e
 | :--- | :--- | :--- | :--- |
 | `#666` | `bb38deddf` | `docs/research/aiopt/T81-AIOPT-001-SCIENTIFIC-REVIEW.md` | [`666-t81-aiopt-001-scientific-review.md`](./666-t81-aiopt-001-scientific-review.md) |
 | `#665` | `e113e75f9` | `experiments/aiopt_001_fixed_catalog/M1_VERIFICATION_REPORT.md` | [`665-t81-aiopt-001-m1-verification-report.md`](./665-t81-aiopt-001-m1-verification-report.md) |
-| `#803` | `ec426b76f` | `docs/records/audits/2026-11-15-tisc-frozen-conformance/README.md` | [`803-tisc-frozen-conformance-audit.md`](./803-tisc-frozen-conformance-audit.md) |
+| `#803` | `ec426b76f` | `archive/records/audits/2026-11-15-tisc-frozen-conformance/README.md` | [`803-tisc-frozen-conformance-audit.md`](./803-tisc-frozen-conformance-audit.md) |
 | `#732` | `b65a77571` | `docs/research/continuity/SCG05_GENERIC_RESULT_FEASIBILITY_REPORT.md` | [`732-scg05-generic-result-feasibility.md`](./732-scg05-generic-result-feasibility.md) |
 | `#719` | `958ac447b` | `docs/research/arch003/T81_ARCH_003_R2_PROPOSAL.md` | [`719-arch003-r2-proposal.md`](./719-arch003-r2-proposal.md) |
 | `#716` | `f408f6fb2` | `experiments/arch003/IMPLEMENTATION_REPORT.md` | [`716-arch003-i2-implementation-report.md`](./716-arch003-i2-implementation-report.md) |

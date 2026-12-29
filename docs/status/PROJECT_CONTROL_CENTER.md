@@ -102,7 +102,7 @@ Full register: `ACTIVE_RISKS.md`
 
 Full backlog: `HARDENING_BACKLOG.md`
 
-Recent commit audit: `docs/records/audits/RECENT_COMMIT_AUDIT_2026-03-05.md`
+Recent commit audit: `archive/records/audits/RECENT_COMMIT_AUDIT_2026-03-05.md`
 
 ---
 

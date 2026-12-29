@@ -67,7 +67,7 @@ PR #694 introduces 126 new files against base `cda9135d36144d4de2771af174e52ac7b
 - **PR #690 (`7ef553d2`):** 22 files (`docs/research/base01/BASE01_R75_SEMANTIC_QUALIFICATION.md`, `experiments/base01_r75_semantics/**`) — **22/22 match**.
 - **PR #691 (`db0e7c8b`):** 28 files (`experiments/base01_b1_foundation/**`) — **28/28 match**.
 - **PR #692 (`d355511e`):** 14 files (`experiments/base01_resource_accounting/**`) — **14/14 match**.
-- **PR #693 (`e23d19c3`):** 1 file (`docs/runbooks/BASE01_PHYSICAL_LINUX_CORRECTNESS.md`) — **1/1 match**.
+- **PR #693 (`e23d19c3`):** 1 file (`docs/how-to/runbooks/BASE01_PHYSICAL_LINUX_CORRECTNESS.md`) — **1/1 match**.
 
 **Total Integrated Files:** 126
 **Blob Matches:** 126 / 126 (100.0%)
@@ -185,7 +185,7 @@ To address Codex review finding 2 regarding overbroad assertions:
    - `Contracts.test_native_entry_rejects_unrecognized_modes` in Resource Accounting was executed against compiled `fixture`. Modes such as `--measure`, `--warmup`, and `--campaign` exited with `returncode 64` without executing child tasks.
 2. **Workload Qualification Boundaries (UNVERIFIED / EXCLUDED):**
    - The 5 tests under `WorkloadTests` in `test_foundation.py` verify full native trial evidence records (`native.json.gz`). In this acceptance review, no performance measurement trial was authorized or executed; thus, raw native run verification of live measured performance is explicitly **UNVERIFIED and NOT CLAIMED**.
-   - B1 hardware qualification on physical Linux remains blocked pending maintainer authorization and host qualification (see `docs/runbooks/BASE01_PHYSICAL_LINUX_CORRECTNESS.md`).
+   - B1 hardware qualification on physical Linux remains blocked pending maintainer authorization and host qualification (see `docs/how-to/runbooks/BASE01_PHYSICAL_LINUX_CORRECTNESS.md`).
 
 ### 7.2. Protocol Invariants
 1. **Audited Source Revision Pin:** Verified permanently pinned to `cda9135d36144d4de2771af174e52ac7b30a83c9` across all manifests and runners.

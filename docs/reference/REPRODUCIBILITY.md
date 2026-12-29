@@ -81,7 +81,7 @@ release candidate:
 
 | Artifact | Example reference |
 | :--- | :--- |
-| Release readiness packet | `docs/records/status-history/RELEASE_READINESS_PACKET_2026-02.md` |
+| Release readiness packet | `archive/records/status-history/RELEASE_READINESS_PACKET_2026-02.md` |
 
 Hashes vary by commit. For authoritative current values, use the checked-in
 fixture hash file and the latest CI reproducibility artifacts.

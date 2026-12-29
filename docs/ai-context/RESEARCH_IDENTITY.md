@@ -1,8 +1,8 @@
 # T81 Research Continuity — RESEARCH_IDENTITY
 
 **Document ID:** `docs/ai-context/RESEARCH_IDENTITY.md`
-**Version:** 1.0.1 · **Last Reviewed:** 2026-10-29
-**Source Snapshot:** `main` at `f8ac77159ded2c4b93f4cc83abd48f6f35655468` (checked 2026-10-29; refresh before use)
+**Version:** 1.0.2 · **Last Reviewed:** 2026-12-13
+**Source Snapshot:** branch `fix/spin-substrate-next` at `239a4d77c00c6563a77629aa0788df22c6a86642` (refresh before use; tag `v4.0.0` remains `d9d27885`)
 **Status:** Non-normative research-identity navigation; canonical H01–H08 definitions remain in the JSON register
 
 ---
@@ -31,7 +31,7 @@ Source-level analysis of the 41 historical shared source blobs revealed:
 - `ternary_arithmetic_optimization.cweb`: Isolated tests revealed arithmetic inconsistencies when evaluated as positional integers (addition failed 422/547 cases, multiplication failed 140/201 cases due to componentwise multiplication rather than positional cross-products). These findings reject these specific CWEB routines for positional integer claims, not balanced ternary mathematics itself.
 
 ### Phase 2: Base-81 Ecosystem & TISC ISA Design
-To overcome trit-level storage overhead, the project introduced Base-81 digit grouping ($81 = 3^4$, mapping 4 trits to 1 tryte). At $1.58496$ bits/trit, 4 trits yield $6.33985$ bits of entropy, which fits inside a standard 8-bit byte on binary host hardware. The ecosystem expanded into `t81-lang`, `t81-vm`, `t81lib`, and the frozen TISC ISA (v1.9.0, 81 opcodes).
+To overcome trit-level storage overhead, the project introduced Base-81 digit grouping ($81 = 3^4$, mapping 4 trits to 1 tryte). At $1.58496$ bits/trit, 4 trits yield $6.33985$ bits of entropy, which fits inside a standard 8-bit byte on binary host hardware. The ecosystem expanded into `t81-lang`, `t81-vm`, `t81lib`, and the frozen TISC ISA (v1.9.0, 209 opcodes; core capability freeze bytes `0–173`).
 
 ### Phase 3: Modern T81 Foundation Stack
 Modern T81 Foundation integrates Track R alternative representations with Track F systems substrate:
@@ -107,8 +107,8 @@ The project preserves the exact identities, formal claims, baselines, assumption
 - **Assumptions:** Authorization, evidence integrity, factual validity, and consent are distinct properties.
 - **Measurement:** Replay, tamper detection, revocation, and pre-side-effect denial under trustworthy execution.
 - **Falsifier:** Conventional baseline meets the defined property at lower cost, or authorization bypass is reproduced.
-- **Result:** **Tier B/C in this index:** Scoped deterministic, identity and detached-verification implementations exist; draft [RFC-00D4](../../spec/rfcs/RFC-00D4-accountable-decision-bundle.md) is not adopted. The [bounded precursor](../../examples/governance/accountable-computation/REPORT.md) did not run Wasmtime + OPA; [CLM-03/04](../../research/experiments/research_001/CLAIM_REGISTER.md) remain under active test. Broad comparative auditability and custom-VM necessity are **INCONCLUSIVE**.
-- **Next Action:** Preserve the reported local failure cases and complete equivalent conventional security/control experiments before claiming relative advantage.
+- **Result:** **Tier A (closed 2026-11-27):** Classified **`PARTIALLY SUPPORTED (REGIME-BOUNDED)`** via reproducible Apple M2 arm64 head-to-head ([H07_WASMTIME_OPA_COMPARISON.md](../research/H07_WASMTIME_OPA_COMPARISON.md)): T81 `v2.3.0` vs `Wasmtime 51.0.0 + OPA 1.23.0 + OpenSSL 3.6.2`. Both stacks achieved `100%` (`3/3`) fail-closed fault rejection. T81 won on footprint/RSS/policy `p99`/integrated receipts; Wasmtime+OPA won on pure compute (`18.4×`) and cold-start (`3.1×`). Observed T81 wins are representation-independent systems integration, not ternary arithmetic. The earlier [bounded precursor](../../examples/governance/accountable-computation/REPORT.md) remains historical (it did not deploy the Wasmtime/OPA comparator); Protocol 001 remains **NOT READY**.
+- **Next Action:** Retain the closed regime-bounded disposition and CI smoke (`t81_h07_wasmtime_opa_smoke_test`); do not reopen as a general ternary-advantage claim.
 
 ### Hypothesis H08: AI-Assisted Research Trustworthiness & Discovery
 - **Formal Claim:** AI-assisted iteration improves research trustworthiness or discovery under an independently auditable process.

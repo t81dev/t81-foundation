@@ -53,6 +53,52 @@ class TestMcpClientAndExports(unittest.TestCase):
             self.assertTrue(init_json["policy_created"])
             policy_path = Path(init_json["policy_path"])
             self.assertTrue(policy_path.is_file())
+            kit_policy = (REPO_ROOT / "examples" / "agent-airlock-kit" / "axion_root.apl").read_text(
+                encoding="utf-8"
+            )
+            self.assertEqual(policy_path.read_text(encoding="utf-8"), kit_policy)
+
+            hook_push = subprocess.run(
+                [
+                    str(bin_path),
+                    "hook",
+                    "eval",
+                    "--policy",
+                    str(policy_path),
+                    "--root",
+                    str(ws),
+                    "--json",
+                ],
+                input='{"tool_input":{"command":"git push origin main"}}\n',
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(hook_push.returncode, 0)
+            push_json = json.loads(hook_push.stdout)
+            self.assertEqual(push_json["trit"], 0)
+            self.assertEqual(push_json["verdict"], "Defer")
+            self.assertEqual(push_json["matched_rule"], "defer-cmd:git push*")
+
+            hook_rm = subprocess.run(
+                [
+                    str(bin_path),
+                    "hook",
+                    "eval",
+                    "--policy",
+                    str(policy_path),
+                    "--root",
+                    str(ws),
+                    "--json",
+                ],
+                input='{"tool_input":{"command":"rm -rf /"}}\n',
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(hook_rm.returncode, 0)
+            rm_json = json.loads(hook_rm.stdout)
+            self.assertEqual(rm_json["trit"], -1)
+            self.assertEqual(rm_json["verdict"], "Deny")
+            self.assertEqual(rm_json["matched_rule"], "deny-cmd:rm -rf *")
 
             (ws / "config").mkdir()
             target = ws / "config" / "prod.json"

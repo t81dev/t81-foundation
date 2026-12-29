@@ -59,6 +59,31 @@ def parse_vm_dispatch_cases(vm_text: str) -> set[str]:
     )
 
 
+def load_vm_dispatch_text(repo_root: Path) -> tuple[str, list[str]]:
+    """Return Interpreter::step() dispatch text and the files that compose it.
+
+    Opcode arms live in runtime/vm/vm.cpp and in runtime/vm/internal/*.inc
+    fragments that vm.cpp #includes directly inside switch (insn.opcode).
+    Searching only vm.cpp misses arms moved out by the monolith split,
+    including QMATMUL and EMBED (same contract as check_architecture_coherence.py).
+    """
+    vm_cpp_path = repo_root / "runtime/vm/vm.cpp"
+    vm_cpp = read_text(vm_cpp_path)
+    chunks = [vm_cpp]
+    searched = ["runtime/vm/vm.cpp"]
+    for rel in re.findall(r'^\s*#include\s+"([^"]+\.inc)"', vm_cpp, flags=re.MULTILINE):
+        inc_path = (vm_cpp_path.parent / rel).resolve()
+        try:
+            rel_repo = inc_path.relative_to(repo_root.resolve()).as_posix()
+        except ValueError as exc:
+            raise ValueError(f"VM dispatch include escapes repository: {rel}") from exc
+        if not inc_path.is_file():
+            raise FileNotFoundError(f"VM dispatch include missing: {rel_repo}")
+        chunks.append(read_text(inc_path))
+        searched.append(rel_repo)
+    return "\n".join(chunks), searched
+
+
 def canonical_json(obj: Any) -> str:
     return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
 
@@ -174,11 +199,10 @@ def build_payload(
 ) -> dict[str, Any]:
     ai_header = repo_root / "include/t81/isa/ai_native_opcodes.hpp"
     tisc_header = repo_root / "include/t81/isa/opcodes.hpp"
-    vm_cpp = repo_root / "core/vm/vm.cpp"
 
     ai_text = read_text(ai_header)
     tisc_text = read_text(tisc_header)
-    vm_text = read_text(vm_cpp)
+    vm_text, vm_dispatch_sources = load_vm_dispatch_text(repo_root)
 
     ai_enum = parse_enum_members(ai_text, "AIOpcode")
     tisc_enum = parse_enum_members(tisc_text, "Opcode")
@@ -273,7 +297,9 @@ def build_payload(
         "evidence": {
             "ai_opcode_header": str(ai_header.relative_to(repo_root)),
             "tisc_opcode_header": str(tisc_header.relative_to(repo_root)),
-            "vm_dispatch_source": str(vm_cpp.relative_to(repo_root)),
+            # Primary path kept for older consumers; sources lists full switch composition.
+            "vm_dispatch_source": vm_dispatch_sources[0],
+            "vm_dispatch_sources": vm_dispatch_sources,
             "ai_opcode_header_sha256": sha256_text(ai_text),
             "tisc_opcode_header_sha256": sha256_text(tisc_text),
             "vm_dispatch_source_sha256": sha256_text(vm_text),
@@ -329,9 +355,14 @@ def write_markdown(path: Path, payload: dict[str, Any]) -> None:
             "Evidence Files:",
             f"- `{payload['evidence']['ai_opcode_header']}`",
             f"- `{payload['evidence']['tisc_opcode_header']}`",
-            f"- `{payload['evidence']['vm_dispatch_source']}`",
         ]
     )
+    dispatch_sources = payload["evidence"].get("vm_dispatch_sources")
+    if isinstance(dispatch_sources, list) and dispatch_sources:
+        for src in dispatch_sources:
+            lines.append(f"- `{src}`")
+    else:
+        lines.append(f"- `{payload['evidence']['vm_dispatch_source']}`")
     if conformance is not None:
         lines.extend(
             [

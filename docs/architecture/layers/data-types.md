@@ -65,5 +65,5 @@ Diagram source: [`../diagrams/data-types-stack.mmd`](../diagrams/data-types-stac
 - [`include/t81/types/T81Fraction.hpp`](../../../include/t81/types/T81Fraction.hpp)
 - [`include/t81/types/T81Float.hpp`](../../../include/t81/types/T81Float.hpp)
 - [`spec/t81-data-types.md`](../../../spec/t81-data-types.md)
-- [`docs/product/DETERMINISTIC_CORE_PROFILE.md`](../../product/DETERMINISTIC_CORE_PROFILE.md)
+- [`docs/process/product/DETERMINISTIC_CORE_PROFILE.md`](../../process/product/DETERMINISTIC_CORE_PROFILE.md)
 - [`docs/governance/DETERMINISM_SURFACE_REGISTRY.md`](../../governance/DETERMINISM_SURFACE_REGISTRY.md)

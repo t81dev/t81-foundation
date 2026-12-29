@@ -1,6 +1,6 @@
 # Hardening Backlog
 
-Last Updated: 2026-11-30
+Last Updated: 2026-12-11
 Owner: @t81dev
 
 **This is not a feature backlog.**

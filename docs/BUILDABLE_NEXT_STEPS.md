@@ -22,6 +22,9 @@ If those answers are unclear, narrow the work before starting it.
 
 ### Now
 
+- Keep the **substrate silhouette** honest: airlock + CanonFS + CI boringness
+  first. Do not expand `RFC-00D0`, Horizon D / `DEC-004` neural OS, SCG-08
+  Option B, or F01 without explicit maintainer authorization.
 - CI and portability boringness:
   remove concrete toolchain/setup footguns, especially in build, demo, and
   smoke-test paths contributors are likely to try early.
@@ -30,6 +33,8 @@ If those answers are unclear, narrow the work before starting it.
   rejected lexical path, such as `nested/link.txt`) and built-in profile denial
   stays before host materialization. Do not add a symlink interchange format,
   profile names, or interchange formats.
+- Keep status docs aligned with `v4.0.0` (17-tool MCP, `t81==4.0.0`); treat
+  experimental frontends/TUI as opt-in or non-beginner in `--help`.
 
 ### Next
 
@@ -38,16 +43,19 @@ If those answers are unclear, narrow the work before starting it.
   `docs/reference/RFC_00D1_CONTRACT_REVIEW_CHECKLIST.md`; keep archive/bundle
   export and symlink interchange out of v1.
 - Model-artifact intake wedge:
-  evaluate a narrow `safetensors`-first intake path that treats model files as
-  auditable execution inputs; prefer CanonFS-backed manifests, tensor identity,
-  and reproducible import/report behavior over broad "AI runtime" expansion;
-  current framing memo:
+  keep the narrow `safetensors`-first path: `t81 model import` / `--manifest` /
+  `model diff`, with import JSON sealed via `canonfs put-file` in
+  `examples/ai-and-inference/model-artifact-review/`; prefer CanonFS-backed
+  identity over broad "AI runtime" expansion. Framing:
   `docs/explanation/MODEL_ARTIFACT_STRATEGY.md`
-  Current prototype contract:
-  `docs/contracts/MODEL_IMPORT_V1_CONTRACT.md`
-  Current pipeline contracts:
-  `docs/contracts/MODEL_MANIFEST_V1_CONTRACT.md`,
-  `docs/contracts/MODEL_DIFF_V1_CONTRACT.md`
+  Contracts:
+  `docs/reference/contracts/MODEL_IMPORT_V1_CONTRACT.md`,
+  `docs/reference/contracts/MODEL_MANIFEST_V1_CONTRACT.md`,
+  `docs/reference/contracts/MODEL_DIFF_V1_CONTRACT.md`
+- External consumer path:
+  use `examples/external-consumer-template/` (or a sibling repo pinned to
+  `t81>=4.0.0,<5.0.0`) for airlock + hook eval smoke; do not widen foundation
+  for IDE/CI/orchestrator features
 - Public-story cleanup:
   keep the runtime-first story, handoff docs, and contributor roadmap aligned
   with the strongest usable surfaces
@@ -62,6 +70,12 @@ If those answers are unclear, narrow the work before starting it.
 - AI CLI truth-in-labeling:
   keep `t81 ai ...`, `weights ...`, and `internal llama-run` documentation
   aligned with what currently executes versus what is still scaffolded
+- Canonical first commands (do not merge CLI families):
+  language → `t81 code run`; airlock → `mcp init` / `hook eval`; interchange →
+  `canonfs import`; models → `model import` / `weights import`; bounded AI →
+  `ai task *-fixed` with a model-admit policy. Aliases (`lang`, checked-in
+  `.tisc` under `vm run`) stay secondary. See
+  `docs/user-guide/quickstart/INSTALL.md`.
 - Reusable core extraction:
   move behavior that currently lives only in CLI glue into reusable core
   modules when it reduces maintainer memory load
@@ -81,6 +95,10 @@ These are not buildable tasks. Updated 2026-12-06 following maintainer governanc
 
 ### Later
 
+- H05 abstention-cost protocol (draft only):
+  [`docs/research/proposals/H05_ABSTENTION_COST_PROTOCOL_v0.1.md`](research/proposals/H05_ABSTENTION_COST_PROTOCOL_v0.1.md).
+  Execution remains unauthorized until a maintainer signs a named revision and
+  fixture set. No harness in the draft-only change.
 - RFC-00D0 resolver prototype:
   implement deterministic service descriptor loading and resolution without
   claiming a full TCP/IP stack
@@ -98,7 +116,7 @@ repo.
 4. Keep interchange JSON payloads, schema IDs, and docs aligned.
 5. Add or refresh one golden CanonFS interchange example under `examples/`.
    Current seed example: `examples/storage-and-canonfs/canonfs-interchange/`.
-6. (IN PROGRESS — major splits landed) Move reusable behavior out of CLI/VM monoliths (`tools/cli/core/main.cpp` split into `cmd_*.{hpp,cpp}` + `help_text.{hpp,cpp}`, including `cmd_receipt.{hpp,cpp}` extracting `1,433` lines of `t81 receipt` logic; `vm/vm.cpp` split `-59.6%` into `vm_support.{hpp,cpp}` + 6 `vm/internal/vm_*_opcodes.inc` groups; next candidate: `tools/cli/core/mcp_server.cpp`).
+6. (IN PROGRESS — major splits landed) Move reusable behavior out of CLI/VM monoliths (`cli/cli/core/main.cpp` split into `cmd_*.{hpp,cpp}` + `help_text.{hpp,cpp}`, including `cmd_receipt.{hpp,cpp}` extracting `1,433` lines of `t81 receipt` logic; `vm/vm.cpp` split `-59.6%` into `vm_support.{hpp,cpp}` + 6 `vm/internal/vm_*_opcodes.inc` groups; `cli/cli/core/mcp_server.cpp` split `-29.5%` from `4,173` to `2,943` lines into `cli/cli/core/mcp_internal/{mcp_json,mcp_io_jail,mcp_policy_eval,mcp_tisc_subgraph}.{hpp,cpp}`).
 7. Add fail-fast checks for remaining QEMU/EFI toolchain and smoke-path footguns.
 8. Trim the highest-friction contributor-path docs so they stay short and current.
 9. Review workflow overlap and consolidate only where it lowers maintenance cost.
@@ -107,7 +125,7 @@ repo.
     Current reference:
     `docs/explanation/MODEL_ARTIFACT_STRATEGY.md`
     Current JSON contract:
-    `docs/contracts/MODEL_IMPORT_V1_CONTRACT.md`
+    `docs/reference/contracts/MODEL_IMPORT_V1_CONTRACT.md`
     The first practical step should be a `safetensors`-first import/report path,
     not a broad runtime or OS claim.
     Current comparison rule:

@@ -1,0 +1,14 @@
+{
+  "advisor_backend": "d1-synthetic-scorer",
+  "artifacts": {
+    "eval_report.json": "sha3-512:7aa42d9a9f247da888b45c7a8d3f0f022fcacdc4042b4f25a9fd351f08041f83590251ebb39b7e6f6ff7dc7ed108da3074045f544902d09ec2cef9eda4c9e55f",
+    "raw_traces.jsonl": "sha3-512:c9a20504a26b90d0fcd8c031ad88534e661c725a92ad6d8666ef54190f0382317c42ba60ce9c61ba50247df6d160c4ba6b4730f37a5ed8cf2cf0b1250b8ba33a"
+  },
+  "eval_schema": "t81.dec004-second-frontier-eval.v1",
+  "eval_sha3_512": "sha3-512:fd8f5f9ffbc55cc52507163df063b437d304d4c1f4342b1d19f6b76fa72991d2dee54100e48a7658a7bd0a4d08d2227e8ebc03fb73ba6bb87d899e5d89df6b8d",
+  "evidence_class": "synthetic_modeled",
+  "falsifier": "Any mismatched security invariant (expected_trit != actual_trit), Plane 2 invocation on an immutable root (-1), or digest mismatch falsifies this packet.",
+  "manifest_sha3_512": "sha3-512:ecc3199b973aae52a4b40277ba9902000d7631eaef73abef978a82161a68c2a70d8b525376acf4d09c71a97fc7347353f81d845e7b30c68f413821a80810ba79",
+  "promotion_gate_status": "not_promoted_synthetic_baseline",
+  "schema": "t81.eval-packet-manifest.v1"
+}

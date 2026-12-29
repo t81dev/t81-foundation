@@ -45,6 +45,21 @@ python3 scripts/ci/t81lang_repro_gate.py \
 ```
 *If this gate passes, your local T81 binary is structurally and mathematically sound against the core specification.*
 
+## Canonical first commands
+
+Use these surfaces first. Other CLI families (`lang`, `project`, `vm run` of
+checked-in `.tisc`, `t81 ai inference/workflow`) are aliases or experimental.
+
+| Goal | Command |
+|---|---|
+| Language | `t81 code check` / `code build` / `code run` on a `.t81` source file |
+| Agent airlock | `t81 mcp init` then `t81 hook eval` (JSON `trit`; exit 2 is both Defer and Deny) |
+| Interchange | `t81 canonfs import` |
+| Models | `t81 model import` / `t81 weights import` |
+| Bounded AI | `t81 ai task classify-fixed` (and `answer-fixed` / `route-fixed` / `assess-fixed`) with `--mode strict_deterministic` and a **model-admit** policy, not the airlock starter |
+
+`t81 mcp init` writes path/command airlock rules. `t81 ai task *-fixed` needs a separate policy with `(allowed-ternary-model-hashes [...])` plus the task `require-axion-event` marker.
+
 ## Running Examples
 Try running the shipped native demo binaries to ensure the VM and Tensor layers are operational:
 

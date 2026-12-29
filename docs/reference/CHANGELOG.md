@@ -40,7 +40,7 @@ See full release notes in [`docs/releases/v2.3.0.md`](../releases/v2.3.0.md).
 
 ### BREAKING CHANGES
 
-- **MCP filesystem confinement.** `t81 mcp serve` file tools resolve `..` and symlinks and refuse paths outside `--root` (the working directory when `--root` is omitted), including absolute paths and symlinks that leave the root. Percent-encoded dots and slashes stay literal name characters. An embedded NUL is rejected. Reads stop at 64 MiB. Migration: [mcp-serve-weightsload-fail-closed.md](../migration/mcp-serve-weightsload-fail-closed.md).
+- **MCP filesystem confinement.** `t81 mcp serve` file tools resolve `..` and symlinks and refuse paths outside `--root` (the working directory when `--root` is omitted), including absolute paths and symlinks that leave the root. Percent-encoded dots and slashes stay literal name characters. An embedded NUL is rejected. Reads stop at 64 MiB. Migration: [mcp-serve-weightsload-fail-closed.md](../how-to/migration/mcp-serve-weightsload-fail-closed.md).
 - **MCP policy required.** `t81.run_subgraph` and `t81.tx_commit` require `policy_path`. A commit without a policy leaves the backup in place.
 - **Governed `WeightsLoad` fails closed.** With a `PolicyEngine` attached, `WeightsLoad` is a `SecurityFault` unless the tensor name is an exact entry of `allowed-tensor-hashes` or `allowed-ternary-model-hashes`. An empty allowlist, an empty name, or a model checksum that is not the tensor name does not admit the load. A VM with no policy still uses `AllowAllEngine`, and that ungoverned path is unchanged. Later model-backed ops still check `allowed-ternary-model-hashes` against the model checksum.
 
@@ -138,7 +138,7 @@ See full release notes in [`docs/releases/v2.0.0.md`](../releases/v2.0.0.md).
 ### Changed
 - Documentation baseline aligned to C++23-default reality across root/docs guides and status reports.
 - Root `.tisc` artifacts moved into `examples/tisc/` to keep repository root clean.
-- Repository audit snapshots refreshed (`docs/records/inventories/repo_tree*.txt`, `docs/records/inventories/repo_inventory.tsv`).
+- Repository audit snapshots refreshed (`archive/records/inventories/repo_tree*.txt`, `archive/records/inventories/repo_inventory.tsv`).
 - Added RFC draft `RFC-0024` to track spec/governance wording alignment for C++23 default + C++20 compatibility lane.
 
 ### Build/CI

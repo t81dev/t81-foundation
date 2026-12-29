@@ -543,7 +543,7 @@ Preparation-only validation is retained in the [validation record][validation].
   [freeze enforcement](../../governance/FREEZE_ENFORCEMENT.md),
   [determinism registry](../../governance/DETERMINISM_SURFACE_REGISTRY.md),
   [determinism threat model](../../governance/DETERMINISM_THREAT_MODEL.md),
-  [DCP](../../product/DETERMINISTIC_CORE_PROFILE.md).
+  [DCP](../../process/product/DETERMINISTIC_CORE_PROFILE.md).
 - [ADR template](ADR_TEMPLATE.md), [architecture documentation standard](../ARCHITECTURE_DOC_STANDARD.md).
 - [Merged non-normative F01 STOP review plan](../../research/proposals/RFC-00D7-F01-BOLQ-MIGRATION/REVIEW_PLAN.md).
 

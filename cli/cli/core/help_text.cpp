@@ -73,9 +73,13 @@ Subcommands:
   list [--json]                   List .apl policy files found in the project
 
 APL syntax: Axion Policy Language uses s-expression syntax rooted at `(policy ...)`.
+Two dialects (do not mix assumptions):
+  airlock     path/command `require-axion-event` reasons (`t81 mcp init`, hook eval)
+  model-admit `(allowed-tensor-hashes ...)` and/or `(allowed-ternary-model-hashes ...)`
+              for WeightsLoad and `t81 ai task *-fixed`
 Example policies:
-  (policy (tier 1))
-  (policy (tier 1) (require-axion-event (reason "defer-path:config/**")))
+  (policy (tier 1) (require-axion-event (reason "allow-path:src/**")))
+  (policy (tier 1) (allowed-ternary-model-hashes ["sha3-512:..."]))
 
 Options:
   -o, --output <out> Output file path
@@ -84,7 +88,7 @@ Examples:
   t81 policy compile policy.apl -o policy.axionb
   t81 policy validate policy.apl --json
   t81 policy run policy.apl --json
-  t81 policy test policy.apl --model-hash sha3-256:...
+  t81 policy test policy.apl --model-hash sha3-512:...
 )";
 }
 
@@ -115,6 +119,28 @@ Actions:
           [--require-distinct-approver] [--json]
           Reject a trit=0 deferred quarantine and seal a signed rejection receipt
 
+  grant-elevation  --agent-id <id> --scope-glob <glob> --policy <apl> [--ledger <dir>]
+                   [--key <priv.pem>] [--approver <id>] [--max-uses <N>]
+                   [--expires-utc <iso>] [--require-distinct-approver] [--json]
+                   Seal an offline RFC-00D9 capability elevation grant into CanonFS
+
+  revoke-elevation --grant-ref <hex_ref> [--ledger <dir>] [--key <priv.pem>]
+                   [--approver <id>] [--reason <text>] [--json]
+                   Permanently revoke an RFC-00D9 capability elevation grant
+
+  verify-elevation --grant-ref <hex_ref> --policy <apl> [--ledger <dir>]
+                   [--now-utc <iso>] [--json]
+                   Verify signature, policy binding, expiry, budget, and revocation status
+
+  verify-handoff   --bundle <handoff.json> [--policy <apl>] [--policy-mode <mode>] [--json]
+                   Verify an offline RFC-00D0 + RFC-00D4-PQC federated handoff bundle
+
+  verify-envelope  --envelope <sig_envelope.json> [--policy <apl>] [--policy-mode <mode>] [--json]
+                   Verify a standalone RFC-00D4-PQC t81.sig-envelope.v1 against CryptoEpochPolicy
+
+  verify-packet    --packet <dir> [--json]
+                   Verify a SHA3-512 t81.eval-packet-manifest.v1 evidence packet offline
+
 Examples:
   t81 receipt inspect --ledger .t81_receipt_ledger --json
   t81 receipt inspect --bundle ./forensic_bundle --json
@@ -130,6 +156,10 @@ Drop-in PreToolUse hook bridge for coding agents (Claude Code, Cursor, custom ha
 Reads PreToolUse JSON on stdin (file_path/path or command/cmd), evaluates Axion .apl
 path/command rules (allow/defer/deny-path and allow/defer/deny-cmd), emits `t81.hook-eval.v1`,
 and exits 0 (Allow) or 2 (Defer/Deny, fail-closed).
+
+Process exit matches Claude Code PreToolUse (0 continue, 2 block). Defer and Deny
+both exit 2; hosts must read JSON `trit` (+1 Allow, 0 Defer/ask, -1 Deny) and
+`decision` to distinguish ask vs deny.
 
 Example:
   echo '{"tool_input":{"command":"git push origin main"}}' | \
@@ -165,6 +195,7 @@ Examples:
   t81 axion optimize --tier 2
   t81 axion simulate program.tisc
   t81 axion explain policy.apl
+  t81 axion explain axion_root.apl --json   # airlock policies report profile=airlock, not a tensor-hash violation
   t81 axion snapshot
   t81 axion snapshot-diff <lhs> <rhs>
   t81 axion rollback --to <hash>
@@ -243,8 +274,20 @@ Options:
 
 Notes:
   - This surface is experimental and non-DCP.
+  - Default builds omit it unless configured with -DT81_ENABLE_LLAMA_CPP=ON.
   - --policy is required and must include allowed-tensor-hashes for model authorization.
   - Bare model names are resolved from the nearest `./model/` or `./models/` directory.
+)";
+}
+
+void print_help_enclave() {
+  std::cerr << R"(
+Usage: t81 enclave run --payload <canon_ref> --policy <apl> [--efi <BOOTAA64.EFI>] [--dry-run] [--json]
+
+Headless AArch64 TernaryOS security enclave runner (Experimental / Governed non-DCP;
+TTBR0 per-thread L3 isolation per RFC-00C6; not a general-purpose OS).
+
+This command is experimental and is not covered by `t81 env doctor`.
 )";
 }
 
@@ -348,7 +391,7 @@ Examples:
 
 void print_help_doctor() {
   std::cerr << R"(
-Usage: t81 env doctor [toolchain|canonfs|vm] [--json]
+Usage: t81 env doctor [toolchain|canonfs|vm|smoke] [--smoke] [--json]
 
 Runs local environment readiness checks and reports actionable diagnostics.
 
@@ -356,9 +399,11 @@ Scopes:
   toolchain     Compiler/build/test tool availability
   canonfs       CanonFS root/store readiness
   vm            Build/runtime readiness for VM workflows
+  smoke         Fast in-process substrate self-test (VM, CanonFS, Axion, Ed25519)
 
 Examples:
   t81 env doctor
+  t81 env doctor --smoke --json
   t81 env doctor canonfs
   t81 env doctor --json
 )";
@@ -419,43 +464,27 @@ Examples:
 
 void print_help_tui() {
   std::cerr << R"(
-T81 Dual TUI Frontends
+T81 Experimental TUI (single entry)
 
-COMMANDS
-  t81 studio                            Human Operator Interface
-  t81 agent [--resume <f>]              AI-Native / Agentic Interface
-             [--session <f>]
-  t81 ui                                Interactive launcher (choose studio/agent)
+Preferred entry:
+  t81 ui                                Interactive launcher
 
-STUDIO (t81 studio)
-  Navigation sidebar  7 views: Workspace, Compiler, Determinism,
-                      CanonFS, Axion, Trace, REPL
-  Ctrl+P              Command palette — fuzzy search all t81 commands
-  Enter               Activate selected item / submit REPL input
-  q / Escape          Quit
+Compatibility aliases (same dual-frontend help surface; not a separate product):
+  t81 studio                            Human-operator views
+  t81 agent [--resume <f>] [--session <f>]
+                                        Agentic slash-command views
 
-AGENT (t81 agent)
-  /help               List all slash commands
-  /compile <file>     Compile a .t81 source file
-  /run <file>         Compile and execute a .t81 file
-  /trace <file>       Show execution trace
-  /axion              Show Axion policy status
-  /policy <action>    Axion policy commands
-  /hash <file>        Compute determinism hash
-  /tier <n>           Set displayed cognitive tier
-  /trits              Toggle trit-probability display
-  /save               Save session to --session path
-  /clear              Clear conversation history
-  /quit               Exit
-  Escape              Exit
-
-FLAGS (t81 agent)
-  --resume <path>     Resume a saved JSONL session file
-  --session <path>    Auto-save session to this file on exit
+STATUS
+  Experimental / non-beginner. Not treated as a CI product-smoked primary surface.
+  Prefer `t81 mcp`, `t81 hook eval`, and `t81 code` for the v4.0.0 substrate path.
 
 BUILD
   Requires -DT81_BUILD_TUI=ON (default: ON).
   Disable with -DT81_BUILD_TUI=OFF; commands remain but print an error.
+
+AGENT FLAGS (when using `t81 agent`)
+  --resume <path>     Resume a saved JSONL session file
+  --session <path>    Auto-save session to this file on exit
 )";
 }
 
@@ -543,6 +572,7 @@ Actions:
   canonize-tensor <file>              CanonFS tensor canonicalization
   canonize-file <file>                CanonFS raw-file canonicalization
   llama-run ...                       Experimental governed llama.cpp path
+                                      (off unless -DT81_ENABLE_LLAMA_CPP=ON)
   memory-stats [file]                 Memory pool statistics and profiling
 
 These commands are non-default and intended for internal/expert workflows.
@@ -1002,11 +1032,10 @@ Advanced commands (supported expert workflows):
   vm <action> [args]                  VM-focused run/debug/trace/state/profile entry points
   tisc <action> [args]                TISC artifact inspection, validation, encode/decode
   ir <action> [args]                  IR inspection and export for frontend lowering
-  c <subcommand> [args]               Experimental C-subset frontend to MLIR
-  rust <subcommand> [args]            Experimental Rust-subset frontend to MLIR
-  python <subcommand> [args]          Experimental Python-subset frontend to MLIR
-  llvm <subcommand> [args]            LLVM IR backend: translate TISC to LLVM IR/bitcode
-  mlir <subcommand> [args]            MLIR frontend: translate TISC to MLIR / LLVM IR
+
+Opt-in frontends/backends (OFF in default builds — see `t81 help c|rust|python|llvm|mlir`):
+  c / rust / python                   Require matching -DT81_ENABLE_*_FRONTEND=ON (+ MLIR/LLVM)
+  llvm / mlir                         Require -DT81_ENABLE_LLVM=ON / -DT81_ENABLE_MLIR=ON
 
 Use:
   t81 help weights
@@ -1020,9 +1049,7 @@ Use:
   t81 help vm
   t81 help tisc
   t81 help ir
-  t81 help c
-  t81 help llvm
-  t81 help mlir
+  t81 help advanced
 )";
 }
 
@@ -1035,7 +1062,7 @@ Labs/internal commands (experimental or operations-focused):
   canonize-tensor <file>               CanonFS tensor canonicalization utility
   canonize-file <file>                 CanonFS raw-file canonicalization utility
   memory-stats [file]                  Runtime-backed memory pool profiling
-  llama-run ...                        Experimental governed llama.cpp path
+  llama-run ...                        Experimental governed llama.cpp path (needs -DT81_ENABLE_LLAMA_CPP=ON)
 
 These commands are not part of the core beginner workflow.
 )";
@@ -1316,7 +1343,9 @@ Native C++ JSON-RPC 2.0 MCP server (zero Python runtime dependency).
 
 Actions:
   init  [--root PATH] [--force] [--json]
-                                        Scaffold axion_root.apl and print MCP client config
+                                        Scaffold fail-closed axion_root.apl (path + command
+                                        rules, matching examples/agent-airlock-kit) and
+                                        print MCP client config
   serve [--root PATH]...                Start stdio JSON-RPC 2.0 MCP server (17 native tools)
 
 File tools accept paths only inside a --root directory after symlink and ".." resolution.
@@ -1386,18 +1415,18 @@ AI, Tensors & Ternary Weights:
 Agent, MCP & Interactive:
   mcp     <action> [args]               Native C++ MCP server (`t81 mcp serve`, 17 tools)
   hook    eval --policy <apl> [args]    PreToolUse agent hook bridge (path & command gating)
+  enclave run --payload ...             Experimental headless enclave runner (not in env doctor)
   repl                                  Start interactive REPL
-  studio                                Human Operator TUI
-  agent   [--resume <f>] [--session <f>] AI-Native / Agentic TUI
-  ui                                    Interactive TUI launcher (choose studio/agent)
+  ui                                    Experimental TUI entry (aliases: studio, agent; not beginner)
 
 Experimental Frontends, Backends & Utilities:
-  c     <subcommand> [args]             Experimental C-subset frontend to MLIR
-  rust  <subcommand> [args]             Experimental Rust-subset frontend to MLIR
-  python <subcommand> [args]            Experimental Python-subset frontend to MLIR
-  llvm  <subcommand> [args]             LLVM IR backend: translate TISC to LLVM IR/bitcode
-  mlir  <subcommand> [args]             MLIR frontend: translate TISC to MLIR / LLVM IR
-  internal <action> [args]              Internal/experimental command group
+  (Default builds: OFF — reconfigure with matching -DT81_ENABLE_*=ON before use.)
+  c     <subcommand> [args]             C→MLIR (needs C_FRONTEND + MLIR + LLVM)
+  rust  <subcommand> [args]             Rust→MLIR (needs RUST_FRONTEND + C + MLIR + LLVM)
+  python <subcommand> [args]            Python→MLIR (needs PYTHON_FRONTEND + C + MLIR + LLVM)
+  llvm  <subcommand> [args]             TISC→LLVM IR/bitcode (needs LLVM)
+  mlir  <subcommand> [args]             TISC→MLIR / LLVM IR (needs MLIR + LLVM)
+  internal <action> [args]              Internal/labs group (incl. llama-run if enabled)
   completion <shell>                    Print shell completion script
   man [--install-dir <dir>]             Show or install CLI manpage
   feedback <subcommand> [args]          Local CLI UX feedback loop
@@ -1441,6 +1470,8 @@ More command groups:
   t81 help llvm
   t81 help mlir
   t81 help labs
+  t81 help enclave
+  t81 help llama-run
 
 )";
 }
@@ -1489,6 +1520,14 @@ bool print_help_topic(std::string_view topic, const char* prog) {
   }
   if (topic == "mcp") {
     print_help_mcp();
+    return true;
+  }
+  if (topic == "enclave") {
+    print_help_enclave();
+    return true;
+  }
+  if (topic == "llama-run") {
+    print_help_llama_run();
     return true;
   }
   if (topic == "policy") {
@@ -1740,6 +1779,14 @@ bool print_family_subcommand_help(std::string_view family, std::string_view sub)
       print_help_policy_list();
       return true;
     }
+  }
+  if (family == "enclave" && (sub == "run" || sub == "--help" || sub == "-h")) {
+    print_help_enclave();
+    return true;
+  }
+  if (family == "internal" && sub == "llama-run") {
+    print_help_llama_run();
+    return true;
   }
   if (family == "trace") {
     if (sub == "show") {

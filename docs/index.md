@@ -74,7 +74,7 @@ For contributors looking to modify the codebase, these resources provide detaile
   - Auto-generated, detailed reference for every class and method in the source code. *(Run `cmake --build build --target docs` to generate).*
 
 - **Archived Guides**
-  - Historical guide material remains under `docs/records/archive/temporal-guides/` for reference, but the links above are the maintained entry points for current workflows.
+  - Historical guide material remains under `archive/records/archive/temporal-guides/` for reference, but the links above are the maintained entry points for current workflows.
 
 ______________________________________________________________________
 

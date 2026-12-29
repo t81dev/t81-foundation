@@ -1,7 +1,7 @@
 > **Historical Research Archive (Non-Normative)**
 > - **Source PR:** `#803`
 > - **Source Commit:** `ec426b76f`
-> - **Original Path:** `docs/records/audits/2026-11-15-tisc-frozen-conformance/README.md`
+> - **Original Path:** `archive/records/audits/2026-11-15-tisc-frozen-conformance/README.md`
 > - **Status:** Archived read-only historical record; does not alter accepted specs, frozen locks, or active research holds.
 
 ---

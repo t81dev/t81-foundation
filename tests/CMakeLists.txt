@@ -270,6 +270,7 @@ set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
 
   add_executable(t81_vm_resource_monitoring_test ${CMAKE_SOURCE_DIR}/tests/cpp/test_resource_monitoring.cpp)
   target_link_libraries(t81_vm_resource_monitoring_test PRIVATE t81_vm t81_core)
+  target_include_directories(t81_vm_resource_monitoring_test PRIVATE ${CMAKE_SOURCE_DIR})
   add_test(NAME t81_vm_resource_monitoring_test COMMAND t81_vm_resource_monitoring_test)
 
   add_executable(t81_axion_log_determinism_test ${CMAKE_SOURCE_DIR}/tests/cpp/axion_log_determinism_test.cpp)
@@ -430,6 +431,7 @@ add_test(NAME t81lang_surface_gate_test COMMAND t81lang_surface_gate_test)
 
   add_executable(test_resource_monitoring ${CMAKE_SOURCE_DIR}/tests/cpp/test_resource_monitoring.cpp)
   target_link_libraries(test_resource_monitoring PRIVATE t81_core t81_isa t81_vm)
+  target_include_directories(test_resource_monitoring PRIVATE ${CMAKE_SOURCE_DIR})
   add_test(NAME test_resource_monitoring COMMAND test_resource_monitoring)
 
   add_executable(test_tier3_opcodes ${CMAKE_SOURCE_DIR}/tests/cpp/test_tier3_opcodes.cpp)
@@ -1753,6 +1755,43 @@ target_link_libraries(axion_policy_segment_event_test PRIVATE t81_isa t81_vm)
   add_test(NAME t81_advisory_proposer_test
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/python/test_advisory_proposer.py)
   set_tests_properties(t81_advisory_proposer_test PROPERTIES
+    ENVIRONMENT "T81_BIN=$<TARGET_FILE:t81>"
+  )
+  add_test(NAME t81_dec004_d1_advisory_test
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/python/test_dec004_d1_advisory.py)
+  set_tests_properties(t81_dec004_d1_advisory_test PROPERTIES
+    ENVIRONMENT "T81_BIN=$<TARGET_FILE:t81>"
+  )
+  add_test(NAME t81_rfc00d9_capability_elevation_test
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/python/test_rfc00d9_capability_elevation.py)
+  set_tests_properties(t81_rfc00d9_capability_elevation_test PROPERTIES
+    ENVIRONMENT "T81_BIN=$<TARGET_FILE:t81>"
+  )
+  add_test(NAME t81_base81_resolver_test
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/python/test_base81_resolver.py)
+  add_test(NAME t81_doctor_smoke_and_airlock_kit_test
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/python/test_doctor_smoke_and_airlock_kit.py)
+  set_tests_properties(t81_doctor_smoke_and_airlock_kit_test PROPERTIES
+    ENVIRONMENT "T81_BIN=$<TARGET_FILE:t81>"
+  )
+  add_test(NAME t81_federated_handoff_test
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/python/test_federated_handoff.py)
+  set_tests_properties(t81_federated_handoff_test PROPERTIES
+    ENVIRONMENT "T81_BIN=$<TARGET_FILE:t81>"
+  )
+  add_test(NAME t81_dec004_second_frontier_eval_test
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/python/test_dec004_second_frontier_eval.py)
+  set_tests_properties(t81_dec004_second_frontier_eval_test PROPERTIES
+    ENVIRONMENT "T81_BIN=$<TARGET_FILE:t81>"
+  )
+  add_test(NAME t81_substrate_contracts_test
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/python/test_substrate_contracts.py)
+  set_tests_properties(t81_substrate_contracts_test PROPERTIES
+    ENVIRONMENT "T81_BIN=$<TARGET_FILE:t81>"
+  )
+  add_test(NAME t81_verify_packet_cli_test
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/python/test_verify_packet_cli.py)
+  set_tests_properties(t81_verify_packet_cli_test PROPERTIES
     ENVIRONMENT "T81_BIN=$<TARGET_FILE:t81>"
   )
 
