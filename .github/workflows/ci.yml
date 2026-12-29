@@ -21,12 +21,13 @@ jobs:
   spec-and-docs:
     name: " lint / spec & docs "
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       # Shared by the lychee-action eval and the retry crawl. Keep globs
       # unquoted here so both passes expand them the same way.
       LYCHEE_ARGS: >-
         --verbose --no-progress
+        --timeout 30
         --max-retries 3 --retry-wait-time 5
         --max-concurrency 16
         --root-dir ${{ github.workspace }}
@@ -41,6 +42,7 @@ jobs:
         --exclude "https://t81dev.medium.com/*"
         --exclude "https://www.reddit.com/*"
         --exclude '^https://deepwiki[.]com/(badge[.]svg|t81dev/t81-foundation)$'
+        --exclude '^https://research[.]ibm[.]com/publications/multilevel-cell-phase-change-memory-a-viable-technology$'
         .github/**/*.md spec/**/*.md docs/**/*.md README.md CONTRIBUTING.md
 
     steps:
@@ -92,8 +94,13 @@ jobs:
       - name: Test lychee transient-failure classifier
         shell: bash
         run: |
+          set -euo pipefail
           python3 tests/python/test_lychee_link_check.py
+          python3 tests/python/test_ibm_publication_link.py
+          python3 tests/python/test_rerun_unacquired_runner.py
           python3 tests/python/test_apt_retry.py
+          python3 tests/python/test_download_url_with_retry.py
+          python3 tests/ci/test_capture_axion_trace_paths.py
 
       - name: Test packed ternary device probe oracle
         shell: bash
@@ -113,7 +120,9 @@ jobs:
       # concurrency of 128. In-request retries stay inside that crawl and still
       # exhaust. Cap concurrency, then start a new crawl only when every
       # remaining error is transient. Missing files and other permanent
-      # statuses fail on the first pass.
+      # statuses fail on the first pass. If only the exact Investigation 10A
+      # citations listed in lychee_link_check.py are still transient after the
+      # budget, the checker warns that their availability is unverified.
       - name: Check Markdown links (lychee)
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2
         with:
@@ -140,11 +149,25 @@ jobs:
             --initial-exit-code "$LYCHEE_EXIT_CODE" \
             --attempts 3 \
             --sleep-seconds 20 \
+            --warn-on-exhausted-citations \
             --lychee-args "$LYCHEE_ARGS"
+
+      # This exact IBM author-institution URL intermittently times out or
+      # answers crawlers with a CloudFront/AWS WAF HTTP 403 or HTTP 202
+      # challenge. Check it separately: retry transient errors, accept a real
+      # 2xx page, and warn only when the failure is a confirmed WAF response or
+      # an exhausted transient error and Crossref still resolves the cited DOI.
+      # HTTP 404, a non-WAF 403, and a missing DOI still fail.
+      - name: Check IBM publication link behind WAF
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/ci/check_ibm_publication_link.py
 
       # These exact URLs return persistent Vercel bot-challenge HTTP 429s.
       # Check them separately: retry first, warn on 429 (availability unverified),
-      # and fail on every other unsuccessful response. No other links are exempt.
+      # and fail on every other unsuccessful response. This exception covers
+      # only these two DeepWiki URLs.
       - name: Check DeepWiki links with bounded retries
         shell: bash
         run: |
@@ -1813,24 +1836,41 @@ jobs:
       - tritwise-determinism
     if: always()
     steps:
+      # Pass only when every needed job result is success. skipped, failure,
+      # cancelled, and abandoned all fail this gate. abandoned is the aggregate
+      # needs result when a matrix leg is cancelled before GitHub assigns a
+      # hosted runner. rerun-unacquired-runner.yml reruns that case once.
       - name: Verify all required jobs succeeded
         shell: bash
         run: |
-          if [[ "${{ needs.spec-and-docs.result }}" != "success" ]]; then exit 1; fi
-          if [[ "${{ needs.deterministic-core-profile-check.result }}" != "success" ]]; then exit 1; fi
-          if [[ "${{ needs.deterministic-profile-enforcement.result }}" != "success" ]]; then exit 1; fi
-          if [[ "${{ needs.benchmark-workload-gate.result }}" != "success" ]]; then exit 1; fi
-          if [[ "${{ needs.determinism-slice.result }}" != "success" ]]; then exit 1; fi
-          if [[ "${{ needs.axion-epoch-determinism.result }}" != "success" ]]; then exit 1; fi
-          if [[ "${{ needs.determinism-repeatability.result }}" != "success" ]]; then exit 1; fi
-          if [[ "${{ needs.build-and-test.result }}" != "success" ]]; then exit 1; fi
-          if [[ "${{ needs.t3k-cross-arch-bit-identity.result }}" != "success" ]]; then exit 1; fi
-          if [[ "${{ needs.t81lang-cross-arch-bit-identity.result }}" != "success" ]]; then exit 1; fi
-          if [[ "${{ needs.cxx-standard-compat.result }}" != "success" ]]; then exit 1; fi
-          if [[ "${{ needs.static-analysis.result }}" != "success" ]]; then exit 1; fi
-          if [[ "${{ needs.sanitizers.result }}" != "success" ]]; then exit 1; fi
-          if [[ "${{ needs.fuzzing.result }}" != "success" ]]; then exit 1; fi
-          if [[ "${{ needs.formal-verification.result }}" != "success" ]]; then exit 1; fi
-          if [[ "${{ needs.benchmarks.result }}" != "success" ]]; then exit 1; fi
-          if [[ "${{ needs.tritwise-determinism.result }}" != "success" ]]; then exit 1; fi
+          set -euo pipefail
+          fail=0
+          require_success() {
+            local name="$1"
+            local result="$2"
+            if [[ "${result}" != "success" ]]; then
+              echo "::error::required job ${name} result=${result}; expected success"
+              fail=1
+            fi
+          }
+          require_success spec-and-docs "${{ needs.spec-and-docs.result }}"
+          require_success deterministic-core-profile-check "${{ needs.deterministic-core-profile-check.result }}"
+          require_success deterministic-profile-enforcement "${{ needs.deterministic-profile-enforcement.result }}"
+          require_success benchmark-workload-gate "${{ needs.benchmark-workload-gate.result }}"
+          require_success determinism-slice "${{ needs.determinism-slice.result }}"
+          require_success axion-epoch-determinism "${{ needs.axion-epoch-determinism.result }}"
+          require_success determinism-repeatability "${{ needs.determinism-repeatability.result }}"
+          require_success build-and-test "${{ needs.build-and-test.result }}"
+          require_success t3k-cross-arch-bit-identity "${{ needs.t3k-cross-arch-bit-identity.result }}"
+          require_success t81lang-cross-arch-bit-identity "${{ needs.t81lang-cross-arch-bit-identity.result }}"
+          require_success cxx-standard-compat "${{ needs.cxx-standard-compat.result }}"
+          require_success static-analysis "${{ needs.static-analysis.result }}"
+          require_success sanitizers "${{ needs.sanitizers.result }}"
+          require_success fuzzing "${{ needs.fuzzing.result }}"
+          require_success formal-verification "${{ needs.formal-verification.result }}"
+          require_success benchmarks "${{ needs.benchmarks.result }}"
+          require_success tritwise-determinism "${{ needs.tritwise-determinism.result }}"
+          if [[ "${fail}" -ne 0 ]]; then
+            exit 1
+          fi
           echo "All required CI quality gates passed."

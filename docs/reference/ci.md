@@ -78,6 +78,8 @@ ______________________________________________________________________
 - **Test failures:** run the failing binary from `build/tests/cpp/...` to see stdout/stderr.  
 - **CodeQL / static issues:** check GitHub comments for file references; run `codeql` locally if needed (install via GitHub CLI).  
 - **Docs mismatch:** ensure `../../build/api/html` and `benchmarks.md` match the current `build` artifacts before pushing.
+- **Hosted runner not acquired:** a macOS arm64 job can be `cancelled` before any step runs when GitHub never assigns a hosted runner. The job record then has an empty `runner_name`, `runner_id` 0, no steps, and the annotation "The job was not acquired by Runner of type hosted even after multiple attempts". In `ci.yml`, `needs.build-and-test.result` is `abandoned` and `quality gate / required` fails and names each unsuccessful job. `.github/workflows/rerun-unacquired-runner.yml` reruns the failed jobs once for `ci.yml` and `cross-platform-determinism.yml` when this is the only failure. If the rerun misses again, re-run the workflow manually. `abandoned` never counts as success.
+- **Markdown link warnings:** the exact Investigation 10A citations listed in `scripts/ci/lychee_link_check.py` produce a warning when they are still rate-limited or timing out after three crawls. The IBM research URL is checked by `scripts/ci/check_ibm_publication_link.py`, which warns on a CloudFront/WAF block or an exhausted transient error only while Crossref still resolves the cited DOI. HTTP 404 and missing local files still fail. The job summary lists every link error seen across attempts.
 
 ## 4. Questions for Maintainers
 

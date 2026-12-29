@@ -1,13 +1,17 @@
 """The lychee wrapper retries transient GitHub failures and fails closed otherwise."""
 
+import contextlib
 import importlib.util
+import io
 import json
+import os
 import subprocess
 import sys
 import tempfile
 import textwrap
 import unittest
 from pathlib import Path
+from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -281,6 +285,111 @@ class RetryTests(unittest.TestCase):
         self.assertIn("passed on attempt 2/2", completed.stdout)
 
 
+class CitationWarningTests(unittest.TestCase):
+    CALTECH = (
+        "https://www.mics.caltech.edu/wp-content/uploads/2019/12/"
+        "ISSCC2020AdvanceProgram.pdf#page=31"
+    )
+    NEWSROOM = (
+        "https://it.newsroom.ibm.com/"
+        "2016-05-20-Gli-scienziati-IBM-a-un-punto-di-svolta-nello-sviluppo-delle-memorie"
+    )
+
+    def run_check(self, entries, warn=True):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "lychee.json"
+            payload = json.dumps(report({"docs/a.md": entries}))
+            path.write_text(payload, encoding="utf-8")
+            calls = []
+
+            def runner(_command):
+                calls.append(1)
+                path.write_text(payload, encoding="utf-8")
+                return 2
+
+            summary = Path(tmp) / "summary.md"
+            self.stdout = io.StringIO()
+            with mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary)}), \
+                    contextlib.redirect_stdout(self.stdout), \
+                    contextlib.redirect_stderr(io.StringIO()):
+                code = lychee_link_check.run_retries(
+                    report=path,
+                    initial_exit_code=2,
+                    attempts=2,
+                    sleep_seconds=0,
+                    command=["lychee"],
+                    runner=runner,
+                    warn_on_exhausted_citations=warn,
+                )
+            self.summary = summary.read_text(encoding="utf-8")
+        return code, len(calls)
+
+    def test_listed_citations_warn_after_the_budget(self):
+        code, retries = self.run_check(
+            [
+                failure(self.CALTECH, "Network error", 429),
+                failure(self.NEWSROOM, "Timeout"),
+            ]
+        )
+        self.assertEqual((code, retries), (0, 1))
+        self.assertEqual(self.stdout.getvalue().count("::warning::"), 2)
+        self.assertIn("All link errors seen across attempts", self.summary)
+
+    def test_summary_keeps_errors_from_earlier_attempts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "lychee.json"
+            summary = Path(tmp) / "summary.md"
+            first = report({"docs/a.md": [
+                failure(self.CALTECH, "Network error", 429),
+                failure(self.NEWSROOM, "Network error", 429),
+            ]})
+            path.write_text(json.dumps(first), encoding="utf-8")
+
+            def runner(_command):
+                last = report({"docs/a.md": [failure(self.CALTECH, "Network error", 429)]})
+                path.write_text(json.dumps(last), encoding="utf-8")
+                return 2
+
+            with mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary)}), \
+                    contextlib.redirect_stderr(io.StringIO()):
+                code = lychee_link_check.run_retries(
+                    report=path,
+                    initial_exit_code=2,
+                    attempts=2,
+                    sleep_seconds=0,
+                    command=["lychee"],
+                    runner=runner,
+                )
+            text = summary.read_text(encoding="utf-8")
+        self.assertEqual(code, 1)
+        self.assertIn(self.NEWSROOM, text)
+
+    def test_listed_citations_fail_without_the_flag(self):
+        code, _ = self.run_check([failure(self.CALTECH, "Network error", 429)], warn=False)
+        self.assertEqual(code, 1)
+
+    def test_permanent_status_on_a_listed_citation_fails(self):
+        for status in (403, 404):
+            code, retries = self.run_check([failure(self.CALTECH, "Network error", status)])
+            self.assertEqual((code, retries), (1, 0))
+
+    def test_unlisted_transient_error_still_fails(self):
+        code, _ = self.run_check(
+            [
+                failure(self.CALTECH, "Network error", 429),
+                failure("https://example.invalid/a", "Network error", 429),
+            ]
+        )
+        self.assertEqual(code, 1)
+
+    def test_every_listed_citation_is_in_the_investigation(self):
+        text = (
+            ROOT / "docs/research/INVESTIGATION_10A_PHYSICAL_STORAGE_EVIDENCE_ASSESSMENT.md"
+        ).read_text(encoding="utf-8")
+        for url in lychee_link_check.EXHAUSTED_TRANSIENT_CITATIONS:
+            self.assertIn(url, text)
+
+
 class WorkflowContractTests(unittest.TestCase):
     def test_ci_retries_transient_lychee_failures_without_dropping_excludes(self):
         text = WORKFLOW.read_text(encoding="utf-8")
@@ -290,6 +399,10 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("checkbox: false", text)
         self.assertIn("args: ${{ env.LYCHEE_ARGS }}", text)
         self.assertIn("scripts/ci/lychee_link_check.py", text)
+        self.assertIn("Check IBM publication link behind WAF", text)
+        self.assertIn("--warn-on-exhausted-citations", text)
+        self.assertIn("python3 tests/python/test_rerun_unacquired_runner.py", text)
+        self.assertIn("python3 tests/python/test_download_url_with_retry.py", text)
         start = text.index("      LYCHEE_ARGS: >-")
         body = []
         for line in text[start:].splitlines()[1:]:
@@ -299,6 +412,7 @@ class WorkflowContractTests(unittest.TestCase):
             break
         args = " ".join(body)
         for required in (
+            "--timeout 30",
             "--max-retries 3",
             "--retry-wait-time 5",
             "--max-concurrency 16",
@@ -313,6 +427,7 @@ class WorkflowContractTests(unittest.TestCase):
             '--exclude "https://t81dev.medium.com/*"',
             '--exclude "https://www.reddit.com/*"',
             "--exclude '^https://deepwiki[.]com/(badge[.]svg|t81dev/t81-foundation)$'",
+            "--exclude '^https://research[.]ibm[.]com/publications/multilevel-cell-phase-change-memory-a-viable-technology$'",
             ".github/**/*.md",
             "spec/**/*.md",
             "docs/**/*.md",
