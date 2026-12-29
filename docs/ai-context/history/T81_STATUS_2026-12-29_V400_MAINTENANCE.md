@@ -44,7 +44,7 @@ The failed check is the informational `architecture / invariants (informational)
 | `#991` | FTXUI archive download retry | Open; equivalent fix is in `#993` |
 | `#986` | Record of a macOS arm64 runner miss | Draft; checks passing |
 | `#983` | SDK discrete math, Plane 2 scaffold, agent golden loop | Open; 31 files, about 5,200 added lines; `lint / spec & docs` failed on the IBM 403 |
-| `#956` | Copy `cli/docker` into the `v3.0.0` image | Draft; the path fix landed in `#981`; lint failed on the IBM 403 |
+| `#956` | Docker image path fixes | Draft; lint failed on the IBM 403; its remaining fixes were folded into `#993` |
 | `#987`, `#990`, `#994` | Dependabot GitHub Actions updates | `#990` passing; `#987` and `#994` failed lint on the IBM 403 |
 
 The only open issue is `#555`, a research inquiry on Dual-Rail bitplanes and carry-save `POPCNT`.

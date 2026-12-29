@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **Docker demo paths.** The container demo now runs from the image's script directory and uses the current example paths, and a path check guards both.
 - **Legacy path scans and Python binding tests.** The legacy path scans use `git grep`, and the Python binding tests run against the installed `t81` package in the Python Wheels workflow.
 - **Dependency firewall.** The seven recorded violations are resolved in code: the orphaned CSI files moved to `archive/legacy/legacy_orphans/vm/`, and the CLI reads Dual-Rail telemetry through `runtime/src/vm/dualrail_telemetry.hpp`.
 - **Governance surface register.** The MCP control plane, Ed25519 receipts, provider governance, Python SDK, and CLI are classified as Governed non-DCP.
@@ -60,6 +61,7 @@ See full release notes in [`docs/releases/v3.2.0.md`](../releases/v3.2.0.md).
 
 ### Fixed
 
+- **Docker demo paths.** The container demo now runs from the image's script directory and uses the current example paths, and a path check guards both.
 - **Legacy path scans and Python binding tests.** The legacy path scans use `git grep`, and the Python binding tests run against the installed `t81` package in the Python Wheels workflow.
 - **Dependency firewall.** The seven recorded violations are resolved in code: the orphaned CSI files moved to `archive/legacy/legacy_orphans/vm/`, and the CLI reads Dual-Rail telemetry through `runtime/src/vm/dualrail_telemetry.hpp`.
 - **Governance surface register.** The MCP control plane, Ed25519 receipts, provider governance, Python SDK, and CLI are classified as Governed non-DCP.
@@ -88,6 +90,7 @@ See full release notes in [`docs/releases/v3.1.0.md`](../releases/v3.1.0.md).
 
 ### Fixed
 
+- **Docker demo paths.** The container demo now runs from the image's script directory and uses the current example paths, and a path check guards both.
 - **Legacy path scans and Python binding tests.** The legacy path scans use `git grep`, and the Python binding tests run against the installed `t81` package in the Python Wheels workflow.
 - **Dependency firewall.** The seven recorded violations are resolved in code: the orphaned CSI files moved to `archive/legacy/legacy_orphans/vm/`, and the CLI reads Dual-Rail telemetry through `runtime/src/vm/dualrail_telemetry.hpp`.
 - **Governance surface register.** The MCP control plane, Ed25519 receipts, provider governance, Python SDK, and CLI are classified as Governed non-DCP.
@@ -121,6 +124,7 @@ See full release notes in [`docs/releases/v3.0.0.md`](../releases/v3.0.0.md).
 
 ### Fixed
 
+- **Docker demo paths.** The container demo now runs from the image's script directory and uses the current example paths, and a path check guards both.
 - **Legacy path scans and Python binding tests.** The legacy path scans use `git grep`, and the Python binding tests run against the installed `t81` package in the Python Wheels workflow.
 - **Dependency firewall.** The seven recorded violations are resolved in code: the orphaned CSI files moved to `archive/legacy/legacy_orphans/vm/`, and the CLI reads Dual-Rail telemetry through `runtime/src/vm/dualrail_telemetry.hpp`.
 - **Governance surface register.** The MCP control plane, Ed25519 receipts, provider governance, Python SDK, and CLI are classified as Governed non-DCP.
@@ -148,6 +152,7 @@ See full release notes in [`docs/releases/v2.3.1.md`](../releases/v2.3.1.md).
 
 ### Fixed
 
+- **Docker demo paths.** The container demo now runs from the image's script directory and uses the current example paths, and a path check guards both.
 - **Legacy path scans and Python binding tests.** The legacy path scans use `git grep`, and the Python binding tests run against the installed `t81` package in the Python Wheels workflow.
 - **Dependency firewall.** The seven recorded violations are resolved in code: the orphaned CSI files moved to `archive/legacy/legacy_orphans/vm/`, and the CLI reads Dual-Rail telemetry through `runtime/src/vm/dualrail_telemetry.hpp`.
 - **Governance surface register.** The MCP control plane, Ed25519 receipts, provider governance, Python SDK, and CLI are classified as Governed non-DCP.
@@ -227,6 +232,7 @@ See full release notes in [`docs/releases/v2.0.0.md`](../releases/v2.0.0.md).
 
 ### Fixed
 
+- **Docker demo paths.** The container demo now runs from the image's script directory and uses the current example paths, and a path check guards both.
 - **Legacy path scans and Python binding tests.** The legacy path scans use `git grep`, and the Python binding tests run against the installed `t81` package in the Python Wheels workflow.
 - **Dependency firewall.** The seven recorded violations are resolved in code: the orphaned CSI files moved to `archive/legacy/legacy_orphans/vm/`, and the CLI reads Dual-Rail telemetry through `runtime/src/vm/dualrail_telemetry.hpp`.
 - **Governance surface register.** The MCP control plane, Ed25519 receipts, provider governance, Python SDK, and CLI are classified as Governed non-DCP.
@@ -251,6 +257,7 @@ See full release notes in [`docs/releases/v2.0.0.md`](../releases/v2.0.0.md).
 
 ### Fixed
 
+- **Docker demo paths.** The container demo now runs from the image's script directory and uses the current example paths, and a path check guards both.
 - **Legacy path scans and Python binding tests.** The legacy path scans use `git grep`, and the Python binding tests run against the installed `t81` package in the Python Wheels workflow.
 - **Dependency firewall.** The seven recorded violations are resolved in code: the orphaned CSI files moved to `archive/legacy/legacy_orphans/vm/`, and the CLI reads Dual-Rail telemetry through `runtime/src/vm/dualrail_telemetry.hpp`.
 - **Governance surface register.** The MCP control plane, Ed25519 receipts, provider governance, Python SDK, and CLI are classified as Governed non-DCP.
@@ -281,6 +288,7 @@ See full release notes in [`docs/releases/v2.0.0.md`](../releases/v2.0.0.md).
 
 ### Fixed
 
+- **Docker demo paths.** The container demo now runs from the image's script directory and uses the current example paths, and a path check guards both.
 - **Legacy path scans and Python binding tests.** The legacy path scans use `git grep`, and the Python binding tests run against the installed `t81` package in the Python Wheels workflow.
 - **Dependency firewall.** The seven recorded violations are resolved in code: the orphaned CSI files moved to `archive/legacy/legacy_orphans/vm/`, and the CLI reads Dual-Rail telemetry through `runtime/src/vm/dualrail_telemetry.hpp`.
 - **Governance surface register.** The MCP control plane, Ed25519 receipts, provider governance, Python SDK, and CLI are classified as Governed non-DCP.

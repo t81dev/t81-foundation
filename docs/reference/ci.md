@@ -89,7 +89,7 @@ All workflows live in `.github/workflows/`. "Path-filtered" means the workflow r
 | `qemu-verification.yml` | path-filtered pushes/PRs + `workflow_dispatch` | Checks QEMU verification control flow and the AArch64 boot demo. |
 | `documentation.yml` | path-filtered pushes + `workflow_dispatch` | Builds PDFs, injects TOCs, and regenerates the sidebar and search index. |
 | `python-wheels.yml` | tags + path-filtered PRs + `workflow_dispatch` | Builds and tests Python SDK wheels. |
-| `docker.yml` | tags + `workflow_dispatch` | Builds and pushes the container image. |
+| `docker.yml` | tags + path-filtered PRs + `workflow_dispatch` | Builds the container image and pushes it on release tags. |
 | `release.yml` | tags + `workflow_dispatch` | Builds and publishes release assets (see `docs/process/roadmaps-plans/RELEASING.md`). |
 
 ## 3. Troubleshooting CI Failures

@@ -4085,7 +4085,7 @@
             "reason": "PR is open and unmerged"
           },
           "scientific_acceptance": "not_a_scientific_claim",
-          "integration_readiness": "superseded_by_pr981",
+          "integration_readiness": "folded_into_pr993",
           "authorization_status": "no_merge_authority_from_this_index"
         }
       ],
