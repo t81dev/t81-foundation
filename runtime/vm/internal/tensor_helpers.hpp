@@ -116,6 +116,13 @@ bool tensor_attention_compatible(const t81::T729DynamicTensor& q, const t81::T72
                                  const t81::T729DynamicTensor& v);
 bool tensor_embed_compatible(const t81::T729DynamicTensor& table, std::int64_t index);
 
+// Guest TNew length. T729DynamicTensor materializes a float buffer and a
+// canonical DFixed cache (T81Int<192>, 48 bytes per element) before Axion
+// policy accounting runs. 2^20 elements is about 4 MiB of floats and 48 MiB
+// of cache, above every in-tree TNew operand and under a 1 GiB single
+// allocation. Larger guest sizes trap as BoundsFault.
+inline constexpr std::int64_t kMaxTNewElements = 1 << 20;
+
 std::optional<t81::T729DynamicTensor> tensor_new_1d(std::int64_t size);
 t81::T729DynamicTensor tensor_identity_copy(const t81::T729DynamicTensor& tensor);
 std::optional<float> tensor_get_at(const t81::T729DynamicTensor& tensor, std::int64_t index);

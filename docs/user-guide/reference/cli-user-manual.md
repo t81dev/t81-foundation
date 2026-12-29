@@ -37,12 +37,16 @@ it is not part of the stable public automation contract.
 
 Support boundary:
 
-- Domain-first command families such as `code`, `project`, `env`, `canonfs`,
-  `determinism`, `vm`, `tisc`, `ir`, `weights`, `policy`, `axion`, `trace`,
-  `studio`, `agent`, and `ui` are the primary supported operator surface.
-- `internal ...` commands are available, but they are operations-focused or
-  experimental and should not be treated as beginner or long-term product UX.
-- `llama-run` is explicitly experimental and non-DCP.
+- Primary operator surface: `code` (preferred over `lang` aliases), `project`,
+  `env`, `mcp`, `hook`, `receipt`, `canonfs`, `determinism`, `vm`, `tisc`,
+  `ir`, `weights`, `model`, `policy`, `axion`, and `trace`.
+- Experimental TUI: prefer `t81 ui` (aliases `studio` / `agent`). Not a
+  beginner or CI product-smoked primary surface; requires `-DT81_BUILD_TUI=ON`.
+- Opt-in frontends (`c` / `rust` / `python` / `llvm` / `mlir`) are **OFF** in
+  default builds; they need matching `-DT81_ENABLE_*=ON` cmake flags.
+- `internal ...` commands are operations-focused or experimental and should
+  not be treated as beginner or long-term product UX.
+- `llama-run` is explicitly experimental and non-DCP (`-DT81_ENABLE_LLAMA_CPP=ON`).
 
 Determinism scope:
 
@@ -267,9 +271,9 @@ t81 trace stats <trace.txt> [--json]
 t81 trace filter <trace.txt> [--opcode <name>] [--trap <name>] [--pc-start <n>] [--pc-end <n>] [--json]
 t81 trace canonicalize <trace.txt> [-o <file>]
 t81 trace export <trace.txt> [--format <json|csv>] [-o <file>]
+t81 ui
 t81 studio
 t81 agent [--resume <f>] [--session <f>]
-t81 ui
 t81 project init <project_name>
 t81 project build [file.t81]
 t81 project run [file.t81] [--policy <p>]
@@ -707,7 +711,8 @@ Prints shell completion script to `stdout`.
 t81 c compile <file.c> [-o <file.mlir>] [--emit mlir] [--mode <compat|dcp>] [--dialect <standard|t81>] [--no-comments]
 ```
 
-Experimental C-subset frontend.
+Experimental C-subset frontend. **Opt-in:** default builds leave this OFF;
+reconfigure with `-DT81_ENABLE_C_FRONTEND=ON -DT81_ENABLE_MLIR=ON -DT81_ENABLE_LLVM=ON`.
 
 Current subset v0:
 
@@ -732,8 +737,8 @@ Behavior notes:
 t81 llvm compile <file.t81|file.tisc> [-o <file.ll|file.bc>] [--bitcode] [--no-comments]
 ```
 
-Compiles TISC input to LLVM IR text by default, or LLVM bitcode when `--bitcode`
-is present.
+**Opt-in:** requires `-DT81_ENABLE_LLVM=ON`. Compiles TISC input to LLVM IR text
+by default, or LLVM bitcode when `--bitcode` is present.
 
 Options:
 
@@ -748,6 +753,8 @@ t81 mlir compile <file.t81|file.tisc> [-o <file.mlir>] [--mode <compat|dcp>] [--
 t81 mlir lower <file.mlir> [-o <file.ll>]
 t81 mlir pipeline <file.t81|file.tisc> [-o <file.ll>] [--mode <compat|dcp>] [--dialect <standard|t81>] [--no-comments]
 ```
+
+**Opt-in:** requires `-DT81_ENABLE_MLIR=ON` and `-DT81_ENABLE_LLVM=ON`.
 
 MLIR frontend and lowering surface.
 
@@ -801,6 +808,16 @@ Starts the zero-dependency native C++ JSON-RPC 2.0 stdio MCP server exposing 17 
 `t81.tx_begin` accepts either `target_path` (one file) or `target_paths` (an all-or-nothing group). `t81.tx_commit` evaluates path rules (`allow-path:`, `defer-path:`, `deny-path:`) before falling back to hash allowlists. Its verdicts are `+1` (publish), `0` (quarantine in CanonFS under `quarantine_canonfs_ref`), and `-1` (deny). Every verdict seals a signed RFC-00D4 receipt.
 
 To inspect the evidence offline, run `t81 receipt inspect --ledger <dir>` or `t81 receipt inspect --bundle <dir>`. Add `--json` for the `t81.receipt-inspect.v1` schema. Add `--dump-out <dir>` to extract quarantined blobs, which are checked against their recorded SHA3-512 values. The Python entry point `t81-inspect` renders the same data as HTML.
+
+### 4.27 `enclave`
+
+```text
+t81 enclave run --payload <canon_ref> --policy <apl> [--efi <BOOTAA64.EFI>] [--dry-run] [--json]
+```
+
+Experimental headless AArch64 TernaryOS security enclave runner (Governed non-DCP; TTBR0 per-thread L3 isolation per RFC-00C6). It is **not** a general-purpose OS and is **not** covered by `t81 env doctor`.
+
+Requires `--payload` (CanonFS content ref) and a readable `.apl` `--policy` (fail-closed on missing/invalid policy). `--dry-run` prints the planned QEMU command and policy SHA3-512 digest without launching the guest; omit `--dry-run` only when a bootable EFI image is available at `--efi` (default `build/ternaryos/BOOTAA64.EFI`). See `t81 help enclave`.
 
 ## 5. Help Contract
 

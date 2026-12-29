@@ -32,17 +32,25 @@ trap 'rm -rf "$tmp_root"' EXIT
 
 gguf_path="$tmp_root/tiny-random-llama.gguf"
 manifest_path="$tmp_root/exported.manifest.json"
+import_json_path="$tmp_root/exported.import.json"
+canonfs_root="$tmp_root/.t81_canonfs"
 
 echo "=========================================================="
 echo " T81 Model Artifact Review Walkthrough "
 echo "=========================================================="
 echo ""
 
-echo "[1/5] Importing exported SafeTensors artifact..."
-"$t81_bin" model import "$exported_safetensors" --json --manifest "$manifest_path"
+echo "[1/6] Importing exported SafeTensors artifact..."
+"$t81_bin" model import "$exported_safetensors" --json --manifest "$manifest_path" \
+  -o "$import_json_path"
 echo ""
 
-echo "[2/5] Raw diff: exported SafeTensors vs float-backed source..."
+echo "[2/6] Sealing import report into CanonFS (content-addressed custody)..."
+import_ref="$("$t81_bin" canonfs put-file "$import_json_path" --canonfs-root "$canonfs_root")"
+echo "  ↳ CanonFS ref: $import_ref"
+echo ""
+
+echo "[3/6] Raw diff: exported SafeTensors vs float-backed source..."
 set +e
 "$t81_bin" model diff "$exported_safetensors" "$source_safetensors" --json
 raw_status=$?
@@ -50,7 +58,7 @@ set -e
 echo "  ↳ raw diff exit code: $raw_status"
 echo ""
 
-echo "[3/5] Manifest vs live exported artifact..."
+echo "[4/6] Manifest vs live exported artifact..."
 set +e
 "$t81_bin" model diff "$manifest_path" "$exported_safetensors" --json
 manifest_status=$?
@@ -58,11 +66,11 @@ set -e
 echo "  ↳ manifest diff exit code: $manifest_status"
 echo ""
 
-echo "[4/5] Quantizing source SafeTensors to GGUF..."
+echo "[5/6] Quantizing source SafeTensors to GGUF..."
 "$t81_bin" weights quantize "$source_safetensors" --to-gguf "$gguf_path"
 echo ""
 
-echo "[5/5] Normalized diff: GGUF vs source SafeTensors..."
+echo "[6/6] Normalized diff: GGUF vs source SafeTensors..."
 set +e
 "$t81_bin" model diff "$gguf_path" "$source_safetensors" --json --mode normalized
 normalized_status=$?
@@ -72,6 +80,7 @@ echo ""
 
 echo "Review summary:"
 echo "  - import emitted a review record plus persisted manifest"
+echo "  - import JSON sealed into CanonFS ($import_ref)"
 echo "  - raw diff stayed representation-sensitive"
 echo "  - manifest diff stayed identical while still exposing provenance context"
 echo "  - normalized diff admitted the known GGUF/SafeTensors transpose rule explicitly"

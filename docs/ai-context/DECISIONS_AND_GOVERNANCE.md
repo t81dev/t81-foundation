@@ -1,8 +1,8 @@
 # T81 Research Continuity — DECISIONS_AND_GOVERNANCE
 
 **Document ID:** `docs/ai-context/DECISIONS_AND_GOVERNANCE.md`
-**Version:** 1.1.1 · **Last Reviewed:** 2026-12-11
-**Source Snapshot:** `main` at `d9d27885` (tag `v4.0.0`; PyPI `t81==4.0.0`). The decision table below is historical inventory. `v4.0.0` does not accept a new RFC: it records the substrate/ecosystem boundary in [`SUBSTRATE_ECOSYSTEM_BOUNDARY.md`](../architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md), locks `t81.eval-packet-verify.v1`, and leaves `TISC v1.9.0` and the active holds unchanged. Accepted `RFC-00D8` remains [`spec/rfcs/RFC-00D8-mcp-compact-envelope.md`](../../spec/rfcs/RFC-00D8-mcp-compact-envelope.md).
+**Version:** 1.1.2 · **Last Reviewed:** 2026-12-13
+**Source Snapshot:** branch `fix/spin-substrate-next` at `239a4d77` (tag `v4.0.0` remains `d9d27885`; PyPI still `t81==4.0.0`). The decision table below is a continuity inventory. `v4.0.0` recorded the substrate/ecosystem boundary in [`SUBSTRATE_ECOSYSTEM_BOUNDARY.md`](../architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md) and locked `t81.eval-packet-verify.v1` without lifting holds. Accepted `RFC-00D8` / `RFC-00D9` remain in `spec/rfcs/`. See §13 for the 2026-12-13 hygiene addendum.
 **Status:** Non-normative decision and RFC-status index; does not grant acceptance, merge or activation authority
 
 ---
@@ -29,7 +29,7 @@ The AD identifiers below are continuity-index labels, not substitutes for formal
 | :--- | :--- | :--- | :--- |
 | **RD-001** | **Software CPU Ternary ALU Acceleration** | **REJECTED & FROZEN (STOP)** | Benchmark `t81_radix_comparison` proved software tryte addition is $10.6\times$ slower than native binary ALU addition. CPU software ternary math is frozen. |
 | **RD-002** | **Software SWAR SIMD MatVec Speedup** | **REJECTED for Execution Speed** | Benchmark `t81_packed_ternary_matvec` proved SIMD bit-shuffle decode instruction tax limits speed to $75.3\%$ of INT8 AVX2 in cache. Retained solely for storage compression. |
-| **RD-003** | **Custom VM Requirement for Accountable Evidence** | **UNRESOLVED — comparative protocol incomplete** | [Precursor report](../../examples/governance/accountable-computation/REPORT.md) tested local A/B/C arms, **not** deployed Wasmtime/OPA. It observed unauthorized result creation in 0/150 A, 90/150 B and 0/150 C negative requests; cross-platform, complexity and full Baseline-X comparisons remain inconclusive. [CLM-03/04](../../research/experiments/research_001/CLAIM_REGISTER.md) remain under active test. |
+| **RD-003** | **Custom VM Requirement for Accountable Evidence** | **SUPERSEDED for H07 regime claim — Protocol 001 still NOT READY** | The local [precursor](../../examples/governance/accountable-computation/REPORT.md) remains incomplete vs Baseline-X. Separately, `#906` closed **H07** as **`PARTIALLY SUPPORTED (REGIME-BOUNDED)`** against Wasmtime+OPA on Apple M2 arm64. That closure does not activate Protocol 001 or prove custom-VM necessity in every regime. |
 | **RD-004** | **Commercial Desktop OS & Silicon Hardware Scope** | **DEFERRED / OUT OF SCOPE** | T81 is a hypothesis-driven research platform. Bare-metal kernel / TernaryOS ambitions are deferred until Layers 1–4 are stabilized. |
 
 ---
@@ -44,6 +44,8 @@ The AD identifiers below are continuity-index labels, not substitutes for formal
 | [**RFC-00D2**](../../spec/rfcs/RFC-00D2-daios-target-architecture-and-sequencing.md) | DAIOS Target Architecture & Sequencing | **Draft / Informational** | Target map and sequencing discipline; not an accepted runtime contract. |
 | [**RFC-00D4**](../../spec/rfcs/RFC-00D4-accountable-decision-bundle.md) | Accountable Decision Bundle & Detached Evidence Verification | **Accepted** | Native C++23 RFC 8032 Ed25519 receipt bundles & multi-agent `verify_dag` (`t81 receipt export/inspect/approve/reject`); PQC agility addendum (`RFC-00D4-PQC`) is Draft. |
 | [**RFC-00D6**](../../spec/rfcs/RFC-00D6-versioned-tisc-state-transition-contract.md) | Versioned TISC State-Transition Contract | **Accepted** | Preserves frozen `TISC v1.9.0` (`0–173` core) and `tisc-cpa-v1.0` profile. |
+| [**RFC-00D8**](../../spec/rfcs/RFC-00D8-mcp-compact-envelope.md) | MCP Compact Envelope | **Accepted** | 17-tool native C++ MCP compact JSON-RPC framing; verified by `test_native_mcp.py` / agent-synthesis gate. |
+| [**RFC-00D9**](../../spec/rfcs/RFC-00D9-receipt-backed-capability-elevation.md) | Receipt-Backed Capability Elevation | **Accepted** | Offline Ed25519 elevation grant/revoke/verify + ledger `max_uses`; TLC `TernaryOSCapabilityElevation.tla`. |
 | [**RFC-00E1**](../../spec/rfcs/RFC-00E1-balanced-ternary-multi-precision-arithmetic-contract.md) | Balanced-Ternary Multi-Precision Arithmetic Evaluation Contract | **Accepted (2026-12-02)** | Ratified for `EXP-SCG08-01`; Option A closed (`H02-A` Supported, `H02` software limbs Falsified); Option B unauthorized. |
 
 ---
@@ -211,7 +213,18 @@ To prevent architectural drift as T81 explores Horizon D (Stratified Neural-Symb
 **Correction (post-`#925`):** The branch above was merged to `main` via [#925](https://github.com/t81dev/t81-foundation/pull/925) (merge commit `fc1c8800b`, branch deleted). Historical references to that pre-merge pin are superseded by `fc1c8800b`. Merge does not change this addendum's authority boundaries: no hold, freeze, or activation status changes.
 
 1. **Freeze & Packaging Pins (`#913` / `#917` / `#925`):** `TISC v1.9.0` (`209` opcodes, `54` KernelCall ordinals) and `docs/governance/PUBLIC_API_LOCK.json` `v2.3.1` remain intact (`git diff include/` empty across `#925`). `pyproject.toml` specifies `2.3.1`; because the `v2.3.1` git tag has not been pushed, PyPI still serves `t81==2.3.0`.
-2. **RFC Status Boundaries (`docs/reference/rfcs/README.md`, `spec/rfcs/index.md`):** Accepted `RFC-00D4` remains distinct from its draft two-agent companion profile [`docs/reference/rfcs/RFC-00D4-agent-receipt-handoff.md`](../reference/rfcs/RFC-00D4-agent-receipt-handoff.md); the compact MCP envelope [`RFC-00D8`](../research/proposals/RFC-00D8-mcp-compact-envelope.md) remains a draft proposal with no accepted `spec/rfcs` entry.
-3. **Hold Reevaluation Preserved Intact (`archive/records/audits/2026-11-29-hold-reevaluation/`):** All five holds remain active and unchanged: `F01-HOST-BOLQ-v1` (`M1–M6 STOP`), `SCG-08 Gate 2` (`NO-GO`), `H01` / Investigation 10A (`BLOCKED`), `AXION-AI-001` (`HD01–HD06`), and `T81-AIOPT-001 M2` (`EXECUTION_BLOCKED`).
+2. **RFC Status Boundaries (`docs/reference/rfcs/README.md`, `spec/rfcs/index.md`):** Accepted `RFC-00D4` remains distinct from its draft two-agent companion profile [`docs/reference/rfcs/RFC-00D4-agent-receipt-handoff.md`](../reference/rfcs/RFC-00D4-agent-receipt-handoff.md). **Correction (2026-12-13):** the 2026-11-30 statement that `RFC-00D8` had “no accepted `spec/rfcs` entry” is historical; `RFC-00D8` and `RFC-00D9` were later accepted and are listed in §2 above. Do not treat the 2026-11-30 wording as live RFC status.
+3. **Hold Reevaluation Preserved Intact (`archive/records/audits/2026-11-29-hold-reevaluation/`):** The 2026-11-29 packet left every execution block in place. **Live disposition (2026-12-13, no lift):** `F01` M1–M6 retired `STOP`; `SCG-08` Option A closed / Option B unauthorized; `H01`/10A `BLOCKED`; `AXION-AI-001` archived/inactive (`#789`–`#791` closed); `T81-AIOPT-001` M2 retired/`EXECUTION_BLOCKED`; `DEC-004` Horizon D planned-only. Older “Gate 2 NO-GO” and “HD01–HD06 open” phrases in dated overlays are historical wording, not the current hold ledger.
 4. **Self-Hosting Loop Governance Guardrail (`cursor/self-hosting-ternary-ai`, merged via `#925`):** The Sprint 1–3 self-hosting prototype executes purely inside ephemeral/staged verification (`t81.verify_subgraph` + `t81.tx_commit` enforcing `require-prog-sha3-512:`, `sbdr_path` `K* = 0`, and immutable `axion_root.apl` protection). It cannot modify frozen `include/` headers, `axion_root.apl`, or governance state, and any follow-on changes continue to require maintainer review and CI qualification before integration.
+
+---
+
+## 13. AI-context hygiene addendum — 2026-12-13
+
+**Authority:** Non-normative continuity hygiene on branch `fix/spin-substrate-next` @ `239a4d77`. Grants no merge, release, hold lift, RFC acceptance, or experiment authorization.
+
+1. **Factual corrections applied:** TISC opcode count in `RESEARCH_IDENTITY.md` corrected to **209**; `RFC-00D8`/`RFC-00D9` listed as Accepted in §2; RFC-00D1 v1 described as Accepted with explicit out-of-scope remainder; H07 identity summary aligned to the closed `#906` regime-bounded disposition.
+2. **Hold wording:** Prefer the retired/parked classification from `docs/BUILDABLE_NEXT_STEPS.md` over older “open/NO-GO” banner fragments when they conflict.
+3. **Operational next actions:** Oct/Nov “H04/CMP3 reconciliation” instructions in `BOOTSTRAP.md` and `ACTIVE_RESEARCH_HANDOFF.md` §4 are demoted as dated history. Live next gate is recorded in `CURRENT_STATE.json` view `2026-12-13-ai-context-hygiene`.
+4. **Not changed:** `TISC v1.9.0`, `PUBLIC_API_LOCK.json` `4.0.0`, hypothesis identities H01–H08, and all historical negative evidence.
 

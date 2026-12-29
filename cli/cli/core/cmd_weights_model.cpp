@@ -1038,9 +1038,42 @@ int run_model_import(const Args& args) {
     error("model import requires an input file. Run 't81 help model import'.");
     return 1;
   }
-  if (!resolve_model_input_and_format(opts.input, opts.format, opts.format_explicit,
-                                      "model import")) {
+
+  auto emit_import_failure = [&](std::string_view message) -> int {
+    if (opts.as_json) {
+      std::ostringstream rendered;
+      rendered << "{\n";
+      rendered << "  \"schema\": \"t81.model-import.v1\",\n";
+      rendered << "  \"ok\": false,\n";
+      rendered << "  \"input\": \"" << json_escape(opts.input.string()) << "\",\n";
+      rendered << "  \"error\": \"" << json_escape(message) << "\"\n";
+      rendered << "}\n";
+      const std::string payload = rendered.str();
+      if (opts.output && !write_text_file(*opts.output, payload, "model import")) {
+        return 1;
+      }
+      std::cout << payload;
+    } else {
+      error(std::string(message));
+    }
     return 1;
+  };
+
+  if (!fs::exists(opts.input)) {
+    std::string resolution_error;
+    auto resolved = t81::cli::resolve_repo_model_path(opts.input.string(), {".gguf", ".safetensors"},
+                                                      &resolution_error);
+    if (!resolved) {
+      return emit_import_failure("model import: " + resolution_error);
+    }
+    opts.input = *resolved;
+  }
+  if (!opts.format_explicit) {
+    if (has_extension_ci(opts.input, ".gguf")) {
+      opts.format = "gguf";
+    } else if (has_extension_ci(opts.input, ".safetensors")) {
+      opts.format = "safetensors";
+    }
   }
 
   try {
@@ -1071,23 +1104,7 @@ int run_model_import(const Args& args) {
     }
     std::cout << payload;
   } catch (const std::exception& e) {
-    if (opts.as_json) {
-      std::ostringstream rendered;
-      rendered << "{\n";
-      rendered << "  \"schema\": \"t81.model-import.v1\",\n";
-      rendered << "  \"ok\": false,\n";
-      rendered << "  \"input\": \"" << json_escape(opts.input.string()) << "\",\n";
-      rendered << "  \"error\": \"" << json_escape(e.what()) << "\"\n";
-      rendered << "}\n";
-      const std::string payload = rendered.str();
-      if (opts.output && !write_text_file(*opts.output, payload, "model import")) {
-        return 1;
-      }
-      std::cout << payload;
-    } else {
-      error(e.what());
-    }
-    return 1;
+    return emit_import_failure(e.what());
   }
 
   return 0;

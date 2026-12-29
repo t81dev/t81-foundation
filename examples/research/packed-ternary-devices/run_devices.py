@@ -47,6 +47,13 @@ def _tail(text: str, limit: int = 800) -> str:
     return text[-limit:]
 
 
+def _run_keep_stdout_clean(command: list[str], **kwargs) -> subprocess.CompletedProcess[str]:
+    """Run a helper without polluting stdout (reserved for the final JSON report)."""
+    kwargs.setdefault("stdout", sys.stderr)
+    kwargs.setdefault("stderr", sys.stderr)
+    return subprocess.run(command, **kwargs)
+
+
 def can_import_coreml(python: Path) -> bool:
     if not python.is_file():
         return False
@@ -73,8 +80,8 @@ def python_with_coreml() -> Path | None:
         return None
     venv = npu_venv_python().parent.parent
     venv.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run([str(base), "-m", "venv", str(venv)], check=True)
-    subprocess.run([str(venv / "bin" / "pip"), "install", "coremltools>=8"], check=True)
+    _run_keep_stdout_clean([str(base), "-m", "venv", str(venv)], check=True)
+    _run_keep_stdout_clean([str(venv / "bin" / "pip"), "install", "coremltools>=8"], check=True)
     python = venv / "bin" / "python"
     return python if can_import_coreml(python) else None
 
@@ -85,7 +92,7 @@ def build_probe() -> None:
         raise SystemExit("clang++ is required to build the device probe")
     binary = binary_path()
     binary.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(
+    _run_keep_stdout_clean(
         [
             compiler,
             "-std=c++17",
@@ -118,7 +125,7 @@ def build_npu_runner() -> None:
         raise SystemExit("clang is required to build the NPU runner")
     binary = npu_runner_path()
     binary.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(
+    _run_keep_stdout_clean(
         [
             compiler,
             "-fobjc-arc",
@@ -264,7 +271,7 @@ def apply_npu(report: dict, oracle: list[float], python: Path, io_bin: Path) -> 
     package = cpu_oracle.build_dir() / "packed_npu.mlpackage"
     try:
         ensure_npu_runner()
-        subprocess.run([str(python), str(NPU_MODEL), str(io_bin), str(package)], check=True)
+        _run_keep_stdout_clean([str(python), str(NPU_MODEL), str(io_bin), str(package)], check=True)
     except (subprocess.CalledProcessError, OSError) as exc:
         report["npu"] = cpu_oracle.skipped_lane(
             f"Neural Engine model was not built: {_tail(str(exc))}",
@@ -313,7 +320,7 @@ def apply_npu(report: dict, oracle: list[float], python: Path, io_bin: Path) -> 
 
 def query_planner_shape(python: Path, rows: int, cols: int, batch: int) -> dict:
     package = cpu_oracle.build_dir() / f"planner_{rows}x{cols}_b{batch}.mlpackage"
-    subprocess.run(
+    _run_keep_stdout_clean(
         [str(python), str(NPU_MODEL), "--planner", str(rows), str(cols), str(batch), str(package)],
         check=True,
     )

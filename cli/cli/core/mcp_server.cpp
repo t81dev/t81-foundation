@@ -2889,7 +2889,8 @@ bool fuzz_mcp_jsonrpc_input(std::string_view raw) {
 int run_hook_eval_command(const std::vector<std::string>& command_args) {
   if (command_args.empty() || command_args[0] != "eval") {
     std::cerr << "Usage: t81 hook eval --policy <file.apl> [--root <dir>] [--json]\n"
-              << "Reads PreToolUse JSON from stdin and returns 0 (Allow) or 2 (Defer/Deny).\n";
+              << "Reads PreToolUse JSON from stdin and returns 0 (Allow) or 2 (Defer/Deny).\n"
+              << "Defer and Deny both exit 2; read JSON trit/decision to distinguish them.\n";
     return 1;
   }
   fs::path policy_path = "axion_root.apl";
