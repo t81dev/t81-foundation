@@ -5,6 +5,7 @@ Minimal starter showing how an **independent repository** builds *on top of* `t8
 - **`pyproject.toml`:** Declares `t81>=4.0.0,<5.0.0` as an external dependency.
 - **`axion_root.apl`:** Fail-closed airlock policy matching `examples/agent-airlock-kit/` (path + command rules).
 - **`verify_substrate.py`:** Preflight for doctor smoke, classical-envelope quarantine, and `t81 hook eval` on `git push*`.
+- **`agent_golden_loop.py`:** MCP walkthrough covering preflight, an isolated commit, and inspection of the signed receipt.
 
 This is the intended ecosystem path: consume the substrate contracts; do not widen `t81-foundation`.
 
@@ -18,6 +19,7 @@ Live sibling starter: [t81dev/t81-airlock-consumer](https://github.com/t81dev/t8
 | PreToolUse gate | `t81 hook eval --policy axion_root.apl --root . --json` |
 | Offline custody | `t81 receipt inspect` / `verify-envelope` / `verify-packet` |
 | Substrate smoke | `python3 verify_substrate.py` |
+| MCP walkthrough | `python3 agent_golden_loop.py` |
 
 Airlock policies are path/command dialects. Bounded AI tasks (`t81 ai task *-fixed`) need a separate model-admit policy with `(allowed-ternary-model-hashes [...])`.
 
@@ -26,6 +28,7 @@ Airlock policies are path/command dialects. Bounded AI tasks (`t81 ai task *-fix
 ```bash
 pip install "t81>=4.0.0,<5.0.0"
 python3 verify_substrate.py
+python3 agent_golden_loop.py
 ```
 
 Point `T81_BIN` at a local `build/t81` when developing against an unreleased CLI.

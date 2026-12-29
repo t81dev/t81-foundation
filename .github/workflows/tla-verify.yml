@@ -25,6 +25,12 @@ on:
 permissions:
   contents: read
 
+# Cancel superseded pull request runs. Other events get their own group, so
+# main, scheduled, and release runs are never cancelled or queued behind each other.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   tlc-model-check:
     name: "formal / tlc / TernaryOSTransactions"

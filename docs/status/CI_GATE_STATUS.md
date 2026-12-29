@@ -12,7 +12,9 @@ Current Main Head: Track current `main` in GitHub; do not treat this page as a s
 - **`main` at `cc82b445a`:** scheduled `T81 Foundation CI` run `52501466236` failed in `lint / spec & docs` because the link checker received HTTP 403 from an IBM publication cited in `docs/research/INVESTIGATION_10A_PHYSICAL_STORAGE_EVIDENCE_ASSESSMENT.md`. `quality gate / required` failed as a result.
 - **Cross-platform determinism:** run `52528265941` on the same commit had `determinism / macos-arm64` cancelled.
 - **Passing workflows:** `runtime-contract` (2026-12-29), `Reproducibility Ledger` (`52326693190`, 2026-12-28), `CodeQL` (2026-12-28), and `AI Experiments CI` (`49284778938`, 2026-12-14).
-- **Repairs in progress:** branch `fix/substrate-ci-kit-continuity` (PR `#993`) handles the IBM link block and reruns a job once when GitHub assigns no hosted runner. It also points several checks back at the current repository layout.
+- **Repairs merged:** PR `#993` landed on `main` as `24742f65f`. It handles the IBM link block, reruns a job once when GitHub assigns no hosted runner, and points several checks back at the current repository layout. Its final head passed `T81 Foundation CI` (`52578210130`) and `CodeQL` (`52578210163`).
+- **`main` at `24742f65f`:** `Cross-Platform Determinism Verification` (`52591519432`) passed. `T81 Foundation CI` (`52591519525`) and `CodeQL` (`52591519482`) were still running at inspection.
+- **Runner-miss rerun:** `Rerun Unacquired Runner` (`52594791296`) reran a missed `determinism / macos-arm64` job on a Dependabot PR.
 - **Required contexts:** `gh api repos/t81dev/t81-foundation/branches/main/protection` returned `quality gate / required` and `Analyze (cpp)` on 2026-12-29.
 
 ## November 13 enforcement and CI audit
@@ -220,14 +222,14 @@ The full workflow inventory is in [`docs/reference/ci.md`](../reference/ci.md).
 
 ## Known Failures
 
-### Scheduled CI on `main` — Active (2026-12-29)
+### Scheduled CI on `main` — Fix merged, awaiting nightly runs (2026-12-29)
 
 | Field | Value |
 | :--- | :--- |
 | **Workflows** | `ci.yml`, `cross-platform-determinism.yml` |
 | **Observed Runs** | `52501466236` (`lint / spec & docs`, HTTP 403 on an IBM citation) and `52528265941` (`determinism / macos-arm64` cancelled) |
-| **Resolution Path** | PR `#993` on `fix/substrate-ci-kit-continuity` |
-| **Blocking Release** | Yes — `quality gate / required` is a required branch-protection context on `main`. |
+| **Resolution Path** | Fixed on `main` by PR `#993` (`24742f65f`); confirm with the next scheduled runs |
+| **Blocking Release** | Until scheduled `quality gate / required` runs pass on `main`. |
 
 ### Windows CI Baseline & AI Status Freshness — Historical (2026-11-13)
 
@@ -333,7 +335,7 @@ module surface of `runtime/lang/stdlib/std/` matches the declared baseline.
 
 ## Governance and Hygiene Gates
 
-Local results on `fix/substrate-ci-kit-continuity` on 2026-12-29 unless noted.
+Local results on the PR `#993` branch on 2026-12-29 unless noted.
 
 | Gate | Script | Last Status |
 | :--- | :--- | :--- |

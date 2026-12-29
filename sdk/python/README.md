@@ -77,6 +77,7 @@ Create a starter policy first with `t81 mcp init --root .`.
 | `t81.base81_resolver` | Draft RFC-00D0 Base-81 service descriptor seed |
 | `t81.crypto_agility` | Draft RFC-00D4-PQC signature envelopes and crypto-epoch policy |
 | `t81.federated_handoff` | Offline-verifiable federated handoff bundles |
+| `t81.discrete_process` | Pure-Python Dual-Rail `(P, N)` integer accumulation reference |
 | `t81.tisc_codegen` | Experimental TISC graph compiler |
 | `t81.examples.stranger_proof` | End-to-end proof (`t81-stranger-proof`) |
 

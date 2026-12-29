@@ -92,3 +92,17 @@ results and open device/arithmetic questions.
 **NEXT SINGLE ACTION:** Human review of this branch and the open PR queue (`#991`, `#992`, `#986`, Dependabot `#987`/`#989`/`#990`, `#983`, `#956`). Keep `str()` as a recorded discrepancy until a governed API decision.
 
 **STOPPING CRITERION:** Stop before thawing `include/t81/**`, lifting holds, or treating the kit as a performance result.
+
+## 2026-12-29 — PR #993 merged and CI runner follow-up
+
+**DATE / SESSION:** 2026-12-29, America/New_York. `origin/main` at `24742f65f`.
+
+**QUESTION / EVIDENCE:** Land the CI repairs, clear the overlapping PR queue, reduce macOS runner demand, and inspect how an AI agent encounters T81. Details are in [the post-merge status review](../../ai-context/history/T81_STATUS_2026-12-29_POST_PR993.md).
+
+**WHAT WAS REPRODUCED:** `ai_usability_eval.py` passed 26 of 26 scripted trials locally on macOS arm64. Research Commons checks passed locally on Python 3.9.6.
+
+**WHAT WAS NOT DONE:** No frozen header change, no hold lift, no live-model evaluation, and no release.
+
+**NEXT SINGLE ACTION:** Observe several clean nightly `T81 Foundation CI` runs on `main`, then close CI-04.
+
+**STOPPING CRITERION:** Stop before thawing `include/t81/**` or lifting holds.

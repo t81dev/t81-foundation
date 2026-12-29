@@ -10,7 +10,7 @@
 - **Release surface:** Tag / PyPI / locks at **`4.0.0`** — `PUBLIC_API_LOCK.json`, `SUBSTRATE_CONTRACTS.json`, `pyproject.toml` (`t81==4.0.0`), frozen **TISC v1.9.0** (209 opcodes; core `0–173` frozen). See [`SUBSTRATE_ECOSYSTEM_BOUNDARY.md`](../architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md).
 - **Clearest shippable value:** OS-independent **Axion** `{-1,0,+1}` agent airlock — **17-tool** native C++ MCP (`t81 mcp init`/`serve`, RFC-00D8), `t81 hook eval`, DPE `tx_begin`/`tx_commit`/`tx_abort` (TLA+ `DpeBatchCommit`), CanonFS + RFC-00D1 interchange, native Ed25519 receipts (`RFC-00D4`/`00D6`, including `t81 receipt verify-packet`).
 - **Runtime:** Deterministic VM interpreter (DCP-bounded), Dual-Rail / SBDR1T2D research kernels (governed non-DCP), T81Lang frontend, fail-closed Axion before side effects.
-- **Observation (2026-12-29):** `origin/main` is `cc82b445a` (`#988`, Axion trace validator path). Branch `fix/substrate-ci-kit-continuity` adds CI boringness repairs, the experimental ternary substrate kit, and the ARCH-003 observation watch. Public headers under `include/t81/**` remain frozen; `T81BigInt::str()` sign-magnitude rendering is a recorded discrepancy, not a header change.
+- **Observation (2026-12-29):** `origin/main` is `24742f65f` (`#993`), which adds CI boringness repairs, the experimental ternary substrate kit, and the ARCH-003 observation watch. Public headers under `include/t81/**` remain frozen; `T81BigInt::str()` sign-magnitude rendering is a recorded discrepancy, not a header change.
 - Determinism claims remain strictly registry-bounded ([`DETERMINISM_SURFACE_REGISTRY.md`](../governance/DETERMINISM_SURFACE_REGISTRY.md)).
 
 ### Active holds (unchanged)

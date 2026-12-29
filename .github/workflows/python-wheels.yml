@@ -27,6 +27,7 @@ on:
       - 'sdk/python/**'
       - 'runtime/lang/python/**'
       - 'tests/python/test_installed_sdk.py'
+      - 'examples/external-consumer-template/**'
       - 'tests/python/test_bindings.py'
       - 'tests/python/test_tensor.py'
       - 'tests/python/test_canonfs.py'
@@ -34,6 +35,12 @@ on:
 
 permissions:
   contents: read
+
+# Cancel superseded pull request runs. Other events get their own group, so
+# main, scheduled, and release runs are never cancelled or queued behind each other.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # ── Build wheels on all platforms ─────────────────────────────────────────

@@ -194,6 +194,40 @@ class InstalledSdkTest(unittest.TestCase):
             self.assertTrue(res["offline_verification"]["ed25519_dag_ok"])
             self.assertTrue(res["offline_verification"]["tamper_rejected"])
 
+    def test_external_consumer_template_out_of_tree(self):
+        import json
+        import os
+        import shutil
+
+        template = Path(__file__).resolve().parents[2] / "examples" / "external-consumer-template"
+        env = {k: v for k, v in os.environ.items() if k not in ("T81_BIN", "PYTHONPATH")}
+        with tempfile.TemporaryDirectory(prefix="t81-wheel-consumer-") as td:
+            consumer = Path(td) / "consumer"
+            shutil.copytree(template, consumer)
+            result = subprocess.run(
+                [sys.executable, "verify_substrate.py"],
+                cwd=consumer,
+                env=env,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(result.returncode, 0, (result.stdout, result.stderr))
+            report = json.loads(result.stdout)
+            self.assertTrue(report["ok"], report)
+            self.assertEqual(report["t81_version"], t81.__version__)
+
+            result = subprocess.run(
+                [sys.executable, "agent_golden_loop.py"],
+                cwd=consumer,
+                env=env,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(result.returncode, 0, (result.stdout, result.stderr))
+            self.assertTrue(json.loads(result.stdout)["steps"]["receipt"]["ed25519_verified"])
+
     def test_bundled_inspector_module_and_html_renderer(self):
         from t81 import inspector
 

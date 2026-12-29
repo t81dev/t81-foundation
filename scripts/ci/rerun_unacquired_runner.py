@@ -4,7 +4,8 @@
 A runner miss is a cancelled job with no runner, no steps, and GitHub's
 "not acquired by Runner" annotation. The run is rerun only on its first
 attempt and only when every other unsuccessful job is skipped or is the
-aggregate quality gate. Real build and test failures are left alone.
+aggregate quality gate. Real build and test failures are left alone, and so
+is a pull request run that a newer commit has superseded.
 """
 
 from __future__ import annotations
@@ -13,6 +14,7 @@ import argparse
 import json
 import os
 import sys
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass
 from typing import Callable
@@ -108,6 +110,15 @@ def handle(api: Api, repo: str, run_id: int, dry_run: bool = False) -> Verdict:
         return [str(item.get("message", "")) for item in items]
 
     verdict = decide(run, jobs, annotations)
+    if verdict.rerun and run.get("event") == "pull_request":
+        branch = urllib.parse.quote(str(run.get("head_branch", "")), safe="")
+        latest = api(
+            "GET",
+            f"{prefix}/actions/workflows/{run.get('workflow_id')}/runs"
+            f"?event=pull_request&branch={branch}&per_page=1",
+        ).get("workflow_runs", [])
+        if latest and latest[0].get("id") != run_id:
+            verdict = Verdict(False, f"superseded by run {latest[0].get('id')}")
     if verdict.rerun and not dry_run:
         api("POST", f"{prefix}/actions/runs/{run_id}/rerun-failed-jobs")
     return verdict

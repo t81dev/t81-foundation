@@ -29,8 +29,9 @@ If those answers are unclear, narrow the work before starting it.
   remove concrete toolchain/setup footguns, especially in build, demo, and
   smoke-test paths contributors are likely to try early. The FTXUI archive
   fetch now retries, Investigation 10A citation outages and the IBM WAF block
-  produce bounded warnings, and a hosted runner miss is rerun once. Next:
-  confirm those paths on hosted CI and review the open PR queue.
+  produce bounded warnings, a hosted runner miss is rerun once, and
+  superseded pull request runs are cancelled. Next: observe several clean
+  nightly runs on `main` and close CI-04.
 - Keep RFC-00D1 v1 boring:
   symlink imports remain reported as `symlink_not_supported` (naming the
   rejected lexical path, such as `nested/link.txt`) and built-in profile denial
@@ -58,7 +59,8 @@ If those answers are unclear, narrow the work before starting it.
 - External consumer path:
   use `examples/external-consumer-template/` (or a sibling repo pinned to
   `t81>=4.0.0,<5.0.0`) for airlock + hook eval smoke; do not widen foundation
-  for IDE/CI/orchestrator features
+  for IDE/CI/orchestrator features. `tests/python/test_installed_sdk.py` runs
+  the template against installed wheels
 - Public-story cleanup:
   keep the runtime-first story, handoff docs, and contributor roadmap aligned
   with the strongest usable surfaces

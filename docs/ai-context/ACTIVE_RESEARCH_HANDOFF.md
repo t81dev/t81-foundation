@@ -1,4 +1,4 @@
-> **`v4.0.0` maintenance handoff (2026-12-29):** `origin/main` is `cc82b445a` with red scheduled CI. PR `#993` at `c191072f9` carries the CI repairs, substrate kit, ARCH-003 watch, and repository refresh. Next: review its completed hosted CI and decide on merge. Details are in [T81_STATUS_2026-12-29_V400_MAINTENANCE.md](history/T81_STATUS_2026-12-29_V400_MAINTENANCE.md) and the 2026-12-29 session entry at the end of this file. [CURRENT_STATE.json](CURRENT_STATE.json) `selected_view` is `2026-12-29-pr993-repo-refresh`.
+> **Post-`#993` handoff (2026-12-29):** `origin/main` is `24742f65f` with the CI repairs, substrate kit, ARCH-003 watch, and repository refresh merged. Next: observe clean nightly CI and close CI-04. Details are in [T81_STATUS_2026-12-29_POST_PR993.md](history/T81_STATUS_2026-12-29_POST_PR993.md) and the latest session entry at the end of this file. [CURRENT_STATE.json](CURRENT_STATE.json) `selected_view` is `2026-12-29-post-pr993`.
 
 > **Substrate CI + kit/watch handoff (2026-12-29):** `origin/main` is `cc82b445a` after `#988`. Branch `fix/substrate-ci-kit-continuity` carries CI boringness repairs (FTXUI retry equivalent to open `#991`; bounded warnings for Investigation 10A citation outages and the IBM WAF block; one automatic rerun after a hosted runner miss), the ternary substrate kit, and the ARCH-003 observation watch. C++ kit re-run locally: arithmetic surfaces pass; `str()` discrepancy unchanged. Do not thaw `include/t81/**`, lift holds, execute H05, or treat ARCH-003 as qualified. [CURRENT_STATE.json](CURRENT_STATE.json) `selected_view` is `2026-12-29-substrate-ci-kit-continuity`.
 
@@ -47,7 +47,7 @@
 **Document ID:** `docs/ai-context/ACTIVE_RESEARCH_HANDOFF.md`
 **Version:** 1.0.3 · **Original Snapshot:** 2026-10-29T07:15:00Z · **Correction reviewed:** 2026-12-29
 **Repository:** `t81dev/t81-foundation`
-**Verified branch reference:** `fix/substrate-ci-kit-continuity` at `c191072f9bf74bf74e47544d48bfaa56de4c97d3`, based on `origin/main` `cc82b445a79205521954dd8f4c029f7ceedb53dc` (2026-12-29; tag `v4.0.0` remains `d9d27885`)
+**Verified branch reference:** `origin/main` at `24742f65f0d1086cea037337e4a5e4b6f55cd72b` (2026-12-29; tag `v4.0.0` remains `d9d27885`)
 **Status:** Non-normative, dated research handoff; not an experiment authorization or live monitor
 
 ---
@@ -70,7 +70,7 @@ T81 is studying representation advantage (Track R), bounded deterministic/policy
 ---
 ## 2. Current Blockers
 
-> **Live blocker (2026-12-29):** Scheduled CI on `main` is red from external citation outages and missed macOS runners. Repairs are on PR `#993`. The entries below are dated 2026-10-29 history.
+> **Live blocker (2026-12-29):** The CI repairs from PR `#993` are on `main`. Clean nightly runs still need to be observed before CI-04 closes. The entries below are dated 2026-10-29 history.
 
 ### Scientific Blockers
 1. **Missing Matched Semiconductor Characterization Data (H01 / Inv 10A):** Physical evaluation remains blocked due to unavailable cell area, switching energy, and noise margin data for 3-state silicon devices.
@@ -458,6 +458,18 @@ RESULT / NEGATIVE RESULT: Dependency firewall violations fixed without waivers; 
 KNOWN DEFECTS / CONFOUNDERS: CI-04 remains open to 2027-01-31; the signed multi-lane AI evidence pipeline is retired. A follow-up on this branch moved the legacy path scans to git grep, repaired the Python binding tests, and added the status anchor docs to the Windows sparse checkout.
 OPEN PRS AND CI STATUS: Nine open PRs. #993 hosted CI in progress; the informational architecture job failed because rg is missing on the runner. #956, #983, #987, and #994 fail lint on the IBM 403. #990, #992, and #986 pass. #991 has one cancelled macOS job.
 NEXT SINGLE ACTION: Review the completed hosted CI on PR #993 and decide whether to merge it.
+STOPPING CRITERION: Stop if a change edits frozen include/t81 headers, lifts a hold, or treats branch-local results as merged or independently validated evidence.
+================================================================================
+DATE / SESSION: 2026-12-29 / PR #993 merge, CI runner pressure, and AI usage perception
+REPOSITORIES AND PINNED COMMITS: t81-foundation origin/main@24742f65f0d1086cea037337e4a5e4b6f55cd72b; tag v4.0.0@d9d27885
+QUESTION OR HYPOTHESIS TESTED: Engineering maintenance. No new scientific hypothesis was tested.
+EVIDENCE EXAMINED: GitHub PR and Actions state; .github/workflows/; examples/research/agent-receipt-sidecar/ai_usability_eval.py; the native MCP tool list; README.md and agent quickstarts.
+WHAT WAS REPRODUCED: Locally on macOS arm64: ai_usability_eval.py 26/26; Research Commons checks on Python 3.9.6; tests/python/test_installed_sdk.py against a CI-built wheel; the runner-miss rerun, discrete_process, and golden loop tests.
+WHAT WAS ONLY REPORTED OR MODELED: Historical H01-H08 dispositions were carried forward without rerunning experiments. The AI usage review is a local inspection with no live model.
+RESULT / NEGATIVE RESULT: PR #993 merged. #991, #992, #956, and #986 closed. fix/ci-runner-pressure carries the Dependabot updates, CI runner changes, packaging smoke tests, and a narrower replacement for #983.
+KNOWN DEFECTS / CONFOUNDERS: CI-04 remains open to 2027-01-31. pip install t81 does not put t81 on PATH, and MCP input parameters have no descriptions.
+OPEN PRS AND CI STATUS: #983, #987, #990, and #994 were open at this snapshot and are superseded by fix/ci-runner-pressure. Cross-platform determinism passed on main; T81 Foundation CI and CodeQL were still running.
+NEXT SINGLE ACTION: Observe several clean nightly T81 Foundation CI runs on main, then close CI-04.
 STOPPING CRITERION: Stop if a change edits frozen include/t81 headers, lifts a hold, or treats branch-local results as merged or independently validated evidence.
 ================================================================================
 ```

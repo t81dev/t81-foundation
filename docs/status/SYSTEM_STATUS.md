@@ -48,7 +48,7 @@ status boundaries for the `v4.0.0` substrate. See `docs/reference/STATUS.md` for
 - **Repository layout.** Since `v3.0.0`, runtime code is in `runtime/`, the CLI in `cli/`,
   the SDK in `sdk/`, and research code in `research/`.
 - **CI on `main`.** Scheduled `T81 Foundation CI` run 52501466236 failed in `lint / spec & docs`
-  on `cc82b445a`. Repairs are on branch `fix/substrate-ci-kit-continuity`.
+  on `cc82b445a`. The repairs merged to `main` as `24742f65f` (`#993`).
 - **Documentation refresh.** Architecture, contributor, governance, and user docs were updated
   to the `v4.0.0` state. Older operational notes below are retained as history.
 
