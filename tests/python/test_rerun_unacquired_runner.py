@@ -52,6 +52,7 @@ class FakeApi:
     def __init__(self, run, jobs, note=MISS_NOTE):
         self.run, self.jobs, self.note = run, jobs, note
         self.posts = []
+        self.latest = 42
 
     def __call__(self, method, path):
         if method == "POST":
@@ -59,6 +60,8 @@ class FakeApi:
             return {}
         if "/annotations" in path:
             return [{"message": self.note}]
+        if "/actions/workflows/" in path:
+            return {"workflow_runs": [{"id": self.latest}]}
         if "/jobs" in path:
             return {"total_count": len(self.jobs), "jobs": self.jobs}
         return self.run
@@ -79,6 +82,19 @@ class RerunTests(unittest.TestCase):
         verdict, posts = self.check(jobs=[MISS, OK, SKIPPED])
         self.assertTrue(verdict.rerun)
         self.assertEqual(len(posts), 1)
+
+    def test_superseded_pull_request_run_is_left_alone(self):
+        record = run_record(event="pull_request", head_branch="fix/example", workflow_id=7)
+        verdict, posts = self.check(run=record)
+        self.assertTrue(verdict.rerun)
+        self.assertEqual(len(posts), 1)
+
+        api = FakeApi(record, [MISS, OK, GATE])
+        api.latest = 43
+        verdict = rerun.handle(api, REPO, 42)
+        self.assertFalse(verdict.rerun)
+        self.assertIn("superseded by run 43", verdict.reason)
+        self.assertEqual(api.posts, [])
 
     def test_dry_run_does_not_post(self):
         verdict, posts = self.check(dry_run=True)
@@ -101,14 +117,29 @@ class RerunTests(unittest.TestCase):
                 self.assertFalse(verdict.rerun)
                 self.assertEqual(posts, [])
 
-    def test_workflow_watches_both_ci_workflows(self):
+    def test_workflow_watches_macos_ci_workflows(self):
         text = WORKFLOW.read_text(encoding="utf-8")
-        for name in ("ci.yml", "cross-platform-determinism.yml"):
-            title = (ROOT / ".github/workflows" / name).read_text(encoding="utf-8").splitlines()[0]
-            self.assertIn(f"- {title.removeprefix('name: ')}", text)
+        for name in (
+            "ci.yml",
+            "cross-platform-determinism.yml",
+            "research-commons.yml",
+            "python-wheels.yml",
+        ):
+            lines = (ROOT / ".github/workflows" / name).read_text(encoding="utf-8").splitlines()
+            title = next(line for line in lines if line.startswith("name: "))
+            self.assertIn(f"- {title.removeprefix('name: ')}\n", text)
         self.assertIn("scripts/ci/rerun_unacquired_runner.py", text)
         self.assertIn("github.event.workflow_run.run_attempt == 1", text)
         self.assertNotIn("ref:", text)
+
+    def test_pull_request_workflows_cancel_superseded_runs(self):
+        for path in sorted((ROOT / ".github/workflows").glob("*.yml")):
+            text = path.read_text(encoding="utf-8")
+            if "\n  pull_request:" not in text:
+                continue
+            with self.subTest(workflow=path.name):
+                self.assertIn("github.event_name == 'pull_request' && github.ref || github.run_id", text)
+                self.assertIn("cancel-in-progress: ${{ github.event_name == 'pull_request' }}", text)
 
 
 if __name__ == "__main__":

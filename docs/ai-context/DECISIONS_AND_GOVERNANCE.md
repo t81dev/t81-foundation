@@ -2,7 +2,7 @@
 
 **Document ID:** `docs/ai-context/DECISIONS_AND_GOVERNANCE.md`
 **Version:** 1.1.3 · **Last Reviewed:** 2026-12-29
-**Source Snapshot:** branch `fix/substrate-ci-kit-continuity` at `c191072f9` (PR `#993`, based on `origin/main` `cc82b445a`; tag `v4.0.0` remains `d9d27885`). See §14 for the 2026-12-29 maintenance addendum. The decision table below is a continuity inventory. `v4.0.0` recorded the substrate/ecosystem boundary in [`SUBSTRATE_ECOSYSTEM_BOUNDARY.md`](../architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md) and locked `t81.eval-packet-verify.v1` without lifting holds. Accepted `RFC-00D8` / `RFC-00D9` remain in `spec/rfcs/`. See §13 for the 2026-12-13 hygiene addendum.
+**Source Snapshot:** `origin/main` at `24742f65f` (PR `#993`; tag `v4.0.0` remains `d9d27885`). See §14 for the 2026-12-29 maintenance addendum. The decision table below is a continuity inventory. `v4.0.0` recorded the substrate/ecosystem boundary in [`SUBSTRATE_ECOSYSTEM_BOUNDARY.md`](../architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md) and locked `t81.eval-packet-verify.v1` without lifting holds. Accepted `RFC-00D8` / `RFC-00D9` remain in `spec/rfcs/`. See §13 for the 2026-12-13 hygiene addendum.
 **Status:** Non-normative decision and RFC-status index; does not grant acceptance, merge or activation authority
 
 ---
@@ -61,7 +61,7 @@ The AD identifiers below are continuity-index labels, not substitutes for formal
 | **PR #560** | Witness Corrective Hardening | Addressed snapshot rollback vulnerabilities in SQLite witness stores. |
 | **PR #561** | Foundation Phase 2 Advancement | Advanced core runtime interfaces towards DCP determinism targets. |
 | **PR #565 / #566** | Governance Validation & Protocol 001 | Under review; CodeQL passed; marked NOT READY pending evidence gates. |
-| **PR #993** | CI repairs, substrate kit, and repository refresh | **Open at this snapshot** (2026-12-29, head `c191072f9`); see §14. |
+| **PR #993** | CI repairs, substrate kit, and repository refresh | **Merged** (2026-12-29, `24742f65f`); see §14. |
 | **PRs #632–#637** | EXP-T81-COMP3-01 protocol/harness revisions | **Open/unmerged at this snapshot**, with divergent protocol blobs and incomplete acceptance. #634 head `21095d65cc0c849f5a6f2599a962cbce032b5cea`; #635 `b37005ceda6a3f4349ec9027b2a9be84ea176aa9`; #637 `1a71733cdd266a34a174d13185c78e5b6a07c68e`. Do not infer a frozen approved protocol from PR titles. |
 
 ---
@@ -233,7 +233,7 @@ To prevent architectural drift as T81 explores Horizon D (Stratified Neural-Symb
 
 ## 14. `v4.0.0` maintenance decisions on PR `#993` — 2026-12-29
 
-**Authority:** Non-normative record of choices committed at `c191072f9` on open PR `#993`. They take effect on `main` only if the maintainer merges that PR. No RFC was accepted and no hold was lifted.
+**Authority:** Non-normative record of choices merged to `main` as `24742f65f` through PR `#993`. No RFC was accepted and no hold was lifted.
 
 1. **Supported versions:** `v4.x` is active, `v3.x` receives security fixes only, and versions before `v3.0` are unsupported ([`SECURITY.md`](../../SECURITY.md), [`VERSIONING.md`](../reference/VERSIONING.md)).
 2. **Governance classes:** The native MCP control plane, Ed25519 receipts, provider governance, Python SDK, and CLI are classified Governed non-DCP in [`GOVERNANCE_SURFACE_REGISTER.md`](../governance/GOVERNANCE_SURFACE_REGISTER.md).
@@ -244,3 +244,14 @@ To prevent architectural drift as T81 explores Horizon D (Stratified Neural-Symb
 7. **Research continuity:** `docs/research/HUMAN_AI_RESEARCH_INITIATIVE.md` quotes the current H07 register entry, and the Research Commons workflow runs `tests/python/test_initiative_reconciliation.py`.
 
 Full status review: [T81_STATUS_2026-12-29_V400_MAINTENANCE.md](history/T81_STATUS_2026-12-29_V400_MAINTENANCE.md).
+
+## 15. Post-`#993` maintenance — 2026-12-29
+
+**Authority:** Non-normative record of choices on `fix/ci-runner-pressure`. No RFC was accepted and no hold was lifted.
+
+1. **Overlapping PRs:** `#991`, `#992`, `#956`, and `#986` were closed after `#993` merged.
+2. **Dependabot:** The updates from `#987`, `#990`, and `#994` are combined into one change.
+3. **CI runners:** Superseded pull request runs are cancelled. A missing runner still fails its workflow.
+4. **PR `#983`:** Only the golden consumer loop and the `t81.discrete_process` Dual-Rail reference are carried forward. The general discrete-math library and the Plane 2 scaffold stay out of the shipped package under the `v4.0.0` substrate boundary and `DEC-004`.
+
+Full status review: [T81_STATUS_2026-12-29_POST_PR993.md](history/T81_STATUS_2026-12-29_POST_PR993.md).

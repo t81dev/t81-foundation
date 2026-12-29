@@ -17,31 +17,48 @@ on:
 permissions:
   contents: read
 
+# Cancel superseded pull request runs. Other events get their own group, so
+# main, scheduled, and release runs are never cancelled or queued behind each other.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   discovery:
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15, windows-latest]
-        python: ['3.9', '3.13']
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v6
-        with:
-          python-version: ${{ matrix.python }}
       - name: Explicit setup of separately merged PR605 evidence
         run: git fetch origin 827d2accbf8ccb56afe3fe8d96dfb7251f249d7d
       - name: Explicit setup of unmerged PR610 proposal evidence (not main)
         run: git fetch origin d1eee548d4658df37b35d0cc3781b5a77cbae96b
-      - name: Install schema validator
+      # Both Python versions share one runner per OS to limit macOS runner demand.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v6
+        with:
+          python-version: '3.9'
+      - name: Install schema validator (Python 3.9)
         run: python -m pip install -r cli/research_commons/requirements.txt
-      - name: Validate immutable discovery index
+      - name: Validate immutable discovery index (Python 3.9)
         run: python -B cli/research_commons/commons.py --validate
-      - name: Verify discovery contracts
+      - name: Verify discovery contracts (Python 3.9)
         run: python -B -m unittest discover -s tests/research_commons -v
-      - name: Verify initiative reconciliation with the hypothesis register
+      - name: Verify initiative reconciliation with the hypothesis register (Python 3.9)
+        run: python -B tests/python/test_initiative_reconciliation.py -v
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v6
+        with:
+          python-version: '3.13'
+      - name: Install schema validator (Python 3.13)
+        run: python -m pip install -r cli/research_commons/requirements.txt
+      - name: Validate immutable discovery index (Python 3.13)
+        run: python -B cli/research_commons/commons.py --validate
+      - name: Verify discovery contracts (Python 3.13)
+        run: python -B -m unittest discover -s tests/research_commons -v
+      - name: Verify initiative reconciliation with the hypothesis register (Python 3.13)
         run: python -B tests/python/test_initiative_reconciliation.py -v

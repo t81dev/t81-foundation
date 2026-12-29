@@ -10,6 +10,8 @@ on:
     workflows:
       - T81 Foundation CI
       - Cross-Platform Determinism Verification
+      - Research Commons discovery contracts
+      - Python Wheels
     types: [completed]
 
 permissions:

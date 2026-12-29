@@ -2,7 +2,7 @@
 
 **Document ID:** `docs/ai-context/SYSTEM_ARCHITECTURE.md`
 **Version:** 1.2.2 · **Last Reviewed:** 2026-12-29
-**Source Snapshot:** branch `fix/substrate-ci-kit-continuity` at `c191072f9` (PR `#993`, based on `origin/main` `cc82b445a`; tag `v4.0.0` remains `d9d27885`). Canonical layer snapshot: [`docs/architecture/OVERVIEW.md`](../architecture/OVERVIEW.md). Substrate/ecosystem split: [`docs/architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md`](../architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md). Control-plane substrate: [`docs/architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md`](../architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md).
+**Source Snapshot:** `origin/main` at `24742f65f` (PR `#993`; tag `v4.0.0` remains `d9d27885`). Canonical layer snapshot: [`docs/architecture/OVERVIEW.md`](../architecture/OVERVIEW.md). Substrate/ecosystem split: [`docs/architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md`](../architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md). Control-plane substrate: [`docs/architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md`](../architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md).
 **Status:** Non-normative architecture index; not a complete integration trace or production conformance certificate
 
 ---
@@ -194,10 +194,11 @@ The reported ADM-2 M1 local branch is not an admitted production layer or a veri
 
 ## 2026-12-29 architecture refresh on PR `#993`
 
-**Status:** Non-normative refresh at `c191072f9` on open PR `#993`. Frozen `TISC v1.9.0` and `include/t81/**` are unchanged.
+**Status:** Non-normative refresh merged to `main` as `24742f65f` through PR `#993`. Frozen `TISC v1.9.0` and `include/t81/**` are unchanged.
 
 - **New layer docs:** [`mcp-control-plane.md`](../architecture/layers/mcp-control-plane.md), [`t81lang.md`](../architecture/layers/t81lang.md), and [`python-sdk.md`](../architecture/layers/python-sdk.md), with matching diagrams under [`docs/architecture/diagrams/`](../architecture/diagrams/README.md).
 - **Dependency firewall:** The orphaned CSI files moved to `archive/legacy/legacy_orphans/vm/`. The CLI reads Dual-Rail telemetry through `runtime/src/vm/dualrail_telemetry.hpp`. See [`DEPENDENCY_FIREWALL.md`](../architecture/DEPENDENCY_FIREWALL.md).
 - **Governance classes:** MCP, Ed25519 receipts, provider governance, the Python SDK, and the CLI are Governed non-DCP.
 - **BigInt rendering:** `runtime/src/core/canonical_bigint_str.hpp` renders canonical balanced ternary outside the frozen API.
 - **AI Experiments CI:** The workflow now covers the AI sandbox boundary, AI CLI smoke, TLOADHASH, VM trace evidence, and phase-1 opcode conformance.
+- **SDK reference:** `sdk/python/t81/discrete_process.py` is a pure-Python Dual-Rail integer accumulation reference for small fixtures.

@@ -1,4 +1,4 @@
-> **Latest orientation — 2026-12-29 (`v4.0.0` maintenance, PR `#993`):** `origin/main` is `cc82b445a` and its scheduled CI is red. PR `#993` (`fix/substrate-ci-kit-continuity` at `c191072f9`) holds the CI repairs and a repository refresh; hosted CI was still running. Locks stay `4.0.0`; holds unchanged. Read [T81_STATUS_2026-12-29_V400_MAINTENANCE.md](history/T81_STATUS_2026-12-29_V400_MAINTENANCE.md), then [CURRENT_STATE.json](CURRENT_STATE.json) (`selected_view: 2026-12-29-pr993-repo-refresh`). Use `runtime/src/core/canonical_bigint_str.hpp` for canonical BigInt text and leave the frozen headers alone.
+> **Latest orientation — 2026-12-29 (after PR `#993`):** `origin/main` is `24742f65f` with the CI repairs and repository refresh merged. Locks stay `4.0.0`; holds unchanged. Read [T81_STATUS_2026-12-29_POST_PR993.md](history/T81_STATUS_2026-12-29_POST_PR993.md), then [CURRENT_STATE.json](CURRENT_STATE.json) (`selected_view: 2026-12-29-post-pr993`). Use `runtime/src/core/canonical_bigint_str.hpp` for canonical BigInt text and leave the frozen headers alone.
 
 > **Latest orientation — 2026-12-29 (substrate CI + kit/watch on `fix/substrate-ci-kit-continuity`):** The branch is based on `origin/main` `cc82b445a` (`#988`). Locks stay `4.0.0`; tag `v4.0.0` remains `d9d27885`. Live holds unchanged. Read [CURRENT_STATE.json](CURRENT_STATE.json) (`selected_view: 2026-12-29-substrate-ci-kit-continuity`) and the 2026-12-29 banner in [ACTIVE_RESEARCH_HANDOFF.md](ACTIVE_RESEARCH_HANDOFF.md). Do not treat the substrate kit as independent validation, and do not thaw frozen headers to repair `T81BigInt::str()`.
 
@@ -57,7 +57,7 @@ Preserve the canonical H01–H08 identities from [the JSON register](../research
 
 ## One next action
 
-> **Live next action (2026-12-29):** Review the completed hosted CI on PR `#993` and decide whether to merge it. Then retire overlapping PRs `#991`, `#992`, and `#956`, rerun the Dependabot PRs, and review `#983` separately. The notes below are dated history.
+> **Live next action (2026-12-29):** Observe several clean nightly `T81 Foundation CI` runs on `main`, then close CI-04. The notes below are dated history.
 
 > **Superseded as live guidance (2026-12-13):** The H04/CMP3 reconciliation text below is retained as dated 2026-10-29 history. It is **not** the current next action. Current next gate: keep `v4.0.0` holds/freezes intact while finishing the post-tag substrate spin on this branch (airlock/consumer path, model-import sealing, GHCR `cli/docker` path), then choose a maintainer-authorized scientific falsifier only with a fresh preregistration. See the `selected_view` in `CURRENT_STATE.json` for the live next gate.
 

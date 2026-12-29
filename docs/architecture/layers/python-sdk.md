@@ -32,6 +32,7 @@ Provide the `t81` Python package (`t81==4.0.0`, CPython 3.9–3.14). It combines
 | `crypto_agility` | `SignatureEnvelope`, `CryptoEpochPolicy`, and the OpenSSL-backed `OpenSslPqcBackend` |
 | `federated_handoff` | Offline-verifiable `t81.federated-handoff.v1` bundles |
 | `inspector` | `t81-inspect` receipt inspector |
+| `discrete_process` | Pure-Python Dual-Rail `(P, N)` integer accumulation reference for small fixtures |
 | `tisc_codegen` | `TiscGraphCompiler` verify-and-repair tooling |
 
 ## Structural View
@@ -76,6 +77,7 @@ Diagram source: [`../diagrams/python-sdk-structure.mmd`](../diagrams/python-sdk-
 - [`docs/governance/SUBSTRATE_CONTRACTS.json`](../../governance/SUBSTRATE_CONTRACTS.json)
 - [`tests/python/test_substrate_contracts.py`](../../../tests/python/test_substrate_contracts.py)
 - [`tests/python/test_mcp_client.py`](../../../tests/python/test_mcp_client.py)
+- [`tests/python/test_discrete_process.py`](../../../tests/python/test_discrete_process.py)
 - [`tests/python/test_installed_sdk.py`](../../../tests/python/test_installed_sdk.py)
 
 ## Acceptance Criteria

@@ -27,10 +27,10 @@ This is the dashboard. One page. If you need detail, follow a cross-reference.
 
 | Dimension | Status |
 | :--- | :--- |
-| Overall | Watch — the released substrate is at `v4.0.0`. Scheduled CI on `main` failed on 2026-12-29 (run 52501466236, `lint / spec & docs`), and the cross-platform determinism run 52528265941 had its `macos-arm64` job cancelled. |
+| Overall | Watch — the released substrate is at `v4.0.0`. The repairs for the 2026-12-29 scheduled CI failures are merged, and clean nightly runs are still to be observed. |
 | Release Readiness | `v4.0.0` is released. Any further release is a maintainer decision governed by DCP / non-DCP / experimental boundaries and current CI evidence |
-| Current Main | `cc82b445a` (`#988`) as of 2026-12-29; see GitHub for later SHAs and run state |
-| Open Blockers | Red scheduled CI on `main`; repairs are on branch `fix/substrate-ci-kit-continuity` (PR `#993`) |
+| Current Main | `24742f65f` (`#993`) as of 2026-12-29; see GitHub for later SHAs and run state |
+| Open Blockers | CI-04, pending clean scheduled CI runs on `main` |
 | Frozen Core | Intact — `TISC v1.9.0` (209 opcodes) and `PUBLIC_API_LOCK.json` `4.0.0`; AgentInvoke was added as a freeze exception (RFC-0015, §5.16) |
 | Determinism Registry | Verified surfaces remain the only source of DCP-strength deterministic claims |
 | Structural Integrity | Green — conformance, freeze, and determinism enforcement remain the governing release criteria |
@@ -117,7 +117,7 @@ Full boundary: `EXTENSION_PROFILE.md`
 
 ## Next Decision Points
 
-1. **Now** — Review PR `#993` and restore green scheduled CI on `main` (maintainer action)
+1. **Now** — Confirm green scheduled CI on `main` after PR `#993`
 2. **Now** — Keep `main` boring on the current workflow set, with particular attention to Windows, ARM64, and required-context stability
 3. **Next** — Close CI-04 once Windows and Linux/ARM64 CI run clean on `main`
 4. **Later** — Keep RFC-00D0 narrow; `sdk/python/t81/base81_resolver.py` is the current resolver seed

@@ -10,10 +10,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **External consumer golden loop.** `examples/external-consumer-template/agent_golden_loop.py` walks through preflight, an isolated commit, and receipt inspection.
+- **Dual-Rail reference.** `t81.discrete_process` provides a pure-Python Dual-Rail integer accumulation reference for small fixtures.
+- **Packaging smoke tests.** The Docker workflow runs the image before publishing, and each wheel runs the external consumer template.
 - **Cyber Defense Analyst guide and workbench.** A CISA Work Role 511 guide, an analyst workbench example, and an LCARS role card.
 
 ### Fixed
 
+- **CI runner pressure.** Superseded pull request runs are cancelled, the runner-miss rerun covers Research Commons and Python Wheels, and Research Commons uses one job per OS.
+- **GitHub Actions updates (`#987`, `#990`, `#994`).** `codeql-action` 4.39.7, `create-pull-request` 8.1.5, and `action-gh-release` 3.1.1.
 - **Docker demo paths.** The container demo now runs from the image's script directory and uses the current example paths, and a path check guards both. The builder stage installs `ca-certificates` for the TLS-verified FTXUI download.
 - **Legacy path scans and Python binding tests.** The legacy path scans use `git grep`, and the Python binding tests run against the installed `t81` package in the Python Wheels workflow.
 - **Dependency firewall.** The seven recorded violations are resolved in code: the orphaned CSI files moved to `archive/legacy/legacy_orphans/vm/`, and the CLI reads Dual-Rail telemetry through `runtime/src/vm/dualrail_telemetry.hpp`.

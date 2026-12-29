@@ -61,7 +61,7 @@ ______________________________________________________________________
 
 ## 2. GitHub Workflows
 
-All workflows live in `.github/workflows/`. "Path-filtered" means the workflow runs only when matching files change.
+All workflows live in `.github/workflows/`. "Path-filtered" means the workflow runs only when matching files change. Every pull request workflow cancels its older run when a newer commit arrives on the same PR.
 
 | Workflow | Triggers | Key steps |
 | --- | --- | --- |
@@ -69,10 +69,10 @@ All workflows live in `.github/workflows/`. "Path-filtered" means the workflow r
 | `codeql.yml` | pushes/PRs + weekly | Runs CodeQL analysis for C/C++ (`Analyze (cpp)`). |
 | `format.yml` | pushes + PRs | Checks `clang-format` on changed C++ files under `runtime/src/`, `include/`, `tests/`, and `examples/`. |
 | `cross-platform-determinism.yml` | pushes/PRs + nightly + `workflow_dispatch` | Compares determinism results across platforms. |
-| `rerun-unacquired-runner.yml` | `workflow_run` | Reruns failed jobs once when an unacquired hosted runner is the only failure. |
+| `rerun-unacquired-runner.yml` | `workflow_run` | Reruns failed jobs once for `ci.yml`, `cross-platform-determinism.yml`, `research-commons.yml`, and `python-wheels.yml` when an unacquired hosted runner is the only failure. |
 | `runtime-contract.yml` | pushes/PRs + nightly + `workflow_dispatch` | Validates `spec/contracts/runtime-contract.json` against the `t81-vm` contract/tag/pin and requires explicit approval for marker drift. |
 | `tla-verify.yml` | path-filtered pushes/PRs + `workflow_dispatch` | Runs the TLA+ model checks. |
-| `research-commons.yml` | path-filtered PRs + `workflow_dispatch` | Checks Research Commons discovery contracts and the initiative's reconciliation with the hypothesis register. |
+| `research-commons.yml` | path-filtered PRs + `workflow_dispatch` | Checks Research Commons discovery contracts and the initiative's reconciliation with the hypothesis register on Python 3.9 and 3.13. |
 | `checked-float-contract.yml` | path-filtered PRs + `workflow_dispatch` | Checks the draft checked float conversion reference. |
 | `float-conversion-audit.yml` | path-filtered PRs + `workflow_dispatch` | Runs the native float conversion audit. |
 | `ai-experiments-ci.yml` | path-filtered pushes/PRs + `workflow_dispatch` | Enforces the AI sandbox boundary, checks AI status doc freshness, and runs AI CLI smoke, TLOADHASH, VM trace, and phase-1 opcode checks. |
@@ -88,8 +88,8 @@ All workflows live in `.github/workflows/`. "Path-filtered" means the workflow r
 | `qemu-boot-x86.yml` | path-filtered pushes/PRs + `workflow_dispatch` | Builds `BOOTX64.EFI` and validates an OVMF boot. |
 | `qemu-verification.yml` | path-filtered pushes/PRs + `workflow_dispatch` | Checks QEMU verification control flow and the AArch64 boot demo. |
 | `documentation.yml` | path-filtered pushes + `workflow_dispatch` | Builds PDFs, injects TOCs, and regenerates the sidebar and search index. |
-| `python-wheels.yml` | tags + path-filtered PRs + `workflow_dispatch` | Builds and tests Python SDK wheels. |
-| `docker.yml` | tags + path-filtered PRs + `workflow_dispatch` | Builds the container image and pushes it on release tags. |
+| `python-wheels.yml` | tags + path-filtered PRs + `workflow_dispatch` | Builds Python SDK wheels and tests each one, including the external consumer template. |
+| `docker.yml` | tags + path-filtered PRs + `workflow_dispatch` | Builds and smoke-tests the container image, then pushes it on release tags. |
 | `release.yml` | tags + `workflow_dispatch` | Builds and publishes release assets (see `docs/process/roadmaps-plans/RELEASING.md`). |
 
 ## 3. Troubleshooting CI Failures
@@ -98,7 +98,7 @@ All workflows live in `.github/workflows/`. "Path-filtered" means the workflow r
 - **Test failures:** run `ctest --test-dir build -R <test-name> -V`, or run the failing binary directly from `build/`.
 - **CodeQL / static issues:** check GitHub comments for file references; run `codeql` locally if needed (install via GitHub CLI).
 - **Stale AI status docs:** `AI Experiments CI` fails when a tracked status doc is past its 30-day window and the change touches `research/experimental/ai/`. Other changes only warn. Review the doc and update its `Last Updated:` line.
-- **Hosted runner not acquired:** a macOS arm64 job can be `cancelled` before any step runs when GitHub never assigns a hosted runner. The job record then has an empty `runner_name`, `runner_id` 0, no steps, and the annotation "The job was not acquired by Runner of type hosted even after multiple attempts". In `ci.yml`, `needs.build-and-test.result` is `abandoned` and `quality gate / required` fails and names each unsuccessful job. `.github/workflows/rerun-unacquired-runner.yml` reruns the failed jobs once for `ci.yml` and `cross-platform-determinism.yml` when this is the only failure. If the rerun misses again, re-run the workflow manually. `abandoned` never counts as success.
+- **Hosted runner not acquired:** a macOS arm64 job can be `cancelled` before any step runs when GitHub never assigns a hosted runner. The job record then has an empty `runner_name`, `runner_id` 0, no steps, and the annotation "The job was not acquired by Runner of type hosted even after multiple attempts". In `ci.yml`, `needs.build-and-test.result` is `abandoned` and `quality gate / required` fails and names each unsuccessful job. `.github/workflows/rerun-unacquired-runner.yml` reruns the failed jobs once for `ci.yml`, `cross-platform-determinism.yml`, `research-commons.yml`, and `python-wheels.yml` when this is the only failure and no newer pull request run exists. If the rerun misses again, re-run the workflow manually. `abandoned` never counts as success.
 - **Markdown link warnings:** the exact Investigation 10A citations listed in `scripts/ci/lychee_link_check.py` produce a warning when they are still rate-limited or timing out after three crawls. The IBM research URL is checked by `scripts/ci/check_ibm_publication_link.py`, which warns on a CloudFront/WAF block or an exhausted transient error only while Crossref still resolves the cited DOI. HTTP 404 and missing local files still fail. The job summary lists every link error seen across attempts.
 
 ## 4. Required Checks Setup

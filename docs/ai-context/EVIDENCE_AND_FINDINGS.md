@@ -1,4 +1,4 @@
-> **2026-12-29 evidence overlay:** No new scientific experiment was run. The experimental substrate conformance kit and the repository refresh on PR `#993` are engineering correctness evidence, summarized in the 2026-12-29 section at the end of this file.
+> **2026-12-29 evidence overlay:** No new scientific experiment was run. The experimental substrate conformance kit and the repository refresh merged through PR `#993` are engineering correctness evidence, summarized in the 2026-12-29 section at the end of this file.
 
 > **2026-12-13 evidence hygiene overlay:** Lead dispositions below now include closed **`H07`** (`PARTIALLY SUPPORTED (REGIME-BOUNDED)`, `#906`) and closed **`SCG-08` Option A** (`H02-A` Supported / software limbs Falsified, `#938`). Older precursor and Gate-2-NO-GO wording later in this file remains dated history. No experiments were rerun by this documentation update.
 
@@ -8,7 +8,7 @@
 
 **Document ID:** `docs/ai-context/EVIDENCE_AND_FINDINGS.md`
 **Version:** 1.0.3 · **Last Reviewed:** 2026-12-29
-**Source Snapshot:** branch `fix/substrate-ci-kit-continuity` at `c191072f9` (PR `#993`, based on `origin/main` `cc82b445a`; tag `v4.0.0` remains `d9d27885`) (refresh before use)
+**Source Snapshot:** `origin/main` at `24742f65f` (PR `#993`; tag `v4.0.0` remains `d9d27885`) (refresh before use)
 **Status:** Non-normative index to source-reported findings; no experiments independently rerun in this correction
 
 ---
@@ -260,7 +260,8 @@ The provisional comprehensive assessment is a **secondary synthesis**, not a rep
 1. **Substrate conformance kit (engineering correctness):** The [kit](../../research/experiments/ternary_substrate_kit/README.md) checks T81 arithmetic against a 4,388-vector corpus. On macOS arm64 the C++ runner passed scalar 660, `T81BigInt` 2646, `T81Int` 840, packed 242, and `bigint_canonical_str` 1816. The frozen `T81BigInt::str()` still differs from canonical balanced ternary on 691 negative results. The kit is self-authored and says nothing about performance, energy, or hardware.
 2. **ARCH-003 watch (observation only):** [`ARCH003_EXTERNAL_EVIDENCE_WATCH.md`](../research/continuity/ARCH003_EXTERNAL_EVIDENCE_WATCH.md) tracks external evidence. `HOST_CLOCK_ENFORCEMENT_BLOCKED` stands.
 3. **H07 documentation sync:** [`HUMAN_AI_RESEARCH_INITIATIVE.md`](../research/HUMAN_AI_RESEARCH_INITIATIVE.md) now matches the register's closed H07 disposition and keeps the earlier wording as superseded.
-4. **Repository refresh verification:** Targeted local runs on macOS arm64 covered the Dual-Rail, numeric format, MCP, and CLI contract tests, `stranger_proof` with a fresh `_t81`, and the governance checks. Hosted [AI Experiments CI run 52545310021](https://github.com/t81dev/t81-foundation/actions/runs/52545310021) passed. The rest of PR `#993`'s hosted CI was still running at this snapshot.
+4. **Repository refresh verification:** Targeted local runs on macOS arm64 covered the Dual-Rail, numeric format, MCP, and CLI contract tests, `stranger_proof` with a fresh `_t81`, and the governance checks. Hosted [AI Experiments CI run 52545310021](https://github.com/t81dev/t81-foundation/actions/runs/52545310021) passed. The final PR `#993` head passed [T81 Foundation CI run 52578210130](https://github.com/t81dev/t81-foundation/actions/runs/52578210130) and [CodeQL run 52578210163](https://github.com/t81dev/t81-foundation/actions/runs/52578210163).
+5. **AI usage perception:** `ai_usability_eval.py` passed 26 of 26 scripted trials locally on macOS arm64. The inspection of agent-facing friction is in [T81_STATUS_2026-12-29_POST_PR993.md](history/T81_STATUS_2026-12-29_POST_PR993.md). No live model was evaluated.
 
 ```bash
 cmake --build build --target t81_substrate_kit_runner -j4

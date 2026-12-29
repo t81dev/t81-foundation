@@ -2,7 +2,7 @@
 
 **Document ID:** `docs/ai-context/RESEARCH_IDENTITY.md`
 **Version:** 1.0.3 · **Last Reviewed:** 2026-12-29
-**Source Snapshot:** branch `fix/substrate-ci-kit-continuity` at `c191072f9` (PR `#993`, based on `origin/main` `cc82b445a`; tag `v4.0.0` remains `d9d27885`) (refresh before use)
+**Source Snapshot:** `origin/main` at `24742f65f` (PR `#993`; tag `v4.0.0` remains `d9d27885`) (refresh before use)
 **Status:** Non-normative research-identity navigation; canonical H01–H08 definitions remain in the JSON register
 
 ---

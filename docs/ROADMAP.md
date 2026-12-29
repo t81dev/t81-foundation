@@ -2,7 +2,7 @@
 
 **Engineering Maintenance, Experimental Validation, and Research Priorities**
 
-**Updated:** 2026-12-29. Observed against `origin/main` (`cc82b445a`, `#988` Axion trace validator path). `pyproject.toml`, `PUBLIC_API_LOCK.json`, and `SUBSTRATE_CONTRACTS.json` remain `4.0.0`. Tag `v4.0.0` is `d9d27885`. PyPI serves `t81==4.0.0`. The GitHub release is published. Dockerfile now copies `cli/docker/` (`#981`); the historical GHCR failure at tag `v4.0.0` remains documentary. This refresh does not authorize `SCG-08` Campaign Option B, close `H01`/10A, adopt `F01`, or redefine `H01–H08`.
+**Updated:** 2026-12-29. Observed against `origin/main` (`24742f65f`, `#993` CI hardening and repository refresh). `pyproject.toml`, `PUBLIC_API_LOCK.json`, and `SUBSTRATE_CONTRACTS.json` remain `4.0.0`. Tag `v4.0.0` is `d9d27885`. PyPI serves `t81==4.0.0`. The GitHub release is published. Dockerfile now copies `cli/docker/` (`#981`); the historical GHCR failure at tag `v4.0.0` remains documentary. This refresh does not authorize `SCG-08` Campaign Option B, close `H01`/10A, adopt `F01`, or redefine `H01–H08`.
 
 This roadmap connects the engineering maintenance program to T81's active scientific research.
 
@@ -345,7 +345,7 @@ Architecture blueprint: [`docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md`](arch
 
 ## Near-term execution sequence
 
-Observed 2026-12-29 against `origin/main` at `cc82b445a`. `pyproject.toml` and `PUBLIC_API_LOCK.json` are `4.0.0`. Rows are ordered for the next maintenance slice. Scientific holds stay in force: `SCG-08` Campaign Option B remains unauthorized, `H01`/10A remains blocked, `AXION-AI-001` `HD01–HD06` remain archived/inactive, and `F01` M1–M6 remain stopped. The packet [2026-11-29-hold-reevaluation](../archive/records/audits/2026-11-29-hold-reevaluation/README.md) re-reads those holds and leaves every execution block in place.
+Observed 2026-12-29 against `origin/main` at `24742f65f`. `pyproject.toml` and `PUBLIC_API_LOCK.json` are `4.0.0`. Rows are ordered for the next maintenance slice. Scientific holds stay in force: `SCG-08` Campaign Option B remains unauthorized, `H01`/10A remains blocked, `AXION-AI-001` `HD01–HD06` remain archived/inactive, and `F01` M1–M6 remain stopped. The packet [2026-11-29-hold-reevaluation](../archive/records/audits/2026-11-29-hold-reevaluation/README.md) re-reads those holds and leaves every execution block in place.
 
 | Order | Work | Completion condition |
 |---|---|---|
@@ -354,7 +354,7 @@ Observed 2026-12-29 against `origin/main` at `cc82b445a`. `pyproject.toml` and `
 | 3 | Gate 2 authorization & execution for SCG-08 (Option A) | **DONE (`#938`, 2026-12-02):** Campaign Option A ($10^7$ contiguous steps + 5-band Tier 2 `ExactBigIntOracle` check) executed under pre-execution authorization `24c8022a3`: Tier 1 `H02-A` `SUPPORTED` (`5/5` intervals), Tier 2 `H02` software limb work `FALSIFIED` (`> 2.0×` stopping rule). Option B remains unauthorized. |
 | 4 | Investigate one subsystem-specific ternary effect | One falsifiable bounded result, with the matched control named in advance. |
 | 5 | Revisit physical feasibility where matched evidence becomes available | Supported physical disposition or a documented block. |
-| Ongoing | Runtime, CanonFS, CI, and contributor maintenance | Existing contracts remain reliable. Scheduled `T81 Foundation CI` run `#52501466236` on `cc82b445a` failed on 2026-12-29; repairs are on `fix/substrate-ci-kit-continuity`. |
+| Ongoing | Runtime, CanonFS, CI, and contributor maintenance | Existing contracts remain reliable. Scheduled `T81 Foundation CI` run `#52501466236` on `cc82b445a` failed on 2026-12-29; the repairs merged as `24742f65f` (`#993`). |
 
 Retired from this queue on 2026-11-22: reconcile PRs #747, #748, and #750. All three were closed unmerged (#747 on 2026-11-13, #748 and #750 on 2026-11-15). Do not reopen them as the next action.
 
