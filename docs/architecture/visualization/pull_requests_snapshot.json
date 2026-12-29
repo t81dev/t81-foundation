@@ -1,271 +1,241 @@
 {
   "schema_version": "1.0.0",
-  "snapshot_timestamp": "2026-11-10T21:00:00Z",
-  "authoritative_baseline_commit": "6c9eaf1a2fc8368cd06f6dddbbdcd78e6606c0ce",
-  "provenance": "docs/ai-context/T81_RESEARCH_STATUS_2026-11-10.md and git log metadata",
+  "authoritative_baseline_commit": "24742f65f0d1086cea037337e4a5e4b6f55cd72b",
+  "release": "4.0.0",
+  "snapshot_timestamp": "2026-12-29T21:41:25Z",
+  "derived_from": {
+    "snapshot": "docs/architecture/visualization/history/2026-11-30",
+    "synchronized_commit": "fc1c8800b7a78cbc88171f79f9f91ecad763e9f2"
+  },
+  "provenance": "GitHub pull request API observed at the snapshot timestamp",
   "refresh_instructions": "To refresh this snapshot, inspect GitHub open PR inventory and git log on main, recheck mergeability, affected files, and subsystem mappings, then validate via scripts/ci/validate_architecture_visualization.py",
   "pr_inventory_summary": {
-    "total_open_prs_observed": 67,
-    "cataloged_prs": 18,
+    "total_open_prs_observed": 5,
+    "cataloged_prs": 16,
     "state_breakdown": {
-      "OPEN": 11,
-      "MERGED": 7
+      "OPEN": 5,
+      "MERGED": 11
     }
   },
   "pull_requests": [
     {
-      "pr_number": 757,
-      "title": "investigate(ternaryos): report stale EFI payload and independent firmware rejection",
-      "state": "MERGED",
-      "base_sha": "cd490f5b5c0496350682542b56424dd77bea6963",
-      "head_sha": "246ded7a3c962c2b6376eb37639325d2f5feb5cb",
-      "merge_commit": "6c9eaf1a2fc8368cd06f6dddbbdcd78e6606c0ce",
-      "affected_subsystems": [
-        "sub.layer.5_os.ternaryos_kernel",
-        "sub.layer.6_hw.qemu_drivers"
-      ],
-      "checks_status": "PASSED_INVESTIGATION",
-      "review_disposition": "MERGED — Documents stale EFI probe vs working 75KB shell and firmware diagnostic barriers without claiming native 5-check qualification."
-    },
-    {
-      "pr_number": 756,
-      "title": "fix(ternaryos): make bounded QEMU verification fail closed",
-      "state": "MERGED",
-      "base_sha": "ee0c7d903f0b2f5b8ec2919d1f3b39745ad5739c",
-      "head_sha": "5beffd4083d069da7f815456f91d2432924192b6",
-      "merge_commit": "cd490f5b5c0496350682542b56424dd77bea6963",
-      "affected_subsystems": [
-        "sub.layer.5_os.ternaryos_kernel",
-        "sub.layer.6_hw.qemu_drivers"
-      ],
-      "checks_status": "PASSED",
-      "review_disposition": "MERGED — Replaces duplicated shell orchestration with bounded Python QMP verifier; 11/11 mock tests pass; real QEMU halts and safely rejects failed boots."
-    },
-    {
-      "pr_number": 755,
-      "title": "feat(arch): ARCH-ENG-002 Phase 1 engineering diagnostics and evidence index",
-      "state": "MERGED",
-      "base_sha": "9a3e307ad21135749d35a4f1a6a0d5820d0cc698",
-      "head_sha": "fd2439b9868840bdfca0e65922097e35b71c4c1a",
-      "merge_commit": "ee0c7d903f0b2f5b8ec2919d1f3b39745ad5739c",
+      "pr_number": 995,
+      "title": "fix(ci): reduce runner pressure and smoke-test packaged artifacts",
+      "state": "OPEN",
+      "base_sha": "24742f65f0d1086cea037337e4a5e4b6f55cd72b",
+      "head_sha": "80aab7072f6a6f72d9b040c81b5238f5d98485bf",
+      "merge_commit": null,
       "affected_subsystems": [
         "sub.layer.7_assurance.ci_governance",
-        "sub.layer.5_os.ternaryos_kernel",
-        "sub.layer.6_hw.qemu_drivers"
+        "sub.layer.1_lang.python_sdk"
       ],
-      "checks_status": "PASSED",
-      "review_disposition": "MERGED — Implemented component evidence index (35 components), drift detection, and audited QEMU harness defects."
+      "checks_status": "IN_PROGRESS",
+      "review_disposition": "OPEN — Reduces CI runner pressure and adds packaged-artifact smoke tests."
     },
     {
-      "pr_number": 754,
-      "title": "docs(ai-context): 2026-11-10 PR and research continuity reconciliation",
-      "state": "MERGED",
-      "base_sha": "0bd0817e4b9dc879fffce18c59ea9ff781f7acb3",
-      "head_sha": "60fbfbc76ff583a0e69888d3eebccbf942e5fe6e",
-      "merge_commit": "9a3e307ad21135749d35a4f1a6a0d5820d0cc698",
-      "affected_subsystems": [
-        "sub.layer.7_assurance.ci_governance"
-      ],
-      "checks_status": "PASSED",
-      "review_disposition": "MERGED — Non-normative triage of open PR backlog and SCG-08 contract status."
-    },
-    {
-      "pr_number": 753,
-      "title": "docs(continuity): integrate SCG-08 Phase 0 research charter",
-      "state": "MERGED",
-      "base_sha": "f085e9d8b7455fa08e81ed2ab45de297b22fcfa8",
-      "head_sha": "09c666e3194beeb6b4d634db224483785121b659",
-      "merge_commit": "0bd0817e4b9dc879fffce18c59ea9ff781f7acb3",
-      "affected_subsystems": [
-        "sub.layer.3_num.balanced_ternary_limbs",
-        "sub.layer.7_assurance.scg_continuity",
-        "sub.layer.7_assurance.hypothesis_register"
-      ],
-      "checks_status": "PASSED",
-      "review_disposition": "MERGED — Integrated SCG-08 Phase 0 charter (546 lines); supercedes unmerged PR #745."
-    },
-    {
-      "pr_number": 749,
-      "title": "feat(arch): T81-ARCH-VIZ-002 comprehensive architecture mapping & graph dataset",
-      "state": "MERGED",
-      "base_sha": "4f96cb24358bfd260e67387b2c4db2797b01236f",
-      "head_sha": "4bf8cb7f74811a221fbc65b2149b841793fa75f2",
-      "merge_commit": "f085e9d8b7455fa08e81ed2ab45de297b22fcfa8",
-      "affected_subsystems": [
-        "sub.layer.7_assurance.ci_governance"
-      ],
-      "checks_status": "PASSED",
-      "review_disposition": "MERGED — Authoritative 7-layer architecture model, 35 nodes, 32 edges, 6 interfaces, 9 paths, coverage manifest, and validation suite."
-    },
-    {
-      "pr_number": 741,
-      "title": "feat(scg): SCG-07 Phase 6 consolidated arithmetic qualification",
-      "state": "MERGED",
-      "base_sha": "ecb1e32b9458a1a1df51d7cdd4a19496c0584103",
-      "head_sha": "9ef312be03cb5471a5390757a312ba30501f2156",
-      "merge_commit": "5cc8d9457fd19ff2d85a5bda1fc1678d8e0124d1",
-      "affected_subsystems": [
-        "sub.layer.3_num.balanced_ternary_limbs",
-        "sub.layer.3_num.fixed_width_integers",
-        "sub.layer.3_num.multi_precision_bigint",
-        "sub.layer.3_num.rational_fractions",
-        "sub.layer.7_assurance.scg_continuity"
-      ],
-      "checks_status": "PASSED_TESTS_POLICY_BLOCKED",
-      "review_disposition": "MERGED — Qualification outcome: QUALIFIED WITH LIMITATIONS under ExactBigIntOracle. F3 modular invariant established."
-    },
-    {
-      "pr_number": 747,
-      "title": "fix(ci): cross-platform CI runner and portability backlog repair",
+      "pr_number": 994,
+      "title": "chore(deps): bump softprops/action-gh-release from 3.0.5 to 3.1.1",
       "state": "OPEN",
-      "base_sha": "9a3e307ad21135749d35a4f1a6a0d5820d0cc698",
-      "head_sha": "b18075ad6de93091f9aea30707ef5237d479c9d1",
+      "base_sha": "24742f65f0d1086cea037337e4a5e4b6f55cd72b",
+      "head_sha": "d4eead154efe725599edfe7fe7dd9c99d6475cc7",
       "merge_commit": null,
       "affected_subsystems": [
-        "sub.layer.2_exec.t81vm",
+        "sub.layer.7_assurance.ci_governance"
+      ],
+      "checks_status": "NOT_RECORDED",
+      "review_disposition": "OPEN — Dependabot GitHub Actions update."
+    },
+    {
+      "pr_number": 993,
+      "title": "fix(ci): harden CI, add the substrate conformance kit, and refresh the repository for v4.0.0",
+      "state": "MERGED",
+      "base_sha": "cc82b445a79205521954dd8f4c029f7ceedb53dc",
+      "head_sha": "d9e32c6376790fdd6eb5b82c1e9302b49b9c208a",
+      "merge_commit": "24742f65f0d1086cea037337e4a5e4b6f55cd72b",
+      "affected_subsystems": [
         "sub.layer.7_assurance.ci_governance",
-        "sub.layer.1_lang.cli"
+        "sub.layer.7_assurance.substrate_kit",
+        "sub.layer.7_assurance.substrate_contracts"
       ],
-      "checks_status": "PENDING_MERGE_CONFLICT_RESOLUTION",
-      "review_disposition": "OPEN — Foundational dependency for stacked PRs #748, #750, #751, #752. Reconciled cleanly against 9a3e307a across 26 files; requires independent review."
+      "checks_status": "PASSED",
+      "review_disposition": "MERGED — CI hardening, substrate conformance kit, and v4.0.0 repository refresh."
     },
     {
-      "pr_number": 748,
-      "title": "feat(canonfs): block metadata authorization boundary",
+      "pr_number": 990,
+      "title": "chore(deps): bump peter-evans/create-pull-request from 8.1.3 to 8.1.5",
       "state": "OPEN",
-      "base_sha": "Stacked on #747",
-      "head_sha": "Historical unmerged branch",
+      "base_sha": "24742f65f0d1086cea037337e4a5e4b6f55cd72b",
+      "head_sha": "e1a3219d5b2da2036bb8f35f4582f7be16d603c7",
       "merge_commit": null,
       "affected_subsystems": [
-        "sub.layer.4_services.canonfs",
-        "sub.layer.4_services.axion_kernel"
-      ],
-      "checks_status": "BLOCKED_ON_PR_747",
-      "review_disposition": "OPEN — Stacked on #747. Independent policy boundary review and regression proof required."
-    },
-    {
-      "pr_number": 750,
-      "title": "feat(cli): explicit execution-policy enforcement",
-      "state": "OPEN",
-      "base_sha": "Stacked on #747",
-      "head_sha": "Historical unmerged branch",
-      "merge_commit": null,
-      "affected_subsystems": [
-        "sub.layer.1_lang.cli",
-        "sub.layer.4_services.axion_kernel"
-      ],
-      "checks_status": "BLOCKED_ON_PR_747",
-      "review_disposition": "OPEN — Stacked on #747. Fail-closed policy semantics require review."
-    },
-    {
-      "pr_number": 751,
-      "title": "hardening(skills): skills policy-validation argv hardening",
-      "state": "OPEN",
-      "base_sha": "Stacked on #750",
-      "head_sha": "Historical unmerged branch",
-      "merge_commit": null,
-      "affected_subsystems": [
-        "sub.layer.1_lang.cli",
-        "sub.layer.4_services.axion_kernel"
-      ],
-      "checks_status": "BLOCKED_ON_PR_750",
-      "review_disposition": "OPEN — Stacked on #750 and indirectly #747."
-    },
-    {
-      "pr_number": 752,
-      "title": "docs(h04-r03): retention historical/current status overlay",
-      "state": "OPEN",
-      "base_sha": "Stacked on #747",
-      "head_sha": "Historical unmerged branch",
-      "merge_commit": null,
-      "affected_subsystems": [
-        "sub.layer.4_services.codecs",
-        "sub.layer.7_assurance.hypothesis_register"
-      ],
-      "checks_status": "BLOCKED_ON_PR_747",
-      "review_disposition": "OPEN — Documentation-only overlay; preserves Phase C freeze and bounded registered-object retention claims."
-    },
-    {
-      "pr_number": 732,
-      "title": "research(scg): SCG-05 generic Result<T,E> feasibility audit",
-      "state": "OPEN",
-      "base_sha": "Historical e45c5435",
-      "head_sha": "Historical unmerged branch",
-      "merge_commit": null,
-      "affected_subsystems": [
-        "sub.layer.3_num.fixed_width_integers",
-        "sub.layer.7_assurance.scg_continuity"
-      ],
-      "checks_status": "NOT_MERGEABLE",
-      "review_disposition": "OPEN — Read-only feasibility proposal under maintainer decision D4=4B; SDK/API modification strictly not authorized."
-    },
-    {
-      "pr_number": 718,
-      "title": "proposal(arch): ARCH-003 R2 host watchdog & publication deadline specification",
-      "state": "OPEN",
-      "base_sha": "Historical base",
-      "head_sha": "origin/codex/arch003-r2",
-      "merge_commit": null,
-      "affected_subsystems": [
-        "sub.layer.2_exec.t81vm",
         "sub.layer.7_assurance.ci_governance"
       ],
-      "checks_status": "NOT_MERGEABLE",
-      "review_disposition": "OPEN — Research proposal defining host role H to address clock enforcement finding H5. Do not activate R2 by implication."
+      "checks_status": "NOT_RECORDED",
+      "review_disposition": "OPEN — Dependabot GitHub Actions update."
     },
     {
-      "pr_number": 716,
-      "title": "impl(arch): ARCH-003 correctness implementation draft (Linux ptrace)",
+      "pr_number": 988,
+      "title": "Fix Reproducibility Ledger Axion trace capture after validator move",
+      "state": "MERGED",
+      "base_sha": "b0b3f54765f88c66361f2904af100eb05d9ee4bf",
+      "head_sha": "95ecfaee69761bb0a76311cfc34390cb4f39cff9",
+      "merge_commit": "cc82b445a79205521954dd8f4c029f7ceedb53dc",
+      "affected_subsystems": [
+        "sub.layer.7_assurance.ci_governance",
+        "sub.layer.4_services.axion_kernel"
+      ],
+      "checks_status": "PASSED",
+      "review_disposition": "MERGED — Repairs Axion trace capture paths."
+    },
+    {
+      "pr_number": 987,
+      "title": "chore(deps): bump the codeql-action group across 1 directory with 3 updates",
       "state": "OPEN",
-      "base_sha": "1454bd63426d21686cfb5ef22dbaebc3c9cae94b",
-      "head_sha": "f408f6fb27bd7516fb0b32f3645f9d53fbbd4b15",
+      "base_sha": "24742f65f0d1086cea037337e4a5e4b6f55cd72b",
+      "head_sha": "49045094a87e058980bcf6df4e0439c25114c1f7",
       "merge_commit": null,
       "affected_subsystems": [
-        "sub.layer.2_exec.t81vm",
         "sub.layer.7_assurance.ci_governance"
       ],
-      "checks_status": "OPEN_DRAFT",
-      "review_disposition": "OPEN — Bounded accounting evidence draft under experiments/arch003; correctness-core pass and independent acceptance explicitly withheld."
+      "checks_status": "NOT_RECORDED",
+      "review_disposition": "OPEN — Dependabot GitHub Actions update."
     },
     {
-      "pr_number": 709,
-      "title": "exp(cpa): CPA-004 freestanding TISC bare-metal evaluation",
-      "state": "OPEN",
-      "base_sha": "803075e9f7e36ed4b5318a8d2ddaacf62ae0a7e4",
-      "head_sha": "b803bf916a1b1e44129f3a07abf96fa6103c51fc",
-      "merge_commit": null,
+      "pr_number": 985,
+      "title": "fix(cli): spin findings, model intake custody, external consumer path",
+      "state": "MERGED",
+      "base_sha": "b9dfa53e4267f2065fa1cc67863791f37d86c39e",
+      "head_sha": "9c3c6eff81b3767484e3a9d9afb89f5aef613590",
+      "merge_commit": "2c1f5f9d5a1f141117ce1a9cbd7904c0edd4c36a",
       "affected_subsystems": [
-        "sub.layer.2_exec.freestanding_runtime",
-        "sub.layer.5_os.ternaryos_kernel"
+        "sub.layer.1_lang.cli",
+        "mod.cli.weights_tool"
       ],
-      "checks_status": "OPEN_DRAFT",
-      "review_disposition": "OPEN — Evaluates canonical 351-byte program in freestanding AArch64 QEMU. Integration baseline tree pinned in CPA-005."
+      "checks_status": "PASSED",
+      "review_disposition": "MERGED — CLI fixes and model intake custody."
     },
     {
-      "pr_number": 698,
-      "title": "inquiry(base01): physical ternary hardware qualification budget and methodology",
-      "state": "OPEN",
-      "base_sha": "Historical base",
-      "head_sha": "Historical branch",
-      "merge_commit": null,
+      "pr_number": 984,
+      "title": "docs: refresh LCARS index.html for v4.0.0 substrate release",
+      "state": "MERGED",
+      "base_sha": "d9d27885988415a1765b0f986bcd4b68d6a6aeb2",
+      "head_sha": "efacae2be67c0ff61d08dbb5175b9bd78e962cb3",
+      "merge_commit": "7e1c436801af3c8b8633c7f16f73762f858b152e",
       "affected_subsystems": [
-        "sub.layer.6_hw.rtl_feasibility"
+        "sub.layer.7_assurance.substrate_contracts"
       ],
-      "checks_status": "OPEN_DISCUSSION",
-      "review_disposition": "OPEN — Inquiry into physical hardware hosts; earlier physical-host-unavailable finding must not be rewritten as physical qualification."
+      "checks_status": "PASSED",
+      "review_disposition": "MERGED — Documentation refresh of the root index page."
     },
     {
-      "pr_number": 705,
-      "title": "fix(canonfs): portable snapshot directory paths & fail-closed legacy rejection",
+      "pr_number": 983,
+      "title": "feat(sdk): discrete math, Plane 2 scaffold, agent golden loop",
       "state": "OPEN",
-      "base_sha": "9bbc4453ca136251448201cf9166c2bd167e1f67",
-      "head_sha": "a9b149d5b4a706da38cb12999e2e604f350c30ff",
+      "base_sha": "cc82b445a79205521954dd8f4c029f7ceedb53dc",
+      "head_sha": "a7c79a89bdd9cfee2cb9e1acef9607905316fb7a",
       "merge_commit": null,
       "affected_subsystems": [
-        "sub.layer.4_services.canonfs"
+        "sub.layer.1_lang.python_sdk",
+        "sub.layer.5_os.horizon_d_plane2"
       ],
-      "checks_status": "PENDING_MERGE",
-      "review_disposition": "OPEN — Portability fix for snapshot paths rejecting non-canonical legacy separators."
+      "checks_status": "NOT_RECORDED",
+      "review_disposition": "OPEN — Needs review against the v4.0.0 substrate boundary and DEC-004."
+    },
+    {
+      "pr_number": 981,
+      "title": "docs: refresh ai-context and architecture for v4.0.0 on main",
+      "state": "MERGED",
+      "base_sha": "7b3686c90cd1a2fee84b38a43aab217cc389022c",
+      "head_sha": "fafdc682124f79492c896e6fe6204fe50f69cd7f",
+      "merge_commit": "a9d7b9fce6b04445219ee3f96cb5a59c385cea0e",
+      "affected_subsystems": [
+        "sub.layer.7_assurance.substrate_contracts"
+      ],
+      "checks_status": "PASSED",
+      "review_disposition": "MERGED — v4.0.0 context and architecture documentation refresh."
+    },
+    {
+      "pr_number": 980,
+      "title": "chore(release): v4.0.0 Substrate / Ecosystem Separation bump, contract locks, status refresh & notes",
+      "state": "MERGED",
+      "base_sha": "8cc9cc539601e60738caf2233e736792b7b601bb",
+      "head_sha": "c4531d83e3cbf00b0472a5f865829da3edb7e87b",
+      "merge_commit": "d9d27885988415a1765b0f986bcd4b68d6a6aeb2",
+      "affected_subsystems": [
+        "sub.layer.7_assurance.substrate_contracts",
+        "sub.layer.1_lang.python_sdk"
+      ],
+      "checks_status": "PASSED",
+      "review_disposition": "MERGED — v4.0.0 release."
+    },
+    {
+      "pr_number": 979,
+      "title": "feat(v4.0.0): native C++ t81 receipt verify-packet CLI and substrate/ecosystem boundary guide",
+      "state": "MERGED",
+      "base_sha": "7f7296445fd706628235585a465c249fda051cc0",
+      "head_sha": "8f5895843d93e8a1e396effaf8cb1ccda6fd1e5a",
+      "merge_commit": "8cc9cc539601e60738caf2233e736792b7b601bb",
+      "affected_subsystems": [
+        "mod.cli.receipt_commands",
+        "sub.layer.7_assurance.substrate_contracts"
+      ],
+      "checks_status": "PASSED",
+      "review_disposition": "MERGED — Adds t81 receipt verify-packet."
+    },
+    {
+      "pr_number": 978,
+      "title": "chore(release): v3.3.0 bump, DEC-004 reference packet, external-consumer-template & contract lock",
+      "state": "MERGED",
+      "base_sha": "76b223ea1f0c6b66e2cee44ebd393701290dd11e",
+      "head_sha": "4cd0186c480cb9e0fedc49a89e0910836d0fcc47",
+      "merge_commit": "7f7296445fd706628235585a465c249fda051cc0",
+      "affected_subsystems": [
+        "sub.layer.7_assurance.substrate_contracts"
+      ],
+      "checks_status": "PASSED",
+      "review_disposition": "MERGED — v3.3.0 release."
+    },
+    {
+      "pr_number": 977,
+      "title": "feat(v3.3.0): machine-verifiable SUBSTRATE_CONTRACTS.json manifest, top-level crypto_agility exports & airlock kit v3.2.0",
+      "state": "MERGED",
+      "base_sha": "5f7f1dee76dd017b85c083272573351e0b5c7427",
+      "head_sha": "82754b8dab5dfd3bd49b7ab619b7f4010249d7a1",
+      "merge_commit": "76b223ea1f0c6b66e2cee44ebd393701290dd11e",
+      "affected_subsystems": [
+        "sub.layer.7_assurance.substrate_contracts",
+        "sub.layer.1_lang.python_sdk",
+        "sub.layer.1_lang.mcp_control_plane"
+      ],
+      "checks_status": "PASSED",
+      "review_disposition": "MERGED — Introduces SUBSTRATE_CONTRACTS.json."
+    },
+    {
+      "pr_number": 974,
+      "title": "feat(v3.3.0): DEC-004 pluggable local advisor adapters & SHA3-512 evidence packet emitter",
+      "state": "MERGED",
+      "base_sha": "aa4bdb05319bc569deb84ec1a8a94c1851fb63f1",
+      "head_sha": "df9810fa1bf93ce75478d9fffa950b79da52e04c",
+      "merge_commit": "9580eb1c6e01591752ffbfa9f18b3c53166dd48f",
+      "affected_subsystems": [
+        "sub.layer.1_lang.python_sdk"
+      ],
+      "checks_status": "PASSED",
+      "review_disposition": "MERGED — Advisory adapter and evidence packet support."
+    },
+    {
+      "pr_number": 973,
+      "title": "feat(v3.2.0): RFC-00D4-PQC Phase C axion_root.apl crypto-epoch floor & verify-envelope CLI",
+      "state": "MERGED",
+      "base_sha": "b487e0098deb88a6dc4450a1fef60468e6b86877",
+      "head_sha": "7de000ffacb7819a429ff92b68cc48ab1c52cbd6",
+      "merge_commit": "aa4bdb05319bc569deb84ec1a8a94c1851fb63f1",
+      "affected_subsystems": [
+        "mod.cli.receipt_commands",
+        "sub.layer.4_services.axion_kernel"
+      ],
+      "checks_status": "PASSED",
+      "review_disposition": "MERGED — Crypto-epoch floor and envelope verification."
     }
   ]
 }

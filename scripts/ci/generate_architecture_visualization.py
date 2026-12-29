@@ -14,7 +14,7 @@ import json
 import os
 import sys
 
-OUTPUT_DIR = "docs/architecture/visualization"
+OUTPUT_DIR = "docs/architecture/visualization/history/2026-11-30"
 BASELINE_COMMIT = "4f96cb24358bfd260e67387b2c4db2797b01236f"
 
 os.makedirs(OUTPUT_DIR, exist_ok=True)

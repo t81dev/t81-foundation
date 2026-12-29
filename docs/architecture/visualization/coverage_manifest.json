@@ -1,49 +1,36 @@
 {
   "schema_version": "1.1.0",
-  "baseline_commit": "4f96cb24358bfd260e67387b2c4db2797b01236f",
+  "baseline_commit": "24742f65f0d1086cea037337e4a5e4b6f55cd72b",
+  "release": "4.0.0",
+  "generated_at": "2026-12-29T21:41:25Z",
+  "derived_from": {
+    "snapshot": "docs/architecture/visualization/history/2026-11-30",
+    "synchronized_commit": "fc1c8800b7a78cbc88171f79f9f91ecad763e9f2"
+  },
   "description": "Coverage manifest identifying which repository components and relationship categories are represented versus not yet mapped.",
   "repository_directories": {
-    "total_top_level_directories": 35,
-    "mapped_count": 18,
-    "unmapped_count": 17,
+    "total_top_level_directories": 16,
+    "mapped_count": 10,
+    "unmapped_count": 6,
     "mapped": {
-      "codec": "sub.layer.4_services.codecs",
-      "crypto": "sub.layer.4_services.crypto",
-      "docs": "sub.layer.7_assurance.hypothesis_register, sub.layer.7_assurance.scg_continuity",
-      "drivers": "sub.layer.6_hw.qemu_drivers",
-      "experiments": "sub.layer.6_hw.rtl_feasibility",
-      "fs": "sub.layer.4_services.canonfs",
-      "include": "sub.layer.3_num.*, sub.layer.4_services.*, sub.layer.2_exec.*",
-      "inference": "sub.layer.6_hw.simd_primitives",
-      "isa": "sub.layer.2_exec.tisc_isa, sub.layer.3_num.soft_math",
-      "kernel": "sub.layer.4_services.axion_kernel",
-      "lang": "sub.layer.1_lang.frontend, sub.layer.1_lang.toolchain_bridges",
+      ".github": "sub.layer.7_assurance.ci_governance",
+      "cli": "sub.layer.1_lang.cli, mod.cli.weights_tool, sub.layer.1_lang.mcp_control_plane, mod.cli.receipt_commands, sub.layer.7_assurance.research_commons",
+      "docs": "sub.layer.4_services.provider_governance, sub.layer.5_os.ternaryos_kernel, sub.layer.5_os.horizon_d_plane2, sub.layer.7_assurance.hypothesis_register, sub.layer.7_assurance.scg_continuity, sub.layer.7_assurance.substrate_contracts, sub.layer.7_assurance.research_commons",
+      "include": "sub.layer.1_lang.frontend, mod.frontend.lexer, mod.frontend.parser, mod.frontend.semantic_analyzer, mod.frontend.ir_generator, sub.layer.1_lang.cli, mod.cli.weights_tool, sub.layer.2_exec.tisc_isa, sub.layer.2_exec.t81vm, mod.vm.interpreter_core, mod.vm.system_registers, sub.layer.2_exec.jit_engine, sub.layer.3_num.balanced_ternary_limbs, sub.layer.3_num.fixed_width_integers, sub.layer.3_num.multi_precision_bigint, sub.layer.3_num.rational_fractions, sub.layer.3_num.ternary_tensors, sub.layer.3_num.soft_math, sub.layer.4_services.axion_kernel, sub.layer.4_services.canonfs, sub.layer.4_services.codecs, sub.layer.4_services.crypto, sub.layer.6_hw.simd_primitives",
+      "research": "sub.layer.2_exec.freestanding_runtime, sub.layer.5_os.ternaryos_kernel, mod.ternaryos.scheduler, mod.ternaryos.mmu, sub.layer.6_hw.rtl_feasibility, sub.layer.6_hw.qemu_drivers, sub.layer.7_assurance.substrate_kit",
+      "runtime": "sub.layer.1_lang.frontend, mod.frontend.lexer, mod.frontend.parser, mod.frontend.semantic_analyzer, mod.frontend.ir_generator, sub.layer.1_lang.toolchain_bridges, sub.layer.1_lang.python_sdk, sub.layer.2_exec.tisc_isa, sub.layer.2_exec.t81vm, mod.vm.interpreter_core, mod.vm.system_registers, sub.layer.2_exec.jit_engine, mod.vm.dualrail, sub.layer.2_exec.regime_dispatch, sub.layer.3_num.multi_precision_bigint, sub.layer.3_num.rational_fractions, sub.layer.3_num.ternary_tensors, sub.layer.3_num.soft_math, sub.layer.4_services.axion_kernel, sub.layer.4_services.canonfs, sub.layer.4_services.codecs, sub.layer.4_services.crypto, sub.layer.4_services.ed25519_receipts, sub.layer.4_services.provider_governance, sub.layer.6_hw.simd_primitives, sub.layer.6_hw.qemu_drivers",
       "scripts": "sub.layer.7_assurance.ci_governance",
-      "spec": "sub.layer.2_exec.tisc_isa, sub.layer.5_os.daios_proposal",
-      "src": "sub.layer.6_hw.simd_primitives",
-      "ternaryos": "sub.layer.5_os.ternaryos_kernel, mod.ternaryos.scheduler, mod.ternaryos.mmu",
-      "tests": "sub.layer.7_assurance.cpp_test_suite",
-      "tools": "sub.layer.1_lang.cli, mod.cli.weights_tool",
-      "vm": "sub.layer.2_exec.t81vm, mod.vm.interpreter_core, mod.vm.system_registers, sub.layer.2_exec.jit_engine"
+      "sdk": "sub.layer.1_lang.python_sdk",
+      "spec": "sub.layer.1_lang.mcp_control_plane, mod.cli.receipt_commands, sub.layer.2_exec.tisc_isa, sub.layer.2_exec.t81vm, sub.layer.4_services.canonfs, sub.layer.4_services.ed25519_receipts, sub.layer.5_os.daios_proposal",
+      "tests": "sub.layer.3_num.balanced_ternary_limbs, sub.layer.3_num.fixed_width_integers, sub.layer.3_num.multi_precision_bigint, sub.layer.3_num.rational_fractions, sub.layer.7_assurance.cpp_test_suite"
     },
     "unmapped": {
-      "artifacts": "Directory artifacts/ not yet explicitly modeled as standalone nodes in visualization dataset.",
-      "benchmarks": "Directory benchmarks/ not yet explicitly modeled as standalone nodes in visualization dataset.",
-      "cmake": "Directory cmake/ not yet explicitly modeled as standalone nodes in visualization dataset.",
-      "contracts": "Directory contracts/ not yet explicitly modeled as standalone nodes in visualization dataset.",
-      "customer_tools": "Directory customer_tools/ not yet explicitly modeled as standalone nodes in visualization dataset.",
-      "development_tests": "Directory development_tests/ not yet explicitly modeled as standalone nodes in visualization dataset.",
-      "examples": "Directory examples/ not yet explicitly modeled as standalone nodes in visualization dataset.",
-      "execution_reports": "Directory execution_reports/ not yet explicitly modeled as standalone nodes in visualization dataset.",
-      "experimental": "Directory experimental/ not yet explicitly modeled as standalone nodes in visualization dataset.",
-      "ffi": "Directory ffi/ not yet explicitly modeled as standalone nodes in visualization dataset.",
-      "logs": "Directory logs/ not yet explicitly modeled as standalone nodes in visualization dataset.",
-      "market-demos": "Directory market-demos/ not yet explicitly modeled as standalone nodes in visualization dataset.",
-      "market_analysis": "Directory market_analysis/ not yet explicitly modeled as standalone nodes in visualization dataset.",
-      "review": "Directory review/ not yet explicitly modeled as standalone nodes in visualization dataset.",
-      "skills": "Directory skills/ not yet explicitly modeled as standalone nodes in visualization dataset.",
-      "strategic_docs": "Directory strategic_docs/ not yet explicitly modeled as standalone nodes in visualization dataset.",
-      "third_party": "Directory third_party/ not yet explicitly modeled as standalone nodes in visualization dataset."
+      ".devcontainer": "Development container configuration.",
+      ".t81": "Local T81 workspace metadata.",
+      "archive": "Archived historical records.",
+      "cmake": "Shared CMake build helpers.",
+      "examples": "Example programs and research demonstrations.",
+      "third_party": "Vendored third-party dependencies."
     }
   },
   "relationship_categories": {
@@ -67,10 +54,10 @@
     ]
   },
   "coverage_metrics": {
-    "total_nodes_defined": 35,
-    "total_edges_defined": 32,
-    "total_interfaces_defined": 6,
-    "total_execution_pathways_defined": 9,
-    "top_level_directory_representation_percentage": 51.43
+    "total_nodes_defined": 46,
+    "total_edges_defined": 58,
+    "total_interfaces_defined": 10,
+    "total_execution_pathways_defined": 13,
+    "top_level_directory_representation_percentage": 62.5
   }
 }

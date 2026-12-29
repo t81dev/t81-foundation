@@ -34,7 +34,7 @@ KNOWN_LEGACY_ORPHAN_CPP = frozenset(
     }
 )
 
-# Zero untested MCP tools enforced (15/15 live coverage in test_native_mcp.py after PR #847 + RFC-00D8).
+# Zero untested MCP tools enforced (every live tool is covered in test_native_mcp.py).
 KNOWN_UNTESTED_MCP_TOOLS: frozenset[str] = frozenset()
 
 

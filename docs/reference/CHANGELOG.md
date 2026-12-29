@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **3D architecture dashboard.** `docs/architecture/visualization/` now describes v4.0.0 and is embedded in deck 81-03 of `index.html`. The November snapshot is kept under `history/2026-11-30/`.
+- **`t81` console script.** The Python package installs a `t81` command, and `python -m t81` runs the bundled native CLI.
+- **MCP tool metadata.** Every MCP input parameter has a description, every tool declares behavior annotations, and initialize returns `instructions`.
+- **Hook exit codes.** `t81 hook eval --trit-exit-codes` exits `0` on Allow, `2` on Defer, and `1` on Deny.
 - **External consumer golden loop.** `examples/external-consumer-template/agent_golden_loop.py` walks through preflight, an isolated commit, and receipt inspection.
 - **Dual-Rail reference.** `t81.discrete_process` provides a pure-Python Dual-Rail integer accumulation reference for small fixtures.
 - **Packaging smoke tests.** The Docker workflow runs the image before publishing, and each wheel runs the external consumer template.
@@ -17,6 +21,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **Agent onboarding.** `t81 mcp init` prints the absolute path of the running binary, the documented `McpClient` examples create their sample files, and `ai_usability_eval.py` exercises all 17 MCP tools.
+- **Explicit deny guidance.** `minimal_delta` for an explicit `deny-path` rule points to another path or the policy owner. Unknown MCP tools return `ERR_UNKNOWN_TOOL`.
+- **AI-context entry point.** `START_HERE.md` opens with one live status block and a task-based loading order. Older overlays moved to `docs/ai-context/history/`.
 - **CI runner pressure.** Superseded pull request runs are cancelled, the runner-miss rerun covers Research Commons and Python Wheels, and Research Commons uses one job per OS.
 - **GitHub Actions updates (`#987`, `#990`, `#994`).** `codeql-action` 4.39.7, `create-pull-request` 8.1.5, and `action-gh-release` 3.1.1.
 - **Docker demo paths.** The container demo now runs from the image's script directory and uses the current example paths, and a path check guards both. The builder stage installs `ca-certificates` for the TLS-verified FTXUI download.

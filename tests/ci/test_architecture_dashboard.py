@@ -9,10 +9,10 @@ Validates:
 5. Browser interactions via Playwright:
    - Zero uncaught JavaScript exceptions / page errors.
    - Successful initialization of all UI components.
-   - All 35 components rendered across 3D and 2D views.
+   - All components rendered across 3D and 2D views.
    - Canonical execution pathways (paths.paths) and step.module component resolution.
    - Architecture gap filtering (gap.affected_layer) matching layer nodes.
-   - Coverage metrics matching coverage_manifest.json (51.43%, 18/35 dirs).
+   - Coverage metrics matching coverage_manifest.json.
    - Research modal displaying canonical H01-H08 claims and linked studies.
 6. Headless screenshot capture for delivery artifact verification.
 """
@@ -159,21 +159,19 @@ def test_browser_dashboard_interaction_and_2d_fallback(tmp_path):
             assert "component_evidence_index.json" in prov_text
             assert "research_programs.json" in prov_text
             assert "pull_requests_snapshot.json" in prov_text
-            assert "4f96cb24358bfd260e67387b2c4db2797b01236f" in prov_text
-            assert "9a3e307ad21135749d35a4f1a6a0d5820d0cc698" in prov_text
-            assert "6c9eaf1a2fc8368cd06f6dddbbdcd78e6606c0ce" in prov_text
+            assert "24742f65f0d1086cea037337e4a5e4b6f55cd72b" in prov_text
 
             # Close provenance modal
             page.locator("#close-provenance-btn").click()
             assert not prov_modal.is_visible()
 
-            # Verify footer component count matches canonical 35 nodes
+            # Verify footer component count matches the dataset
             with open(NODES_PATH, "r", encoding="utf-8") as f:
                 canonical_nodes = json.load(f)["nodes"]
-            assert len(canonical_nodes) == 35
+            assert len(canonical_nodes) == 46
 
             footer_count = page.locator("#footer-component-count").inner_text()
-            assert footer_count == "35", f"Expected 35 components, found {footer_count}"
+            assert footer_count == "46", f"Expected 46 components, found {footer_count}"
 
             # Verify coverage metric in footer matches manifest percentage
             with open(MANIFEST_PATH, "r", encoding="utf-8") as f:
@@ -202,17 +200,17 @@ def test_browser_dashboard_interaction_and_2d_fallback(tmp_path):
             # Verify Accessible Provenance Banner in 2D view
             fallback_prov = page.locator(".fallback-provenance-banner")
             assert fallback_prov.is_visible()
-            assert "13 datasets; 3 recorded historical baselines" in fallback_prov.inner_text()
+            assert "13 datasets; 1 recorded historical baselines" in fallback_prov.inner_text()
             page.locator("#fallback-provenance-btn").click()
             assert prov_modal.is_visible()
             page.locator("#close-provenance-btn").click()
             assert not prov_modal.is_visible()
 
-            # Verify all 35 components are rendered as cards in 2D view
+            # Verify all components are rendered as cards in 2D view
             cards = page.locator(".layer-card-group")
             assert cards.count() == 7, f"Expected 7 layer card groups, found {cards.count()}"
             node_cards = page.locator(".node-card")
-            assert node_cards.count() == 35, f"Expected 35 node cards, found {node_cards.count()}"
+            assert node_cards.count() == 46, f"Expected 46 node cards, found {node_cards.count()}"
 
             # Verify node selection in 2D view
             first_node_card = node_cards.first
@@ -220,6 +218,7 @@ def test_browser_dashboard_interaction_and_2d_fallback(tmp_path):
             detail_content = page.locator("#detail-content")
             assert detail_content.is_visible()
             assert not page.locator("#detail-empty").is_visible()
+            assert "undefined" not in detail_content.inner_text()
 
             # Take screenshot of Accessible 2D view
             screenshot_2d = str(tmp_path / "dashboard_2d_screenshot.png")
@@ -239,7 +238,7 @@ def test_browser_dashboard_interaction_and_2d_fallback(tmp_path):
             # 4. Test Execution Pathway selection and step.module component resolution
             with open(PATHS_PATH, "r", encoding="utf-8") as f:
                 canonical_paths = json.load(f)["paths"]
-            assert len(canonical_paths) == 9
+            assert len(canonical_paths) == 13
 
             for p_info in canonical_paths:
                 path_id = p_info["id"]
@@ -259,7 +258,7 @@ def test_browser_dashboard_interaction_and_2d_fallback(tmp_path):
             # 5. Test Architecture Gap selection and affected_layer component resolution
             with open(GAPS_PATH, "r", encoding="utf-8") as f:
                 canonical_gaps = json.load(f)["gaps"]
-            assert len(canonical_gaps) == 4
+            assert len(canonical_gaps) == 8
 
             for g_info in canonical_gaps:
                 gap_id = g_info["id"]
@@ -303,7 +302,7 @@ def test_browser_dashboard_interaction_and_2d_fallback(tmp_path):
             pr_modal = page.locator("#pr-modal")
             assert pr_modal.is_visible()
             assert "Recorded Pull Request Snapshot" in pr_modal.inner_text()
-            assert "#757" in pr_modal.inner_text()
+            assert "#980" in pr_modal.inner_text()
             page.locator("#close-pr-btn").click()
             assert not pr_modal.is_visible()
 
@@ -330,7 +329,7 @@ def test_browser_dashboard_interaction_and_2d_fallback(tmp_path):
             def changed_dataset(route):
                 data = json.loads(Path(VIZ_DIR, "architecture_layers.json").read_text())
                 data["baseline_commit"] = payload
-                data["timestamp"] = payload
+                data["generated_at"] = payload
                 route.fulfill(json=data)
 
             page.route("**/architecture_layers.json", changed_dataset)
@@ -354,6 +353,37 @@ def test_browser_dashboard_interaction_and_2d_fallback(tmp_path):
             assert len(uncaught_exceptions) == 0, f"Uncaught JS exceptions: {uncaught_exceptions}"
             assert len(failed_requests) == 0, f"Failed network requests: {failed_requests}"
 
+    finally:
+        server.terminate()
+        server.wait()
+
+
+def test_root_index_embeds_dashboard():
+    """Deck 81-03 of the root index.html loads the architecture dashboard."""
+    port = 8878
+    server = subprocess.Popen(
+        ["python3", "-m", "http.server", str(port), "--directory", os.path.abspath(".")],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL
+    )
+    time.sleep(1.5)
+    errors = []
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            page = browser.new_page(viewport={"width": 1440, "height": 1000})
+            page.on("pageerror", lambda exc: errors.append(str(exc)))
+            page.goto(f"http://127.0.0.1:{port}/index.html", wait_until="domcontentloaded")
+            assert page.locator("#arch3d-frame").get_attribute("src") is None
+            page.locator('.rail-btn[data-deck="planes"]').click()
+            frame = page.frame_locator("#arch3d-frame")
+            frame.locator("#footer-component-count").filter(has_text="46").wait_for()
+            assert frame.locator("#architecture-canvas").is_visible()
+            assert frame.locator("#release-badge").inner_text().upper() == "V4.0.0"
+            frame.locator("#view-mode-2d").click()
+            assert frame.locator(".node-card").count() == 46
+            browser.close()
+        assert not errors, f"Uncaught JS exceptions: {errors}"
     finally:
         server.terminate()
         server.wait()

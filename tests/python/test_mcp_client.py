@@ -330,6 +330,122 @@ class TestMcpClientAndExports(unittest.TestCase):
                 self.assertEqual(stale["trit"], -1)
                 self.assertEqual(stale["code"], "ERR_STALE_READ_SET")
 
+    def _binary(self) -> Path:
+        t81_bin = os.environ.get("T81_BIN")
+        return Path(t81_bin).resolve() if t81_bin else t81.cli_path()
+
+    def _init_workspace(self, ws: Path) -> dict:
+        res = subprocess.run(
+            [str(self._binary()), "mcp", "init", "--root", str(ws), "--json"],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        return json.loads(res.stdout)
+
+    def test_mcp_tool_metadata_is_described(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="t81_mcp_meta_") as tmp:
+            ws = Path(tmp).resolve()
+            init_json = self._init_workspace(ws)
+            command = Path(init_json["mcp_config"]["mcpServers"]["t81"]["command"])
+            self.assertTrue(command.is_absolute())
+            self.assertTrue(command.samefile(self._binary()))
+
+            with t81.McpClient(ws, binary=self._binary()) as client:
+                self.assertIn("t81.policy_preflight", client.initialize()["instructions"])
+                tools = {t["name"]: t for t in client.list_tools()}
+                for name, tool in tools.items():
+                    with self.subTest(tool=name):
+                        hints = tool["annotations"]
+                        for key in ("readOnlyHint", "destructiveHint", "idempotentHint"):
+                            self.assertIsInstance(hints[key], bool)
+                        self.assertFalse(hints["openWorldHint"])
+                        for param, spec in tool["inputSchema"]["properties"].items():
+                            self.assertTrue(spec.get("description"), f"{name}.{param}")
+                self.assertTrue(tools["t81.policy_preflight"]["annotations"]["readOnlyHint"])
+                self.assertFalse(tools["t81.tx_commit"]["annotations"]["readOnlyHint"])
+                self.assertEqual(client.call("t81.missing")["code"], "ERR_UNKNOWN_TOOL")
+
+    def test_explicit_deny_path_does_not_suggest_allow_clause(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="t81_mcp_deny_") as tmp:
+            ws = Path(tmp).resolve()
+            policy = Path(self._init_workspace(ws)["policy_path"])
+            secret = ws / "secrets" / "key.txt"
+            secret.parent.mkdir()
+            secret.write_text("a\n", encoding="utf-8")
+            with t81.McpClient(ws, binary=self._binary()) as client:
+                pf = client.policy_preflight(policy, [secret, ws / "other.txt"])
+                denied, unmatched = (r["decision_reason"]["minimal_delta"] for r in pf["results"])
+                self.assertEqual(denied["kind"], "policy_or_input_change")
+                self.assertNotIn("suggested_clause", denied)
+                self.assertIn("policy owner", denied["message"])
+                self.assertIn("allow-path:other.txt", unmatched["suggested_clause"])
+
+                tx = client.tx_begin(target_path=secret, backup_dir=ws / ".bk")
+                Path(tx["staging_path"]).write_text("b\n", encoding="utf-8")
+                commit = client.tx_commit(tx_id=tx["tx_id"], policy_path=policy)
+                self.assertEqual(commit["trit"], -1)
+                self.assertNotIn("suggested_clause", commit["decision_reason"]["minimal_delta"])
+
+    def test_hook_eval_trit_exit_codes(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="t81_hook_exit_") as tmp:
+            ws = Path(tmp).resolve()
+            policy = self._init_workspace(ws)["policy_path"]
+            base = [str(self._binary()), "hook", "eval", "--policy", policy, "--root", str(ws)]
+            for rel, default_rc, trit_rc in (
+                ("src/app.py", 0, 0),
+                ("config/prod.json", 2, 2),
+                ("secrets/key.txt", 2, 1),
+            ):
+                payload = json.dumps({"tool_input": {"file_path": str(ws / rel)}})
+                for extra, expected in (([], default_rc), (["--trit-exit-codes"], trit_rc)):
+                    res = subprocess.run(base + extra, input=payload, capture_output=True, text=True)
+                    self.assertEqual(res.returncode, expected, (rel, extra, res.stdout))
+
+    def test_python_launcher_forwards_to_native_cli(self) -> None:
+        env = dict(os.environ, T81_BIN=str(self._binary()))
+        env["PYTHONPATH"] = str(REPO_ROOT / "sdk" / "python")
+        with tempfile.TemporaryDirectory(prefix="t81_launcher_") as tmp:
+            ws = Path(tmp).resolve()
+            launcher = [sys.executable, "-m", "t81"]
+            subprocess.run(
+                launcher + ["mcp", "init", "--root", str(ws)], env=env, check=True, capture_output=True
+            )
+            res = subprocess.run(
+                launcher
+                + ["hook", "eval", "--policy", str(ws / "axion_root.apl"), "--root", str(ws)],
+                input=json.dumps({"tool_input": {"file_path": str(ws / "config" / "a.json")}}),
+                env=env,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(res.returncode, 2)
+            self.assertEqual(json.loads(res.stdout)["trit"], 0)
+
+            script = ws / "t81"
+            script.write_text(
+                "#!/usr/bin/env python3\nfrom t81.__main__ import main\n", encoding="utf-8"
+            )
+            self.assertTrue(t81._is_python_launcher(script))
+            self.assertFalse(t81._is_python_launcher(self._binary()))
+
+    def test_documented_mcp_examples_run_in_fresh_workspace(self) -> None:
+        import re
+
+        env = dict(os.environ, T81_BIN=str(self._binary()))
+        env["PYTHONPATH"] = str(REPO_ROOT / "sdk" / "python")
+        for rel in ("README.md", "docs/user-guide/quickstart/AGENT_SIDECAR_QUICKSTART.md"):
+            text = (REPO_ROOT / rel).read_text(encoding="utf-8")
+            blocks = [b for b in re.findall(r"```python\n(.*?)```", text, re.S) if "tx_begin" in b]
+            self.assertEqual(len(blocks), 1, rel)
+            with tempfile.TemporaryDirectory(prefix="t81_doc_example_") as tmp:
+                self._init_workspace(Path(tmp))
+                code = blocks[0] + "\nassert commit['trit'] == 0, commit\n"
+                res = subprocess.run(
+                    [sys.executable, "-c", code], cwd=tmp, env=env, capture_output=True, text=True
+                )
+                self.assertEqual(res.returncode, 0, f"{rel}: {res.stderr}")
+
 
 if __name__ == "__main__":
     unittest.main()

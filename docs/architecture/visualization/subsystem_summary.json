@@ -1,9 +1,15 @@
 {
   "schema_version": "1.1.0",
-  "baseline_commit": "4f96cb24358bfd260e67387b2c4db2797b01236f",
+  "baseline_commit": "24742f65f0d1086cea037337e4a5e4b6f55cd72b",
+  "release": "4.0.0",
+  "generated_at": "2026-12-29T21:41:25Z",
+  "derived_from": {
+    "snapshot": "docs/architecture/visualization/history/2026-11-30",
+    "synchronized_commit": "fc1c8800b7a78cbc88171f79f9f91ecad763e9f2"
+  },
   "description": "High-level subsystem summary graph for scalable 3D macro-navigation",
-  "subsystem_count": 26,
-  "edge_count": 15,
+  "subsystem_count": 35,
+  "edge_count": 35,
   "subsystems": [
     {
       "id": "sub.layer.1_lang.frontend",
@@ -42,6 +48,32 @@
         "test_coverage": "SMOKE_ONLY",
         "qualification": "EXPLORATORY",
         "production_status": "EXPERIMENTAL_FRONTIER"
+      }
+    },
+    {
+      "id": "sub.layer.1_lang.mcp_control_plane",
+      "name": "Native C++ MCP Control Plane",
+      "layer_id": "layer.1_lang",
+      "maturity": {
+        "source_presence": true,
+        "compilation": true,
+        "execution": "HOSTED",
+        "test_coverage": "DEDICATED_SUITE",
+        "qualification": "UNVERIFIED",
+        "production_status": "PRODUCTION_CORE"
+      }
+    },
+    {
+      "id": "sub.layer.1_lang.python_sdk",
+      "name": "Python SDK (t81==4.0.0)",
+      "layer_id": "layer.1_lang",
+      "maturity": {
+        "source_presence": true,
+        "compilation": true,
+        "execution": "HOSTED",
+        "test_coverage": "DEDICATED_SUITE",
+        "qualification": "UNVERIFIED",
+        "production_status": "PRODUCTION_CORE"
       }
     },
     {
@@ -93,6 +125,19 @@
         "execution": "FREESTANDING",
         "test_coverage": "DEDICATED_SUITE",
         "qualification": "QUALIFIED_WITH_LIMITATIONS",
+        "production_status": "EXPERIMENTAL_FRONTIER"
+      }
+    },
+    {
+      "id": "sub.layer.2_exec.regime_dispatch",
+      "name": "Regime Dispatch Selector (R0–R4)",
+      "layer_id": "layer.2_exec",
+      "maturity": {
+        "source_presence": true,
+        "compilation": true,
+        "execution": "HOSTED",
+        "test_coverage": "DEDICATED_SUITE",
+        "qualification": "UNVERIFIED",
         "production_status": "EXPERIMENTAL_FRONTIER"
       }
     },
@@ -227,6 +272,32 @@
       }
     },
     {
+      "id": "sub.layer.4_services.ed25519_receipts",
+      "name": "Ed25519 Receipt Sealing & DAG Verification",
+      "layer_id": "layer.4_services",
+      "maturity": {
+        "source_presence": true,
+        "compilation": true,
+        "execution": "HOSTED",
+        "test_coverage": "DEDICATED_SUITE",
+        "qualification": "UNVERIFIED",
+        "production_status": "PRODUCTION_CORE"
+      }
+    },
+    {
+      "id": "sub.layer.4_services.provider_governance",
+      "name": "Provider Governance (ProviderGovernor & DpeMcpCoordinator)",
+      "layer_id": "layer.4_services",
+      "maturity": {
+        "source_presence": true,
+        "compilation": true,
+        "execution": "HOSTED",
+        "test_coverage": "DEDICATED_SUITE",
+        "qualification": "UNVERIFIED",
+        "production_status": "EXPERIMENTAL_FRONTIER"
+      }
+    },
+    {
       "id": "sub.layer.5_os.ternaryos_kernel",
       "name": "TernaryOS Research Microkernel & HAL",
       "layer_id": "layer.5_os",
@@ -242,6 +313,19 @@
     {
       "id": "sub.layer.5_os.daios_proposal",
       "name": "DAIOS Architecture Contract (RFC-00D2)",
+      "layer_id": "layer.5_os",
+      "maturity": {
+        "source_presence": true,
+        "compilation": false,
+        "execution": "NONE",
+        "test_coverage": "NONE",
+        "qualification": "UNVERIFIED",
+        "production_status": "DESIGN_ONLY"
+      }
+    },
+    {
+      "id": "sub.layer.5_os.horizon_d_plane2",
+      "name": "DEC-004 Horizon D Plane 2 (Planned)",
       "layer_id": "layer.5_os",
       "maturity": {
         "source_presence": true,
@@ -293,7 +377,7 @@
     },
     {
       "id": "sub.layer.7_assurance.hypothesis_register",
-      "name": "Empirical Research Hypothesis Register (H01\u2013H08)",
+      "name": "Empirical Research Hypothesis Register (H01–H08)",
       "layer_id": "layer.7_assurance",
       "maturity": {
         "source_presence": true,
@@ -333,6 +417,45 @@
     {
       "id": "sub.layer.7_assurance.ci_governance",
       "name": "CI Verification Pipeline & Root Governance",
+      "layer_id": "layer.7_assurance",
+      "maturity": {
+        "source_presence": true,
+        "compilation": false,
+        "execution": "HOSTED",
+        "test_coverage": "DEDICATED_SUITE",
+        "qualification": "UNVERIFIED",
+        "production_status": "GOVERNANCE_AND_ASSURANCE"
+      }
+    },
+    {
+      "id": "sub.layer.7_assurance.substrate_contracts",
+      "name": "v4.0.0 Substrate Contracts & API Lock",
+      "layer_id": "layer.7_assurance",
+      "maturity": {
+        "source_presence": true,
+        "compilation": false,
+        "execution": "HOSTED",
+        "test_coverage": "DEDICATED_SUITE",
+        "qualification": "UNVERIFIED",
+        "production_status": "GOVERNANCE_AND_ASSURANCE"
+      }
+    },
+    {
+      "id": "sub.layer.7_assurance.substrate_kit",
+      "name": "Ternary Substrate Conformance Kit (v0.1.0)",
+      "layer_id": "layer.7_assurance",
+      "maturity": {
+        "source_presence": true,
+        "compilation": true,
+        "execution": "HOSTED",
+        "test_coverage": "DEDICATED_SUITE",
+        "qualification": "EXPLORATORY",
+        "production_status": "RESEARCH_PROTOTYPE"
+      }
+    },
+    {
+      "id": "sub.layer.7_assurance.research_commons",
+      "name": "Research Commons",
       "layer_id": "layer.7_assurance",
       "maturity": {
         "source_presence": true,
@@ -396,7 +519,7 @@
     {
       "source": "sub.layer.3_num.ternary_tensors",
       "target": "sub.layer.6_hw.simd_primitives",
-      "relationship_type": "function_invocation",
+      "relationship_type": "compile_time_dependency",
       "verification_status": "VERIFIED_IMPLEMENTED"
     },
     {
@@ -432,6 +555,126 @@
     {
       "source": "sub.layer.6_hw.rtl_feasibility",
       "target": "sub.layer.7_assurance.hypothesis_register",
+      "relationship_type": "research_or_evidence_relationship",
+      "verification_status": "VERIFIED_IMPLEMENTED"
+    },
+    {
+      "source": "sub.layer.1_lang.cli",
+      "target": "sub.layer.1_lang.mcp_control_plane",
+      "relationship_type": "function_invocation",
+      "verification_status": "VERIFIED_IMPLEMENTED"
+    },
+    {
+      "source": "sub.layer.1_lang.mcp_control_plane",
+      "target": "sub.layer.4_services.axion_kernel",
+      "relationship_type": "function_invocation",
+      "verification_status": "VERIFIED_IMPLEMENTED"
+    },
+    {
+      "source": "sub.layer.1_lang.mcp_control_plane",
+      "target": "sub.layer.2_exec.t81vm",
+      "relationship_type": "function_invocation",
+      "verification_status": "VERIFIED_IMPLEMENTED"
+    },
+    {
+      "source": "sub.layer.1_lang.mcp_control_plane",
+      "target": "sub.layer.4_services.ed25519_receipts",
+      "relationship_type": "function_invocation",
+      "verification_status": "VERIFIED_IMPLEMENTED"
+    },
+    {
+      "source": "sub.layer.1_lang.mcp_control_plane",
+      "target": "sub.layer.4_services.canonfs",
+      "relationship_type": "runtime_data_flow",
+      "verification_status": "VERIFIED_IMPLEMENTED"
+    },
+    {
+      "source": "sub.layer.1_lang.python_sdk",
+      "target": "sub.layer.1_lang.mcp_control_plane",
+      "relationship_type": "runtime_data_flow",
+      "verification_status": "VERIFIED_IMPLEMENTED"
+    },
+    {
+      "source": "sub.layer.1_lang.python_sdk",
+      "target": "sub.layer.2_exec.t81vm",
+      "relationship_type": "function_invocation",
+      "verification_status": "VERIFIED_IMPLEMENTED"
+    },
+    {
+      "source": "sub.layer.1_lang.python_sdk",
+      "target": "sub.layer.4_services.provider_governance",
+      "relationship_type": "function_invocation",
+      "verification_status": "VERIFIED_IMPLEMENTED"
+    },
+    {
+      "source": "sub.layer.1_lang.python_sdk",
+      "target": "sub.layer.4_services.ed25519_receipts",
+      "relationship_type": "link_dependency",
+      "verification_status": "VERIFIED_IMPLEMENTED"
+    },
+    {
+      "source": "sub.layer.4_services.provider_governance",
+      "target": "sub.layer.4_services.axion_kernel",
+      "relationship_type": "function_invocation",
+      "verification_status": "VERIFIED_IMPLEMENTED"
+    },
+    {
+      "source": "sub.layer.4_services.provider_governance",
+      "target": "sub.layer.4_services.canonfs",
+      "relationship_type": "runtime_data_flow",
+      "verification_status": "VERIFIED_IMPLEMENTED"
+    },
+    {
+      "source": "sub.layer.4_services.provider_governance",
+      "target": "sub.layer.2_exec.t81vm",
+      "relationship_type": "function_invocation",
+      "verification_status": "VERIFIED_IMPLEMENTED"
+    },
+    {
+      "source": "sub.layer.4_services.provider_governance",
+      "target": "sub.layer.4_services.ed25519_receipts",
+      "relationship_type": "function_invocation",
+      "verification_status": "VERIFIED_IMPLEMENTED"
+    },
+    {
+      "source": "sub.layer.2_exec.regime_dispatch",
+      "target": "sub.layer.7_assurance.hypothesis_register",
+      "relationship_type": "research_or_evidence_relationship",
+      "verification_status": "VERIFIED_IMPLEMENTED"
+    },
+    {
+      "source": "sub.layer.5_os.horizon_d_plane2",
+      "target": "sub.layer.1_lang.mcp_control_plane",
+      "relationship_type": "architectural_design_relationship",
+      "verification_status": "PROPOSED_INTEGRATION"
+    },
+    {
+      "source": "sub.layer.7_assurance.substrate_kit",
+      "target": "sub.layer.3_num.multi_precision_bigint",
+      "relationship_type": "test_coverage",
+      "verification_status": "VERIFIED_IMPLEMENTED"
+    },
+    {
+      "source": "sub.layer.7_assurance.substrate_kit",
+      "target": "sub.layer.3_num.fixed_width_integers",
+      "relationship_type": "test_coverage",
+      "verification_status": "VERIFIED_IMPLEMENTED"
+    },
+    {
+      "source": "sub.layer.7_assurance.research_commons",
+      "target": "sub.layer.7_assurance.hypothesis_register",
+      "relationship_type": "research_or_evidence_relationship",
+      "verification_status": "VERIFIED_IMPLEMENTED"
+    },
+    {
+      "source": "sub.layer.7_assurance.substrate_contracts",
+      "target": "sub.layer.1_lang.python_sdk",
+      "relationship_type": "research_or_evidence_relationship",
+      "verification_status": "VERIFIED_IMPLEMENTED"
+    },
+    {
+      "source": "sub.layer.7_assurance.substrate_contracts",
+      "target": "sub.layer.2_exec.tisc_isa",
       "relationship_type": "research_or_evidence_relationship",
       "verification_status": "VERIFIED_IMPLEMENTED"
     }

@@ -47,8 +47,10 @@ ref = t81.CanonRef.from_hex(input("Saved digest: ").strip())
 assert t81.make_persistent_driver(store).read_object_bytes(ref) == b"123\n"
 ```
 
-The wheel bundles the native `t81` CLI at `t81.cli_path()`. Replace the leading
-`t81` in the printed `verify` and `get` commands with that path. The CLI reads
+The wheel bundles the native `t81` CLI at `t81.cli_path()`. Wheels built from
+`main` also install a `t81` command, and `python -m t81` runs the same CLI. With
+the `4.0.0` wheel on PyPI, replace the leading `t81` in the printed `verify` and
+`get` commands with that path. The CLI reads
 the original store and `get` writes the original bytes to stdout.
 
 ## MCP control plane
@@ -70,6 +72,7 @@ Create a starter policy first with `t81 mcp init --root .`.
 
 | Module | Purpose |
 | :--- | :--- |
+| `t81.__main__` | `t81` command and `python -m t81`, which run the bundled native CLI |
 | `t81.mcp_client` | `McpClient` for the native MCP server |
 | `t81.advisory` | `AdvisoryProposer` for advisory proposals behind the deterministic control plane |
 | `t81.eval_compare` | Cost-to-outcome comparison (`compare_providers`, `DifficultyRouter`) |

@@ -2058,7 +2058,7 @@ add_test(NAME t81_graph_algorithms_test COMMAND t81_graph_algorithms_test)
   add_test(NAME test_swar COMMAND test_swar)
 
 # =============================================================================
-# Black-Box MCP AI-Usability Evaluation Harness (23/23 JSON-RPC 2.0 trials)
+# Black-Box MCP AI-Usability Evaluation Harness (JSON-RPC 2.0 trials over all 17 tools)
 # =============================================================================
 find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_Interpreter_FOUND)

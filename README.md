@@ -46,8 +46,18 @@ cmake --build build --target t81 -j4
 
 ### 2. Bootstrap an Airlock Workspace (`t81 mcp init`)
 
+Wheels built from `main` install a `t81` command that runs the bundled native CLI, and `python -m t81` does the same. The `4.0.0` wheel on PyPI predates that command. With `4.0.0`, or with a source build, put the binary on `PATH` first:
+
 ```bash
-# Scaffolds fail-closed axion_root.apl (path + command rules; same as agent-airlock-kit) and prints mcpServers JSON
+# PyPI 4.0.0 wheel
+export PATH="$(python -c 'import t81; print(t81.cli_path().parent)'):$PATH"
+# Source build
+export PATH="$PWD/build:$PATH"
+```
+
+```bash
+# Scaffolds fail-closed axion_root.apl (path + command rules; same as agent-airlock-kit)
+# and prints mcpServers JSON that points at this t81 binary
 t81 mcp init --root .
 ```
 
@@ -56,6 +66,13 @@ t81 mcp init --root .
 ```python
 from pathlib import Path
 import t81
+
+# Create the sample files this example uses. t81.tx_begin needs an existing file.
+for name, body in (("src/app.py", "x = 1\n"), ("config/prod.json", '{"limit": 10}\n')):
+    sample = Path(name)
+    sample.parent.mkdir(parents=True, exist_ok=True)
+    if not sample.exists():
+        sample.write_text(body)
 
 with t81.McpClient(".") as client:
     # Dry-run preflight with zero side effects (< 1 ms)
@@ -83,6 +100,7 @@ t81 receipt inspect --bundle ./forensic_bundle --json
 # Or wire into Claude Code / Cursor PreToolUse hooks (files + shell commands)
 echo '{"tool_input":{"command":"git push origin main"}}' | \
   t81 hook eval --policy axion_root.apl --root . --json
+# Exit 2 blocks both Defer and Deny. Scripts can add --trit-exit-codes to get 1 on Deny.
 ```
 
 > **Security distinction:** `Axion` policy rules (`axion_root.apl`) govern **authorization** (`{-1, 0, +1}`). `RFC-00D4` Ed25519 receipts and `CanonFS` `SHA3-512` digests establish **cryptographic authenticity and tamper-evident integrity** of what was evaluated—they do not by themselves grant authorization or prove the truth of external inputs.

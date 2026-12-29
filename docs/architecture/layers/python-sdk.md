@@ -25,6 +25,7 @@ Provide the `t81` Python package (`t81==4.0.0`, CPython 3.9–3.14). It combines
 
 | Module | Role |
 | :--- | :--- |
+| `__main__` | `t81` console script and `python -m t81`, which forward to the bundled native CLI |
 | `mcp_client` | `McpClient`, a stdio client for `t81 mcp serve` |
 | `advisory` | `AdvisoryProposer`, which routes external proposers through MCP transactions |
 | `eval_compare` | `CostOutcomeRecord`, `compare_providers`, and `DifficultyRouter` |

@@ -623,7 +623,7 @@ def main() -> int:
             tx_back = rpc("tools/call", {"name": "t81.tx_abort", "arguments": {"tx_id": tx_open["tx_id"]}})["result"]["structured"]
             assert tx_back["ok"] and nopolicy.read_bytes() == b"keep-me"
 
-            # 12. Full 15/15 coverage: t81.determinism_hash positive + t81.policy_test allow/deny
+            # 12. Coverage: t81.determinism_hash positive + t81.policy_test allow/deny
             dh_ok = rpc("tools/call", {"name": "t81.determinism_hash", "arguments": {"path": str(good)}})["result"]["structured"]
             assert dh_ok["ok"] and dh_ok["sha3_512"] == good_sha
             pt_allow = rpc("tools/call", {"name": "t81.policy_test", "arguments": {"policy_path": str(pol), "model_hash": good_sha}})["result"]["structured"]

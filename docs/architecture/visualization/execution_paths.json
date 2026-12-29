@@ -1,21 +1,27 @@
 {
   "schema_version": "1.1.0",
-  "baseline_commit": "4f96cb24358bfd260e67387b2c4db2797b01236f",
-  "total_paths": 9,
+  "baseline_commit": "24742f65f0d1086cea037337e4a5e4b6f55cd72b",
+  "release": "4.0.0",
+  "generated_at": "2026-12-29T21:41:25Z",
+  "derived_from": {
+    "snapshot": "docs/architecture/visualization/history/2026-11-30",
+    "synchronized_commit": "fc1c8800b7a78cbc88171f79f9f91ecad763e9f2"
+  },
+  "total_paths": 13,
   "paths": [
     {
       "id": "path.01_t81lang_to_artifact",
       "name": "T81Lang Source to Executable Artifact",
       "classification": "VERIFIED_IMPLEMENTED",
       "tracing_method": "STATICALLY_TRACED",
-      "entry_point": "tools/cli/core/main.cpp:3508 (t81::cli::compile)",
-      "exit_point": "lang/frontend/ir_generator.cpp:8 (tisc::ir::IntermediateProgram)",
+      "entry_point": "cli/cli/core/main.cpp:3630 (t81::cli::compile)",
+      "exit_point": "runtime/lang/frontend/ir_generator.cpp:8 (tisc::ir::IntermediateProgram)",
       "steps": [
         {
           "step_number": 1,
           "module": "sub.layer.1_lang.cli",
-          "file": "tools/cli/core/main.cpp",
-          "line": 3508,
+          "file": "cli/cli/core/main.cpp",
+          "line": 3630,
           "action": "User invokes 't81 compile <source.t81> -o <out.tisc>'",
           "observation_status": "STATICALLY_SUPPORTED",
           "reference_type": "CALL_SITE"
@@ -23,7 +29,7 @@
         {
           "step_number": 2,
           "module": "mod.frontend.lexer",
-          "file": "lang/frontend/lexer.cpp",
+          "file": "runtime/lang/frontend/lexer.cpp",
           "line": 1,
           "action": "Lexer converts source text into balanced ternary token stream",
           "observation_status": "STATICALLY_SUPPORTED",
@@ -32,7 +38,7 @@
         {
           "step_number": 3,
           "module": "mod.frontend.parser",
-          "file": "lang/frontend/parser.cpp",
+          "file": "runtime/lang/frontend/parser.cpp",
           "line": 1,
           "action": "Parser performs recursive descent, producing Abstract Syntax Tree",
           "observation_status": "STATICALLY_SUPPORTED",
@@ -41,7 +47,7 @@
         {
           "step_number": 4,
           "module": "mod.frontend.semantic_analyzer",
-          "file": "lang/frontend/semantic_analyzer.cpp",
+          "file": "runtime/lang/frontend/semantic_analyzer.cpp",
           "line": 1,
           "action": "Semantic analyzer validates symbol scopes and loop bounds",
           "observation_status": "STATICALLY_SUPPORTED",
@@ -50,7 +56,7 @@
         {
           "step_number": 5,
           "module": "mod.frontend.ir_generator",
-          "file": "lang/frontend/ir_generator.cpp",
+          "file": "runtime/lang/frontend/ir_generator.cpp",
           "line": 8,
           "action": "IRGenerator linearizes AST into TISC IntermediateProgram binary",
           "observation_status": "STATICALLY_SUPPORTED",
@@ -64,13 +70,13 @@
       "name": "TISC Instruction Decoding and VM Execution",
       "classification": "VERIFIED_IMPLEMENTED",
       "tracing_method": "STATICALLY_TRACED",
-      "entry_point": "vm/vm.cpp:435 (IVirtualMachine::step)",
-      "exit_point": "vm/runtime_state_helpers.cpp:80 (sync_system_registers)",
+      "entry_point": "runtime/vm/vm.cpp:435 (IVirtualMachine::step)",
+      "exit_point": "runtime/vm/runtime_state_helpers.cpp:80 (sync_system_registers)",
       "steps": [
         {
           "step_number": 1,
           "module": "mod.vm.interpreter_core",
-          "file": "vm/vm.cpp",
+          "file": "runtime/vm/vm.cpp",
           "line": 435,
           "action": "VM step() initiates instruction fetch for current context PC",
           "observation_status": "STATICALLY_SUPPORTED",
@@ -79,7 +85,7 @@
         {
           "step_number": 2,
           "module": "sub.layer.4_services.axion_kernel",
-          "file": "vm/vm.cpp",
+          "file": "runtime/vm/vm.cpp",
           "line": 509,
           "action": "eval_axion_call checks Axion policy engine before instruction execution",
           "observation_status": "STATICALLY_SUPPORTED",
@@ -88,7 +94,7 @@
         {
           "step_number": 3,
           "module": "mod.vm.interpreter_core",
-          "file": "vm/vm.cpp",
+          "file": "runtime/vm/vm.cpp",
           "line": 1461,
           "action": "Opcode switch dispatches specific operation (e.g. Add, Mul, MatMul)",
           "observation_status": "STATICALLY_SUPPORTED",
@@ -97,7 +103,7 @@
         {
           "step_number": 4,
           "module": "mod.vm.system_registers",
-          "file": "vm/runtime_state_helpers.cpp",
+          "file": "runtime/vm/runtime_state_helpers.cpp",
           "line": 80,
           "action": "sync_system_registers updates tick R75, entropy R77, and liveness R80",
           "observation_status": "STATICALLY_SUPPORTED",
@@ -111,7 +117,7 @@
         "producing_command": "t81 vm run <file.tisc> --trace -o <trace.txt>",
         "producing_test": "scripts/ci/trace_repro_gate.py",
         "pinned_baseline": "4f96cb24358bfd260e67387b2c4db2797b01236f",
-        "observation_scope": "Golden trace explicitly proves emitted VM PC/opcode sequence (LoadImm, Call, Pop, Add, Ret, Halt). Internal C++ function execution at vm.cpp:435 (step()) and opcode switch dispatch at vm.cpp:1461 are statically supported without direct binary instrumentation evidence."
+        "observation_scope": "Golden trace explicitly proves emitted VM PC/opcode sequence (LoadImm, Call, Pop, Add, Ret, Halt). Internal C++ function execution at runtime/vm/vm.cpp:435 (step()) and opcode switch dispatch at runtime/vm/vm.cpp:1461 are statically supported without direct binary instrumentation evidence."
       }
     },
     {
@@ -195,13 +201,13 @@
       "name": "Safetensors Weight Import, Quantization, and Export",
       "classification": "VERIFIED_IMPLEMENTED",
       "tracing_method": "STATICALLY_TRACED",
-      "entry_point": "tools/cli/core/cmd_weights_model.cpp:934 (run_weights_import)",
-      "exit_point": "tools/cli/core/cmd_weights_model.cpp:1408 (run_weights_export)",
+      "entry_point": "cli/cli/core/cmd_weights_model.cpp:934 (run_weights_import)",
+      "exit_point": "cli/cli/core/cmd_weights_model.cpp:1425 (run_weights_export)",
       "steps": [
         {
           "step_number": 1,
           "module": "mod.cli.weights_tool",
-          "file": "tools/cli/core/cmd_weights_model.cpp",
+          "file": "cli/cli/core/cmd_weights_model.cpp",
           "line": 934,
           "action": "User runs 't81 weights import model.safetensors -o model.t81w'",
           "observation_status": "STATICALLY_SUPPORTED",
@@ -210,7 +216,7 @@
         {
           "step_number": 2,
           "module": "sub.layer.3_num.ternary_tensors",
-          "file": "tools/cli/core/cmd_weights_model.cpp",
+          "file": "cli/cli/core/cmd_weights_model.cpp",
           "line": 985,
           "action": "Parses safetensors headers and quantizes float tensors into ternary",
           "observation_status": "STATICALLY_SUPPORTED",
@@ -219,8 +225,8 @@
         {
           "step_number": 3,
           "module": "mod.cli.weights_tool",
-          "file": "tools/cli/core/cmd_weights_model.cpp",
-          "line": 1408,
+          "file": "cli/cli/core/cmd_weights_model.cpp",
+          "line": 1425,
           "action": "User runs 't81 weights export model.t81w --to-safetensors out.safetensors'",
           "observation_status": "STATICALLY_SUPPORTED",
           "reference_type": "CALL_SITE"
@@ -228,8 +234,8 @@
         {
           "step_number": 4,
           "module": "sub.layer.4_services.canonfs",
-          "file": "tools/cli/core/cmd_weights_model.cpp",
-          "line": 1453,
+          "file": "cli/cli/core/cmd_weights_model.cpp",
+          "line": 1470,
           "action": "Unpacks native trits into I8 safetensors tensor buffers",
           "observation_status": "STATICALLY_SUPPORTED",
           "reference_type": "CALL_SITE"
@@ -242,13 +248,13 @@
       "name": "Axion Syscall Policy & Ethics Gate Check",
       "classification": "VERIFIED_IMPLEMENTED",
       "tracing_method": "STATICALLY_TRACED",
-      "entry_point": "kernel/axion/policy_engine.cpp:217 (PolicyEngine::evaluate)",
-      "exit_point": "kernel/axion/policy_engine.cpp:242 (Verdict)",
+      "entry_point": "runtime/kernel/axion/policy_engine.cpp:217 (PolicyEngine::evaluate)",
+      "exit_point": "runtime/kernel/axion/policy_engine.cpp:242 (Verdict)",
       "steps": [
         {
           "step_number": 1,
           "module": "sub.layer.4_services.axion_kernel",
-          "file": "kernel/axion/policy_engine.cpp",
+          "file": "runtime/kernel/axion/policy_engine.cpp",
           "line": 217,
           "action": "Receives SyscallContext from VM or subsystem invocation",
           "observation_status": "STATICALLY_SUPPORTED",
@@ -257,7 +263,7 @@
         {
           "step_number": 2,
           "module": "sub.layer.4_services.axion_kernel",
-          "file": "kernel/axion/policy_engine.cpp",
+          "file": "runtime/kernel/axion/policy_engine.cpp",
           "line": 227,
           "action": "Evaluates immutable Theta-1..Theta-9 ethics principles",
           "observation_status": "STATICALLY_SUPPORTED",
@@ -266,7 +272,7 @@
         {
           "step_number": 3,
           "module": "sub.layer.4_services.axion_kernel",
-          "file": "kernel/axion/policy_engine.cpp",
+          "file": "runtime/kernel/axion/policy_engine.cpp",
           "line": 238,
           "action": "Executes user policy bytecode and checks tensor hash allowlists",
           "observation_status": "STATICALLY_SUPPORTED",
@@ -275,7 +281,7 @@
         {
           "step_number": 4,
           "module": "sub.layer.4_services.axion_kernel",
-          "file": "kernel/axion/policy_engine.cpp",
+          "file": "runtime/kernel/axion/policy_engine.cpp",
           "line": 242,
           "action": "Returns Allow/Deny Verdict to gate VM or storage execution",
           "observation_status": "STATICALLY_SUPPORTED",
@@ -289,13 +295,13 @@
       "name": "CanonFS Content-Addressed Object Storage",
       "classification": "VERIFIED_IMPLEMENTED",
       "tracing_method": "STATICALLY_TRACED",
-      "entry_point": "fs/persistent_driver.cpp:193 (write_object)",
+      "entry_point": "runtime/fs/persistent_driver.cpp:193 (write_object)",
       "exit_point": "include/t81/canonfs/storage_key.hpp:1 (storage_key_v1)",
       "steps": [
         {
           "step_number": 1,
           "module": "sub.layer.4_services.canonfs",
-          "file": "fs/persistent_driver.cpp",
+          "file": "runtime/fs/persistent_driver.cpp",
           "line": 193,
           "action": "Caller requests write_object with payload bytes",
           "observation_status": "STATICALLY_SUPPORTED",
@@ -304,7 +310,7 @@
         {
           "step_number": 2,
           "module": "sub.layer.4_services.crypto",
-          "file": "fs/persistent_driver.cpp",
+          "file": "runtime/fs/persistent_driver.cpp",
           "line": 194,
           "action": "Hashes payload using SHA-256 to compute immutable content hash",
           "observation_status": "STATICALLY_SUPPORTED",
@@ -313,7 +319,7 @@
         {
           "step_number": 3,
           "module": "sub.layer.4_services.canonfs",
-          "file": "fs/persistent_driver.cpp",
+          "file": "runtime/fs/persistent_driver.cpp",
           "line": 200,
           "action": "Writes object payload to objects/h1-<64-hex>.blk on disk",
           "observation_status": "STATICALLY_SUPPORTED",
@@ -327,13 +333,13 @@
       "name": "Bare-Metal Freestanding Boot & Timer Interrupt Loop",
       "classification": "VERIFIED_IMPLEMENTED",
       "tracing_method": "STATICALLY_TRACED",
-      "entry_point": "ternaryos/hal/qemu_slice6_bare_kernel.c:101 (qemu_bare_kernel_entry)",
-      "exit_point": "ternaryos/hal/qemu_slice6_cpp_bridge.cpp:1823 (wfi)",
+      "entry_point": "research/ternaryos/hal/qemu_slice6_bare_kernel.c:101 (qemu_bare_kernel_entry)",
+      "exit_point": "research/ternaryos/hal/qemu_slice6_cpp_bridge.cpp:1823 (wfi)",
       "steps": [
         {
           "step_number": 1,
           "module": "sub.layer.2_exec.freestanding_runtime",
-          "file": "ternaryos/hal/qemu_slice6_bare_kernel.c",
+          "file": "research/ternaryos/hal/qemu_slice6_bare_kernel.c",
           "line": 103,
           "action": "bare_pl011_puts confirms EL1 PL011 MMIO access post-ExitBootServices",
           "observation_status": "STATICALLY_SUPPORTED",
@@ -342,7 +348,7 @@
         {
           "step_number": 2,
           "module": "sub.layer.5_os.ternaryos_kernel",
-          "file": "ternaryos/hal/qemu_slice6_bare_kernel.c",
+          "file": "research/ternaryos/hal/qemu_slice6_bare_kernel.c",
           "line": 108,
           "action": "Hands off execution to freestanding C++ bridge entry point",
           "observation_status": "STATICALLY_SUPPORTED",
@@ -351,7 +357,7 @@
         {
           "step_number": 3,
           "module": "mod.ternaryos.scheduler",
-          "file": "ternaryos/hal/qemu_slice6_cpp_bridge.cpp",
+          "file": "research/ternaryos/hal/qemu_slice6_cpp_bridge.cpp",
           "line": 600,
           "action": "bridge_timer_irq_tick handles GICv3 PPI30 timer ticks to drive scheduler",
           "observation_status": "STATICALLY_SUPPORTED",
@@ -360,7 +366,7 @@
         {
           "step_number": 4,
           "module": "sub.layer.5_os.ternaryos_kernel",
-          "file": "ternaryos/hal/qemu_slice6_cpp_bridge.cpp",
+          "file": "research/ternaryos/hal/qemu_slice6_cpp_bridge.cpp",
           "line": 1823,
           "action": "Executes inline WFI instruction awaiting hardware timer or serial interrupt",
           "observation_status": "STATICALLY_SUPPORTED",
@@ -374,13 +380,13 @@
       "name": "Ternary Hardware Feasibility RTL Simulation",
       "classification": "EXPERIMENTAL",
       "tracing_method": "STATICALLY_TRACED",
-      "entry_point": "experiments/ternary_hardware_feasibility/tb_dot_product.v:1",
-      "exit_point": "experiments/ternary_hardware_feasibility/design_c_ht1_ternary.v:14",
+      "entry_point": "research/experiments/ternary_hardware_feasibility/tb_dot_product.v:1",
+      "exit_point": "research/experiments/ternary_hardware_feasibility/design_c_ht1_ternary.v:14",
       "steps": [
         {
           "step_number": 1,
           "module": "sub.layer.6_hw.rtl_feasibility",
-          "file": "experiments/ternary_hardware_feasibility/tb_dot_product.v",
+          "file": "research/experiments/ternary_hardware_feasibility/tb_dot_product.v",
           "line": 1,
           "action": "Testbench feeds INT8 activations and ternary sign/mask bitplanes",
           "observation_status": "STATICALLY_SUPPORTED",
@@ -389,7 +395,7 @@
         {
           "step_number": 2,
           "module": "sub.layer.6_hw.rtl_feasibility",
-          "file": "experiments/ternary_hardware_feasibility/design_c_ht1_ternary.v",
+          "file": "research/experiments/ternary_hardware_feasibility/design_c_ht1_ternary.v",
           "line": 34,
           "action": "Sign extends activations and applies bit-parallel XOR mask",
           "observation_status": "STATICALLY_SUPPORTED",
@@ -398,7 +404,7 @@
         {
           "step_number": 3,
           "module": "sub.layer.6_hw.rtl_feasibility",
-          "file": "experiments/ternary_hardware_feasibility/design_c_ht1_ternary.v",
+          "file": "research/experiments/ternary_hardware_feasibility/design_c_ht1_ternary.v",
           "line": 55,
           "action": "Accumulates products via binary adder reduction tree",
           "observation_status": "STATICALLY_SUPPORTED",
@@ -406,6 +412,203 @@
         }
       ],
       "unresolved_transitions": "Hardware models are evaluated in Verilog simulation; physical ASIC fabrication unverified."
+    },
+    {
+      "id": "path.10_sdk_mcp_subgraph",
+      "name": "Python SDK to MCP Subgraph Execution and Receipt",
+      "classification": "VERIFIED_IMPLEMENTED",
+      "tracing_method": "STATICALLY_TRACED",
+      "entry_point": "sdk/python/t81/mcp_client.py:48 (McpClient)",
+      "exit_point": "cli/cli/core/mcp_server.cpp:396 (Driver::write_object)",
+      "steps": [
+        {
+          "step_number": 1,
+          "module": "sub.layer.1_lang.python_sdk",
+          "file": "sdk/python/t81/mcp_client.py",
+          "line": 48,
+          "action": "McpClient starts the t81 mcp serve subprocess",
+          "observation_status": "STATICALLY_SUPPORTED",
+          "reference_type": "CALL_SITE"
+        },
+        {
+          "step_number": 2,
+          "module": "sub.layer.1_lang.cli",
+          "file": "cli/cli/core/main.cpp",
+          "line": 3922,
+          "action": "CLI enters the native MCP server",
+          "observation_status": "STATICALLY_SUPPORTED",
+          "reference_type": "CALL_SITE"
+        },
+        {
+          "step_number": 3,
+          "module": "sub.layer.1_lang.mcp_control_plane",
+          "file": "cli/cli/core/mcp_server.cpp",
+          "line": 2100,
+          "action": "MCP routes the t81.run_subgraph tool call",
+          "observation_status": "STATICALLY_SUPPORTED",
+          "reference_type": "DISPATCH_SITE"
+        },
+        {
+          "step_number": 4,
+          "module": "sub.layer.2_exec.t81vm",
+          "file": "cli/cli/core/mcp_server.cpp",
+          "line": 2216,
+          "action": "MCP constructs a policy-bound T81VM",
+          "observation_status": "STATICALLY_SUPPORTED",
+          "reference_type": "CALL_SITE"
+        },
+        {
+          "step_number": 5,
+          "module": "mod.vm.dualrail",
+          "file": "cli/cli/core/mcp_server.cpp",
+          "line": 2223,
+          "action": "MCP reads Dual-Rail telemetry",
+          "observation_status": "STATICALLY_SUPPORTED",
+          "reference_type": "CALL_SITE"
+        },
+        {
+          "step_number": 6,
+          "module": "sub.layer.4_services.ed25519_receipts",
+          "file": "cli/cli/core/mcp_server.cpp",
+          "line": 378,
+          "action": "Receipt payload is signed with Ed25519",
+          "observation_status": "STATICALLY_SUPPORTED",
+          "reference_type": "CALL_SITE"
+        },
+        {
+          "step_number": 7,
+          "module": "sub.layer.4_services.canonfs",
+          "file": "cli/cli/core/mcp_server.cpp",
+          "line": 396,
+          "action": "Signed receipt is stored in CanonFS",
+          "observation_status": "STATICALLY_SUPPORTED",
+          "reference_type": "CALL_SITE"
+        }
+      ],
+      "unresolved_transitions": "None"
+    },
+    {
+      "id": "path.11_dualrail_tmatmul",
+      "name": "Dual-Rail TMatMul Fast Path",
+      "classification": "VERIFIED_IMPLEMENTED",
+      "tracing_method": "STATICALLY_TRACED",
+      "entry_point": "runtime/vm/internal/vm_tensor_adt_opcodes.inc:746 (TMatMul)",
+      "exit_point": "runtime/vm/tensor_helpers.cpp:2264 (t81::ops::matmul)",
+      "steps": [
+        {
+          "step_number": 1,
+          "module": "mod.vm.interpreter_core",
+          "file": "runtime/vm/internal/vm_tensor_adt_opcodes.inc",
+          "line": 746,
+          "action": "Interpreter handles the TMatMul opcode",
+          "observation_status": "STATICALLY_SUPPORTED",
+          "reference_type": "DISPATCH_SITE"
+        },
+        {
+          "step_number": 2,
+          "module": "mod.vm.dualrail",
+          "file": "runtime/vm/tensor_helpers.cpp",
+          "line": 2259,
+          "action": "Cached matmul tries the Dual-Rail fast path",
+          "observation_status": "STATICALLY_SUPPORTED",
+          "reference_type": "CALL_SITE"
+        },
+        {
+          "step_number": 3,
+          "module": "sub.layer.3_num.ternary_tensors",
+          "file": "runtime/vm/tensor_helpers.cpp",
+          "line": 2264,
+          "action": "Fallback uses the reference tensor matmul",
+          "observation_status": "STATICALLY_SUPPORTED",
+          "reference_type": "CALL_SITE"
+        }
+      ],
+      "unresolved_transitions": "None"
+    },
+    {
+      "id": "path.12_provider_governance",
+      "name": "Governed Provider Execution",
+      "classification": "EXPERIMENTAL",
+      "tracing_method": "STATICALLY_TRACED",
+      "entry_point": "runtime/lang/python/t81_python.cpp:827 (ProviderGovernor.execute)",
+      "exit_point": "runtime/src/provider/t81_vm_provider.cpp:52 (make_interpreter_vm)",
+      "steps": [
+        {
+          "step_number": 1,
+          "module": "sub.layer.1_lang.python_sdk",
+          "file": "runtime/lang/python/t81_python.cpp",
+          "line": 827,
+          "action": "Python binding calls ProviderGovernor::execute",
+          "observation_status": "STATICALLY_SUPPORTED",
+          "reference_type": "CALL_SITE"
+        },
+        {
+          "step_number": 2,
+          "module": "sub.layer.4_services.provider_governance",
+          "file": "runtime/src/provider/provider_governor.cpp",
+          "line": 312,
+          "action": "ProviderGovernor begins governed execution",
+          "observation_status": "STATICALLY_SUPPORTED",
+          "reference_type": "FUNCTION_DEFINITION"
+        },
+        {
+          "step_number": 3,
+          "module": "sub.layer.4_services.axion_kernel",
+          "file": "runtime/src/provider/provider_governor.cpp",
+          "line": 560,
+          "action": "Axion evaluates the request",
+          "observation_status": "STATICALLY_SUPPORTED",
+          "reference_type": "CALL_SITE"
+        },
+        {
+          "step_number": 4,
+          "module": "sub.layer.2_exec.t81vm",
+          "file": "runtime/src/provider/t81_vm_provider.cpp",
+          "line": 52,
+          "action": "T81VM provider adapter runs the request",
+          "observation_status": "STATICALLY_SUPPORTED",
+          "reference_type": "CALL_SITE"
+        }
+      ],
+      "unresolved_transitions": "Provider execution contract is a draft."
+    },
+    {
+      "id": "path.13_receipt_verification",
+      "name": "Offline Receipt Verification",
+      "classification": "VERIFIED_IMPLEMENTED",
+      "tracing_method": "STATICALLY_TRACED",
+      "entry_point": "cli/cli/core/main.cpp:3930 (t81 receipt)",
+      "exit_point": "runtime/src/crypto/ed25519_bundle.cpp:1208 (verify_rfc00d4_payload_b64)",
+      "steps": [
+        {
+          "step_number": 1,
+          "module": "sub.layer.1_lang.cli",
+          "file": "cli/cli/core/main.cpp",
+          "line": 3930,
+          "action": "CLI routes the receipt subcommand",
+          "observation_status": "STATICALLY_SUPPORTED",
+          "reference_type": "CALL_SITE"
+        },
+        {
+          "step_number": 2,
+          "module": "mod.cli.receipt_commands",
+          "file": "cli/cli/core/cmd_receipt.cpp",
+          "line": 450,
+          "action": "Receipt command handler parses arguments",
+          "observation_status": "STATICALLY_SUPPORTED",
+          "reference_type": "FUNCTION_DEFINITION"
+        },
+        {
+          "step_number": 3,
+          "module": "sub.layer.4_services.ed25519_receipts",
+          "file": "runtime/src/crypto/ed25519_bundle.cpp",
+          "line": 1208,
+          "action": "Ed25519 signature is verified",
+          "observation_status": "STATICALLY_SUPPORTED",
+          "reference_type": "FUNCTION_DEFINITION"
+        }
+      ],
+      "unresolved_transitions": "None"
     }
   ]
 }
