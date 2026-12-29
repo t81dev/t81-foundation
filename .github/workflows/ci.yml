@@ -612,6 +612,7 @@ jobs:
             /research/experimental/**
             /research/ternaryos/**
             /research/experiments/packed_ternary_matvec/matvec_experiment.hpp
+            /research/experiments/ternary_substrate_kit/**
             /examples/**
             /tests/**
             /scripts/**
@@ -622,6 +623,13 @@ jobs:
             /docs/ROADMAP.md
             /docs/governance/PUBLIC_API_LOCK.json
             /docs/governance/SUBSTRATE_CONTRACTS.json
+            /docs/governance/archive/policy/guards.axion
+            /docs/research/archive/714-arch002-equality-protocol.md
+            /docs/research/archive/716-arch003-i2-implementation-report.md
+            /docs/research/archive/719-arch003-r2-proposal.md
+            /docs/research/commons/evidence-discrepancy.schema.json
+            /docs/research/continuity/ARCH003_EXTERNAL_EVIDENCE_WATCH.md
+            /docs/research/continuity/evidence/arch003_external_watch.json
             /docs/reference/STABLE_BASELINE_CONTRACT.md
             /docs/reference/AI_OS_OBJECT_BUNDLE_CONSUMPTION_CONTRACT.md
             /docs/reference/AI_OS_OBJECT_BUNDLE_VERSIONING_BOUNDARY.md

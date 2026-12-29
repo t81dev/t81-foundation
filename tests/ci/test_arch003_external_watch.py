@@ -88,5 +88,16 @@ class Arch003ExternalWatchTest(unittest.TestCase):
                 )
 
 
+    def test_windows_sparse_checkout_includes_required_files(self) -> None:
+        workflow = ROOT / ".github" / "workflows" / "ci.yml"
+        if not workflow.is_file():
+            self.skipTest("checkout without workflow files")
+        text = workflow.read_text(encoding="utf-8")
+        required = [LEDGER.relative_to(ROOT).as_posix(), RECORD.relative_to(ROOT).as_posix()]
+        required += self.ledger["authorization"]["governing_proposals"]
+        for rel in required:
+            self.assertIn(f"/{rel}\n", text)
+
+
 if __name__ == "__main__":
     unittest.main()

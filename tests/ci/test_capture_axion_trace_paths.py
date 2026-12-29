@@ -23,6 +23,9 @@ class CaptureAxionTracePathTest(unittest.TestCase):
         self.assertTrue(validator.is_file(), f"missing validator: {validator}")
         self.assertTrue(policy.is_file(), f"missing policy: {policy}")
         self.assertNotIn("tools/axion_policy_validator.py", text)
+        workflow = ROOT / ".github" / "workflows" / "ci.yml"
+        if workflow.is_file():
+            self.assertIn(f"/{match.group(2)}\n", workflow.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
