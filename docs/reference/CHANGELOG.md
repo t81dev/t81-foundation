@@ -14,7 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
-- **Docker demo paths.** The container demo now runs from the image's script directory and uses the current example paths, and a path check guards both.
+- **Docker demo paths.** The container demo now runs from the image's script directory and uses the current example paths, and a path check guards both. The builder stage installs `ca-certificates` for the TLS-verified FTXUI download.
 - **Legacy path scans and Python binding tests.** The legacy path scans use `git grep`, and the Python binding tests run against the installed `t81` package in the Python Wheels workflow.
 - **Dependency firewall.** The seven recorded violations are resolved in code: the orphaned CSI files moved to `archive/legacy/legacy_orphans/vm/`, and the CLI reads Dual-Rail telemetry through `runtime/src/vm/dualrail_telemetry.hpp`.
 - **Governance surface register.** The MCP control plane, Ed25519 receipts, provider governance, Python SDK, and CLI are classified as Governed non-DCP.
@@ -61,15 +61,6 @@ See full release notes in [`docs/releases/v3.2.0.md`](../releases/v3.2.0.md).
 
 ### Fixed
 
-- **Docker demo paths.** The container demo now runs from the image's script directory and uses the current example paths, and a path check guards both.
-- **Legacy path scans and Python binding tests.** The legacy path scans use `git grep`, and the Python binding tests run against the installed `t81` package in the Python Wheels workflow.
-- **Dependency firewall.** The seven recorded violations are resolved in code: the orphaned CSI files moved to `archive/legacy/legacy_orphans/vm/`, and the CLI reads Dual-Rail telemetry through `runtime/src/vm/dualrail_telemetry.hpp`.
-- **Governance surface register.** The MCP control plane, Ed25519 receipts, provider governance, Python SDK, and CLI are classified as Governed non-DCP.
-- **AI Experiments CI.** The workflow now runs the AI checks that exist on this tree. Stale status docs fail only for AI sandbox changes.
-- **Canonical BigInt rendering.** `runtime/src/core/canonical_bigint_str.hpp` renders negative values as canonical balanced ternary without changing the frozen `T81BigInt::str()`.
-- **Research and SDK alignment.** The H07 disposition in `docs/research/HUMAN_AI_RESEARCH_INITIATIVE.md` matches the hypothesis register, and source-tree `stranger_proof` explains its native extension requirement.
-- **Repository checks and documentation refresh.** CI checks, build paths, and repository configuration now use the current layout, and architecture, contributor, governance, and user docs are aligned with `v4.0.0`.
-
 - **GCC Ed25519 verification (`#972`).** Field arithmetic now uses radix $2^{51}$.
 
 ## [3.1.0] - 2026-12-09
@@ -89,15 +80,6 @@ See full release notes in [`docs/releases/v3.1.0.md`](../releases/v3.1.0.md).
 - **MCP server modules (`#961`).** `cli/cli/core/mcp_server.cpp` is split into modules under `cli/cli/core/mcp_internal/`.
 
 ### Fixed
-
-- **Docker demo paths.** The container demo now runs from the image's script directory and uses the current example paths, and a path check guards both.
-- **Legacy path scans and Python binding tests.** The legacy path scans use `git grep`, and the Python binding tests run against the installed `t81` package in the Python Wheels workflow.
-- **Dependency firewall.** The seven recorded violations are resolved in code: the orphaned CSI files moved to `archive/legacy/legacy_orphans/vm/`, and the CLI reads Dual-Rail telemetry through `runtime/src/vm/dualrail_telemetry.hpp`.
-- **Governance surface register.** The MCP control plane, Ed25519 receipts, provider governance, Python SDK, and CLI are classified as Governed non-DCP.
-- **AI Experiments CI.** The workflow now runs the AI checks that exist on this tree. Stale status docs fail only for AI sandbox changes.
-- **Canonical BigInt rendering.** `runtime/src/core/canonical_bigint_str.hpp` renders negative values as canonical balanced ternary without changing the frozen `T81BigInt::str()`.
-- **Research and SDK alignment.** The H07 disposition in `docs/research/HUMAN_AI_RESEARCH_INITIATIVE.md` matches the hypothesis register, and source-tree `stranger_proof` explains its native extension requirement.
-- **Repository checks and documentation refresh.** CI checks, build paths, and repository configuration now use the current layout, and architecture, contributor, governance, and user docs are aligned with `v4.0.0`.
 
 - **`t81 vm run` CanonFS attachment.** `.t81_canonfs` is attached only when a root is configured or the program needs it.
 - **JIT overflow (`#970`).** Integer arithmetic in `runtime/vm/jit/jit_compiler.cpp` guards against signed overflow.
@@ -124,15 +106,6 @@ See full release notes in [`docs/releases/v3.0.0.md`](../releases/v3.0.0.md).
 
 ### Fixed
 
-- **Docker demo paths.** The container demo now runs from the image's script directory and uses the current example paths, and a path check guards both.
-- **Legacy path scans and Python binding tests.** The legacy path scans use `git grep`, and the Python binding tests run against the installed `t81` package in the Python Wheels workflow.
-- **Dependency firewall.** The seven recorded violations are resolved in code: the orphaned CSI files moved to `archive/legacy/legacy_orphans/vm/`, and the CLI reads Dual-Rail telemetry through `runtime/src/vm/dualrail_telemetry.hpp`.
-- **Governance surface register.** The MCP control plane, Ed25519 receipts, provider governance, Python SDK, and CLI are classified as Governed non-DCP.
-- **AI Experiments CI.** The workflow now runs the AI checks that exist on this tree. Stale status docs fail only for AI sandbox changes.
-- **Canonical BigInt rendering.** `runtime/src/core/canonical_bigint_str.hpp` renders negative values as canonical balanced ternary without changing the frozen `T81BigInt::str()`.
-- **Research and SDK alignment.** The H07 disposition in `docs/research/HUMAN_AI_RESEARCH_INITIATIVE.md` matches the hypothesis register, and source-tree `stranger_proof` explains its native extension requirement.
-- **Repository checks and documentation refresh.** CI checks, build paths, and repository configuration now use the current layout, and architecture, contributor, governance, and user docs are aligned with `v4.0.0`.
-
 - **Deterministic seeds (`#946`).** `runtime/fs/` and `runtime/codec/` no longer use unseeded randomness.
 
 ## [2.3.1] - 2026-11-30
@@ -151,15 +124,6 @@ See full release notes in [`docs/releases/v2.3.1.md`](../releases/v2.3.1.md).
 - **`trit = 0` quarantine.** A deferred commit (`trit = 0`) stores its entries in CanonFS under `quarantine_canonfs_ref` and does not publish them. Previously a deferred advisory collapsed to `-1`.
 
 ### Fixed
-
-- **Docker demo paths.** The container demo now runs from the image's script directory and uses the current example paths, and a path check guards both.
-- **Legacy path scans and Python binding tests.** The legacy path scans use `git grep`, and the Python binding tests run against the installed `t81` package in the Python Wheels workflow.
-- **Dependency firewall.** The seven recorded violations are resolved in code: the orphaned CSI files moved to `archive/legacy/legacy_orphans/vm/`, and the CLI reads Dual-Rail telemetry through `runtime/src/vm/dualrail_telemetry.hpp`.
-- **Governance surface register.** The MCP control plane, Ed25519 receipts, provider governance, Python SDK, and CLI are classified as Governed non-DCP.
-- **AI Experiments CI.** The workflow now runs the AI checks that exist on this tree. Stale status docs fail only for AI sandbox changes.
-- **Canonical BigInt rendering.** `runtime/src/core/canonical_bigint_str.hpp` renders negative values as canonical balanced ternary without changing the frozen `T81BigInt::str()`.
-- **Research and SDK alignment.** The H07 disposition in `docs/research/HUMAN_AI_RESEARCH_INITIATIVE.md` matches the hypothesis register, and source-tree `stranger_proof` explains its native extension requirement.
-- **Repository checks and documentation refresh.** CI checks, build paths, and repository configuration now use the current layout, and architecture, contributor, governance, and user docs are aligned with `v4.0.0`.
 
 - **Python wheel contents for the 60-second proof (`#905`).** `t81==2.3.0` on PyPI was built before `t81.examples.stranger_proof` and the bundled `t81` CLI. `2.3.1` packages both, so `python -m t81.examples.stranger_proof` runs from the installed wheel. The public C++ headers change only in the version macros.
 
@@ -231,15 +195,6 @@ See full release notes in [`docs/releases/v2.0.0.md`](../releases/v2.0.0.md).
 - **Documentation**: Updated root README to expose Axion v0.1.0-alpha status and architecture
 
 ### Fixed
-
-- **Docker demo paths.** The container demo now runs from the image's script directory and uses the current example paths, and a path check guards both.
-- **Legacy path scans and Python binding tests.** The legacy path scans use `git grep`, and the Python binding tests run against the installed `t81` package in the Python Wheels workflow.
-- **Dependency firewall.** The seven recorded violations are resolved in code: the orphaned CSI files moved to `archive/legacy/legacy_orphans/vm/`, and the CLI reads Dual-Rail telemetry through `runtime/src/vm/dualrail_telemetry.hpp`.
-- **Governance surface register.** The MCP control plane, Ed25519 receipts, provider governance, Python SDK, and CLI are classified as Governed non-DCP.
-- **AI Experiments CI.** The workflow now runs the AI checks that exist on this tree. Stale status docs fail only for AI sandbox changes.
-- **Canonical BigInt rendering.** `runtime/src/core/canonical_bigint_str.hpp` renders negative values as canonical balanced ternary without changing the frozen `T81BigInt::str()`.
-- **Research and SDK alignment.** The H07 disposition in `docs/research/HUMAN_AI_RESEARCH_INITIATIVE.md` matches the hypothesis register, and source-tree `stranger_proof` explains its native extension requirement.
-- **Repository checks and documentation refresh.** CI checks, build paths, and repository configuration now use the current layout, and architecture, contributor, governance, and user docs are aligned with `v4.0.0`.
 - **Pager Work**: Coalesced duplicate pager work and added comprehensive backlog tracking
 - **Memory Management**: Fixed allocation pathologies in T81BigInt division operations
 - **Shell Stability**: Stabilized kernel service runtime and tightened request semantics
@@ -256,15 +211,6 @@ See full release notes in [`docs/releases/v2.0.0.md`](../releases/v2.0.0.md).
 - `--dry-run` support for `canonfs rollback` and `canonfs gc`.
 
 ### Fixed
-
-- **Docker demo paths.** The container demo now runs from the image's script directory and uses the current example paths, and a path check guards both.
-- **Legacy path scans and Python binding tests.** The legacy path scans use `git grep`, and the Python binding tests run against the installed `t81` package in the Python Wheels workflow.
-- **Dependency firewall.** The seven recorded violations are resolved in code: the orphaned CSI files moved to `archive/legacy/legacy_orphans/vm/`, and the CLI reads Dual-Rail telemetry through `runtime/src/vm/dualrail_telemetry.hpp`.
-- **Governance surface register.** The MCP control plane, Ed25519 receipts, provider governance, Python SDK, and CLI are classified as Governed non-DCP.
-- **AI Experiments CI.** The workflow now runs the AI checks that exist on this tree. Stale status docs fail only for AI sandbox changes.
-- **Canonical BigInt rendering.** `runtime/src/core/canonical_bigint_str.hpp` renders negative values as canonical balanced ternary without changing the frozen `T81BigInt::str()`.
-- **Research and SDK alignment.** The H07 disposition in `docs/research/HUMAN_AI_RESEARCH_INITIATIVE.md` matches the hypothesis register, and source-tree `stranger_proof` explains its native extension requirement.
-- **Repository checks and documentation refresh.** CI checks, build paths, and repository configuration now use the current layout, and architecture, contributor, governance, and user docs are aligned with `v4.0.0`.
 - `project build`, `project run`, and `project test` now dispatch correctly instead of falling through to `Unknown command: code`.
 - `memory-stats` is accepted consistently by argument parsing and now emits the expected legacy alias warning.
 - Help routing for `env check`, `env diag`, `env feedback`, and `project build/run/test` now resolves to the correct subcommand help.
@@ -287,15 +233,6 @@ See full release notes in [`docs/releases/v2.0.0.md`](../releases/v2.0.0.md).
 - Implemented `extended_gcd` and `modular_inverse` for `T81BigInt`, enabling basic cryptographic primitives.
 
 ### Fixed
-
-- **Docker demo paths.** The container demo now runs from the image's script directory and uses the current example paths, and a path check guards both.
-- **Legacy path scans and Python binding tests.** The legacy path scans use `git grep`, and the Python binding tests run against the installed `t81` package in the Python Wheels workflow.
-- **Dependency firewall.** The seven recorded violations are resolved in code: the orphaned CSI files moved to `archive/legacy/legacy_orphans/vm/`, and the CLI reads Dual-Rail telemetry through `runtime/src/vm/dualrail_telemetry.hpp`.
-- **Governance surface register.** The MCP control plane, Ed25519 receipts, provider governance, Python SDK, and CLI are classified as Governed non-DCP.
-- **AI Experiments CI.** The workflow now runs the AI checks that exist on this tree. Stale status docs fail only for AI sandbox changes.
-- **Canonical BigInt rendering.** `runtime/src/core/canonical_bigint_str.hpp` renders negative values as canonical balanced ternary without changing the frozen `T81BigInt::str()`.
-- **Research and SDK alignment.** The H07 disposition in `docs/research/HUMAN_AI_RESEARCH_INITIATIVE.md` matches the hypothesis register, and source-tree `stranger_proof` explains its native extension requirement.
-- **Repository checks and documentation refresh.** CI checks, build paths, and repository configuration now use the current layout, and architecture, contributor, governance, and user docs are aligned with `v4.0.0`.
 - Allocation pathology in `T81BigInt::div_mod` (and `to_std_chunks`) by reserving vector capacity, preventing quadratic growth during division of large numbers.
 
 ### Changed

@@ -11,9 +11,10 @@
 # ── Stage 1: build ───────────────────────────────────────────────────────────
 FROM ubuntu:24.04 AS builder
 
+# ca-certificates is required for the TLS-verified FTXUI download.
 RUN apt-get update -qq && \
     apt-get install -y --no-install-recommends \
-      build-essential cmake ninja-build \
+      build-essential ca-certificates cmake ninja-build \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /src

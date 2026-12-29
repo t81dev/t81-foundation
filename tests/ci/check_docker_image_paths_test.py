@@ -120,11 +120,25 @@ def check_image_paths(
     return problems
 
 
+def check_builder_certificates(dockerfile: str) -> list[str]:
+    """The builder stage needs CA certificates for TLS-verified downloads."""
+    stages = re.split(r"^FROM\s+", dockerfile, flags=re.MULTILINE)
+    builder = stages[1] if len(stages) > 1 else ""
+    instructions = "\n".join(
+        line for line in builder.splitlines() if not line.lstrip().startswith("#")
+    )
+    if re.search(r"(?<![\w-])ca-certificates(?![\w-])", instructions):
+        return []
+    return ["Dockerfile builder stage must install ca-certificates"]
+
+
 def _live_problems(root: Path) -> list[str]:
     dockerfile = (root / "Dockerfile").read_text(encoding="utf-8")
     entrypoint = (root / "cli/docker/entrypoint.sh").read_text(encoding="utf-8")
     demo = (root / "cli/docker/demo.sh").read_text(encoding="utf-8")
-    return check_image_paths(root, dockerfile, entrypoint, demo)
+    return check_image_paths(root, dockerfile, entrypoint, demo) + check_builder_certificates(
+        dockerfile
+    )
 
 
 def _negative_missing_copy() -> list[str]:
@@ -173,6 +187,12 @@ def main() -> int:
     if live:
         failures.append("live repository Dockerfile/demo paths:")
         failures.extend(f"  - {item}" for item in live)
+
+    if not check_builder_certificates(
+        "FROM ubuntu AS builder\n# ca-certificates\nRUN apt-get install -y cmake\n"
+        "FROM ubuntu\nRUN apt-get install -y ca-certificates\n"
+    ):
+        failures.append("negative certificate check did not report missing ca-certificates")
 
     missing_copy = _negative_missing_copy()
     if not any("tools/docker/" in item for item in missing_copy):
