@@ -1,6 +1,6 @@
 # Extension Profile
 
-Last Updated: 2026-12-11
+Last Updated: 2026-12-29
 Owner: @t81dev
 
 **What is explicitly not frozen. What can break. What has no determinism guarantees.**
@@ -24,13 +24,14 @@ governed non-DCP or experimental / non-DCP.
 
 | Surface | Path | Stability | Can Break? | Determinism | Promotion State |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Cognitive Tiers** | `experimental/tiers/cog/`, `experimental/tiers/` | Experimental | Yes | Non-verified | Experimental — non-DCP unless promoted |
-| **Hanoi VM Kernel** | `experimental/hanoi/` | Experimental | Yes | Non-verified | Experimental — non-DCP unless promoted |
-| **Distributed Compute** | `experimental/distributed/` | Experimental | Yes | Non-deterministic by design | Experimental — non-DCP unless promoted |
-| **Trace-JIT** | `vm/jit/jit_compiler.cpp` | Experimental / stub | Yes | Non-verified (equivalence unproven) | Experimental — non-DCP unless promoted |
+| **Cognitive Tiers** | `research/experimental/tiers/cog/`, `research/experimental/tiers/` | Experimental | Yes | Non-verified | Experimental — non-DCP unless promoted |
+| **Hanoi VM Kernel** | `research/experimental/hanoi/` | Experimental | Yes | Non-verified | Experimental — non-DCP unless promoted |
+| **Distributed Compute** | `research/experimental/distributed/` | Experimental | Yes | Non-deterministic by design | Experimental — non-DCP unless promoted |
+| **Trace-JIT** | `runtime/vm/jit/jit_compiler.cpp` | Experimental / stub | Yes | Non-verified (equivalence unproven) | Experimental — non-DCP unless promoted |
 | **Experimental Headers** | `include/t81/experimental/` | Experimental | Yes | Non-verified | Experimental — non-DCP |
-| **Notebooks** | `notebooks/` | Example only | Yes | Non-verified | Not applicable |
+| **Notebooks** | `docs/research/notebooks/` | Example only | Yes | Non-verified | Not applicable |
 | **Examples** | `examples/` | Example only | Yes | Non-verified | Not applicable |
+| **Research Experiments** | `research/experiments/` | Experimental | Yes | Non-verified | Experimental — non-DCP unless promoted |
 
 ---
 
@@ -42,10 +43,10 @@ evidence, policy classification) but are explicitly **not** in the DCP and carry
 
 | Surface | Path | Governance | Determinism | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| **llama.cpp adapter** | `third_party/llama.cpp`, `tooling/model/llama_cpp_adapter.cpp`, CLI `llama-run` | `T81_ENABLE_LLAMA_CPP=OFF` default; `T81_EXPORT_LLAMA_ADAPTER` guard prevents package export | Practical reproducibility only (controlled model + policy fixture) | Classified governed non-DCP (DEC-003). Promotion requires governed AGI pipeline. |
-| **Axion Governance Kernel** | `kernel/axion/` | Governed implementation surface; policy engine and opcode arbitration present | Scope-bounded partial verification with explicit epoch scheduler/audit parity evidence in the experimental kernel lane | Governed non-DCP overall. Some bounded evidence exists, including the `axion-epoch-determinism` CI gate for pooled-vs-unbounded kernel parity, but the broader kernel surface is not automatically a verified deterministic surface. |
-| **Axion OS** | `experimental/ternaryos/`, `spec/rfcs/RFC-00B3-axion-kernel-architecture.md` | Governed experimental kernel track; first kernel-owned handoff implemented | Experimental developer-lane verification with CI-enforced epoch execution/audit parity | Runtime handoff from `hal_main` to `axion_kernel_main(...)` is implemented and tested, and scheduler/audit parity is now hard-failed in `axion-epoch-determinism`; promotion still remains non-DCP and broader kernel/runtime claims stay evidence-gated. |
-| **DPE (Parallel Execution)** | `include/t81/dpe/`, `src/dpe/` | Governed non-DCP implementation surface | RFC-DPE acceptance + deterministic epoch evidence | Stable implementation surface moved out of `experimental/` for layout clarity. Remains outside DCP / Verified scope. |
+| **llama.cpp adapter** | `third_party/llama.cpp`, `cli/model/llama_cpp_adapter.cpp`, CLI `llama-run` | `T81_ENABLE_LLAMA_CPP=OFF` default; `T81_EXPORT_LLAMA_ADAPTER` guard prevents package export | Practical reproducibility only (controlled model + policy fixture) | Classified governed non-DCP (DEC-003). Promotion requires governed AGI pipeline. |
+| **Axion Governance Kernel** | `runtime/kernel/axion/` | Governed implementation surface; policy engine and opcode arbitration present | Scope-bounded partial verification with explicit epoch scheduler/audit parity evidence in the experimental kernel lane | Governed non-DCP overall. Some bounded evidence exists, including the `axion-epoch-determinism` CI gate for pooled-vs-unbounded kernel parity, but the broader kernel surface is not automatically a verified deterministic surface. |
+| **Axion OS** | `research/ternaryos/`, `spec/rfcs/RFC-00B3-axion-kernel-architecture.md` | Governed experimental kernel track; first kernel-owned handoff implemented | Experimental developer-lane verification with CI-enforced epoch execution/audit parity | Runtime handoff from `hal_main` to `axion_kernel_main(...)` is implemented and tested, and scheduler/audit parity is now hard-failed in `axion-epoch-determinism`; promotion still remains non-DCP and broader kernel/runtime claims stay evidence-gated. |
+| **DPE (Parallel Execution)** | `include/t81/dpe/`, `runtime/vm/dpe/` | Governed non-DCP implementation surface | RFC-DPE acceptance + deterministic epoch evidence | Stable implementation surface moved out of the experimental directory for layout clarity. Remains outside DCP / Verified scope. |
 
 ---
 
@@ -57,12 +58,14 @@ determinism evidence only where explicitly stated.
 
 | Surface | Path | Governance Status | Spec Authority | Determinism Scope |
 | :--- | :--- | :--- | :--- | :--- |
-| **T81Lang Frontend** | `lang/frontend/` | Governed non-DCP | Draft (`spec/t81lang-spec.md`) | Fixture-bounded only; full compiler/toolchain deterministic promotion remains incomplete |
-| **T81VM Extensions Beyond Interpreter DCP Scope** | `core/vm/` | Governed non-DCP | Beta (`spec/t81vm-spec.md`) | Interpreter replay parity is DCP-scoped; broader VM-adjacent acceleration and extension surfaces require explicit promotion |
-| **T81Graph** | `include/t81/types/T81Graph.hpp`, `include/t81/cog/v1/`, `core/vm/`, `lang/frontend/` | Governed non-DCP | Non-normative (surface inventory) | Determinism evidence is bounded; the symbolic graph runtime has been moved out of `include/t81/experimental/`, but whole-surface DCP promotion has not been granted |
-| **stdlib: std.io, std.sys, std.async, std.agent** | `lang/stdlib/std/` | Experimental | `spec/t81lang-spec.md` (Draft) | No fixture conformance suites yet; experimental classification |
-| **T81Lang Experimental Types: T81Time, T81Entropy, T81Promise, T81Agent** | `core/types/` (headers) | Experimental | `spec/t81lang-spec.md` (Draft) | Non-DCP; `serialize_canonical` present but runtime wiring incomplete |
-| **Cognitive Tier 1–5 VM opcodes** | `core/vm/` (tier opcode paths) | Experimental | `spec/cognitive-tiers.md` (Draft) | Non-DCP; VM dispatch paths present, determinism not registry-verified |
+| **T81Lang Frontend** | `runtime/lang/frontend/` | Governed non-DCP | Stable (`spec/t81lang-spec.md`) | Fixture-bounded only; full compiler/toolchain deterministic promotion remains incomplete |
+| **Native C++ MCP Control Plane** | `cli/cli/core/mcp_server.cpp`, `cli/cli/core/mcp_internal/` | Governed non-DCP per RFC catalog | Accepted (`spec/rfcs/RFC-00D8-mcp-compact-envelope.md`) | Outside DCP |
+| **Ed25519 Receipts** | `runtime/src/crypto/`, `cli/cli/core/cmd_receipt.cpp` | Governed non-DCP per RFC catalog | Accepted (RFC-00D4, RFC-00D6, RFC-00D9) | Outside DCP |
+| **T81VM Extensions Beyond Interpreter DCP Scope** | `runtime/vm/` | Governed non-DCP | Stable (`spec/t81vm-spec.md`) | Interpreter replay parity is DCP-scoped; broader VM-adjacent acceleration and extension surfaces require explicit promotion |
+| **T81Graph** | `include/t81/types/T81Graph.hpp`, `include/t81/cog/v1/`, `runtime/vm/`, `runtime/lang/frontend/` | Governed non-DCP | Non-normative (surface inventory) | Determinism evidence is bounded; the symbolic graph runtime has been moved out of `include/t81/experimental/`, but whole-surface DCP promotion has not been granted |
+| **stdlib: std.io, std.sys, std.async, std.agent** | `runtime/lang/stdlib/std/` | Experimental | `spec/t81lang-spec.md` (Stable) | No fixture conformance suites yet; experimental classification |
+| **T81Lang Experimental Types: T81Time, T81Entropy, T81Promise, T81Agent** | `include/t81/types/` (headers) | Experimental | `spec/t81lang-spec.md` (Stable) | Non-DCP; `serialize_canonical` present but runtime wiring incomplete |
+| **Cognitive Tier 1–5 VM opcodes** | `runtime/vm/` (tier opcode paths) | Experimental | `spec/cognitive-tiers.md` (Draft) | Non-DCP; VM dispatch paths present, determinism not registry-verified |
 
 ---
 

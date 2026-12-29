@@ -2,8 +2,8 @@
 
 Use this checklist when changing the current RFC-00D1 build-against surface.
 
-It is a maintenance checklist for the existing seed contract, not a promotion
-tool for widening the interchange surface.
+It is a maintenance checklist for the accepted v1 contract. Use it to preserve
+backward compatibility.
 
 ## Use This For Changes To
 
@@ -12,7 +12,7 @@ tool for widening the interchange surface.
 - RFC-00D1 JSON result, provenance, or manifest schemas
 - the checked-in CanonFS interchange example
 - the frozen `v1/` fixture set
-- CLI contract tests covering the current interchange seed
+- CLI contract tests covering the v1 interchange contract
 
 ## The Current Build-Against Surfaces Must Stay Aligned
 
@@ -24,10 +24,11 @@ Review all of the following together:
 4. frozen `v1/` request and output fixtures in
    `examples/storage-and-canonfs/canonfs-interchange/v1/`
 5. [tests/cpp/cli_contract_test.cpp](../../tests/cpp/cli_contract_test.cpp)
+6. [tests/cpp/canonfs_interchange_test.cpp](../../tests/cpp/canonfs_interchange_test.cpp)
 
 If one of these changes, check whether the others now drift.
 
-## Treat These As Breaking For The Current Seed Contract
+## Treat These As Breaking For The v1 Contract
 
 The current build-against surface should be treated as broken unless the change
 is intentionally promoted and documented across all review surfaces above.
@@ -72,13 +73,13 @@ Do not let these become accidentally “settled” through examples or code drif
 - schema-catalog relocation beyond the RFC-local schema artifacts
 
 If a change touches one of these, narrow the work or update the RFC
-intentionally before treating the result as part of the stable seed.
+intentionally before treating the result as part of the accepted contract.
 
 ## Minimal Review Questions
 
 Before merging a change in this lane, answer:
 
-1. Does the RFC still describe the current seed contract accurately?
+1. Does the RFC still describe the accepted v1 contract accurately?
 2. Does the main checked-in example still match the current CLI/core behavior?
 3. Does the frozen `v1/` fixture set still match the contract tests?
 4. Did any schema id, field name, field order, or policy-profile meaning

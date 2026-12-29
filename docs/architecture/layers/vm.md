@@ -1,18 +1,18 @@
 # VM Layer (T81VM Interpreter)
 
 Status: Active  
-Last Verified (UTC): 2026-11-30  
+Last Verified (UTC): 2026-12-29  
 Maturity: `Stable` interpreter, `Experimental` trace/JIT path
 
 > **Architecture File Style Guide**
-> - **Terminology mapping:** "Interpreter" -> `vm/vm.cpp` (`Interpreter` class); "VM state" -> `include/t81/vm/state.hpp`; "Trap" -> `include/t81/vm/traps.hpp`; "Axion check" -> `eval_axion_call(...)` in `vm/vm.cpp`.
+> - **Terminology mapping:** "Interpreter" -> `runtime/vm/vm.cpp` (`Interpreter` class); "VM state" -> `include/t81/vm/state.hpp`; "Trap" -> `include/t81/vm/traps.hpp`; "Axion check" -> `eval_axion_call(...)` in `runtime/vm/vm.cpp`.
 > - **Code/spec links:** use direct file links; avoid inferred behavior not present in code/spec.
 > - **Diagram conventions:** Mermaid only; decision diamonds are policy/trap points.
 > - **Maturity labels:** `Frozen`, `Stable`, `Experimental`, `Stubbed`.
 
 ## Purpose and Responsibilities
 
-Execute TISC instructions deterministically through the reference interpreter path, maintain machine state, and enforce policy checks before privileged or sensitive effects.
+Execute `TISC v1.9.0` instructions deterministically through the reference interpreter path, maintain machine state, and enforce policy checks before privileged or sensitive effects.
 
 Primary interface: [`include/t81/vm/vm.hpp`](../../../include/t81/vm/vm.hpp) (`IVirtualMachine`, `make_interpreter_vm`).
 
@@ -28,11 +28,11 @@ Primary interface: [`include/t81/vm/vm.hpp`](../../../include/t81/vm/vm.hpp) (`I
 - Trap taxonomy (`DecodeFault`, `BoundsFault`, `SecurityFault`, etc.)  
   [`include/t81/vm/traps.hpp`](../../../include/t81/vm/traps.hpp)
 - Interpreter implementation and dispatch switch (`step()` + `#include "internal/*.inc"`)  
-  [`vm/vm.cpp`](../../../runtime/vm/vm.cpp), [`vm/vm_support.cpp`](../../../runtime/vm/vm_support.cpp)
+  [`runtime/vm/vm.cpp`](../../../runtime/vm/vm.cpp), [`runtime/vm/vm_support.cpp`](../../../runtime/vm/vm_support.cpp)
 - Internal helper modules for memory/GC/policy-bridge/tensor/value operations and AI opcode arms (`vm_ai_opcodes.inc`, `tensor_helpers.cpp`)  
-  [`vm/internal/`](../../../runtime/vm/internal), [`vm/tensor_helpers.cpp`](../../../runtime/vm/tensor_helpers.cpp)
+  [`runtime/vm/internal/`](../../../runtime/vm/internal), [`runtime/vm/tensor_helpers.cpp`](../../../runtime/vm/tensor_helpers.cpp)
 - Trace JIT compiler (`Experimental` / non-DCP)  
-  [`vm/jit/jit_compiler.cpp`](../../../runtime/vm/jit/jit_compiler.cpp)
+  [`runtime/vm/jit/jit_compiler.cpp`](../../../runtime/vm/jit/jit_compiler.cpp)
 
 ## Internal Structure (Interpreter)
 
@@ -113,9 +113,10 @@ Diagram source: [`../diagrams/vm-dispatch-flow.mmd`](../diagrams/vm-dispatch-flo
 ## Determinism Boundary Notes
 
 - Interpreter path is in DCP scope (see profile/registry docs).
-- JIT components exist in the runtime (`vm/jit/jit_compiler.cpp`, including `Int` register-tag deopt guards on comparison opcodes added on `cursor/self-hosting-ternary-ai`, merged via #925 at `fc1c8800b`) and must be treated as `Experimental` / non-DCP until equivalence status is explicitly upgraded.
-- Merged via #925 (`fc1c8800b`), `Tier5 -> Tier6` promotion (`72,171` shape ceiling in `vm/vm_support.cpp`) and non-canonical host-float transformer fast paths (`vm/internal/vm_ai_opcodes.inc`, `vm/tensor_helpers.cpp`) co-exist with `canonical_fixed_authoritative()`; only the canonical scalar path carries DCP equivalence authority.
+- JIT components exist in the runtime (`runtime/vm/jit/jit_compiler.cpp`, including `Int` register-tag deopt guards on comparison opcodes added on `cursor/self-hosting-ternary-ai`, merged via #925 at `fc1c8800b`) and must be treated as `Experimental` / non-DCP until equivalence status is explicitly upgraded.
+- Merged via #925 (`fc1c8800b`), `Tier5 -> Tier6` promotion (`72,171` shape ceiling in `runtime/vm/vm_support.cpp`) and non-canonical host-float transformer fast paths (`runtime/vm/internal/vm_ai_opcodes.inc`, `runtime/vm/tensor_helpers.cpp`) co-exist with `canonical_fixed_authoritative()`; only the canonical scalar path carries DCP equivalence authority.
 - Floating-point transcendentals/division remain bounded-exception surfaces per VM spec.
+- `TNew` tensor allocation is capped by `kMaxTNewElements` (#953).
 
 ## Indeterminate
 
@@ -124,11 +125,11 @@ Diagram source: [`../diagrams/vm-dispatch-flow.mmd`](../diagrams/vm-dispatch-flo
 
 ## Evidence
 
-- [`vm/vm.cpp`](../../../runtime/vm/vm.cpp)
-- [`vm/vm_support.cpp`](../../../runtime/vm/vm_support.cpp)
-- [`vm/internal/vm_ai_opcodes.inc`](../../../runtime/vm/internal/vm_ai_opcodes.inc)
-- [`vm/tensor_helpers.cpp`](../../../runtime/vm/tensor_helpers.cpp)
-- [`vm/jit/jit_compiler.cpp`](../../../runtime/vm/jit/jit_compiler.cpp)
+- [`runtime/vm/vm.cpp`](../../../runtime/vm/vm.cpp)
+- [`runtime/vm/vm_support.cpp`](../../../runtime/vm/vm_support.cpp)
+- [`runtime/vm/internal/vm_ai_opcodes.inc`](../../../runtime/vm/internal/vm_ai_opcodes.inc)
+- [`runtime/vm/tensor_helpers.cpp`](../../../runtime/vm/tensor_helpers.cpp)
+- [`runtime/vm/jit/jit_compiler.cpp`](../../../runtime/vm/jit/jit_compiler.cpp)
 - [`include/t81/vm/vm.hpp`](../../../include/t81/vm/vm.hpp)
 - [`include/t81/vm/state.hpp`](../../../include/t81/vm/state.hpp)
 - [`include/t81/vm/traps.hpp`](../../../include/t81/vm/traps.hpp)

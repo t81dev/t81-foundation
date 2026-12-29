@@ -1,27 +1,27 @@
 # T81 Project Boundaries
 
-> **Research Posture Alignment:** Per [`AGENTS.md`](../AGENTS.md) and [`docs/releases/v3.0.0.md`](releases/v3.0.0.md), T81 Foundation is an experimental computing architecture and systems research platform. "Stable Core" denotes strictly verified, fail-closed, deterministic software surfaces. It is a research-runtime label, separate from commercial production readiness, general ternary superiority, and physical ternary hardware advantage.
+> **Research Posture Alignment:** Per [`AGENTS.md`](../AGENTS.md) and [`docs/releases/v4.0.0.md`](releases/v4.0.0.md), T81 Foundation is an experimental computing architecture and systems research platform. "Stable Core" denotes strictly verified, fail-closed, deterministic software surfaces. It is a research-runtime label, separate from commercial production readiness, general ternary superiority, and physical ternary hardware advantage.
 
 ## **Stable Core (Verified / Bounded Surfaces)**
 
 ### What IS Stable Core:
 - **Deterministic VM**: Bit-exact reproducible interpreter execution + Dual-Rail `(P, N)` / `SBDR1T2D` fast paths (DCP Verified for interpreter path)
 - **Axion Policy Engine**: Fail-closed pre-side-effect governance (Stable Bounded, governed non-DCP)
-- **CanonFS**: Immutable content-addressed storage with `RFC-00D1` v1 interchange seed and provenance (Stable Bounded, governed non-DCP)
-- **Native C++ MCP Control Plane**: 17-tool JSON-RPC server (`t81 mcp init`/`serve`, `t81.receipt_inspect`, `t81.policy_preflight`) plus `t81 hook eval` PreToolUse bridge with `--root` jail and `tx_begin`/`tx_commit`/`tx_abort` isolation (Stable Bounded). Compact-framing notes live in the draft proposal `docs/research/proposals/RFC-00D8-mcp-compact-envelope.md`; `spec/rfcs/` has no accepted `RFC-00D8` record.
+- **CanonFS**: Immutable content-addressed storage with the accepted `RFC-00D1` v1 interchange contract and provenance records (Stable Bounded, governed non-DCP)
+- **Native C++ MCP Control Plane**: 17-tool JSON-RPC server (`t81 mcp init`/`serve`, `t81.receipt_inspect`, `t81.policy_preflight`) plus `t81 hook eval` PreToolUse bridge with `--root` jail and `tx_begin`/`tx_commit`/`tx_abort` isolation (Stable Bounded). Compact framing is defined by accepted [`RFC-00D8`](../spec/rfcs/RFC-00D8-mcp-compact-envelope.md) (2026-12-08).
 - **Bounded AI OS-Object Family**: `assess-fixed`, `route-fixed`, `classify-fixed` (Frozen 3-member baseline)
-- **Decision Bundles & Provider Evidence**: Accepted `RFC-00D4` bundles in `spec/rfcs/` (the companion profile [`docs/reference/rfcs/RFC-00D4-agent-receipt-handoff.md`](reference/rfcs/RFC-00D4-agent-receipt-handoff.md) stays a draft profile of that parent) and `M1` `ProviderGovernor` (`t81.provider.evidence.v1`, staged under `src/provider/`)
+- **Decision Bundles & Provider Evidence**: Accepted `RFC-00D4` bundles in `spec/rfcs/` (the companion profile [`docs/reference/rfcs/RFC-00D4-agent-receipt-handoff.md`](reference/rfcs/RFC-00D4-agent-receipt-handoff.md) stays a draft profile of that parent) and `M1` `ProviderGovernor` (`t81.provider.evidence.v1`, staged under `runtime/src/provider/`)
 
 ### Location:
-- `src/core/`, `src/vm/`, `src/axion/`, `src/isa/`, `vm/`, `kernel/axion/`, `fs/`
+- `runtime/src/core/`, `runtime/src/vm/`, `runtime/src/axion/`, `runtime/src/isa/`, `runtime/vm/`, `runtime/isa/`, `runtime/kernel/axion/`, `runtime/fs/`
 - `cli/cli/core/` (essential CLI and native C++ MCP server)
-- `include/t81/` (locked public APIs: `PUBLIC_API_LOCK.json` `v2.3.1`)
+- `include/t81/` (locked public APIs: `PUBLIC_API_LOCK.json` `v4.0.0`)
 - `tests/cpp/` (core test suite)
 
 ### Status:
-- **432+ configured CTest targets**. A 2026-11-26 note recorded green post-merge CI on `main@8aa086906`. A later note recorded GitHub check-runs on `8c49c6b8`: 40 success, 3 skipped experimental jobs, 0 failure. Observed at `a4df968a` on 2026-11-30, after `#913`. This edit did not re-run those checks.
-- **RFC-00D1 CanonFS interchange**: Stable v1 seed contract (RFC remains draft overall)
-- **TISC ISA v1.9.0**: Frozen specification (`PUBLIC_API_LOCK.json` `v2.3.1`; `t81==2.3.1` published on PyPI)
+- **CTest inventory**: a local macOS arm64 build on 2026-12-29 listed 464 configured tests. The count depends on enabled build options. See [STATUS.md](reference/STATUS.md) and GitHub Actions for current results.
+- **RFC-00D1 CanonFS interchange**: v1 JSON interchange contract accepted on 2026-12-06; archive/bundle export, symlink interchange, and live-sync remain out of scope for v1
+- **TISC ISA v1.9.0**: Frozen specification (`PUBLIC_API_LOCK.json` `v4.0.0`; `t81==4.0.0` published on PyPI)
 
 ---
 
@@ -35,11 +35,12 @@
 - **Marketing demos**: Showcase and proof-of-concept
 
 ### Location:
-- `experimental/` (all research prototypes)
-- `cli/cli/experimental/` (experimental CLI features)
-- `cli/cli/bundle_tools/` (advanced bundle concepts)
-- `cli/cli/ai_tools/` (AI-specific tooling)
-- `experimental/marketing_arguments/` (positioning materials)
+- `research/experimental/` (research prototypes)
+- `research/experiments/` and `research/ternaryos/` (experiments and the guest OS)
+- `cli/experimental/` (experimental CLI features)
+- `cli/experimental/bundle_tools/` (advanced bundle concepts)
+- `cli/experimental/ai_tools/` (AI-specific tooling)
+- `research/experimental/marketing_arguments/` (positioning materials)
 
 ### Status:
 - **Not production-tested**: No comprehensive test coverage
@@ -50,7 +51,7 @@
 
 | Prototype / Draft | Classification | Rationale |
 | :--- | :--- | :--- |
-| **`Hanoi VM` (`experimental/hanoi/`)** | **Frozen / Non-Blocking Experimental** | Historical CWEB lineage retained for research continuity; outside DCP and non-blocking for core CI. |
+| **`Hanoi VM` (`research/experimental/hanoi/`)** | **Frozen / Non-Blocking Experimental** | Historical CWEB lineage retained for research continuity; outside DCP and non-blocking for core CI. |
 | **Partial `c`/`rust`/`python` MLIR/LLVM subset lowerings** | **Frozen / Non-Blocking Experimental** | Source-inspected research lowerings; do not inherit CPA or DCP parity. |
 | **Unratified Draft RFCs (`RFC-00D0`, `RFC-00D2`, `RFC-00D5`)** | **Frozen / Non-Blocking Experimental** | Design-led / informational proposals (`RFC-00D4` and `RFC-00D6` are ratified `Accepted — Governed non-DCP`). |
 
@@ -59,9 +60,9 @@
 ## **Decision Criteria**
 
 ### **Stable Core Addition Criteria:**
-1. **100% test coverage** with deterministic verification
+1. **Contract tests** covering the specified behavior, with deterministic verification where DCP status is claimed
 2. **RFC approval** through formal process
-3. **Production use case** with proven value
+3. **Demonstrated use case** backed by recorded evidence
 4. **API stability** with backward compatibility
 5. **Deterministic guarantees** - bit-exact reproducibility required
 
@@ -82,7 +83,7 @@
 
 #### **Experimental Research: MAY EXPLORE NONDETERMINISM**
 - **Purpose**: Research and education only
-- **Location**: `tools/experimental/nondeterministic_research.cpp`
+- **Location**: `cli/experimental/nondeterministic_research.cpp`
 - **Disclaimers**: Prominent warnings about experimental status
 - **No Stable Core Use**: Never integrated into DCP-certified runtime paths
 - **Educational Value**: Demonstrates WHY determinism matters
@@ -109,7 +110,7 @@
 
 ### **Primary Identity**: **"Deterministic AI Runtime"**
 - **Accurate**: Describes what actually works
-- **Tested**: Backed by 100% test coverage
+- **Tested**: Backed by the CTest suites and CI gates for each surface
 - **Valuable**: Solves real governance and determinism problems
 
 ### **Secondary Identity**: **"AI Operating System Research"**

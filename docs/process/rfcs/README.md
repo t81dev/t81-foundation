@@ -14,11 +14,11 @@ specification authority, freeze boundaries, or determinism claim scope.
 
 ## Navigation
 
-- ../architecture/adr/
-- ../../spec/rfcs/
-- ../governance/
+- ../../architecture/adr/
+- ../../../spec/rfcs/
+- ../../governance/
 
 ## Versioning Statement
 
 Operational index only. Authority hierarchy remains:
-/spec > docs/architecture/OVERVIEW.md > /docs > /book.
+/spec > docs/architecture/OVERVIEW.md > /docs > /docs/book.

@@ -27,6 +27,9 @@ on:
       - 'sdk/python/**'
       - 'runtime/lang/python/**'
       - 'tests/python/test_installed_sdk.py'
+      - 'tests/python/test_bindings.py'
+      - 'tests/python/test_tensor.py'
+      - 'tests/python/test_canonfs.py'
   workflow_dispatch:
 
 permissions:
@@ -108,7 +111,9 @@ jobs:
         run: |
           python -m venv "$RUNNER_TEMP/t81-sdist-test"
           "$RUNNER_TEMP/t81-sdist-test/bin/python" -m pip install --no-deps dist/*.tar.gz
-          "$RUNNER_TEMP/t81-sdist-test/bin/python" tests/python/test_installed_sdk.py
+          for test in test_installed_sdk test_bindings test_tensor test_canonfs; do
+            "$RUNNER_TEMP/t81-sdist-test/bin/python" "tests/python/$test.py"
+          done
 
       - name: Upload sdist
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

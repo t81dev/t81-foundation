@@ -1,4 +1,4 @@
-# `src/tensor`
+# `runtime/inference/tensor`
 
 Implementation of tensor primitives used by runtime and ML-adjacent paths.
 

@@ -6,6 +6,10 @@ returns HTTP 503 for individual blob pages for that whole backoff, while the
 same URL succeeds on a later crawl. This wrapper starts a new crawl only when
 every remaining error is transient. Missing files, HTTP 404, and any
 unrecognized status fail immediately.
+
+With --warn-on-exhausted-citations, the exact Investigation 10A citations in
+EXHAUSTED_TRANSIENT_CITATIONS become warnings when they are the only errors
+left after the retry budget. Permanent statuses on those URLs still fail.
 """
 
 from __future__ import annotations
@@ -27,6 +31,18 @@ from typing import Callable, Sequence
 TRANSIENT_STATUS_CODES = frozenset({408, 429, 500, 502, 503, 504})
 LINK_CHECK_FAILURE = 2
 
+# Investigation 10A external citations that hosted runners intermittently see
+# as HTTP 429 or timeouts. Matched without the URL fragment.
+EXHAUSTED_TRANSIENT_CITATIONS = frozenset(
+    {
+        "https://ieee-iedm.org/wp-content/uploads/2026/05/2022-IEDM-Archive.pdf",
+        "https://it.newsroom.ibm.com/2016-05-20-Gli-scienziati-IBM-a-un-punto-di-svolta-nello-sviluppo-delle-memorie",
+        "https://ndclab.nd.edu/publications/",
+        "https://www.isscc.org/s/ISSCC2023-PressKit.pdf",
+        "https://www.mics.caltech.edu/wp-content/uploads/2019/12/ISSCC2020AdvanceProgram.pdf",
+    }
+)
+
 
 @dataclass(frozen=True)
 class LinkFailure:
@@ -45,6 +61,7 @@ class LinkFailure:
 class Decision:
     kind: str  # "ok", "transient", or "failed"
     messages: tuple[str, ...]
+    failures: tuple[LinkFailure, ...] = ()
 
 
 def _require_int(payload: dict, key: str, default: int = 0) -> int:
@@ -125,8 +142,19 @@ def decide(payload: dict, exit_code: int) -> Decision:
 
     rendered = tuple(failure.render() for failure in failures)
     if all(is_transient(failure) for failure in failures):
-        return Decision("transient", rendered)
-    return Decision("failed", rendered)
+        return Decision("transient", rendered, tuple(failures))
+    return Decision("failed", rendered, tuple(failures))
+
+
+def only_listed_citations(decision: Decision) -> bool:
+    return (
+        decision.kind == "transient"
+        and bool(decision.failures)
+        and all(
+            failure.url.split("#", 1)[0] in EXHAUSTED_TRANSIENT_CITATIONS
+            for failure in decision.failures
+        )
+    )
 
 
 def lychee_command(binary: str, report: Path, lychee_args: str) -> list[str]:
@@ -170,12 +198,25 @@ def run_retries(
     command: Sequence[str],
     runner: Callable[[Sequence[str]], int] = _default_runner,
     sleeper: Callable[[float], None] = time.sleep,
+    warn_on_exhausted_citations: bool = False,
 ) -> int:
     if attempts < 1:
         print("lychee: attempt budget must be at least 1", file=sys.stderr)
         return 1
 
     exit_code = initial_exit_code
+    seen: dict[str, None] = {}
+
+    def history() -> str:
+        if attempt == 1 or not seen:
+            return ""
+        print("lychee: all link errors seen across attempts:", file=sys.stderr)
+        for line in seen:
+            print(f"  {line}", file=sys.stderr)
+        return "\nAll link errors seen across attempts:\n\n" + "\n".join(
+            f"- {line}" for line in seen
+        ) + "\n"
+
     for attempt in range(1, attempts + 1):
         try:
             payload = json.loads(report.read_text(encoding="utf-8"))
@@ -190,13 +231,32 @@ def run_retries(
         if decision.kind == "ok":
             message = f"lychee link check passed on attempt {attempt}/{attempts}: {decision.messages[0]}"
             print(message)
-            _write_summary(f"### Markdown links\n\n{message}\n")
+            _write_summary(f"### Markdown links\n\n{message}\n" + history())
             return 0
 
         label = "transient link error(s)" if decision.kind == "transient" else "permanent link error(s)"
         print(f"lychee attempt {attempt}/{attempts}: {label}", file=sys.stderr)
         for line in decision.messages:
             print(f"  {line}", file=sys.stderr)
+            seen.setdefault(line, None)
+
+        if (
+            attempt == attempts
+            and warn_on_exhausted_citations
+            and only_listed_citations(decision)
+        ):
+            for line in decision.messages:
+                print(
+                    "::warning::Citation availability unverified after retries: " + line
+                )
+            _write_summary(
+                "### Markdown links\n\n"
+                f"Lychee passed with unverified citations after {attempt}/{attempts} attempts.\n\n"
+                + "\n".join(f"- {line}" for line in decision.messages)
+                + "\n"
+                + history()
+            )
+            return 0
 
         if decision.kind != "transient" or attempt == attempts:
             _write_summary(
@@ -204,6 +264,7 @@ def run_retries(
                 f"Lychee failed on attempt {attempt}/{attempts} ({label}).\n\n"
                 + "\n".join(f"- {line}" for line in decision.messages)
                 + "\n"
+                + history()
             )
             return 1
 
@@ -226,6 +287,7 @@ def parse_args(argv: Sequence[str]) -> argparse.Namespace:
     parser.add_argument("--sleep-seconds", type=float, default=20)
     parser.add_argument("--lychee-bin", default="lychee")
     parser.add_argument("--lychee-args", required=True)
+    parser.add_argument("--warn-on-exhausted-citations", action="store_true")
     return parser.parse_args(argv)
 
 
@@ -250,6 +312,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         attempts=args.attempts,
         sleep_seconds=args.sleep_seconds,
         command=command,
+        warn_on_exhausted_citations=args.warn_on_exhausted_citations,
     )
 
 

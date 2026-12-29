@@ -22,10 +22,10 @@ specification authority, freeze boundaries, or determinism claim scope.
 - CLI_JSON_SCHEMA_CONTRACTS.md
 - RELEASE_DISCIPLINE.md
 - STRATEGIC_DIRECTION.md
-- ../status/GOVERNED_AGI_PROMOTION_PIPELINE.md
-- ../governance/
+- ../../../archive/records/status-history/GOVERNED_AGI_PROMOTION_PIPELINE.md
+- ../../governance/
 
 ## Versioning Statement
 
 Operational index only. Authority hierarchy remains:
-/spec > docs/architecture/OVERVIEW.md > /docs > /book.
+/spec > docs/architecture/OVERVIEW.md > /docs > /docs/book.

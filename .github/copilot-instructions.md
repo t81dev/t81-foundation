@@ -1,4 +1,4 @@
-This file is an adapter; the canonical rules live in AGENTS.md and docs/explanation/ARCHITECTURE.md
+This file is an adapter; the canonical rules live in AGENTS.md and docs/ai-context/START_HERE.md
 
 # GitHub Copilot Instructions for T81 Foundation
 
@@ -13,9 +13,9 @@ When generating code or suggestions in this repository:
 
 1. **Follow the architecture**
 
-   - Public APIs live in `include/t81/*.hpp`.
-   - Implementations include `vm/`, `fs/`, `kernel/axion/`, `lang/`, and `tools/`; `src/` assembles build targets. Consult `PROJECT_STRUCTURE.md`.
-   - Tests live in `tests/cpp/`.
+   - Public APIs live in `include/t81/**/*.hpp` and are frozen by `docs/governance/PUBLIC_API_LOCK.json` (`v4.0.0`). TISC v1.9.0 is frozen.
+   - Implementations include `runtime/vm/`, `runtime/fs/`, `runtime/kernel/axion/`, `runtime/lang/`, `cli/`, and `sdk/python/t81/`; `runtime/src/` assembles build targets. Consult `PROJECT_STRUCTURE.md`.
+   - Tests live in `tests/cpp/`, `tests/python/`, and `tests/ci/`.
    - Preserve historical Hanoi/CWEB source and negative results; historical code is not a correctness oracle.
 
 1. **Coding style**
@@ -32,7 +32,7 @@ When generating code or suggestions in this repository:
 1. **Documentation**
 
    - When you create new types or behaviors, keep `spec/` and `docs/` in sync with the implementation.
-   - Use `README.md`, `AGENTS.md`, `docs/explanation/ARCHITECTURE.md`, and `spec/index.md` as your starting context for planning larger changes.
+   - Use `README.md`, `AGENTS.md`, `docs/architecture/OVERVIEW.md`, `docs/reference/STATUS.md`, and `spec/index.md` as your starting context for planning larger changes.
 
 1. **Research integrity**
 

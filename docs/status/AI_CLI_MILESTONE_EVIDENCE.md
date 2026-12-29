@@ -1,8 +1,8 @@
 # AI CLI Milestone Evidence
 
 Status: Active
-Last Updated: 2026-12-11
-Authority: `cli/cli/ai/ai_cli_shared.cpp`, `tests/cpp/cli_contract_test.cpp`, `examples/model-load-canonfs/`
+Last Updated: 2026-12-29
+Authority: `cli/cli/ai/ai_cli_shared.cpp`, `tests/cpp/cli_contract_test.cpp`, `examples/ai-and-inference/model-load-canonfs/`
 
 ## Purpose
 
@@ -86,4 +86,5 @@ What is still missing:
 - [../BUILDABLE_NEXT_STEPS.md](../BUILDABLE_NEXT_STEPS.md)
 
 ## Build Evidence
-- The CI pipeline executes deterministic compilation validation against `docs/status/AI_CLI_MILESTONE_EVIDENCE.md` per CI rules.
+- `AI Experiments CI` checks this document's freshness and required headings through `scripts/ci/check_ai_status_doc_freshness.py` and runs `run_ready_ai_probe.sh` through `scripts/test_ai_simple.sh`.
+- On 2026-12-29, `run_ready_ai_probe.sh` ran locally on macOS arm64 against the `fix/substrate-ci-kit-continuity` build and reported `"status": "pass"`. The guarded, degraded, and forward-state probes were not re-run in this review.

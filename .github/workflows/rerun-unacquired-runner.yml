@@ -1,0 +1,42 @@
+name: Rerun Unacquired Runner
+
+# GitHub sometimes cancels a macOS arm64 job after about 15 minutes because no
+# hosted runner was assigned. Rerun the failed jobs once in that case. The
+# required gates are unchanged, and real failures are not rerun.
+# This workflow checks out only the default branch and never runs PR code.
+
+on:
+  workflow_run:
+    workflows:
+      - T81 Foundation CI
+      - Cross-Platform Determinism Verification
+    types: [completed]
+
+permissions:
+  contents: read
+  actions: write
+  checks: read
+
+jobs:
+  rerun:
+    name: "rerun / unacquired runner"
+    if: >-
+      github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.run_attempt == 1 &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Rerun failed jobs after a runner miss
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          python3 scripts/ci/rerun_unacquired_runner.py --repo "$GITHUB_REPOSITORY" --run-id "$RUN_ID"

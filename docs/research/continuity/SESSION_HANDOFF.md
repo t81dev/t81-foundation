@@ -78,3 +78,17 @@ Track M correction provenance; no new subsystem or ISA work.
 block code matches the codec; reject a practical performance claim if measured
 access/conversion overhead removes its predeclared benefit. Preserve negative
 results and open device/arithmetic questions.
+
+## 2026-12-29 — Substrate CI boringness, kit re-run, continuity refresh
+
+**DATE / SESSION:** 2026-12-28 to 2026-12-29, America/New_York. Branch `fix/substrate-ci-kit-continuity` based on `origin/main` `cc82b445a`.
+
+**QUESTION / EVIDENCE:** Restore CI boringness after the FTXUI HTTP 504, Investigation 10A citation failures (Caltech HTTP 429, IBM newsroom HTTP 429, IBM research timeouts and a WAF HTTP 403), and macOS arm64 runner misses; re-run the experimental ternary substrate kit; keep ARCH-003 observation-only; refresh continuity pins.
+
+**WHAT WAS REPRODUCED:** Python kit 4388/4388. C++ kit on macOS arm64 Release: scalar 660, T81BigInt 2646, T81Int 840, packed 242, all passing. `T81BigInt::str()` still mismatched 691 of 1816 results, all negative. FTXUI retry helper tests 5/5. ARCH-003 watch tests 6/6. The runner-miss rerun script was dry-run against recorded GitHub runs.
+
+**WHAT WAS NOT DONE:** No frozen header change, no hold lift, no H05 execution, no ARCH-003 qualification, no merge or closure of open PRs, no independent kit validation.
+
+**NEXT SINGLE ACTION:** Human review of this branch and the open PR queue (`#991`, `#992`, `#986`, Dependabot `#987`/`#989`/`#990`, `#983`, `#956`). Keep `str()` as a recorded discrepancy until a governed API decision.
+
+**STOPPING CRITERION:** Stop before thawing `include/t81/**`, lifting holds, or treating the kit as a performance result.

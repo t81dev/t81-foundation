@@ -14,8 +14,10 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 import t81
+from t81.examples import stranger_proof
 from t81.examples.stranger_proof import (
     PEAK_RSS_LIMIT_MB,
     PINNED_BITNET_2B_MANIFEST_SHA3_512,
@@ -24,6 +26,15 @@ from t81.examples.stranger_proof import (
 
 
 class StrangerProofOutOfTreeE2ETest(unittest.TestCase):
+    def test_missing_native_extension_reports_install_requirement(self) -> None:
+        with mock.patch.object(stranger_proof, "t81", object()):
+            with self.assertRaisesRegex(stranger_proof.NativeExtensionRequired, "pip install t81"):
+                stranger_proof.run_stranger_proof()
+            with self.assertRaises(stranger_proof.NativeExtensionRequired):
+                stranger_proof.verify_forensic_bundle(Path("unused"))
+            with mock.patch("sys.stderr"):
+                self.assertEqual(stranger_proof.main([]), 2)
+
     def test_stranger_proof_runs_out_of_tree_and_verifies_offline_bundle(self) -> None:
         # Ensure the bundled or configured native CLI binary is discoverable.
         cli_bin = t81.cli_path()

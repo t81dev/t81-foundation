@@ -15,9 +15,9 @@ specification authority, freeze boundaries, or determinism claim scope.
 ## Navigation
 
 - ../README.md
-- ../../docs/records/
+- ../../archive/records/
 
 ## Versioning Statement
 
 Operational index only. Authority hierarchy remains:
-/spec > docs/architecture/OVERVIEW.md > /docs > /book.
+/spec > docs/architecture/OVERVIEW.md > /docs > /docs/book.

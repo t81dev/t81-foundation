@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_SCHEMA = REPO_ROOT / "benchmarks/h06_mem_04/h06_mem_04_bench.schema.json"
+DEFAULT_SCHEMA = REPO_ROOT / "research/benchmarks/h06_mem_04/h06_mem_04_bench.schema.json"
 
 
 def _check_type(val: Any, expected: str | list[str], path: str) -> None:

@@ -2,7 +2,7 @@
 
 > **Source of Truth:** This document defines the normative versioning rules and backward compatibility guarantees for the project.
 
-**Last Updated:** February 10, 2026
+**Last Updated:** December 29, 2026
 
 ## 1. Versioning Scheme
 
@@ -30,7 +30,7 @@ Not all changes trigger version bumps equally. We distinguish between the **Spec
 - **Spec Version:** Tracks the evolution of the language and VM behavior.
 - **Runtime Version:** Tracks the software implementation (`t81-foundation` releases).
 
-Ideally, Runtime v1.2.x implements Spec v1.2.x. However, the Runtime may have a higher PATCH version than the Spec (e.g., Runtime v1.2.5 implementing Spec v1.2.0).
+The two version lines are independent. Runtime `v4.0.0` implements frozen TISC `v1.9.0`. The runtime version is recorded in `pyproject.toml` and `docs/governance/PUBLIC_API_LOCK.json`.
 
 ## 4. Support Window
 
@@ -38,8 +38,9 @@ We support the **current MAJOR version** and the **immediate previous MAJOR vers
 
 | Version | Status | Security Support | Bug Fixes |
 | :--- | :--- | :--- | :--- |
-| **v1.x** | **Active** | ✅ Yes | ✅ Yes |
-| **v0.x** | **End of Life** | ❌ No | ❌ No |
+| **v4.x** | **Active** | ✅ Yes | ✅ Yes |
+| **v3.x** | **Maintenance** | ✅ Yes | ❌ No |
+| **< v3.0** | **End of Life** | ❌ No | ❌ No |
 
 ## 5. Deprecation Policy
 
@@ -48,6 +49,6 @@ We support the **current MAJOR version** and the **immediate previous MAJOR vers
 3.  **Removal:** Features are removed in the next MAJOR release.
 
 **Example:**
-- v1.5.0: Deprecates `old_function()`.
-- v1.6.0: `old_function()` still exists but warns.
-- v2.0.0: `old_function()` is removed.
+- v4.1.0: Deprecates `old_function()`.
+- v4.2.0: `old_function()` still exists but warns.
+- v5.0.0: `old_function()` is removed.

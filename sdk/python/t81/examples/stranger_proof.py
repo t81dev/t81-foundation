@@ -65,6 +65,25 @@ PINNED_BITNET_2B_TENSOR_SHA3_512 = (
 PEAK_RSS_LIMIT_MB = 512.0
 
 
+class NativeExtensionRequired(RuntimeError):
+    """Raised when ``stranger_proof`` runs without the compiled ``_t81`` extension."""
+
+
+def _require_native_extension() -> None:
+    missing = [
+        name
+        for name in ("sha3_512_hex", "make_persistent_driver", "ObjectType", "verify_dag")
+        if not hasattr(t81, name)
+    ]
+    if missing:
+        raise NativeExtensionRequired(
+            "stranger_proof requires the compiled _t81 extension (missing: "
+            + ", ".join(missing)
+            + "). Install the wheel with `python -m pip install t81`, or from a "
+            "source checkout run `python -m pip install .`."
+        )
+
+
 def _sha3_512_prefixed(data: bytes) -> str:
     h = t81.sha3_512_hex(data)
     return h if h.startswith("sha3-512:") else f"sha3-512:{h}"
@@ -291,6 +310,7 @@ def verify_forensic_bundle(bundle_dir: Path) -> dict[str, Any]:
       3. Native C++23 Ed25519 ``t81.verify_dag`` verifies the exact canonical
          signing payload, signature, and public key from ``receipt_raw.json``.
     """
+    _require_native_extension()
     bundle_path = bundle_dir / "bundle.json"
     raw_path = bundle_dir / "receipt_raw.json"
     manifest_path = bundle_dir / "manifest.sha3-512"
@@ -367,6 +387,7 @@ def run_stranger_proof(
     t81_bin: Path | None = None,
 ) -> dict[str, Any]:
     """Run the full 3-stage outsider-reproducible proof and return structured JSON."""
+    _require_native_extension()
     t0 = time.monotonic()
     cli_bin = t81_bin if t81_bin is not None else t81.cli_path()
 
@@ -745,6 +766,12 @@ def main(argv: list[str] | None = None) -> int:
         help="Emit machine-readable JSON output.",
     )
     args = ap.parse_args(argv)
+
+    try:
+        _require_native_extension()
+    except NativeExtensionRequired as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
 
     if args.verify_bundle is not None:
         vres = verify_forensic_bundle(args.verify_bundle)

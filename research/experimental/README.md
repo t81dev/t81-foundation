@@ -45,7 +45,7 @@ Experimental modules exploring **future AI operating system concepts**. These ar
 - **Stable APIs**: `include/t81/` (100% tested interfaces)
 - **Tested Components**: All 393 core tests passing
 - **Production Documentation**: Main project README.md
-- **Stable Status**: [Stable Decision-Substrate](../docs/status/BOUNDED_AI_OS_OBJECT_FAMILY_STATUS.md)
+- **Stable Status**: [Stable Decision-Substrate](../../docs/status/BOUNDED_AI_OS_OBJECT_FAMILY_STATUS.md)
 
 ## **Important Disclaimers**
 
@@ -77,7 +77,7 @@ Experimental contributions welcome but must:
 
 ## Authority Hierarchy
 
-**Production Authority:** `/spec > docs/architecture/OVERVIEW.md > /docs > /book`
+**Production Authority:** `/spec > docs/architecture/OVERVIEW.md > /docs > /docs/book`
 
 **Experimental Authority:** This README only (research navigation)
 

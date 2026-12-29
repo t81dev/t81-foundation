@@ -1,0 +1,7 @@
+flowchart TD
+    APP[Python application] --> PKG[t81 package]
+    PKG --> EXT[_t81 extension]
+    EXT --> RT[Runtime libraries]
+    PKG --> MC[McpClient]
+    MC --> CLI[t81 mcp serve]
+    PKG --> PURE[Pure-Python helpers]

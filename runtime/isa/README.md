@@ -1,4 +1,4 @@
-# `core/isa`
+# `runtime/isa`
 
 Implementation of TISC IR serialization, parsing, and presentation utilities.
 

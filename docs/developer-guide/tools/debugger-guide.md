@@ -1,11 +1,11 @@
-# HanoiVM Debugger Guide
+# T81VM Debugger Guide
 
-The `t81 debug` command provides a built-in interactive debugger for HanoiVM, allowing you to step through instructions, inspect memory and registers, and set various types of breakpoints.
+The `t81 code debug` command provides a built-in interactive debugger for T81VM, allowing you to step through instructions, inspect memory and registers, and set various types of breakpoints.
 
 ## Usage
 
 ```bash
-t81 debug <program_file>
+t81 code debug <program_file>
 ```
 
 The debugger supports both source files (`.t81`) and compiled bytecode (`.tisc`).
@@ -53,7 +53,7 @@ Watchpoints are powerful for tracking down memory corruption or unexpected state
 ## Example Session
 
 ```text
-$ t81 debug my_program.t81
+$ t81 code debug my_program.t81
 HanoiVM Debugger active. Type 'h' for help.
 [   0] LOAD 1, 0, 0
 dbg> b 10

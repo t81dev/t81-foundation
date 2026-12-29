@@ -1,10 +1,10 @@
 #pragma once
 
-// src/provider/dpe_mcp_coordinator.hpp
+// runtime/src/provider/dpe_mcp_coordinator.hpp
 //
 // Wave 4: Unifies RFC-DPE level-parallel DAG execution with MCP transactional
 // isolation and native Ed25519 RFC-00D4 receipt sealing.
-// Staged under src/provider/ to preserve docs/governance/PUBLIC_API_LOCK.json (v2.2.0).
+// Staged under runtime/src/provider/ to preserve docs/governance/PUBLIC_API_LOCK.json.
 
 #include <cstdint>
 #include <functional>

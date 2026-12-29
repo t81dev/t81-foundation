@@ -39,6 +39,11 @@ def parse_args() -> argparse.Namespace:
         default="",
         help="Optional YYYY-MM-DD date override (default: today UTC).",
     )
+    p.add_argument(
+        "--advisory-age",
+        action="store_true",
+        help="Report stale documents as warnings. Structural failures still fail.",
+    )
     p.add_argument("--out-json", required=True, help="Output report path")
     return p.parse_args()
 
@@ -176,10 +181,13 @@ def main() -> int:
             row["status"] = "fail"
             errors.append(f"{rel_path}: last_updated {updated.isoformat()} is in the future of as_of_date {as_of}")
         elif age_days > max_age_days:
-            row["status"] = "fail"
-            errors.append(
-                f"{rel_path}: stale status doc (age_days={age_days}, max_age_days={max_age_days})"
-            )
+            message = f"{rel_path}: stale status doc (age_days={age_days}, max_age_days={max_age_days})"
+            if args.advisory_age:
+                row["status"] = "stale"
+                warnings.append(message)
+            else:
+                row["status"] = "fail"
+                errors.append(message)
         elif age_days >= warn_age_days:
             row["near_stale"] = True
             warnings.append(
@@ -201,6 +209,7 @@ def main() -> int:
         "status": status,
         "expectations_file": str(expectations_path),
         "as_of_date": as_of.isoformat(),
+        "advisory_age": args.advisory_age,
         "default_max_age_days": default_max_age_days,
         "default_warn_age_days": default_warn_age_days,
         "documents": rows,
@@ -243,6 +252,11 @@ def main() -> int:
                     max_age_days=row.get("max_age_days", ""),
                 )
             )
+    stale_rows = [row for row in rows if row.get("status") == "stale"]
+    if stale_rows:
+        lines.extend(["", "Stale (advisory):"])
+        for row in stale_rows:
+            lines.append(f"- {row['path']}: age_days={row['age_days']}, max_age_days={row['max_age_days']}")
     if errors:
         lines.extend(["", "Errors:"])
         for err in errors:

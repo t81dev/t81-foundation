@@ -7,7 +7,7 @@ directly in the browser without installing anything.
 ## Architecture
 
 ```
-tools/playground/
+cli/playground/
   src/
     wasm_api.cpp        Emscripten-exported C++ wrapper (t81_run)
   web/
@@ -59,14 +59,14 @@ cmake --build build-wasm --target t81_playground -j$(nproc)
 
 Copy the generated Wasm files next to the web assets:
 ```sh
-cp build-wasm/tools/playground/t81vm.js   tools/playground/web/
-cp build-wasm/tools/playground/t81vm.wasm tools/playground/web/
+cp build-wasm/cli/playground/t81vm.js   cli/playground/web/
+cp build-wasm/cli/playground/t81vm.wasm cli/playground/web/
 ```
 
 Serve the web directory (a local HTTP server is required because browsers block
 `file://` Wasm loads):
 ```sh
-cd tools/playground/web
+cd cli/playground/web
 python3 -m http.server 8080
 # Open http://localhost:8080
 ```

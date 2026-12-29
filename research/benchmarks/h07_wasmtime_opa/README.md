@@ -34,4 +34,4 @@ python3 benchmarks/h07_wasmtime_opa/run_h07_benchmark.py \
   - `W2_compute_kernel_cli_ms`: precompiled `.tisc` (`t81 vm run`) vs precompiled `.cwasm` (`wasmtime --allow-precompiled`).
 - **W3 (Fault Injection & Offline Verification):** Verifies `100%` fail-closed rejection on both stacks across (a) plane/path bypass, (b) policy tampering, and (c) 1-byte receipt payload tampering, and measures offline verification latency.
 
-See [../../docs/research/H07_WASMTIME_OPA_COMPARISON.md](../../docs/research/H07_WASMTIME_OPA_COMPARISON.md) for the full analysis and falsification verdict.
+See [docs/research/H07_WASMTIME_OPA_COMPARISON.md](../../../docs/research/H07_WASMTIME_OPA_COMPARISON.md) for the full analysis and falsification verdict.

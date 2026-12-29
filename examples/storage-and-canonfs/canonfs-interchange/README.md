@@ -3,8 +3,8 @@
 This is the smallest golden RFC-00D1 example in the repo.
 
 It shows a real host directory import into CanonFS, a real export back out to a
-host directory, and the built-in policy-profile surface that currently ships as
-the narrow v1 candidate contract.
+host directory, and the built-in policy-profile surface of the accepted v1
+contract.
 
 If you want the single frozen v1 contract fixture set, start in:
 
@@ -17,7 +17,7 @@ For the current build-against boundary, pair this example with:
 
 ## Current Build-Against Boundary
 
-The current RFC-00D1 v1 candidate surface is intentionally narrow.
+The accepted RFC-00D1 v1 contract is intentionally narrow.
 
 Treat the following as stable enough to build against today:
 
@@ -34,7 +34,7 @@ Treat the following as stable enough to build against today:
 - built-in policy profiles `permissive`, `import-only`, `export-only`,
   `deny-all`
 
-Still explicitly deferred from full v1 promotion:
+Out of scope for v1:
 
 - symlink posture
 - archive/bundle export

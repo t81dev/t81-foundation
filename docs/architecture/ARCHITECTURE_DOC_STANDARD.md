@@ -1,7 +1,7 @@
 # Architecture Documentation Standard
 
 Status: Active  
-Last Updated: 2026-02-26
+Last Updated: 2026-12-29
 
 ## Purpose
 
@@ -13,7 +13,7 @@ Each architecture file should include:
 
 - `Status`
 - `Last Verified (UTC)` or `Last Updated`
-- `Maturity` using: `Frozen`, `Stable`, `Experimental`, `Stubbed`
+- `Maturity` using: `Frozen`, `Stable`, `Experimental`, `Stubbed`, `Planned / Design Target`
 
 ## Required Sections
 
@@ -30,15 +30,17 @@ Each architecture file should include:
 - Every non-trivial claim must map to at least one source in `Evidence`.
 - If evidence is insufficient, mark the claim `Indeterminate` instead of inferring.
 - Prefer stable path references over line-specific references unless actively verified in-session.
+- Use the current repository layout described in [`PROJECT_STRUCTURE.md`](../../PROJECT_STRUCTURE.md).
 
 ## Diagram Rules
 
 - Mermaid only (GitHub-renderable).
 - Use one primary system view plus optional detailed flow.
 - Mark optional/experimental paths with dashed edges where relevant.
+- Keep each embedded diagram identical to its source file under `diagrams/`.
 
 ## Authority Reminder
 
 All architecture docs must preserve authority order:
 
-`/spec` > `docs/architecture/OVERVIEW.md` > `/docs` > `/book`
+`/spec` > `docs/architecture/OVERVIEW.md` > `/docs` > `/docs/book`

@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# docker/entrypoint.sh
+# cli/docker/entrypoint.sh
 #
 # Routes container invocations:
 #   (no args)  → interactive REPL
@@ -13,7 +13,7 @@ case "${1:-}" in
     exec t81 repl
     ;;
   demo)
-    exec /t81/docker/demo.sh
+    exec /t81/tools/docker/demo.sh
     ;;
   *)
     exec t81 "$@"

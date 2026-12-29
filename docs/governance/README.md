@@ -1,7 +1,7 @@
 # Governance documentation index
 
 Status: Active
-Last Updated: 2026-11-29
+Last Updated: 2026-12-29
 
 ## Purpose
 
@@ -32,12 +32,14 @@ specification authority, freeze boundaries, or determinism claim scope.
 - MODULE_OWNERSHIP_CHARTER.md
 - MONTHLY_GOVERNANCE_REVIEW_CHECKLIST.md
 - MULTILINGUAL_POLICY.md
-- PUBLIC_API_LOCK.json (`version` `2.3.1`, scope `include/t81/**/*.hpp`; `v2.3.1` tag unpushed, PyPI still `t81==2.3.0`)
+- PUBLIC_API_LOCK.json (`version` `4.0.0`, scope `include/t81/**/*.hpp`; tag `v4.0.0`, PyPI `t81==4.0.0`)
 - STDLIB_CHANGE_POLICY.md
+- SUBSTRATE_CONTRACTS.json (`4.0.0`)
 - THETA_OVERLAY_SOUNDNESS.md
+- policies/
 - archive/policy/
 
 ## Versioning Statement
 
 Operational index only. Authority hierarchy remains:
-/spec > docs/architecture/OVERVIEW.md > /docs > /book.
+/spec > docs/architecture/OVERVIEW.md > /docs > /docs/book.

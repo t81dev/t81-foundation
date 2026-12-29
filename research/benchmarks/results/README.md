@@ -1,7 +1,7 @@
 # Benchmark results index
 
 Status: Active
-Last Updated: 2026-02-25
+Last Updated: 2026-12-29
 
 ## Purpose
 
@@ -16,9 +16,9 @@ specification authority, freeze boundaries, or determinism claim scope.
 
 - archive/
 - ../README.md
-- ../../docs/benchmarks/
+- ../../../docs/developer-guide/tools/
 
 ## Versioning Statement
 
 Operational index only. Authority hierarchy remains:
-/spec > docs/architecture/OVERVIEW.md > /docs > /book.
+/spec > docs/architecture/OVERVIEW.md > /docs > /docs/book.

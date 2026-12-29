@@ -1,5 +1,7 @@
 # T81 Architecture & Research Status Dashboard Guide (`T81-ARCH-VIZ-003`)
 
+> **Historical snapshot (noted 2026-12-29).** This material describes the repository as of November 2026, when TISC was at v1.1.0. Source paths use the layout from before the v3.0.0 restructure, and they were last synchronized at `fc1c8800b` (2026-11-30). `scripts/ci/validate_architecture_visualization.py` checks those paths and line numbers against that commit. Running `--drift-check` against the current tree reports the moved paths. For the current architecture, see [OVERVIEW.md](../OVERVIEW.md).
+
 **Document ID:** `T81-ARCH-VIZ-003-GUIDE-R3`
 **Authoritative Baseline:** Multi-Baseline Provenance Architecture (Taxonomy: `4f96cb2435`, Evidence: `9a3e307ad2`, Snapshots: `6c9eaf1a2f`)
 **Status:** Corrected & Verified under Multi-Baseline Provenance Framework

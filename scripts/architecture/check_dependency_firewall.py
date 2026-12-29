@@ -12,15 +12,17 @@ INCLUDE_RE = re.compile(r'^\s*#\s*include\s*[<\"]([^>\"]+)[>\"]')
 SOURCE_EXTS = {".h", ".hh", ".hpp", ".hxx", ".c", ".cc", ".cpp", ".cxx", ".ipp"}
 
 SCAN_ROOTS = [
-    "core",
-    "kernel",
     "runtime",
-    "experimental",
-    "tooling",
-    "tools",
+    "research/experimental",
+    "cli",
     "include/t81",
-    "internal",
 ]
+
+# Current locations of the former core/types, core/isa, and core/vm layers.
+CORE_ROOTS = ("runtime/isa/", "runtime/vm/", "runtime/src/vm/")
+# Former runtime/jit and runtime/tracing layers now live inside runtime/vm/.
+NON_CORE_SUBTREES = ("runtime/vm/jit/", "runtime/vm/tracing/", "runtime/vm/build/")
+EXPERIMENTAL_PREFIXES = ("t81/experimental/", "experimental/", "research/experimental/")
 
 
 @dataclass
@@ -82,9 +84,9 @@ def check_file(repo_root: Path, path: Path) -> list[Violation]:
             continue
         inc = m.group(1)
 
-        # Rule 1: core/* must not include experimental/*
-        if rel.startswith("core/") and (
-            inc.startswith("t81/experimental/") or inc.startswith("experimental/")
+        # Rule 1: core layers must not include experimental headers.
+        if rel.startswith(CORE_ROOTS) and not rel.startswith(NON_CORE_SUBTREES) and (
+            inc.startswith(EXPERIMENTAL_PREFIXES) or "research/experimental/" in inc
         ):
             violations.append(
                 Violation(
@@ -119,17 +121,13 @@ def check_file(repo_root: Path, path: Path) -> list[Violation]:
                     )
                 )
 
-        # Rule 3: tools/* may only use public API headers.
-        if rel.startswith("tools/"):
+        # Rule 3: cli/* may only use public API headers.
+        if rel.startswith("cli/"):
             forbidden_prefixes = (
                 "internal/",
-                "core/",
-                "kernel/",
                 "runtime/",
-                "experimental/",
-                "tooling/",
+                "research/",
                 "../",
-                "../../",
             )
             if inc.startswith(forbidden_prefixes):
                 violations.append(
@@ -160,6 +158,10 @@ def main() -> int:
     args = parser.parse_args()
 
     repo_root = Path(args.repo_root).resolve()
+    missing = [root for root in SCAN_ROOTS if not (repo_root / root).is_dir()]
+    if missing:
+        print(f"Dependency firewall check: missing scan roots: {', '.join(missing)}")
+        return 1
     waivers = load_waivers((repo_root / args.waivers).resolve())
 
     violations: list[Violation] = []

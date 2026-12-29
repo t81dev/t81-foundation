@@ -386,6 +386,7 @@ add_test(NAME t81lang_surface_gate_test COMMAND t81lang_surface_gate_test)
 
   add_executable(t81_numeric_format_test ${CMAKE_SOURCE_DIR}/tests/cpp/t81_numeric_format_test.cpp)
   target_link_libraries(t81_numeric_format_test PRIVATE t81_core)
+  target_include_directories(t81_numeric_format_test PRIVATE ${CMAKE_SOURCE_DIR}/runtime/src)
 
   add_executable(axion_recursion_guardrails_test ${CMAKE_SOURCE_DIR}/tests/cpp/axion_recursion_guardrails_test.cpp)
   target_link_libraries(axion_recursion_guardrails_test PRIVATE t81_vm t81_core)
@@ -1318,6 +1319,9 @@ target_link_libraries(axion_policy_segment_event_test PRIVATE t81_isa t81_vm)
   if(EXISTS "${CMAKE_SOURCE_DIR}/research/experiments/s02_stochastic_topology/CMakeLists.txt")
     add_subdirectory(${CMAKE_SOURCE_DIR}/research/experiments/s02_stochastic_topology ${CMAKE_BINARY_DIR}/experiments/s02_stochastic_topology)
   endif()
+  if(EXISTS "${CMAKE_SOURCE_DIR}/research/experiments/ternary_substrate_kit/CMakeLists.txt")
+    add_subdirectory(${CMAKE_SOURCE_DIR}/research/experiments/ternary_substrate_kit ${CMAKE_BINARY_DIR}/experiments/ternary_substrate_kit)
+  endif()
   if(T81_BUILD_EXPERIMENTS)
     if(EXISTS "${CMAKE_SOURCE_DIR}/research/experiments/scg08_arithmetic_work/CMakeLists.txt")
       add_subdirectory(${CMAKE_SOURCE_DIR}/research/experiments/scg08_arithmetic_work ${CMAKE_BINARY_DIR}/experiments/scg08_arithmetic_work)
@@ -1711,6 +1715,13 @@ target_link_libraries(axion_policy_segment_event_test PRIVATE t81_isa t81_vm)
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
   )
   add_test(
+    NAME t81_docker_image_paths_test
+    COMMAND python3 ${CMAKE_SOURCE_DIR}/tests/ci/check_docker_image_paths_test.py
+  )
+  set_tests_properties(t81_docker_image_paths_test PROPERTIES
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+  )
+  add_test(
     NAME t81_packed_ternary_device_probe_test
     COMMAND python3 ${CMAKE_SOURCE_DIR}/tests/python/test_packed_ternary_device_probe.py
   )
@@ -1740,6 +1751,10 @@ target_link_libraries(axion_policy_segment_event_test PRIVATE t81_isa t81_vm)
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/python/test_crypto_agility.py)
   add_test(NAME t81_status_anchor_sync_test
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/ci/test_status_anchor_sync.py)
+  add_test(NAME t81_arch003_external_watch_test
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/ci/test_arch003_external_watch.py)
+  add_test(NAME t81_capture_axion_trace_paths_test
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/ci/test_capture_axion_trace_paths.py)
   add_test(NAME t81_mcp_client_test
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/python/test_mcp_client.py)
   set_tests_properties(t81_mcp_client_test PROPERTIES

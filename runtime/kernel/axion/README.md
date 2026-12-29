@@ -1,4 +1,4 @@
-# `kernel/axion`
+# `runtime/kernel/axion`
 
 Implementation of Axion runtime/policy plumbing.
 

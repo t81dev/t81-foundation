@@ -1,8 +1,8 @@
 # T81 Research Continuity — RESEARCH_IDENTITY
 
 **Document ID:** `docs/ai-context/RESEARCH_IDENTITY.md`
-**Version:** 1.0.2 · **Last Reviewed:** 2026-12-13
-**Source Snapshot:** branch `fix/spin-substrate-next` at `239a4d77c00c6563a77629aa0788df22c6a86642` (refresh before use; tag `v4.0.0` remains `d9d27885`)
+**Version:** 1.0.3 · **Last Reviewed:** 2026-12-29
+**Source Snapshot:** branch `fix/substrate-ci-kit-continuity` at `c191072f9` (PR `#993`, based on `origin/main` `cc82b445a`; tag `v4.0.0` remains `d9d27885`) (refresh before use)
 **Status:** Non-normative research-identity navigation; canonical H01–H08 definitions remain in the JSON register
 
 ---
@@ -193,3 +193,9 @@ CPA-006 extends the previously demonstrated bounded TISC cross-profile result fr
 **Program identity:** T81 is the experimental computational architecture; TISC is the computational instruction contract; hosted T81VM and freestanding Axion/TernaryOS are distinct execution profiles; DAIOS remains a separate experimental direction. The freestanding CPA evaluator is not a completed general-purpose operating system or native three-state processor.
 
 **Next scientific discriminator:** Following formal ISA reconciliation, a separately authorized H02 signed-rounding study may compare balanced-ternary digit truncation/correction for division by `3^k` with optimized conventional integer division at identical exact-rounding semantics. Require an exact-integer oracle, matched value domain, an optimized binary comparator, a binary encoding of the same ternary digits as an attribution control, conversion/storage costs, fixed workload, and a preregistered falsifier. This is a proposal, not an executed experiment; earlier Hanoi arithmetic failures and negative binary-host performance findings remain intact.
+
+---
+
+## 2026-12-29 research identity check
+
+The H01–H08 identities and dispositions are unchanged. [`HUMAN_AI_RESEARCH_INITIATIVE.md`](../research/HUMAN_AI_RESEARCH_INITIATIVE.md) was resynchronized with the register's closed H07 entry. The substrate conformance kit is an engineering correctness check for H02-related arithmetic and does not change any hypothesis verdict. The ARCH-003 watch under H05 is an observation record, and `HOST_CLOCK_ENFORCEMENT_BLOCKED` stands.

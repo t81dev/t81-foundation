@@ -3,6 +3,11 @@
 generate_architecture_visualization.py
 Generates the complete, deterministic architectural visualization dataset for T81 Foundation.
 Pinned Baseline: 4f96cb24358bfd260e67387b2c4db2797b01236f
+
+Historical snapshot generator. The source paths and line numbers below describe the
+repository layout before the v3.0.0 restructure and were last synchronized at
+fc1c8800b7a78cbc88171f79f9f91ecad763e9f2 (2026-11-30). They are preserved as recorded
+evidence; see docs/architecture/OVERVIEW.md for the current architecture.
 """
 
 import json

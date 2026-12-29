@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# docker/demo.sh — 60-second guided tour of T81 Foundation.
+# cli/docker/demo.sh — 60-second guided tour of T81 Foundation.
 #
 # Runs three short programs then drops into the interactive REPL.
 
@@ -52,28 +52,28 @@ banner
 
 # 1 / 3  Hello World
 section "1 / 3  Hello, World"
-dim "examples/hello_world.t81:"
-show_source "$EXAMPLES/hello_world.t81"
-run_example "$EXAMPLES/hello_world.t81"
+dim "examples/core-language/hello_world.t81:"
+show_source "$EXAMPLES/core-language/hello_world.t81"
+run_example "$EXAMPLES/core-language/hello_world.t81"
 
 # 2 / 3  Ternary-native types
 section "2 / 3  Ternary-native types"
-dim "examples/data_types.t81:"
-show_source "$EXAMPLES/data_types.t81"
-run_example "$EXAMPLES/data_types.t81"
+dim "examples/core-language/data_types.t81:"
+show_source "$EXAMPLES/core-language/data_types.t81"
+run_example "$EXAMPLES/core-language/data_types.t81"
 
 # 3 / 3  Determinism guarantee
 section "3 / 3  Determinism guarantee"
 dim "T81's root invariant: identical inputs always produce identical outputs."
 dim "Running the same program twice and comparing canonical hashes ...\n"
 
-if t81 determinism verify-run "$EXAMPLES/tisc/hello_world.tisc" > /tmp/t81_verify.out 2>&1; then
+if t81 determinism verify-run "$EXAMPLES/compiler-and-ffi/tisc/hello_world.tisc" > /tmp/t81_verify.out 2>&1; then
   cat /tmp/t81_verify.out
   green "\n  ✓  Bit-exact reproducibility confirmed."
 else
   # Fall back to two manual runs if verify-run is unavailable
-  H1=$(t81 code run "$EXAMPLES/hello_world.t81" 2>&1 | sha256sum | cut -c1-16)
-  H2=$(t81 code run "$EXAMPLES/hello_world.t81" 2>&1 | sha256sum | cut -c1-16)
+  H1=$(t81 code run "$EXAMPLES/core-language/hello_world.t81" 2>&1 | sha256sum | cut -c1-16)
+  H2=$(t81 code run "$EXAMPLES/core-language/hello_world.t81" 2>&1 | sha256sum | cut -c1-16)
   printf '  Run 1 output hash: %s\n' "$H1"
   printf '  Run 2 output hash: %s\n' "$H2"
   if [ "$H1" = "$H2" ]; then

@@ -39,7 +39,14 @@ def _load_validator_module():
     return val_mod
 
 val_mod = _load_validator_module()
-detect_drift = val_mod.detect_drift
+SNAPSHOT_COMMIT = val_mod.SNAPSHOT_COMMIT
+SNAPSHOT_DRIFT_ARGS = ["--drift-check", "--drift-baseline", SNAPSHOT_COMMIT]
+
+
+def detect_drift(data_dir):
+    """The visualization datasets are historical, so drift fixtures use their snapshot commit."""
+    return val_mod.detect_drift(data_dir, SNAPSHOT_COMMIT)
+
 validate = val_mod.validate
 collect_baseline_inventory = getattr(val_mod, "collect_baseline_inventory", None)
 check_git_ancestry = getattr(val_mod, "check_git_ancestry", None)
@@ -62,7 +69,7 @@ def isolated_dataset():
 
 def test_positive_visualization_and_evidence_index_validation():
     """Positive test: existing datasets and component_evidence_index validate cleanly."""
-    res = subprocess.run([sys.executable, SCRIPT_PATH, "--drift-check"], capture_output=True, text=True)
+    res = subprocess.run([sys.executable, SCRIPT_PATH, *SNAPSHOT_DRIFT_ARGS], capture_output=True, text=True)
     assert res.returncode == 0, f"Validator failed:\n{res.stdout}\n{res.stderr}"
     assert "All Visualization Data Invariants Verified Successfully!" in res.stdout
     assert "Zero drift detected against repository tree." in res.stdout
@@ -71,6 +78,12 @@ def test_positive_detect_drift_clean_baseline():
     """Positive test: detect_drift reports zero anomalies on baseline tree."""
     anomalies = detect_drift(DATA_DIR)
     assert sum(len(v) for v in anomalies.values()) == 0, f"Unexpected baseline drift: {anomalies}"
+
+def test_default_detect_drift_uses_working_tree():
+    """Without a baseline, drift detection compares against the current working tree."""
+    anomalies = val_mod.detect_drift(DATA_DIR)
+    for item in anomalies["missing_source_paths"]:
+        assert not os.path.exists(item["path"])
 
 def test_evidence_index_completeness_and_schema():
     """Positive test: component_evidence_index covers all 35 nodes and adheres to schema."""
@@ -352,7 +365,7 @@ echo "COMPLETED_REACHED: $COMPLETED_TESTS"
 
 def test_python_optimized_mode_validation():
     """Verify validator operates fail-closed under `python -O` (assert-independent)."""
-    cmd = [sys.executable, "-O", SCRIPT_PATH, "--drift-check"]
+    cmd = [sys.executable, "-O", SCRIPT_PATH, *SNAPSHOT_DRIFT_ARGS]
     res = subprocess.run(cmd, capture_output=True, text=True)
     assert res.returncode == 0, f"Validator failed under python -O:\n{res.stdout}\n{res.stderr}"
     assert "All Visualization Data Invariants Verified Successfully!" in res.stdout

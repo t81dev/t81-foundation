@@ -1,8 +1,8 @@
 {
   "schema_version": "2.0.0",
-  "generated_at": "2026-12-13",
+  "generated_at": "2026-12-29",
   "purpose": "Non-normative operational index; never grants authorization",
-  "selected_view": "2026-12-13-ai-context-hygiene",
+  "selected_view": "2026-12-29-pr993-repo-refresh",
   "operational_views": {
     "2026-11-02": {
       "view_date": "2026-11-02",
@@ -3477,6 +3477,805 @@
           "next": "Maintain retired STOP. Do not adopt BOLQ from documentation review alone."
         }
       ]
+    },
+    "2026-12-29-substrate-ci-kit-continuity": {
+      "view_date": "2026-12-29",
+      "freshness": "Dated operational view for branch fix/substrate-ci-kit-continuity based on origin/main cc82b445a (#988). Records CI boringness repairs, the ternary substrate kit, and the ARCH-003 observation watch. Preserves all prior views, frozen TISC v1.9.0, locks 4.0.0, and retired/parked holds. No history rewrite.",
+      "coverage": {
+        "inventory_scope": "substrate_ci_kit_and_continuity_refresh",
+        "coverage_state": "local_python_and_cpp_kit_rerun_plus_ci_helper_tests",
+        "open_pr_count": 8
+      },
+      "repository_observation": {
+        "envelope": {
+          "subject": "t81dev/t81-foundation origin/main HEAD used as branch base",
+          "observed_at": "2026-12-29T08:00:00-05:00",
+          "source_revision": {
+            "commit_sha": "cc82b445a79205521954dd8f4c029f7ceedb53dc"
+          },
+          "collector": "local_git_inspection_and_github_actions_run_view",
+          "retained_receipt": "docs/ai-context/START_HERE.md"
+        },
+        "name": "t81dev/t81-foundation",
+        "base_branch": "main",
+        "observed_head": "cc82b445a79205521954dd8f4c029f7ceedb53dc"
+      },
+      "scientific_observations": [
+        {
+          "envelope": {
+            "subject": "Live research hold ledger after 2026-12-29 substrate continuity refresh",
+            "observed_at": "2026-12-29T08:00:00-05:00",
+            "source_revision": {
+              "inherit_from": "repository_observation"
+            },
+            "collector": "local_governance_docs_inspection",
+            "retained_receipt": "docs/BUILDABLE_NEXT_STEPS.md"
+          },
+          "id": "ACTIVE-HOLDS-2026-12-29-SUBSTRATE",
+          "status": "holds_intact",
+          "verification": "source_reported",
+          "claims_boundary": "F01 M1-M6 retired STOP; SCG-08 Option A closed and Option B unauthorized; H01/10A PHYSICAL EVALUATION BLOCKED; T81-AIOPT-001 M2 EXECUTION_BLOCKED; DEC-004 Horizon D planned-only; H05 abstention protocol execution unauthorized; ARCH-003 HOST_CLOCK_ENFORCEMENT_BLOCKED. Frozen TISC v1.9.0 and include/t81/ layout untouched."
+        },
+        {
+          "envelope": {
+            "subject": "Ternary substrate conformance kit v0.1.0 local re-run",
+            "observed_at": "2026-12-28T15:40:00-05:00",
+            "source_revision": {
+              "inherit_from": "repository_observation"
+            },
+            "collector": "local_macos_arm64_kit_rerun",
+            "retained_receipt": "research/experiments/ternary_substrate_kit/README.md"
+          },
+          "id": "SUBSTRATE-KIT-V010-LOCAL",
+          "status": "self_authored_correctness_corpus_passed_locally",
+          "verification": "source_reported",
+          "claims_boundary": "Python model 4388/4388. C++ surfaces scalar 660, T81BigInt 2646, T81Int 840, packed 242, all passing. T81BigInt::str() still renders 691 of 1816 results as sign-magnitude, all negative. Not a performance, energy, or hardware-advantage result. Frozen headers unchanged."
+        },
+        {
+          "envelope": {
+            "subject": "EXP-SCG08-01 Gate 2 Campaign Option A (preserved closed disposition)",
+            "observed_at": "2026-12-02T17:45:00-05:00",
+            "source_revision": {
+              "commit_sha": "fe65bd2e6b6235ec0e18bfc3a44731de8f7ee68c"
+            },
+            "collector": "preregistered_gate2_option_a_runner_and_ci_validator",
+            "retained_receipt": "experiments/scg08_arithmetic_work/GATE2_OPTION_A_RESULTS.md"
+          },
+          "id": "H02-SCG08-OPTION-A",
+          "status": "tier1_h02a_supported_tier2_software_limbs_falsified",
+          "verification": "source_reported",
+          "claims_boundary": "Preserved closed Option A disposition. Campaign Option B remains unauthorized. Software limb counts do not falsify physical 3-state silicon."
+        },
+        {
+          "envelope": {
+            "subject": "H07 Wasmtime+OPA comparison (preserved closed disposition)",
+            "observed_at": "2026-11-27T00:00:00Z",
+            "source_revision": {
+              "inherit_from": "repository_observation"
+            },
+            "collector": "continuity_hygiene_cross_check",
+            "retained_receipt": "docs/research/H07_WASMTIME_OPA_COMPARISON.md"
+          },
+          "id": "H07-WASMTIME-OPA",
+          "status": "partially_supported_regime_bounded",
+          "verification": "source_reported",
+          "claims_boundary": "Closed PARTIALLY SUPPORTED (REGIME-BOUNDED). Representation-independent systems integration wins; not ternary ALU superiority. Protocol 001 remains NOT READY."
+        },
+        {
+          "envelope": {
+            "subject": "T81-AIOPT-001 M1 fixed-catalog pattern filtering (preserved negative finding)",
+            "observed_at": "2026-11-02T00:00:00Z",
+            "source_revision": {
+              "commit_sha": "b2b9d3c73df96d6b4227ee0061c56bc2ee04a8fe"
+            },
+            "collector": "Jules_AI_assisted_source_assessment_not_independent_experimental_replication",
+            "retained_receipt": "docs/research/aiopt/T81-AIOPT-001-SCIENTIFIC-REVIEW.md"
+          },
+          "id": "AIOPT-001-M1",
+          "status": "redesign_required",
+          "verification": "falsified",
+          "claims_boundary": "Preserved negative mathematical critique of C40 equality filtering: scalar lookup/index controls invalidate an optimization claim. No ternary speedup is accepted."
+        }
+      ],
+      "pr_observations": [
+        {
+          "envelope": {
+            "subject": "PR #991 FTXUI archive download retry remains open",
+            "observed_at": "2026-12-29T08:00:00-05:00",
+            "source_revision": {
+              "commit_sha": "0a6b833cc948eb70d4e5ecbe57122a5b687e1040"
+            },
+            "collector": "github_api_pr_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/991"
+          },
+          "pr_number": 991,
+          "title": "fix(cmake): retry FTXUI archive downloads after transient GitHub 504s",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/991",
+          "state": "open",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "cc82b445a79205521954dd8f4c029f7ceedb53dc",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "0a6b833cc948eb70d4e5ecbe57122a5b687e1040",
+          "merge_sha": {
+            "value": null,
+            "reason": "PR is open and unmerged"
+          },
+          "scientific_acceptance": "not_a_scientific_claim",
+          "integration_readiness": "open_unmerged",
+          "authorization_status": "no_merge_authority_from_this_index"
+        },
+        {
+          "envelope": {
+            "subject": "Draft PR #992 IBM publication WAF link check remains open",
+            "observed_at": "2026-12-29T08:00:00-05:00",
+            "source_revision": {
+              "commit_sha": "d03d01463b422c41fa2e9663d6d8174746dcd081"
+            },
+            "collector": "github_api_pr_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/992"
+          },
+          "pr_number": 992,
+          "title": "fix(ci): handle WAF-blocked IBM publication link without weakening 403 checks",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/992",
+          "state": "open",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "cc82b445a79205521954dd8f4c029f7ceedb53dc",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "d03d01463b422c41fa2e9663d6d8174746dcd081",
+          "merge_sha": {
+            "value": null,
+            "reason": "PR is open and unmerged"
+          },
+          "scientific_acceptance": "not_a_scientific_claim",
+          "integration_readiness": "open_unmerged",
+          "authorization_status": "no_merge_authority_from_this_index"
+        }
+      ],
+      "ci_observations": [
+        {
+          "envelope": {
+            "subject": "origin/main scheduled Foundation CI failed on IBM publication HTTP 403",
+            "observed_at": "2026-12-29T10:31:44Z",
+            "source_revision": {
+              "commit_sha": "cc82b445a79205521954dd8f4c029f7ceedb53dc"
+            },
+            "collector": "github_actions_run_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/actions/runs/52501466236"
+          },
+          "suite_name": "scheduled_foundation_ci_lychee_ibm_403",
+          "status": "failing",
+          "known_baseline_failures": [
+            "lint / spec & docs: lychee HTTP 403 on https://research.ibm.com/publications/multilevel-cell-phase-change-memory-a-viable-technology"
+          ]
+        },
+        {
+          "envelope": {
+            "subject": "origin/main scheduled Foundation CI failed on Caltech citation HTTP 429",
+            "observed_at": "2026-12-27T09:59:42Z",
+            "source_revision": {
+              "commit_sha": "cc82b445a79205521954dd8f4c029f7ceedb53dc"
+            },
+            "collector": "github_actions_run_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/actions/runs/52090880008"
+          },
+          "suite_name": "scheduled_foundation_ci_lychee_caltech_429",
+          "status": "failing",
+          "known_baseline_failures": [
+            "lint / spec & docs: lychee HTTP 429 on https://www.mics.caltech.edu/wp-content/uploads/2019/12/ISSCC2020AdvanceProgram.pdf#page=31 after 3 attempts",
+            "lint / spec & docs: lychee Timeout on https://research.ibm.com/publications/multilevel-cell-phase-change-memory-a-viable-technology on attempts 1-2"
+          ]
+        },
+        {
+          "envelope": {
+            "subject": "origin/main scheduled determinism run lost its macOS arm64 runner",
+            "observed_at": "2026-12-27T11:46:17Z",
+            "source_revision": {
+              "commit_sha": "cc82b445a79205521954dd8f4c029f7ceedb53dc"
+            },
+            "collector": "github_actions_run_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/actions/runs/52102009078"
+          },
+          "suite_name": "scheduled_determinism_macos_runner_miss",
+          "status": "failing",
+          "known_baseline_failures": [
+            "determinism / macos-arm64: cancelled because no hosted runner was acquired"
+          ]
+        },
+        {
+          "envelope": {
+            "subject": "origin/main scheduled Foundation CI failed on IBM PCM lychee timeout",
+            "observed_at": "2026-12-28T11:02:57Z",
+            "source_revision": {
+              "commit_sha": "cc82b445a79205521954dd8f4c029f7ceedb53dc"
+            },
+            "collector": "github_actions_run_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/actions/runs/52280231779"
+          },
+          "suite_name": "scheduled_foundation_ci_lychee_ibm_timeout",
+          "status": "failing",
+          "known_baseline_failures": [
+            "lint / spec & docs: lychee Timeout on https://research.ibm.com/publications/multilevel-cell-phase-change-memory-a-viable-technology after 3 retries",
+            "lint / spec & docs: lychee HTTP 429 on https://it.newsroom.ibm.com/2016-05-20-Gli-scienziati-IBM-a-un-punto-di-svolta-nello-sviluppo-delle-memorie on the first attempt"
+          ]
+        },
+        {
+          "envelope": {
+            "subject": "origin/main push CI for #988 failed on FTXUI HTTP 504",
+            "observed_at": "2026-12-23T02:07:47Z",
+            "source_revision": {
+              "commit_sha": "cc82b445a79205521954dd8f4c029f7ceedb53dc"
+            },
+            "collector": "github_actions_run_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/actions/runs/51224389210"
+          },
+          "suite_name": "push_ci_ftxui_504",
+          "status": "failing",
+          "known_baseline_failures": [
+            "warn-strict / clang / linux: FetchContent download of FTXUI v5.0.0.tar.gz returned HTTP 504"
+          ]
+        }
+      ],
+      "workstreams": [
+        {
+          "id": "substrate_ci_boringness",
+          "priority": "P0",
+          "state": "branch_repairs_pending_hosted_ci",
+          "source": ".github/workflows/ci.yml",
+          "next": "Review hosted CI for the FTXUI retry, Investigation 10A citation warnings, IBM WAF-aware check, and one-time runner-miss rerun. Open PRs #991 and #992 remain unmerged."
+        },
+        {
+          "id": "ternary_substrate_kit",
+          "priority": "P1",
+          "state": "experimental_correctness_corpus",
+          "source": "research/experiments/ternary_substrate_kit/README.md",
+          "next": "Keep the kit experimental and correctness-only. Human decision still required for T81BigInt::str() under the frozen public API."
+        },
+        {
+          "id": "F01-HOST-BOLQ-v1",
+          "priority": "P0",
+          "state": "NOT ADOPTED; residual risks NOT ACCEPTED; M1-M6 STOP; linux_relock_required=true",
+          "source": "docs/research/proposals/RFC-00D7-F01-BOLQ-MIGRATION/REVIEW_PLAN.md",
+          "next": "Maintain retired STOP. Do not adopt BOLQ from documentation review alone."
+        }
+      ]
+    },
+    "2026-12-29-pr993-repo-refresh": {
+      "view_date": "2026-12-29",
+      "freshness": "Dated operational view after commit c191072f9 on fix/substrate-ci-kit-continuity (PR #993), based on origin/main cc82b445a (#988). Records the repository refresh, resolved drift, and the open PR queue. Preserves all prior views, frozen TISC v1.9.0, locks 4.0.0, and retired/parked holds.",
+      "coverage": {
+        "inventory_scope": "v400_maintenance_and_pr993_refresh",
+        "coverage_state": "local_targeted_verification_plus_in_progress_hosted_ci",
+        "open_pr_count": 9
+      },
+      "repository_observation": {
+        "envelope": {
+          "subject": "t81dev/t81-foundation origin/main HEAD",
+          "observed_at": "2026-12-29T10:00:00-05:00",
+          "source_revision": {
+            "commit_sha": "cc82b445a79205521954dd8f4c029f7ceedb53dc"
+          },
+          "collector": "local_git_inspection_and_github_api",
+          "retained_receipt": "docs/ai-context/history/T81_STATUS_2026-12-29_V400_MAINTENANCE.md"
+        },
+        "name": "t81dev/t81-foundation",
+        "base_branch": "main",
+        "observed_head": "cc82b445a79205521954dd8f4c029f7ceedb53dc"
+      },
+      "scientific_observations": [
+        {
+          "envelope": {
+            "subject": "Live research hold ledger after the PR #993 refresh",
+            "observed_at": "2026-12-29T10:00:00-05:00",
+            "source_revision": {
+              "commit_sha": "c191072f9bf74bf74e47544d48bfaa56de4c97d3"
+            },
+            "collector": "local_governance_docs_inspection",
+            "retained_receipt": "docs/BUILDABLE_NEXT_STEPS.md"
+          },
+          "id": "ACTIVE-HOLDS-2026-12-29-PR993",
+          "status": "holds_intact",
+          "verification": "source_reported",
+          "claims_boundary": "F01 M1-M6 retired STOP; SCG-08 Option A closed and Option B unauthorized; H01/10A PHYSICAL EVALUATION BLOCKED; AXION-AI-001 archived/inactive; T81-AIOPT-001 M2 EXECUTION_BLOCKED; DEC-004 Horizon D planned-only; H05 abstention protocol execution unauthorized; ARCH-003 HOST_CLOCK_ENFORCEMENT_BLOCKED. Frozen TISC v1.9.0 and include/t81/ layout untouched."
+        },
+        {
+          "envelope": {
+            "subject": "Ternary substrate conformance kit v0.1.0 with canonical BigInt renderer",
+            "observed_at": "2026-12-29T10:00:00-05:00",
+            "source_revision": {
+              "commit_sha": "c191072f9bf74bf74e47544d48bfaa56de4c97d3"
+            },
+            "collector": "local_macos_arm64_kit_rerun",
+            "retained_receipt": "research/experiments/ternary_substrate_kit/README.md"
+          },
+          "id": "SUBSTRATE-KIT-V010-CANONICAL-STR",
+          "status": "self_authored_correctness_corpus_passed_locally",
+          "verification": "source_reported",
+          "claims_boundary": "Python model 4388/4388. C++ surfaces scalar 660, T81BigInt 2646, T81Int 840, packed 242, and bigint_canonical_str 1816, all passing. Frozen T81BigInt::str() still renders 691 of 1816 results as sign-magnitude, all negative. Self-authored correctness corpus; not a performance, energy, or hardware-advantage result."
+        },
+        {
+          "envelope": {
+            "subject": "Repository refresh and resolved drift on PR #993",
+            "observed_at": "2026-12-29T10:00:00-05:00",
+            "source_revision": {
+              "commit_sha": "c191072f9bf74bf74e47544d48bfaa56de4c97d3"
+            },
+            "collector": "local_macos_arm64_targeted_verification",
+            "retained_receipt": "docs/ai-context/history/T81_STATUS_2026-12-29_V400_MAINTENANCE.md"
+          },
+          "id": "REPO-REFRESH-2026-12-29",
+          "status": "branch_scoped_engineering_refresh",
+          "verification": "source_reported",
+          "claims_boundary": "Dependency firewall violations fixed without waivers; MCP, Ed25519 receipts, provider governance, Python SDK, and CLI classified Governed non-DCP; DOC-02 and RFC-00D1-H1 closed; AI Experiments CI reworked. Engineering maintenance only; no scientific claim and no frozen-surface change."
+        },
+        {
+          "envelope": {
+            "subject": "EXP-SCG08-01 Gate 2 Campaign Option A (preserved closed disposition)",
+            "observed_at": "2026-12-02T17:45:00-05:00",
+            "source_revision": {
+              "commit_sha": "fe65bd2e6b6235ec0e18bfc3a44731de8f7ee68c"
+            },
+            "collector": "preregistered_gate2_option_a_runner_and_ci_validator",
+            "retained_receipt": "experiments/scg08_arithmetic_work/GATE2_OPTION_A_RESULTS.md"
+          },
+          "id": "H02-SCG08-OPTION-A",
+          "status": "tier1_h02a_supported_tier2_software_limbs_falsified",
+          "verification": "source_reported",
+          "claims_boundary": "Preserved closed Option A disposition. Campaign Option B remains unauthorized. Software limb counts do not falsify physical 3-state silicon."
+        },
+        {
+          "envelope": {
+            "subject": "H07 Wasmtime+OPA comparison (preserved closed disposition)",
+            "observed_at": "2026-11-27T00:00:00Z",
+            "source_revision": {
+              "inherit_from": "repository_observation"
+            },
+            "collector": "continuity_hygiene_cross_check",
+            "retained_receipt": "docs/research/H07_WASMTIME_OPA_COMPARISON.md"
+          },
+          "id": "H07-WASMTIME-OPA",
+          "status": "partially_supported_regime_bounded",
+          "verification": "source_reported",
+          "claims_boundary": "Closed PARTIALLY SUPPORTED (REGIME-BOUNDED). Representation-independent systems integration wins; not ternary ALU superiority. Protocol 001 remains NOT READY. docs/research/HUMAN_AI_RESEARCH_INITIATIVE.md now quotes the register disposition."
+        },
+        {
+          "envelope": {
+            "subject": "T81-AIOPT-001 M1 fixed-catalog pattern filtering (preserved negative finding)",
+            "observed_at": "2026-11-02T00:00:00Z",
+            "source_revision": {
+              "commit_sha": "b2b9d3c73df96d6b4227ee0061c56bc2ee04a8fe"
+            },
+            "collector": "Jules_AI_assisted_source_assessment_not_independent_experimental_replication",
+            "retained_receipt": "docs/research/aiopt/T81-AIOPT-001-SCIENTIFIC-REVIEW.md"
+          },
+          "id": "AIOPT-001-M1",
+          "status": "redesign_required",
+          "verification": "falsified",
+          "claims_boundary": "Preserved negative mathematical critique of C40 equality filtering: scalar lookup/index controls invalidate an optimization claim. No ternary speedup is accepted."
+        }
+      ],
+      "pr_observations": [
+        {
+          "envelope": {
+            "subject": "PR #994 remains open",
+            "observed_at": "2026-12-29T10:00:00-05:00",
+            "source_revision": {
+              "commit_sha": "6c1b4ab450e67ad3fc1a31e14e957c5368036216"
+            },
+            "collector": "github_api_pr_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/994"
+          },
+          "pr_number": 994,
+          "title": "chore(deps): bump softprops/action-gh-release from 3.0.5 to 3.1.1",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/994",
+          "state": "open",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "cc82b445a79205521954dd8f4c029f7ceedb53dc",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "6c1b4ab450e67ad3fc1a31e14e957c5368036216",
+          "merge_sha": {
+            "value": null,
+            "reason": "PR is open and unmerged"
+          },
+          "scientific_acceptance": "not_a_scientific_claim",
+          "integration_readiness": "lint_failed_ibm_403",
+          "authorization_status": "no_merge_authority_from_this_index"
+        },
+        {
+          "envelope": {
+            "subject": "PR #993 remains open",
+            "observed_at": "2026-12-29T10:00:00-05:00",
+            "source_revision": {
+              "commit_sha": "c191072f9bf74bf74e47544d48bfaa56de4c97d3"
+            },
+            "collector": "github_api_pr_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/993"
+          },
+          "pr_number": 993,
+          "title": "fix(ci): harden link and runner checks and add the substrate conformance kit",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/993",
+          "state": "open",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "cc82b445a79205521954dd8f4c029f7ceedb53dc",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "c191072f9bf74bf74e47544d48bfaa56de4c97d3",
+          "merge_sha": {
+            "value": null,
+            "reason": "PR is open and unmerged"
+          },
+          "scientific_acceptance": "not_a_scientific_claim",
+          "integration_readiness": "hosted_ci_in_progress",
+          "authorization_status": "no_merge_authority_from_this_index"
+        },
+        {
+          "envelope": {
+            "subject": "PR #992 remains open",
+            "observed_at": "2026-12-29T10:00:00-05:00",
+            "source_revision": {
+              "commit_sha": "d03d01463b422c41fa2e9663d6d8174746dcd081"
+            },
+            "collector": "github_api_pr_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/992"
+          },
+          "pr_number": 992,
+          "title": "fix(ci): handle WAF-blocked IBM publication link without weakening 403 checks",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/992",
+          "state": "draft",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "cc82b445a79205521954dd8f4c029f7ceedb53dc",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "d03d01463b422c41fa2e9663d6d8174746dcd081",
+          "merge_sha": {
+            "value": null,
+            "reason": "PR is open and unmerged"
+          },
+          "scientific_acceptance": "not_a_scientific_claim",
+          "integration_readiness": "adapted_into_pr993",
+          "authorization_status": "no_merge_authority_from_this_index"
+        },
+        {
+          "envelope": {
+            "subject": "PR #991 remains open",
+            "observed_at": "2026-12-29T10:00:00-05:00",
+            "source_revision": {
+              "commit_sha": "0a6b833cc948eb70d4e5ecbe57122a5b687e1040"
+            },
+            "collector": "github_api_pr_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/991"
+          },
+          "pr_number": 991,
+          "title": "fix(cmake): retry FTXUI archive downloads after transient GitHub 504s",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/991",
+          "state": "open",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "cc82b445a79205521954dd8f4c029f7ceedb53dc",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "0a6b833cc948eb70d4e5ecbe57122a5b687e1040",
+          "merge_sha": {
+            "value": null,
+            "reason": "PR is open and unmerged"
+          },
+          "scientific_acceptance": "not_a_scientific_claim",
+          "integration_readiness": "equivalent_fix_in_pr993",
+          "authorization_status": "no_merge_authority_from_this_index"
+        },
+        {
+          "envelope": {
+            "subject": "PR #990 remains open",
+            "observed_at": "2026-12-29T10:00:00-05:00",
+            "source_revision": {
+              "commit_sha": "bb303d68c5c774ca6d9756dbcaf781457c393975"
+            },
+            "collector": "github_api_pr_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/990"
+          },
+          "pr_number": 990,
+          "title": "chore(deps): bump peter-evans/create-pull-request from 8.1.3 to 8.1.4",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/990",
+          "state": "open",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "b0b3f54765f88c66361f2904af100eb05d9ee4bf",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "bb303d68c5c774ca6d9756dbcaf781457c393975",
+          "merge_sha": {
+            "value": null,
+            "reason": "PR is open and unmerged"
+          },
+          "scientific_acceptance": "not_a_scientific_claim",
+          "integration_readiness": "checks_passing",
+          "authorization_status": "no_merge_authority_from_this_index"
+        },
+        {
+          "envelope": {
+            "subject": "PR #987 remains open",
+            "observed_at": "2026-12-29T10:00:00-05:00",
+            "source_revision": {
+              "commit_sha": "973e420dc57526471ad4bb55e239625f7eb15292"
+            },
+            "collector": "github_api_pr_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/987"
+          },
+          "pr_number": 987,
+          "title": "chore(deps): bump the codeql-action group across 1 directory with 3 updates",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/987",
+          "state": "open",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "cc82b445a79205521954dd8f4c029f7ceedb53dc",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "973e420dc57526471ad4bb55e239625f7eb15292",
+          "merge_sha": {
+            "value": null,
+            "reason": "PR is open and unmerged"
+          },
+          "scientific_acceptance": "not_a_scientific_claim",
+          "integration_readiness": "lint_failed_ibm_403",
+          "authorization_status": "no_merge_authority_from_this_index"
+        },
+        {
+          "envelope": {
+            "subject": "PR #986 remains open",
+            "observed_at": "2026-12-29T10:00:00-05:00",
+            "source_revision": {
+              "commit_sha": "82fd5382c6e4d7de69e4a6da25e90b6961a28408"
+            },
+            "collector": "github_api_pr_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/986"
+          },
+          "pr_number": 986,
+          "title": "ci: record macOS arm64 runner miss on run 49284778896",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/986",
+          "state": "draft",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "2c1f5f9d5a1f141117ce1a9cbd7904c0edd4c36a",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "82fd5382c6e4d7de69e4a6da25e90b6961a28408",
+          "merge_sha": {
+            "value": null,
+            "reason": "PR is open and unmerged"
+          },
+          "scientific_acceptance": "not_a_scientific_claim",
+          "integration_readiness": "draft_checks_passing",
+          "authorization_status": "no_merge_authority_from_this_index"
+        },
+        {
+          "envelope": {
+            "subject": "PR #983 remains open",
+            "observed_at": "2026-12-29T10:00:00-05:00",
+            "source_revision": {
+              "commit_sha": "a7c79a89bdd9cfee2cb9e1acef9607905316fb7a"
+            },
+            "collector": "github_api_pr_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/983"
+          },
+          "pr_number": 983,
+          "title": "feat(sdk): discrete math, Plane 2 scaffold, agent golden loop",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/983",
+          "state": "open",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "cc82b445a79205521954dd8f4c029f7ceedb53dc",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "a7c79a89bdd9cfee2cb9e1acef9607905316fb7a",
+          "merge_sha": {
+            "value": null,
+            "reason": "PR is open and unmerged"
+          },
+          "scientific_acceptance": "not_a_scientific_claim",
+          "integration_readiness": "lint_failed_ibm_403_needs_scope_review",
+          "authorization_status": "no_merge_authority_from_this_index"
+        },
+        {
+          "envelope": {
+            "subject": "PR #956 remains open",
+            "observed_at": "2026-12-29T10:00:00-05:00",
+            "source_revision": {
+              "commit_sha": "cb233d0ff097d1f896179b058e0672a72555f08e"
+            },
+            "collector": "github_api_pr_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/pull/956"
+          },
+          "pr_number": 956,
+          "title": "fix(docker): copy cli/docker into the v3.0.0 image",
+          "pr_url": "https://github.com/t81dev/t81-foundation/pull/956",
+          "state": "draft",
+          "base_repository": "t81dev/t81-foundation",
+          "base_sha": "cc82b445a79205521954dd8f4c029f7ceedb53dc",
+          "head_repository": "t81dev/t81-foundation",
+          "head_sha": "cb233d0ff097d1f896179b058e0672a72555f08e",
+          "merge_sha": {
+            "value": null,
+            "reason": "PR is open and unmerged"
+          },
+          "scientific_acceptance": "not_a_scientific_claim",
+          "integration_readiness": "folded_into_pr993",
+          "authorization_status": "no_merge_authority_from_this_index"
+        }
+      ],
+      "ci_observations": [
+        {
+          "envelope": {
+            "subject": "origin/main scheduled Foundation CI failed on IBM publication HTTP 403",
+            "observed_at": "2026-12-29T10:31:44Z",
+            "source_revision": {
+              "commit_sha": "cc82b445a79205521954dd8f4c029f7ceedb53dc"
+            },
+            "collector": "github_actions_run_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/actions/runs/52501466236"
+          },
+          "suite_name": "scheduled_foundation_ci_lychee_ibm_403",
+          "status": "failing",
+          "known_baseline_failures": [
+            "lint / spec & docs: lychee HTTP 403 on https://research.ibm.com/publications/multilevel-cell-phase-change-memory-a-viable-technology"
+          ]
+        },
+        {
+          "envelope": {
+            "subject": "origin/main scheduled determinism run lost its macOS arm64 job",
+            "observed_at": "2026-12-29T10:00:00-05:00",
+            "source_revision": {
+              "commit_sha": "cc82b445a79205521954dd8f4c029f7ceedb53dc"
+            },
+            "collector": "github_actions_run_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/actions/runs/52528265941"
+          },
+          "suite_name": "scheduled_determinism_macos_cancelled",
+          "status": "failing",
+          "known_baseline_failures": [
+            "determinism / macos-arm64: cancelled; cross-platform compare skipped"
+          ]
+        },
+        {
+          "envelope": {
+            "subject": "origin/main scheduled runtime-contract passed",
+            "observed_at": "2026-12-29T10:00:00-05:00",
+            "source_revision": {
+              "commit_sha": "cc82b445a79205521954dd8f4c029f7ceedb53dc"
+            },
+            "collector": "github_actions_run_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/actions/runs/52522503417"
+          },
+          "suite_name": "scheduled_runtime_contract",
+          "status": "passing",
+          "known_baseline_failures": []
+        },
+        {
+          "envelope": {
+            "subject": "origin/main scheduled Reproducibility Ledger passed",
+            "observed_at": "2026-12-29T10:00:00-05:00",
+            "source_revision": {
+              "commit_sha": "cc82b445a79205521954dd8f4c029f7ceedb53dc"
+            },
+            "collector": "github_actions_run_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/actions/runs/52326693190"
+          },
+          "suite_name": "scheduled_reproducibility_ledger",
+          "status": "passing",
+          "known_baseline_failures": []
+        },
+        {
+          "envelope": {
+            "subject": "PR #993 previous head failed the Linux build",
+            "observed_at": "2026-12-29T10:00:00-05:00",
+            "source_revision": {
+              "commit_sha": "2f25bdacedae6d47d1a64dbc7e658fea997a06f1"
+            },
+            "collector": "github_actions_run_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/actions/runs/52529454146"
+          },
+          "suite_name": "pr993_previous_head_linux_build",
+          "status": "failing",
+          "known_baseline_failures": [
+            "substrate_kit_runner.cpp: ambiguous T81Int(long long int); fixed in c191072f9"
+          ]
+        },
+        {
+          "envelope": {
+            "subject": "PR #993 reworked AI Experiments CI passed",
+            "observed_at": "2026-12-29T10:00:00-05:00",
+            "source_revision": {
+              "commit_sha": "c191072f9bf74bf74e47544d48bfaa56de4c97d3"
+            },
+            "collector": "github_actions_run_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/actions/runs/52545310021"
+          },
+          "suite_name": "pr993_ai_experiments_ci",
+          "status": "passing",
+          "known_baseline_failures": []
+        },
+        {
+          "envelope": {
+            "subject": "PR #993 runtime-contract passed",
+            "observed_at": "2026-12-29T10:00:00-05:00",
+            "source_revision": {
+              "commit_sha": "c191072f9bf74bf74e47544d48bfaa56de4c97d3"
+            },
+            "collector": "github_actions_run_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/actions/runs/52545309934"
+          },
+          "suite_name": "pr993_runtime_contract",
+          "status": "passing",
+          "known_baseline_failures": []
+        },
+        {
+          "envelope": {
+            "subject": "PR #993 Format Check passed",
+            "observed_at": "2026-12-29T10:00:00-05:00",
+            "source_revision": {
+              "commit_sha": "c191072f9bf74bf74e47544d48bfaa56de4c97d3"
+            },
+            "collector": "github_actions_run_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/actions/runs/52545310024"
+          },
+          "suite_name": "pr993_format_check",
+          "status": "passing",
+          "known_baseline_failures": []
+        },
+        {
+          "envelope": {
+            "subject": "PR #993 TLA+ formal verification passed",
+            "observed_at": "2026-12-29T10:00:00-05:00",
+            "source_revision": {
+              "commit_sha": "c191072f9bf74bf74e47544d48bfaa56de4c97d3"
+            },
+            "collector": "github_actions_run_view",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/actions/runs/52545309988"
+          },
+          "suite_name": "pr993_tla_formal_verification",
+          "status": "passing",
+          "known_baseline_failures": []
+        },
+        {
+          "envelope": {
+            "subject": "PR #993 informational architecture invariants job failed",
+            "observed_at": "2026-12-29T10:00:00-05:00",
+            "source_revision": {
+              "commit_sha": "c191072f9bf74bf74e47544d48bfaa56de4c97d3"
+            },
+            "collector": "github_actions_job_log",
+            "retained_receipt": "https://github.com/t81dev/t81-foundation/actions/runs/52545310088/job/162574254679"
+          },
+          "suite_name": "pr993_architecture_invariants_informational",
+          "status": "failing",
+          "known_baseline_failures": [
+            "scripts/architecture/check_legacy_paths.sh: rg: command not found"
+          ]
+        }
+      ],
+      "workstreams": [
+        {
+          "id": "substrate_ci_boringness",
+          "priority": "P0",
+          "state": "pr993_hosted_ci_in_progress",
+          "source": ".github/workflows/ci.yml",
+          "next": "Review the completed hosted CI on PR #993, then decide on merge and retire overlapping PRs #991, #992, and #956."
+        },
+        {
+          "id": "ternary_substrate_kit",
+          "priority": "P1",
+          "state": "experimental_correctness_corpus",
+          "source": "research/experiments/ternary_substrate_kit/README.md",
+          "next": "Keep the kit experimental and correctness-only. Use runtime/src/core/canonical_bigint_str.hpp for canonical rendering; changing T81BigInt::str() waits for a governed major API version bump."
+        },
+        {
+          "id": "CI-04",
+          "priority": "P1",
+          "state": "open_target_2027-01-31",
+          "source": "docs/status/HARDENING_BACKLOG.md",
+          "next": "Close once Windows and Linux/ARM64 CI run clean on main."
+        },
+        {
+          "id": "pr983_sdk_scope_review",
+          "priority": "P2",
+          "state": "open_needs_review",
+          "source": "https://github.com/t81dev/t81-foundation/pull/983",
+          "next": "Review the discrete-math and Plane 2 SDK additions against the v4.0.0 substrate boundary and DEC-004."
+        },
+        {
+          "id": "F01-HOST-BOLQ-v1",
+          "priority": "P0",
+          "state": "NOT ADOPTED; residual risks NOT ACCEPTED; M1-M6 STOP; linux_relock_required=true",
+          "source": "docs/research/proposals/RFC-00D7-F01-BOLQ-MIGRATION/REVIEW_PLAN.md",
+          "next": "Maintain retired STOP. Do not adopt BOLQ from documentation review alone."
+        }
+      ]
     }
   },
   "historical_snapshots": {
@@ -3565,5 +4364,5 @@
     "performance_measurement": false,
     "production_activation": false
   },
-  "next_gate": "2026-12-13 follow-up: land fix/spin-substrate-next (AI-context hygiene + H05 abstention protocol draft + existing substrate-spin commits). Dockerfile already uses cli/docker on main (#981). Holds and TISC v1.9.0 remain intact. H05 draft is execution-unauthorized. This index grants no measurement, merge, or protocol-amendment authority."
+  "next_gate": "2026-12-29 follow-up: review completed hosted CI on PR #993 (fix/substrate-ci-kit-continuity at c191072f9) against origin/main cc82b445a and decide on merge. Then retire overlapping PRs #991, #992, and #956, rerun the Dependabot PRs, and review #983 separately. Holds and TISC v1.9.0 remain intact. This index grants no measurement, merge, or protocol-amendment authority."
 }

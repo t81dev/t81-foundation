@@ -3,7 +3,7 @@
 This is the operator manual for the `t81` CLI.
 Everything in this document is intended to match the current shipped binary behavior.
 
-**Last Updated:** March 9, 2026
+**Last Updated:** December 29, 2026
 
 ## 1. Quick Start
 
@@ -799,6 +799,8 @@ Report emits schema `t81.feedback-report.v1`.
 ### 4.26 `mcp`
 
 ```text
+t81 mcp <action> [options]
+t81 mcp init [--root PATH] [--force] [--json]
 t81 mcp serve [--root PATH]...
 t81 mcp help
 ```
@@ -818,6 +820,45 @@ t81 enclave run --payload <canon_ref> --policy <apl> [--efi <BOOTAA64.EFI>] [--d
 Experimental headless AArch64 TernaryOS security enclave runner (Governed non-DCP; TTBR0 per-thread L3 isolation per RFC-00C6). It is **not** a general-purpose OS and is **not** covered by `t81 env doctor`.
 
 Requires `--payload` (CanonFS content ref) and a readable `.apl` `--policy` (fail-closed on missing/invalid policy). `--dry-run` prints the planned QEMU command and policy SHA3-512 digest without launching the guest; omit `--dry-run` only when a bootable EFI image is available at `--efi` (default `build/ternaryos/BOOTAA64.EFI`). See `t81 help enclave`.
+
+### 4.28 `hook`
+
+```text
+t81 hook eval --policy <file.apl> [--root <dir>] [--json|--text]
+```
+
+PreToolUse hook bridge for coding agents. It reads a PreToolUse JSON object on stdin (`file_path`/`path` or `command`/`cmd`), evaluates the Axion `.apl` path and command rules (`allow-path`, `defer-path`, `deny-path`, `allow-cmd`, `defer-cmd`, `deny-cmd`), and emits `t81.hook-eval.v1`.
+
+Exit code `0` means Allow. Exit code `2` means Defer or Deny, and the hook fails closed. Hosts must read the JSON `trit` (`+1` Allow, `0` Defer, `-1` Deny) and `decision` fields to tell a deferral from a denial.
+
+```bash
+echo '{"tool_input":{"command":"git push origin main"}}' | \
+  ./build/t81 hook eval --policy axion_root.apl --root . --json
+```
+
+### 4.29 `receipt`
+
+```text
+t81 receipt <action> [options]
+```
+
+Inspects, verifies, resolves, and exports RFC-00D4 Ed25519 receipt ledgers and CanonFS quarantines. A valid signature or hash establishes integrity and custody. It does not establish that the recorded provenance is true.
+
+| Action | Required arguments | Purpose |
+| :--- | :--- | :--- |
+| `inspect` | none (optional `--ledger <dir>` or `--bundle <dir>`) | Verify CanonFS object integrity, Ed25519 signatures, and quarantine state. Filter with `--receipt` or `--quarantine`; extract quarantined blobs with `--dump-out <dir>`. |
+| `export` | `--receipt <hex_ref> --out <dir>` | Export a self-contained offline receipt bundle. |
+| `diff` | `--quarantine <hex_ref> --root <dir>` | Show the live versus quarantined diff with the agent's justification and alternatives. |
+| `approve` | `--quarantine <hex_ref> --root <dir>` | Approve a `trit=0` quarantine and materialize its changes atomically. |
+| `reject` | `--quarantine <hex_ref>` | Reject a `trit=0` quarantine and seal a signed rejection receipt. |
+| `grant-elevation` | `--agent-id <id> --scope-glob <glob> --policy <apl>` | Seal an RFC-00D9 capability elevation grant. Optional `--max-uses` and `--expires-utc` bound it. |
+| `revoke-elevation` | `--grant-ref <hex_ref>` | Permanently revoke an RFC-00D9 grant. |
+| `verify-elevation` | `--grant-ref <hex_ref> --policy <apl>` | Verify a grant's signature, policy binding, expiry, budget, and revocation status. |
+| `verify-handoff` | `--bundle <handoff.json>` | Verify an offline federated handoff bundle. |
+| `verify-envelope` | `--envelope <sig_envelope.json>` | Verify a `t81.sig-envelope.v1` signature envelope against the crypto-epoch policy. |
+| `verify-packet` | `--packet <dir>` | Verify a SHA3-512 `t81.eval-packet-manifest.v1` evidence packet offline. |
+
+Every action accepts `--json`. Signing actions accept `--key <priv.pem>` and `--approver <id>`, and `approve`, `reject`, and `grant-elevation` also accept `--require-distinct-approver`. Run `t81 help receipt` for the full option list. Locked output schemas are listed in [`docs/governance/SUBSTRATE_CONTRACTS.json`](../../governance/SUBSTRATE_CONTRACTS.json). Quarantine resolution is specified in [`TRIT0_QUARANTINE_RESOLUTION_V1_CONTRACT.md`](../../reference/contracts/TRIT0_QUARANTINE_RESOLUTION_V1_CONTRACT.md).
 
 ## 5. Help Contract
 

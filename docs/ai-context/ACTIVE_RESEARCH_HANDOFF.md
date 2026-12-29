@@ -1,3 +1,7 @@
+> **`v4.0.0` maintenance handoff (2026-12-29):** `origin/main` is `cc82b445a` with red scheduled CI. PR `#993` at `c191072f9` carries the CI repairs, substrate kit, ARCH-003 watch, and repository refresh. Next: review its completed hosted CI and decide on merge. Details are in [T81_STATUS_2026-12-29_V400_MAINTENANCE.md](history/T81_STATUS_2026-12-29_V400_MAINTENANCE.md) and the 2026-12-29 session entry at the end of this file. [CURRENT_STATE.json](CURRENT_STATE.json) `selected_view` is `2026-12-29-pr993-repo-refresh`.
+
+> **Substrate CI + kit/watch handoff (2026-12-29):** `origin/main` is `cc82b445a` after `#988`. Branch `fix/substrate-ci-kit-continuity` carries CI boringness repairs (FTXUI retry equivalent to open `#991`; bounded warnings for Investigation 10A citation outages and the IBM WAF block; one automatic rerun after a hosted runner miss), the ternary substrate kit, and the ARCH-003 observation watch. C++ kit re-run locally: arithmetic surfaces pass; `str()` discrepancy unchanged. Do not thaw `include/t81/**`, lift holds, execute H05, or treat ARCH-003 as qualified. [CURRENT_STATE.json](CURRENT_STATE.json) `selected_view` is `2026-12-29-substrate-ci-kit-continuity`.
+
 > **AI-context hygiene handoff (2026-12-13):** Branch `fix/spin-substrate-next` @ `239a4d77` (4 commits ahead of `origin/main` `b9dfa53e`). Continuity docs received factual/hold-wording hygiene without erasing dated overlays. Live hold ledger: `F01` retired STOP; `SCG-08` Option A closed / Option B unauthorized; `H01`/10A BLOCKED; `AXION-AI-001` archived/inactive; `T81-AIOPT-001` M2 retired; `DEC-004` planned-only; `TISC v1.9.0` + locks `4.0.0` frozen. **§4 “Primary Next Research Action — Read-Only Reconciliation” is demoted** (historical Oct 29 H04/CMP3 task). Current next: record this hygiene view, keep GHCR/`cli/docker` publish defect visible, and do not reopen closed ALU / Option A / H07 regimes. [CURRENT_STATE.json](CURRENT_STATE.json) `selected_view` is `2026-12-13-ai-context-hygiene`.
 
 > **`v4.0.0` Substrate / Ecosystem Separation handoff (2026-12-11):** `origin/main` is `d9d27885` after `#980` (version locks `4.0.0`, `t81.eval-packet-verify.v1` in `SUBSTRATE_CONTRACTS.json`, release notes). `#979` (`8cc9cc53`) is the native `t81 receipt verify-packet` command and [`SUBSTRATE_ECOSYSTEM_BOUNDARY.md`](../architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md). The architecture entry points refreshed with this handoff are [`OVERVIEW.md`](../architecture/OVERVIEW.md) and [`docs/architecture/README.md`](../architecture/README.md). Tag `v4.0.0` is `d9d27885`. The GitHub release and PyPI `t81==4.0.0` are published. The GHCR push failed because `Dockerfile` still copied `tools/docker`. External consumer repositories are not created. [CURRENT_STATE.json](CURRENT_STATE.json) `selected_view` is `2026-12-11-v400-tagged`. Frozen `TISC v1.9.0` and active holds (`F01 M1–M6 STOP`, `H01`/10A `BLOCKED`, `SCG-08` Option B unauthorized, `T81-AIOPT-001` M2 `EXECUTION_BLOCKED`, `DEC-004` Horizon D planned-only) remain intact.
@@ -41,9 +45,9 @@
 # T81 Research Continuity — ACTIVE_RESEARCH_HANDOFF
 
 **Document ID:** `docs/ai-context/ACTIVE_RESEARCH_HANDOFF.md`
-**Version:** 1.0.2 · **Original Snapshot:** 2026-10-29T07:15:00Z · **Correction reviewed:** 2026-12-13
+**Version:** 1.0.3 · **Original Snapshot:** 2026-10-29T07:15:00Z · **Correction reviewed:** 2026-12-29
 **Repository:** `t81dev/t81-foundation`
-**Verified branch reference:** `fix/spin-substrate-next` @ `239a4d77c00c6563a77629aa0788df22c6a86642` (2026-12-13; `origin/main` observed `b9dfa53e`; tag `v4.0.0` remains `d9d27885`)
+**Verified branch reference:** `fix/substrate-ci-kit-continuity` at `c191072f9bf74bf74e47544d48bfaa56de4c97d3`, based on `origin/main` `cc82b445a79205521954dd8f4c029f7ceedb53dc` (2026-12-29; tag `v4.0.0` remains `d9d27885`)
 **Status:** Non-normative, dated research handoff; not an experiment authorization or live monitor
 
 ---
@@ -66,6 +70,8 @@ T81 is studying representation advantage (Track R), bounded deterministic/policy
 ---
 ## 2. Current Blockers
 
+> **Live blocker (2026-12-29):** Scheduled CI on `main` is red from external citation outages and missed macOS runners. Repairs are on PR `#993`. The entries below are dated 2026-10-29 history.
+
 ### Scientific Blockers
 1. **Missing Matched Semiconductor Characterization Data (H01 / Inv 10A):** Physical evaluation remains blocked due to unavailable cell area, switching energy, and noise margin data for 3-state silicon devices.
 2. **H04 Verification & Interpretation:** The existing H04-R02 packet reports four-arm metadata, transition and conversion accounting. Check its independent oracle and cost-unit choices before treating its reported conditional result as a general H04 closure or initiating new traces.
@@ -87,7 +93,7 @@ T81 is studying representation advantage (Track R), bounded deterministic/policy
 
 ## 4. Primary Next Research Action — Read-Only Reconciliation
 
-> **Demoted (2026-12-13):** Section 4 below is retained as dated 2026-10-29 history. It is **not** the live primary next action. Prefer the 2026-12-13 top banner and `CURRENT_STATE.json` view `2026-12-13-ai-context-hygiene`.
+> **Demoted (2026-12-13):** Section 4 below is retained as dated 2026-10-29 history. It is **not** the live primary next action. Prefer the newest top banner and the `selected_view` in `CURRENT_STATE.json`.
 
 ### Action
 **Reconcile the completed H04-R02 evidence and the competing CMP3 protocol/harness revisions before selecting another experiment.** *(Historical.)*
@@ -441,5 +447,17 @@ KNOWN DEFECTS / CONFOUNDERS: Older dated banners still contain historical Gate 2
 OPEN PRS AND CI STATUS: Local docs-only working tree on fix/spin-substrate-next; no merge/release claimed.
 NEXT SINGLE ACTION: Reviewer confirmation; then either continue post-v4.0.0 substrate spin or separately authorize a scientific protocol. Do not tag v5.0.0 from this hygiene.
 STOPPING CRITERION: Stop if a change lifts a hold, edits include/ beyond docs, rewrites historical overlays, or claims PyPI/tag publication.
+================================================================================
+DATE / SESSION: 2026-12-29 / v4.0.0 maintenance, repository refresh, and status review
+REPOSITORIES AND PINNED COMMITS: t81-foundation fix/substrate-ci-kit-continuity@c191072f9bf74bf74e47544d48bfaa56de4c97d3; origin/main@cc82b445a79205521954dd8f4c029f7ceedb53dc; tag v4.0.0@d9d27885
+QUESTION OR HYPOTHESIS TESTED: Engineering maintenance. Is the repository's CI, documentation, and governance aligned with v4.0.0? No new scientific hypothesis was tested.
+EVIDENCE EXAMINED: docs/architecture/; docs/status/; docs/governance/; .github/workflows/; scripts/ci/; docs/research/continuity/HYPOTHESIS_REGISTER_v1.json; research/experiments/ternary_substrate_kit/; GitHub PR and Actions state.
+WHAT WAS REPRODUCED: Locally on macOS arm64: substrate kit (scalar 660, T81BigInt 2646, T81Int 840, packed 242, bigint_canonical_str 1816 passing), Dual-Rail, numeric format, MCP, and CLI contract tests, stranger_proof with a fresh _t81, governance checks, and the reworked AI Experiments CI stages. Hosted AI Experiments CI run 52545310021 passed.
+WHAT WAS ONLY REPORTED OR MODELED: Historical H01-H08 dispositions were carried forward without rerunning experiments.
+RESULT / NEGATIVE RESULT: Dependency firewall violations fixed without waivers; five surfaces classified Governed non-DCP; DOC-02 and RFC-00D1-H1 closed; H07 initiative row resynced. Frozen T81BigInt::str() still renders 691 of 1816 kit results as sign-magnitude.
+KNOWN DEFECTS / CONFOUNDERS: CI-04 remains open to 2027-01-31; the signed multi-lane AI evidence pipeline is retired. A follow-up on this branch moved the legacy path scans to git grep, repaired the Python binding tests, and added the status anchor docs to the Windows sparse checkout.
+OPEN PRS AND CI STATUS: Nine open PRs. #993 hosted CI in progress; the informational architecture job failed because rg is missing on the runner. #956, #983, #987, and #994 fail lint on the IBM 403. #990, #992, and #986 pass. #991 has one cancelled macOS job.
+NEXT SINGLE ACTION: Review the completed hosted CI on PR #993 and decide whether to merge it.
+STOPPING CRITERION: Stop if a change edits frozen include/t81 headers, lifts a hold, or treats branch-local results as merged or independently validated evidence.
 ================================================================================
 ```

@@ -35,7 +35,7 @@
 #include "cli/cli/core/execution_policy.hpp"
 #include "cli/cli/core/help_text.hpp"
 #include "cli/cli/logging.hpp"
-#include "runtime/vm/internal/tensor_helpers.hpp"
+#include "vm/dualrail_telemetry.hpp"
 
 namespace fs = std::filesystem;
 

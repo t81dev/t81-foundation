@@ -13,6 +13,8 @@
 #include "t81/vm/state.hpp"
 #include "t81/weights.hpp"
 
+#include "../../src/vm/dualrail_telemetry.hpp"
+
 namespace t81::vm::internal {
 
 enum class TensorAllocPolicyResult {
@@ -178,16 +180,5 @@ std::expected<float, t81::vm::Trap> tensor_get_checked(const t81::T729DynamicTen
 std::expected<void, t81::vm::Trap> tensor_set_checked(
     t81::T729DynamicTensor& tensor, std::int64_t index, float value,
     t81::tensor_mutation::ScalarWriteKind source_kind);
-
-struct DualRailTelemetry {
-  std::uint64_t fastpath_hits{0};
-  std::uint64_t fallback_count{0};
-  std::uint64_t dense_hits{0};
-  std::uint64_t sparse128_hits{0};
-  std::uint64_t sparse128_blocks_skipped{0};
-};
-
-DualRailTelemetry dualrail_telemetry() noexcept;
-void reset_dualrail_telemetry() noexcept;
 
 }  // namespace t81::vm::internal

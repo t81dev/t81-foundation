@@ -34,7 +34,11 @@ HELP_TOPICS = [
     "rust",
     "python",
     "llvm",
-    "mlir"
+    "mlir",
+    "mcp",
+    "hook",
+    "receipt",
+    "enclave",
 ]
 
 # Flags/features we intentionally do not support in the current shipped CLI.

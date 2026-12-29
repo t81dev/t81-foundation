@@ -1,4 +1,4 @@
-# tools/vscode-t81/syntaxes
+# cli/vscode-t81/syntaxes
 
 TextMate grammar definitions for T81 syntax highlighting.
 

@@ -5,9 +5,11 @@ This directory contains documentation for users of the T81 Foundation.
 ## Structure
 
 - **getting-started/** - Quickstart guides for new users
+- **quickstart/** - Installation, Python SDK, and agent sidecar quickstarts
 - **tutorials/** - Step-by-step tutorials for common tasks
 - **how-to/** - Practical guides for specific operations
 - **reference/** - Reference documentation and API docs
+- **deployment/** - Pointers to current installation and runtime guides
 
 ## Quick Start
 

@@ -14,11 +14,11 @@ specification authority, freeze boundaries, or determinism claim scope.
 
 ## Navigation
 
-- ../README.md
+- ../../README.md
 - ../system-integration-agi/
-- ../../docs/guides/axion/
+- ../../../docs/developer-guide/internals/
 
 ## Versioning Statement
 
 Operational index only. Authority hierarchy remains:
-/spec > docs/architecture/OVERVIEW.md > /docs > /book.
+/spec > docs/architecture/OVERVIEW.md > /docs > /docs/book.

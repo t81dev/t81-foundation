@@ -1,12 +1,112 @@
 # Changelog
 
-> **Source of Truth:** This document defines the **history of changes** released to the public. For future plans, see [../process/roadmaps-plans/ROADMAP.md](../process/roadmaps-plans/ROADMAP.md).
+> **Source of Truth:** This document defines the **history of changes** released to the public. For future plans, see [../ROADMAP.md](../ROADMAP.md).
 
 All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
+
+### Added
+
+- **Cyber Defense Analyst guide and workbench.** A CISA Work Role 511 guide, an analyst workbench example, and an LCARS role card.
+
+### Fixed
+
+- **Docker demo paths.** The container demo now runs from the image's script directory and uses the current example paths, and a path check guards both. The builder stage installs `ca-certificates` for the TLS-verified FTXUI download.
+- **Legacy path scans and Python binding tests.** The legacy path scans use `git grep`, and the Python binding tests run against the installed `t81` package in the Python Wheels workflow.
+- **Dependency firewall.** The seven recorded violations are resolved in code: the orphaned CSI files moved to `archive/legacy/legacy_orphans/vm/`, and the CLI reads Dual-Rail telemetry through `runtime/src/vm/dualrail_telemetry.hpp`.
+- **Governance surface register.** The MCP control plane, Ed25519 receipts, provider governance, Python SDK, and CLI are classified as Governed non-DCP.
+- **AI Experiments CI.** The workflow now runs the AI checks that exist on this tree. Stale status docs fail only for AI sandbox changes.
+- **Canonical BigInt rendering.** `runtime/src/core/canonical_bigint_str.hpp` renders negative values as canonical balanced ternary without changing the frozen `T81BigInt::str()`.
+- **Research and SDK alignment.** The H07 disposition in `docs/research/HUMAN_AI_RESEARCH_INITIATIVE.md` matches the hypothesis register, and source-tree `stranger_proof` explains its native extension requirement.
+- **Repository checks and documentation refresh.** CI checks, build paths, and repository configuration now use the current layout, and architecture, contributor, governance, and user docs are aligned with `v4.0.0`.
+- **CLI and model intake (`#985`).** `t81 mcp init` matches the agent airlock kit, model-import reports can be sealed into CanonFS, and the external consumer template checks `t81 hook eval`.
+- **VM bounds (`#953`).** `TNew` is bounded so the VM fuzzer cannot exhaust memory.
+- **CI and packaging (`#976`, `#981`, `#988`).** Restored Ubuntu sources and macOS Intel ccache, fixed the Dockerfile `cli/docker/` path, and pointed Axion trace capture at `cli/axion_policy_validator.py`.
+
+## [4.0.0] - 2026-12-11
+
+See full release notes in [`docs/releases/v4.0.0.md`](../releases/v4.0.0.md).
+
+### Added
+
+- **Native evidence packet verification (`#979`).** `t81 receipt verify-packet` verifies an evidence packet offline and emits `t81.eval-packet-verify.v1`.
+- **Substrate and ecosystem boundary (`#979`).** [`SUBSTRATE_ECOSYSTEM_BOUNDARY.md`](../architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md) separates the substrate in this repository from ecosystem projects in separate repositories.
+
+### Changed
+
+- **Version alignment.** `pyproject.toml`, `PUBLIC_API_LOCK.json`, and `SUBSTRATE_CONTRACTS.json` move to `4.0.0`. The `include/t81/**/*.hpp` layout is unchanged apart from the `config.hpp` version constants. The external consumer template now pins `t81>=4.0.0,<5.0.0`.
+
+## [3.3.0] - 2026-12-11
+
+See full release notes in [`docs/releases/v3.3.0.md`](../releases/v3.3.0.md).
+
+### Added
+
+- **Substrate contract manifest (`#977`).** `docs/governance/SUBSTRATE_CONTRACTS.json` and `t81_substrate_contracts_test` lock version alignment, public CLI JSON schemas, and ternary exit codes.
+- **Top-level crypto agility exports.** `crypto_agility`, `CryptoEpochPolicy`, `OpenSslPqcBackend`, `SignatureEntry`, and `SignatureEnvelope` are exported from `t81`.
+- **Ecosystem starters.** `examples/external-consumer-template/` and an updated `examples/agent-airlock-kit/`.
+- **Reference evaluation packet.** A synthetic `DEC-004` baseline packet in `examples/research/dec004-second-frontier-eval/sample_packet/`.
+
+## [3.2.0] - 2026-12-10
+
+See full release notes in [`docs/releases/v3.2.0.md`](../releases/v3.2.0.md).
+
+### Added
+
+- **Crypto-epoch policy (`#973`).** `axion_root.apl` accepts `crypto-epoch:<mode>`, `t81 receipt verify-handoff` enforces it through `--policy`, and `t81 receipt verify-envelope` verifies signature envelopes natively.
+- **`DEC-004` evaluation harness (`#971`, `#974`).** A preregistered three-arm harness in `examples/research/dec004-second-frontier-eval/` with content-addressed evidence packets.
+
+### Fixed
+
+- **GCC Ed25519 verification (`#972`).** Field arithmetic now uses radix $2^{51}$.
+
+## [3.1.0] - 2026-12-09
+
+See full release notes in [`docs/releases/v3.1.0.md`](../releases/v3.1.0.md).
+
+### Added
+
+- **Accepted RFC-00D8 and RFC-00D9 (`#961`).** Compact MCP envelopes and receipt-backed capability elevation became accepted specs.
+- **Capability elevation commands (`#966`).** `t81 receipt grant-elevation`, `revoke-elevation`, and `verify-elevation`, with enforcement in `t81.policy_preflight` and `t81.tx_commit`.
+- **Substrate self-test and airlock kit (`#966`).** `t81 env doctor --smoke` and `examples/agent-airlock-kit/`.
+- **Research seeds (`#961`).** A bounded `DEC-004` D1 advisory prototype and the `t81.base81_resolver` RFC-00D0 seed.
+- **PQC backend and federated handoffs (`#970`).** `OpenSslPqcBackend`, `t81.federated_handoff`, and `t81 receipt verify-handoff`. RFC-00D4-PQC remains a draft.
+
+### Changed
+
+- **MCP server modules (`#961`).** `cli/cli/core/mcp_server.cpp` is split into modules under `cli/cli/core/mcp_internal/`.
+
+### Fixed
+
+- **`t81 vm run` CanonFS attachment.** `.t81_canonfs` is attached only when a root is configured or the program needs it.
+- **JIT overflow (`#970`).** Integer arithmetic in `runtime/vm/jit/jit_compiler.cpp` guards against signed overflow.
+
+### Security
+
+- **Command capability bypass.** `allow-cmd:` evaluation rejects shell substitution and newlines and evaluates chained subcommands independently.
+
+## [3.0.0] - 2026-12-07
+
+See full release notes in [`docs/releases/v3.0.0.md`](../releases/v3.0.0.md).
+
+### Added
+
+- **17-tool native MCP server (`#949`, `#950`).** `t81.policy_preflight`, `t81.receipt_inspect`, `decision_reason` and `minimal_delta`, `agent_advisory`, `expected_read_hashes`, and compact framing.
+- **Hook and receipt diff.** `t81 hook eval` and `t81 receipt diff`.
+- **Python SDK modules.** `t81.McpClient`, `t81.AdvisoryProposer`, `t81.eval_compare`, and draft `t81.crypto_agility`.
+- **Accepted RFC-00D1 (`#948`).** The v1 JSON interchange contract for CanonFS.
+
+### Changed
+
+- **Repository layout (`#951`).** Thirty top-level directories were consolidated into twelve. `include/t81/**/*.hpp` stayed in place. Migration: [MIGRATION_v2_to_v3.md](../how-to/MIGRATION_v2_to_v3.md).
+- **CI coverage.** libFuzzer with ASan/UBSan, TSan, Windows 13-test parity, and native ARM64 wheels.
+
+### Fixed
+
+- **Deterministic seeds (`#946`).** `runtime/fs/` and `runtime/codec/` no longer use unseeded randomness.
 
 ## [2.3.1] - 2026-11-30
 

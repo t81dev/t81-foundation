@@ -1,0 +1,13 @@
+flowchart TD
+    C[Agent or McpClient] --> S[t81 mcp serve]
+    S --> J[Path jail under --root]
+    J --> B[t81.tx_begin]
+    B --> M[t81.tx_commit]
+    M --> P{Axion .apl rules}
+    P -- +1 --> A[Publish changes]
+    P -- 0 --> Q[Quarantine in CanonFS]
+    P -- -1 --> D[Deny and roll back]
+    A --> R[Ed25519 RFC-00D4 receipt]
+    Q --> R
+    D --> R
+    Q --> H[t81 receipt approve / reject]

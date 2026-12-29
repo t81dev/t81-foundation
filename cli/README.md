@@ -1,40 +1,46 @@
-# tools
+# cli
 
-Developer and inspection tools for the T81 Foundation ecosystem.
+The `t81` command-line interface and supporting developer and inspection tools.
 
 ## **Structure Overview**
 
-### **🔧 Stable Production Tools**
-- **cli/core/**: Essential production CLI commands (100% tested)
-- **model/**: Model-related tools and adapters (production-ready)
-- **diagnostics/**: Diagnostic and metrics tools (production-ready)
+### **🔧 Core CLI**
+- **cli/core/**: `t81` command dispatch, the native MCP server, and receipt commands
+- **cli/canonfs_tools/**: CanonFS command helpers
+- **cli/ai/**: AI command helpers
+
+### **🛠️ Supporting Tools**
+- **model/**: Model-related tools and adapters
+- **diagnostics/**: Diagnostic and metrics tools
+- **monitoring/**: Performance monitoring helper
+- **tui/**: Terminal UI components
+- **playground/**: WebAssembly playground
+- **research_commons/**: Offline, read-only Research Commons discovery CLI
+- **docker/**: Container entrypoint and demo scripts
+- **vscode-t81/**: VS Code extension assets for syntax support
 - **generate_dummy_safetensors.cpp**: Utility for generating test tensors
-
-### **⚠️ Experimental Research Tools**
-- **experimental/**: Research-grade CLI tools (not production-ready)
-  - `experimental/ai_tools/`: AI research frameworks
-  - `experimental/bundle_tools/`: Advanced bundle concepts
-  - `experimental/*.cpp`: System research prototypes
-
-### **🛠️ Development Tools**
 - **ir_inspector.cpp**: IR introspection helper
 - **tisc_base81.cpp**: TISC/base81 utility tool
 - **axion_policy_validator.py**: Policy validation helper
 - **validator.py**: General validation utilities
-- **vscode-t81/**: VS Code extension assets for syntax support
-- **docker/**: Docker-related utilities
+- **pack_ternary_model.py**, **auto_quantize_gate.py**: Model packing and quantization helpers
 
-## **Production vs Experimental**
+### **⚠️ Experimental Research Tools**
+- **research/experimental/**: Research-grade CLI tools
+  - `experimental/ai_tools/`: AI research frameworks
+  - `experimental/bundle_tools/`: Advanced bundle concepts
+  - `research/experimental/*.cpp`: System research prototypes
 
-### **✅ Production Tools (Use for Systems)**
-- **Location**: `cli/core/`, `model/`, `diagnostics/`
-- **Test Coverage**: 100% (393/393 tests passing)
-- **API Stability**: Stable with backward compatibility
-- **Support**: Production-ready with documentation
-- **Purpose**: Deterministic AI execution and governance
+## **Core vs Experimental**
+
+### **✅ Core Tools**
+- **Location**: `cli/`, `model/`, `diagnostics/`
+- **Test Coverage**: Covered by the CTest suite in `tests/`; see `docs/status/IMPLEMENTATION_MATRIX.md` for known gaps
+- **API Stability**: The frozen public C++ API is `include/t81/`; CLI behavior is documented in `docs/user-guide/reference/cli-user-manual.md`
+- **Purpose**: Deterministic execution and governance for research use
 
 ### **⚠️ Experimental Tools (Research Only)**
-- **Location**: `experimental/`
+- **Location**: `research/experimental/`
 - **Test Coverage**: Not covered by stable test suite
 - **API Stability**: May change without notice
 - **Support**: Research-grade only
@@ -57,18 +63,17 @@ The `vscode-t81/` directory contains a VS Code extension for T81 bundle language
 
 ## **Usage Guidelines**
 
-### **For Production Systems**
-- Use tools in `cli/core/` for stable, tested functionality
-- Rely on tools in `model/` and `diagnostics/` for production workflows
-- Follow main `t81` CLI for integrated operations
+### **For Regular Use**
+- Use the main `t81` CLI for integrated operations
+- Build it with `cmake --build build --target t81 -j4`
 
 ### **For Research and Experimentation**
-- Use tools in `experimental/` for exploring advanced concepts
-- Understand that experimental tools have no production guarantees
+- Use tools in `research/experimental/` for exploring advanced concepts
+- Understand that experimental tools have no stability guarantees
 - Contribute research findings back to the project
 
 ## **Development Guidelines**
 - Keep tools deterministic and script-friendly.
 - If a tool becomes core workflow, consider routing it through `t81` CLI surface.
-- Maintain clear separation between production and experimental tools.
+- Maintain clear separation between core and experimental tools.
 - Document experimental tool limitations and research goals.

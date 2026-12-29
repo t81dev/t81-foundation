@@ -1,0 +1,57 @@
+{
+ "profile_metadata": {
+  "status": "draft",
+  "type": "hardware-profile",
+  "applies_to": "trit-machine-model (Python software reference model; no physical device)",
+  "created": "2026-12-18"
+ },
+ "vendor_and_target_identity": {
+  "vendor_name": "t81-foundation research (agent-authored)",
+  "target_family": "software reference model",
+  "target_name_sku": "trit-machine-model v0.1.0",
+  "isa_name": "none (arithmetic and packed-encoding primitives only)",
+  "isa_revision": "n/a",
+  "integration_mode": "Hosted Compatibility"
+ },
+ "execution_and_semantic_model": {
+  "tisc_compatibility": "Implements only the RFC-0049 arithmetic primitives, TISC DIV/MOD truncation, T81Int<N> overflow trapping and RFC-0044 packed encoding. It does not execute TISC programs.",
+  "lowering_boundary": "Corpus vectors are executed directly; no TISC lowering exists.",
+  "unsupported_tisc_features": [
+   {"feature": "TISC instruction decode and execution (all 209 opcodes)", "fallback_behavior": "Not available; T81VM on a binary host remains the only TISC execution target."},
+   {"feature": "Floating point, fractions, tensor opcodes", "fallback_behavior": "Not modeled; no corpus coverage."},
+   {"feature": "Axion policy, CanonFS and trace emission", "fallback_behavior": "Not modeled."}
+  ]
+ },
+ "boot_and_privilege_rules": {
+  "boot_entry_format": "n/a: library model, no boot path",
+  "privilege_levels": "n/a",
+  "kernel_user_boundary": "n/a",
+  "ethics_first_boot_gating": "n/a: no boot path exists to gate"
+ },
+ "memory_and_addressing_contract": {
+  "address_space_model": "Virtual",
+  "word_trit_granularity": "Unbounded trit lists; fixed widths 3, 9 and 27 trits for the overflow surface",
+  "page_size_alignment": "n/a",
+  "endianness_packing_rules": "RFC-0044: 2 bits per trit, LSB-first within each byte, 00=0 01=+1 11=-1, 10 forbidden, zero tail bits",
+  "dma_device_memory_rules": "n/a"
+ },
+ "interrupt_and_device_semantics": {
+  "interrupt_translation": "n/a",
+  "trap_classification": "Corpus fault classes only: OVERFLOW, DIVISION_FAULT, PACKED_LENGTH, FORBIDDEN_PATTERN, NONZERO_TAIL",
+  "unhandled_interrupt_behavior": "n/a"
+ },
+ "trace_audit_and_canonfs_preservation": {
+  "canonical_trace_semantics": "Not modeled",
+  "axion_audit_hook_firing": "Not modeled",
+  "canonfs_object_identity": "Not modeled; corpus identity is the vectors_sha3_512 digest, which establishes content identity only"
+ },
+ "equivalence_and_conformance_claims": {
+  "backend_equivalence_rfc0042": "Matches the RFC-0049 oracle on every vector of research/experiments/ternary_substrate_kit/corpus.v1.json (run_kit.py). Self-authored model and self-authored corpus: this is not independent validation.",
+  "conformance_matrix_rfc0043": "Partial: arithmetic, truncating division, fixed-width overflow and packed encoding only",
+  "memory_ordering_rfc0045_0046": "Not applicable: single-threaded model with no shared memory"
+ },
+ "experimental_promotion_status": {
+  "current_status": "Experimental",
+  "justification_for_promotion": "None requested. This profile exists to show that the RFC-0055 schema and the conformance corpus can be filled and run by a non-VM implementation."
+ }
+}

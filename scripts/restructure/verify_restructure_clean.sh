@@ -25,38 +25,54 @@ patterns=(
   '`/policy/'
 )
 
-# Historical artifacts intentionally preserve pre-restructure paths.
-exclude_globs=(
-  '!docs/records/audits/**'
-  '!docs/records/inventories/**'
-  '!docs/records/archive/architecture/**'
-  '!book/**'
-  '!legacy/**'
-  '!notebooks/**'
-  '!build/**'
-  '!.git/**'
-  '!docs/governance/MIGRATION_MAP.md'
-  '!scripts/restructure/phase1_scan.sh'
-  '!scripts/restructure/verify_restructure_clean.sh'
-  '!scripts/architecture/check_legacy_paths.sh'
+# Historical, research, and pinned-baseline artifacts intentionally preserve
+# pre-restructure paths.
+excludes=(
+  ':(exclude)docs/book'
+  ':(exclude)docs/research'
+  ':(exclude)docs/architecture/diagnostics'
+  ':(exclude)docs/architecture/visualization'
+  ':(exclude)docs/ai-context/history'
+  ':(exclude)docs/ai-context/SYSTEM_ARCHITECTURE.md'
+  ':(exclude)docs/status/reports'
+  ':(exclude)docs/process/proposals'
+  ':(exclude,glob)**/archive/**'
+  ':(exclude)scripts/ci/check_architecture_coherence.py'
+  ':(exclude)scripts/ci/generate_architecture_visualization.py'
+  ':(exclude)scripts/restructure/phase1_scan.sh'
+  ':(exclude)scripts/restructure/verify_restructure_clean.sh'
+  ':(exclude)scripts/architecture/check_legacy_paths.sh'
+  ':(exclude)docs/governance/MIGRATION_MAP.md'
+  ':(exclude)tests/cpp/mcp_jsonrpc_fuzz_smoke_test.cpp'
 )
 
-search_roots=(README*.md docs scripts tools examples include core kernel lang runtime tooling tests spec pdf)
+search_roots=(README*.md docs scripts cli examples include runtime sdk tests spec)
+
+for root in "${search_roots[@]}"; do
+  if [[ ! -e "$root" ]]; then
+    echo "[error] missing search root: $root"
+    exit 2
+  fi
+done
 
 status=0
 
 for pattern in "${patterns[@]}"; do
   echo "[check] pattern: $pattern"
-  rg_args=()
-  for glob in "${exclude_globs[@]}"; do
-    rg_args+=(--glob "$glob")
-  done
-  if rg -n "$pattern" "${search_roots[@]}" "${rg_args[@]}"; then
-    echo "[fail] legacy path references found for pattern: $pattern"
-    status=1
-  else
-    echo "[ok] no matches"
-  fi
+  rc=0
+  # Anchor at a path boundary so current paths such as runtime/src/vm pass.
+  git grep --untracked -n -I -E "(^|[^A-Za-z0-9_/.-])$pattern" -- "${search_roots[@]}" "${excludes[@]}" || rc=$?
+  case $rc in
+    0)
+      echo "[fail] legacy path references found for pattern: $pattern"
+      status=1
+      ;;
+    1) echo "[ok] no matches" ;;
+    *)
+      echo "[error] git grep exited with status $rc"
+      exit 2
+      ;;
+  esac
   echo
  done
 

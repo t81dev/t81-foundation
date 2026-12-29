@@ -1,4 +1,4 @@
-// src/axion/shell/shell_session.cpp
+// runtime/kernel/axion/shell/shell_session.cpp
 
 #include "t81/axion/shell/shell_session.hpp"
 

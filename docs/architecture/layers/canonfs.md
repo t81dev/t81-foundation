@@ -1,18 +1,18 @@
 # CanonFS Layer
 
 Status: Active  
-Last Verified (UTC): 2026-11-30  
+Last Verified (UTC): 2026-12-29  
 Maturity: `Stable` (bounded persistence/integrity surface)
 
 > **Architecture File Style Guide**
-> - Terminology mapping: "CanonFS Driver" -> `fs/*`; "Canon types" -> `include/t81/canonfs/canon_types.hpp`; "Axion hook" -> `include/t81/canonfs/axion_hook.hpp`.
+> - Terminology mapping: "CanonFS Driver" -> `runtime/fs/*`; "Canon types" -> `include/t81/canonfs/canon_types.hpp`; "Axion hook" -> `include/t81/canonfs/axion_hook.hpp`.
 > - Link style: repo-relative markdown links to concrete files only.
 > - Diagram conventions: GitHub-renderable Mermaid only.
 > - Maturity labels: `Frozen`, `Stable`, `Experimental`, `Stubbed`.
 
 ## Purpose and Responsibilities
 
-Provide content-addressed object storage with deterministic write/read behavior, capability publication/revocation, parity repair APIs, and optional Axion verdict hooks around filesystem operations.
+Provide content-addressed object storage with deterministic write/read behavior, capability publication/revocation, parity repair APIs, and optional Axion verdict hooks around filesystem operations. CanonFS also stores receipt ledgers, quarantined agent changes, and `SBDR1T2D` weight artifacts, and it exchanges objects with host filesystems through the accepted `RFC-00D1` v1 JSON interchange contract.
 
 ## Principal Data Structures and Interfaces
 
@@ -21,9 +21,11 @@ Provide content-addressed object storage with deterministic write/read behavior,
 - Canon object and reference types (`CanonRef`, `ObjectType`, capability structs)  
   [`include/t81/canonfs/canon_types.hpp`](../../../include/t81/canonfs/canon_types.hpp)
 - Axion policy hook helpers  
-  [`include/t81/canonfs/axion_hook.hpp`](../../../include/t81/canonfs/axion_hook.hpp), [`kernel/axion/canonfs_hook.cpp`](../../../runtime/kernel/axion/canonfs_hook.cpp)
+  [`include/t81/canonfs/axion_hook.hpp`](../../../include/t81/canonfs/axion_hook.hpp), [`runtime/kernel/axion/canonfs_hook.cpp`](../../../runtime/kernel/axion/canonfs_hook.cpp)
 - Drivers: in-memory and persistent  
-  [`fs/in_memory_driver.cpp`](../../../runtime/fs/in_memory_driver.cpp), [`fs/persistent_driver.cpp`](../../../runtime/fs/persistent_driver.cpp)
+  [`runtime/fs/in_memory_driver.cpp`](../../../runtime/fs/in_memory_driver.cpp), [`runtime/fs/persistent_driver.cpp`](../../../runtime/fs/persistent_driver.cpp)
+- RFC-00D1 interchange (`t81 canonfs import` / `t81 canonfs export`)  
+  [`runtime/fs/canonfs_interchange.cpp`](../../../runtime/fs/canonfs_interchange.cpp), [`runtime/fs/canonfs_interchange_ops.cpp`](../../../runtime/fs/canonfs_interchange_ops.cpp)
 
 ## Data Flow
 
@@ -49,6 +51,7 @@ Diagram source: [`../diagrams/canonfs-dataflow.mmd`](../diagrams/canonfs-dataflo
 2. Read-path verification is enabled by default (diagnostic override via environment switch); `SBDR1T2D` (`K* = 0`) weight artifacts verify block headers and dual-rail integrity prior to `WLOAD` / `WeightsLoad` execution.
 3. Driver APIs return explicit deterministic error enums (`Error`), not implicit failure states; `cli/cli/core/driver.cpp` conditionally opens `.t81_canonfs` only when `T81_CANONFS_ROOT` is set or CanonFS/Axion opcodes appear.
 4. Axion hook evaluation can gate mutation/read operations when configured; content identity verifies byte integrity, not external provenance truth.
+5. The `RFC-00D1` v1 JSON interchange contract was accepted on 2026-12-06. Archive/bundle export, symlink interchange, and live-sync are out of scope for v1.
 
 ## Principal Failure Modes and Handling
 
@@ -70,9 +73,11 @@ Diagram source: [`../diagrams/canonfs-dataflow.mmd`](../diagrams/canonfs-dataflo
 - [`include/t81/canonfs/canon_driver.hpp`](../../../include/t81/canonfs/canon_driver.hpp)
 - [`include/t81/canonfs/canon_types.hpp`](../../../include/t81/canonfs/canon_types.hpp)
 - [`include/t81/canonfs/axion_hook.hpp`](../../../include/t81/canonfs/axion_hook.hpp)
-- [`fs/in_memory_driver.cpp`](../../../runtime/fs/in_memory_driver.cpp)
-- [`fs/persistent_driver.cpp`](../../../runtime/fs/persistent_driver.cpp)
-- [`fs/canonfs_interchange_ops.cpp`](../../../runtime/fs/canonfs_interchange_ops.cpp)
+- [`runtime/fs/in_memory_driver.cpp`](../../../runtime/fs/in_memory_driver.cpp)
+- [`runtime/fs/persistent_driver.cpp`](../../../runtime/fs/persistent_driver.cpp)
+- [`runtime/fs/canonfs_interchange_ops.cpp`](../../../runtime/fs/canonfs_interchange_ops.cpp)
 - [`cli/cli/core/driver.cpp`](../../../cli/cli/core/driver.cpp)
-- [`kernel/axion/canonfs_hook.cpp`](../../../runtime/kernel/axion/canonfs_hook.cpp)
+- [`runtime/kernel/axion/canonfs_hook.cpp`](../../../runtime/kernel/axion/canonfs_hook.cpp)
 - [`spec/supplemental/canonfs-spec.md`](../../../spec/supplemental/canonfs-spec.md)
+- [`spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md`](../../../spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md)
+- [`runtime/fs/canonfs_interchange.cpp`](../../../runtime/fs/canonfs_interchange.cpp)

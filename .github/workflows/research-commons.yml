@@ -7,6 +7,8 @@ on:
       - 'tests/research_commons/**'
       - 'docs/research/commons/**'
       - 'docs/research/continuity/**'
+      - 'docs/research/HUMAN_AI_RESEARCH_INITIATIVE.md'
+      - 'tests/python/test_initiative_reconciliation.py'
       - 'docs/architecture/adr/ADR-0006-research-commons-discovery.md'
       - '.github/workflows/research-commons.yml'
       - 'AGENTS.md'
@@ -41,3 +43,5 @@ jobs:
         run: python -B cli/research_commons/commons.py --validate
       - name: Verify discovery contracts
         run: python -B -m unittest discover -s tests/research_commons -v
+      - name: Verify initiative reconciliation with the hypothesis register
+        run: python -B tests/python/test_initiative_reconciliation.py -v

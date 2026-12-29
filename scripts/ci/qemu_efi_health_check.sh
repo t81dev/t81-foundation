@@ -96,9 +96,9 @@ fi
 # Check T81 QEMU scripts
 echo "Checking T81 QEMU scripts..."
 T81_SCRIPTS=(
-    "ternaryos/scripts/qemu_shell_handoff.py"
-    "ternaryos/scripts/qemu_monitor_test.sh"
-    "drivers/qemu/scripts/qemu_monitor_test.sh"
+    "research/ternaryos/scripts/qemu_shell_handoff.py"
+    "research/ternaryos/qemu_monitor_test.sh"
+    "runtime/drivers/qemu/scripts/qemu_monitor_test.sh"
 )
 
 for script in "${T81_SCRIPTS[@]}"; do

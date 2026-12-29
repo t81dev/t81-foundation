@@ -2,14 +2,15 @@
 * @t81dev
 
 # Module ownership boundaries
-/core/types/ @t81dev
-/core/isa/ @t81dev
-/core/vm/ @t81dev
-/kernel/axion/ @t81dev
-/runtime/tracing/ @t81dev
-/runtime/jit/ @t81dev
-/experimental/ @t81dev
-/tools/ @t81dev
+/runtime/isa/ @t81dev
+/runtime/vm/ @t81dev
+/runtime/kernel/axion/ @t81dev
+/runtime/fs/ @t81dev
+/runtime/lang/ @t81dev
+/runtime/src/ @t81dev
+/cli/ @t81dev
+/sdk/ @t81dev
+/research/ @t81dev
 /include/t81/ @t81dev
 
 # Governance and specifications

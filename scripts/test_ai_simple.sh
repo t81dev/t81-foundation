@@ -5,60 +5,36 @@ set -euo pipefail
 echo "🧪 Simple AI CLI Test"
 echo "====================="
 
-# Determine repository root robustly
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$REPO_ROOT"
 
-# Test 1: Build
-rm -rf build_simple
-mkdir build_simple
-cd build_simple
+# run_ready_ai_probe.sh reads its binaries from build/.
+BUILD_DIR="build"
 
-if cmake .. -G Ninja -DT81_ENABLE_AI_EXPERIMENTS=ON >/dev/null 2>&1; then
-    echo "✅ CMake config OK"
-else
-    echo "❌ CMake config failed"
-    exit 1
+if [[ ! -x "$BUILD_DIR/experiments/ai_tools/t81_ai" ]]; then
+  cmake -S . -B "$BUILD_DIR" -DT81_ENABLE_AI_EXPERIMENTS=ON
+  cmake --build "$BUILD_DIR" --target t81 t81_ai t81_make_demo_model
 fi
 
-if cmake --build . --target t81_ai >/dev/null 2>&1; then
-    echo "✅ Build OK"
-else
-    echo "❌ Build failed"
-    exit 1
-fi
+OUT_DIR="$BUILD_DIR/ai-cli"
+mkdir -p "$OUT_DIR"
 
-# Test 2: Commands
-if ./experiments/ai/ux_tools/t81_ai --help >/dev/null 2>&1; then
-    echo "✅ Help command OK"
-else
-    echo "❌ Help command failed"
-    exit 1
-fi
+"$BUILD_DIR/experiments/ai_tools/t81_ai" --help > "$OUT_DIR/t81_ai_help.log"
+grep -q "USAGE:" "$OUT_DIR/t81_ai_help.log"
+echo "✅ t81_ai help OK"
 
-echo "mock data" > test.gguf
-if ./experiments/ai/ux_tools/t81_ai model inspect test.gguf >/dev/null 2>&1; then
-    echo "✅ Model inspect OK"
-else
-    echo "❌ Model inspect failed"
+MODEL_PATH="$OUT_DIR/ready-demo.t81w" \
+  bash examples/ai-and-inference/model-load-canonfs/run_ready_ai_probe.sh \
+  > "$OUT_DIR/ready_ai_probe.log" 2>&1 || {
+    cat "$OUT_DIR/ready_ai_probe.log"
+    echo "❌ ready AI probe failed"
     exit 1
-fi
-
-if ./experiments/ai/ux_tools/t81_ai verify test.gguf >/dev/null 2>&1; then
-    echo "✅ Model verify OK"
-else
-    echo "❌ Model verify failed"
-    exit 1
-fi
-
-if ./experiments/ai/ux_tools/t81_ai verify missing.gguf >/dev/null 2>&1; then
-    echo "❌ Error handling failed (should have failed)"
-    exit 1
-else
-    echo "✅ Error handling OK"
-fi
-
-echo ""
-echo "🎉 ALL TESTS PASSED"
-echo "AI CLI minimal integration is working!"
+  }
+rm -f "$OUT_DIR/ready-demo.t81w"
+grep -q '"status": "pass"' "$OUT_DIR/ready_ai_probe.log" || {
+  cat "$OUT_DIR/ready_ai_probe.log"
+  echo "❌ ready AI probe did not report pass"
+  exit 1
+}
+echo "✅ t81 ai inference run OK"

@@ -1,0 +1,13 @@
+sequenceDiagram
+    participant GOV as Governance Docs/Policy
+    participant MCP as Native C++ MCP (RFC-00D8)
+    participant VM as VM Dispatch
+    participant AX as Axion Engine
+    participant LOG as Axion Event Log
+
+    GOV->>AX: immutable axion_root.apl + require-prog-sha3-512 policy
+    MCP->>AX: tx_commit / verify_subgraph admission gate
+    VM->>AX: evaluate syscall / kStep context
+    AX-->>VM: Verdict (Allow/Deny/Defer/Warn/Quarantine + reason)
+    VM->>LOG: record canonical event reason
+    VM-->>MCP: continue, SecurityFault, or tx_abort (-1)

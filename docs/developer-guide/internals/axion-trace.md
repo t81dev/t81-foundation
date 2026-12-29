@@ -6,6 +6,8 @@ HanoiVM. These strings are the authority for Axion policies that `require`
 segment coverage (see [RFC-0020](../../../spec/rfcs/RFC-0020-axion-segment-trace.md)
 and [RFC-0009](../../../spec/rfcs/RFC-0009-axion-policy-language.md)).
 
+For the MCP control plane, `t81 hook eval`, and receipt verification, see [`mcp-control-plane.md`](../../architecture/layers/mcp-control-plane.md).
+
 ## 1. Command-line trace sample
 
 ```
@@ -234,7 +236,7 @@ For more context, see `docs/user-guide/reference/cli-user-manual.md` and `spec/a
 
 ## 5. Policy runner trace
 
-The new `examples/axion_policy_runner.cpp` implements a minimal Axion policy
+The new `examples/governance/axion_policy_runner.cpp` implements a minimal Axion policy
 runner that mirrors the requirements described in [RFC-0020](../../../spec/rfcs/RFC-0020-axion-segment-trace.md)
 and the `require-segment-event` predicates of
 [RFC-0009](../../../spec/rfcs/RFC-0009-axion-policy-language.md).

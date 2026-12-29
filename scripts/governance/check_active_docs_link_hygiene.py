@@ -12,7 +12,7 @@ SCAN_ROOTS = [
     REPO_ROOT / "docs",
     REPO_ROOT / "scripts",
     REPO_ROOT / "spec",
-    REPO_ROOT / "tooling",
+    REPO_ROOT / "cli",
     REPO_ROOT / "README.md",
 ]
 

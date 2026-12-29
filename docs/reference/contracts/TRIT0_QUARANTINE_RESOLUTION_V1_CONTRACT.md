@@ -6,7 +6,7 @@ resolution of deferred (`trit = 0`) MCP airlock mutations (`t81.quarantine.v1`).
 It defines what operators, verifiers, and thin SDK clients may rely on today
 without reading implementation files. This contract operates strictly within
 Planes 3 and 0 over the existing frozen boundaries (`include/t81/**/*.hpp`,
-`TISC v1.9.0`, `PUBLIC_API_LOCK.json` `v2.3.1`, `DEC-004`, and all active
+`TISC v1.9.0`, `PUBLIC_API_LOCK.json` `v4.0.0`, `DEC-004`, and all active
 research holds including `AXION-AI-001` `HD01–HD06`).
 
 ## Authority Boundary

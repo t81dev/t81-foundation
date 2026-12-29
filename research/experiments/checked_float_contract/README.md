@@ -1,9 +1,9 @@
 # Checked floating-point conversion: executable draft
 
-This directory supports [draft RFC-00D5](../../spec/rfcs/RFC-00D5-checked-floating-point-conversion.md).
+This directory supports [draft RFC-00D5](../../../spec/rfcs/RFC-00D5-checked-floating-point-conversion.md).
 It defines **proposed** numerical results, not production compliance, a replacement
 implementation, or a cross-platform floating-point determinism claim. The
-[proposed decision record](../../docs/architecture/adr/ADR-0005-checked-float-conversion.md)
+[proposed decision record](../../../docs/architecture/adr/ADR-0005-checked-float-conversion.md)
 and [compatibility/implementation plan](PLAN.md) identify every approval needed
 before production work.
 

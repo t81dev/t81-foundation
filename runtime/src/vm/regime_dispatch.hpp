@@ -1,9 +1,9 @@
 #pragma once
 
-// src/vm/regime_dispatch.hpp
+// runtime/src/vm/regime_dispatch.hpp
 //
 // H06-MEM-04 deterministic multi-batch regime dispatch selector.
-// Staged under src/vm/ to preserve docs/governance/PUBLIC_API_LOCK.json (v2.2.0)
+// Staged under runtime/src/vm/ to preserve docs/governance/PUBLIC_API_LOCK.json
 // and frozen TISC v1.9.0 ISA contracts until promoted in a SemVer minor release.
 
 #include <cstdint>

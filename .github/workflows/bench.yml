@@ -8,7 +8,9 @@ on:
     paths:
       - 'research/benchmarks/**'
       - 'CMakeLists.txt'
-      - 'core/**'
+      - 'runtime/isa/**'
+      - 'runtime/src/core/**'
+      - 'runtime/src/vm/**'
       - 'runtime/vm/**'
 
 permissions:

@@ -1,4 +1,4 @@
-# `core/vm`
+# `runtime/vm`
 
 Implementation of the T81VM runtime.
 

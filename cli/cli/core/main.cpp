@@ -100,7 +100,6 @@
 #include "t81/weights.hpp"
 #include "cli/cli/ai/ai_cli_shared.hpp"
 #include "cli/cli/logging.hpp"
-#include "runtime/vm/internal/memory_segments.hpp"
 #if defined(T81_HAS_LLAMA_CPP)
 #include "t81/experimental/llama_cpp_adapter.hpp"
 #endif
@@ -329,10 +328,10 @@ std::optional<fs::path> find_benchmark_runner(const fs::path& exe_path) {
   if (exe_dir.empty()) {
     exe_dir = ".";
   }
-  candidates.emplace_back(exe_dir / "benchmarks/benchmark_runner");
-  candidates.emplace_back(exe_dir.parent_path() / "benchmarks/benchmark_runner");
-  candidates.emplace_back(fs::path("build/benchmarks/benchmark_runner"));
-  candidates.emplace_back(fs::path("benchmarks/benchmark_runner"));
+  candidates.emplace_back(exe_dir / "research/benchmarks/benchmark_runner");
+  candidates.emplace_back(exe_dir.parent_path() / "research/benchmarks/benchmark_runner");
+  candidates.emplace_back(fs::path("build/research/benchmarks/benchmark_runner"));
+  candidates.emplace_back(fs::path("research/benchmarks/benchmark_runner"));
   for (auto& candidate : candidates) {
     if (fs::exists(candidate)) {
       return candidate;
@@ -886,7 +885,7 @@ int run_benchmark(const char* command_name, const Args& args) {
 
   if (!runner_path) {
     error(
-        "Could not locate benchmark_runner (looked next to the CLI and under ./build/benchmarks)");
+        "Could not locate benchmark_runner (looked next to the CLI and under ./build/research/benchmarks)");
     return 1;
   }
 

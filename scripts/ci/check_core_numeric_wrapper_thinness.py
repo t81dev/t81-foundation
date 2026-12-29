@@ -2,7 +2,7 @@
 """Enforce thin-wrapper discipline for legacy core numeric adapters.
 
 Policy:
-- `core/types/{bigint,fraction}.cpp` should remain compatibility adapters and
+- `runtime/isa/types/{bigint,fraction}.cpp` should remain compatibility adapters and
   must not introduce direct arithmetic implementation logic.
 - New arithmetic work belongs in canonical paths (`t81::v1` / canonical headers).
 """
@@ -15,8 +15,8 @@ from pathlib import Path
 
 
 TARGETS = (
-    "core/types/bigint.cpp",
-    "core/types/fraction.cpp",
+    "runtime/isa/types/bigint.cpp",
+    "runtime/isa/types/fraction.cpp",
 )
 
 # Tokens indicating arithmetic implementation work drifting into wrappers.
@@ -64,7 +64,8 @@ def main() -> int:
     for rel in TARGETS:
         path = root / rel
         if not path.exists():
-            continue
+            print(f"error: missing numeric wrapper target: {rel}")
+            return 1
         with path.open("r", encoding="utf-8", errors="ignore") as handle:
             for lineno, line in enumerate(handle, start=1):
                 for token in FORBIDDEN_TOKENS:

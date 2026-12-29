@@ -1,4 +1,4 @@
-# benchmarks
+# research/benchmarks
 
 Benchmark definitions and runner wiring for performance tracking.
 
@@ -6,12 +6,12 @@ Benchmark definitions and runner wiring for performance tracking.
 - `BM_*.cpp`: benchmark suites (SIMD/base81, tensors, CanonFS, kernels)
 - `BM_DPE.cpp`: DPE acceptance / topo-order / commit microbenchmarks when `T81_ENABLE_DPE=ON`
 - `runner/`: benchmark runner executable entry points and microbench groups
-- `benchmark.md`: benchmark notes/reference
+- `results/`: stored benchmark outputs
 
 ## Build and run
 ```bash
 cmake --build build --target benchmark_runner
-./build/benchmarks/benchmark_runner
+./build/research/benchmarks/benchmark_runner
 ```
 
 By default `benchmark_runner` applies a local smoke profile.
@@ -23,7 +23,7 @@ By default `benchmark_runner` applies a local smoke profile.
 
 Or via CLI wrapper:
 ```bash
-t81 benchmark
+t81 internal benchmark
 ```
 
 ## DPE benchmarks
@@ -36,7 +36,7 @@ That family now covers both:
 
 Focused local command:
 ```bash
-./build/benchmarks/benchmark_runner \
+./build/research/benchmarks/benchmark_runner \
   --benchmark_filter='^BM_DPE_' \
   --benchmark_min_time=0.001s \
   --benchmark_format=json
@@ -45,7 +45,7 @@ Focused local command:
 Verbose console output:
 ```bash
 T81_BENCHMARK_VERBOSE_CONSOLE=1 \
-./build/benchmarks/benchmark_runner \
+./build/research/benchmarks/benchmark_runner \
   --benchmark_filter='^BM_DPE_' \
   --benchmark_min_time=0.001s
 ```
@@ -53,7 +53,7 @@ T81_BENCHMARK_VERBOSE_CONSOLE=1 \
 Comparative shape-focused run:
 ```bash
 T81_BENCHMARK_VERBOSE_CONSOLE=1 \
-./build/benchmarks/benchmark_runner \
+./build/research/benchmarks/benchmark_runner \
   --benchmark_filter='^BM_DPE_(SequentialEpoch_(Independent|Chain|Fanout)|PooledEpoch_(Independent|Chain|Fanout))' \
   --benchmark_min_time=0.005s
 ```
@@ -90,7 +90,7 @@ Current coverage:
 
 Focused local command:
 ```bash
-./build/benchmarks/benchmark_runner \
+./build/research/benchmarks/benchmark_runner \
   --benchmark_filter='^BM_Governed' \
   --benchmark_min_time=0.001s \
   --benchmark_format=json
@@ -99,7 +99,7 @@ Focused local command:
 Verbose console output:
 ```bash
 T81_BENCHMARK_VERBOSE_CONSOLE=1 \
-./build/benchmarks/benchmark_runner \
+./build/research/benchmarks/benchmark_runner \
   --benchmark_filter='^BM_Governed' \
   --benchmark_min_time=0.001s
 ```
@@ -163,13 +163,13 @@ and every multiply is replaced by a conditional ADD/SUB.  Memory efficiency:
 | Ternary (packed) | ~0.25 (2 bits) |
 
 Results are committed automatically by the `inference-bench` workflow to
-[`benchmarks/results/inference_comparison.md`](results/inference_comparison.md).
+[`research/benchmarks/results/inference_comparison.md`](results/inference_comparison.md).
 
 Run locally:
 
 ```bash
 cmake --build build --target benchmark_runner --parallel
-./build/benchmarks/benchmark_runner \
+./build/research/benchmarks/benchmark_runner \
   --benchmark_filter='^BM_(DotProduct|MatMul|Attention|WeightLoad)_' \
   --benchmark_format=json \
   --benchmark_out=inference-bench.json
@@ -178,4 +178,4 @@ cmake --build build --target benchmark_runner --parallel
 ## Reporting
 - Benchmark outputs feed `docs/reference/benchmarks.md` in the current workflow.
 - Keep benchmark names stable when possible to preserve historical comparability.
-- Inference comparison results: [`benchmarks/results/inference_comparison.md`](results/inference_comparison.md)
+- Inference comparison results: [`research/benchmarks/results/inference_comparison.md`](results/inference_comparison.md)

@@ -63,4 +63,4 @@ This direction means:
 ## Versioning Statement
 
 Strategic guidance only. Authority hierarchy remains:
-/spec > docs/architecture/OVERVIEW.md > /docs > /book.
+/spec > docs/architecture/OVERVIEW.md > /docs > /docs/book.

@@ -40,7 +40,7 @@ before merge/release.
    - targeted tests proving bug-fix behavior
    - no surface drift per baseline checks
 4. Experimental-bound
-   - updated `docs/status/STDLIB_PROMOTION_SNAPSHOT_2026-03.md`
+   - updated `archive/records/status-history/STDLIB_PROMOTION_SNAPSHOT_2026-03.md`
    - determinism-boundary statement remains intact
 
 ## 4. Mandatory Gates

@@ -1,6 +1,6 @@
 # AI RFC Backlog
 
-Last Updated: 2026-12-09
+Last Updated: 2026-12-29
 Owner: @t81dev
 Scope: AI integration RFC implementation sequencing and compliance tracking
 
@@ -8,6 +8,13 @@ This backlog tracks active AI integration RFC work only. It is separate from str
 
 ---
 
+
+## December 29 review
+
+- **Sandbox guard realigned:** `scripts/ci/check_ai_experiment_boundary.py` now guards `research/experimental/ai/` and scans `runtime/`, `include/t81/`, `tests/`, `spec/`, `cli/`, and `cmake/`.
+- **AI CI reworked:** in `AI Experiments CI` run `49284778938` (2026-12-14), the stages gated on the `t81_ai` target were skipped because the Ninja target probe never matched. The workflow now runs the AI checks that still exist (see `CI_WORKFLOW_CONFIRMATION.md`). The signed multi-lane evidence described in the table below is historical; restoring it needs a current AI CLI adapter, a provisioned model fixture, and rotated signing keys.
+- **Current AI-related contracts:** RFC-00D4, RFC-00D6, RFC-00D8, and RFC-00D9 are accepted. `AXION-AI-001` is archived and inactive, `T81-AIOPT-001` M2 remains `EXECUTION_BLOCKED`, and `DEC-004` Horizon D remains planned-only.
+- **Model intake:** `#985` seals model-import reports into CanonFS in `examples/ai-and-inference/model-artifact-review/`.
 
 ## November 13 enforcement and CI audit
 
@@ -31,7 +38,7 @@ This backlog tracks active AI integration RFC work only. It is separate from str
 | P2 | RFC-00A2 | AI Benchmark Specification and Reporting Format | **Implemented (Runtime Benchmark Execution + Governed Threshold History + Rolling Trends + Signed Approval Policy Gate + Capability Matrix Contract)** — AI CI executes runtime benchmark lane (`t81_ai benchmark run`) with deterministic replay attestation, threshold gating against baseline (`ai_benchmark_thresholds.json`), active-window selection from governed history (`ai_benchmark_thresholds_history.json`), rolling multi-window trend analytics (`--trend-window-count`), benchmark threshold window approval-policy validation using deterministic approval attestations plus keyring-verified signatures (`check_ai_benchmark_threshold_approvals.py`, `ai_benchmark_threshold_approval_keyring.json`) with `material_env` secret wiring, and benchmark format/mode capability-matrix reporting (`check_ai_benchmark_capability_matrix.py`) enforced against governed expectation contract (`ai_benchmark_capability_expectations.json`); governed strict-deterministic probes are now satisfied through the `t81_reference_vm` reference backend, while the user-facing `t81 ai benchmark run` command still remains scaffolded relative to the newer bounded native inference lane | Converge the user-facing benchmark lane onto the same reusable native runtime-state path that now powers the bounded strict-deterministic inference lane | @t81dev | 2026-03-24 |
 | P2 | RFC-00A4 | Ternary Quantization Codec Contract | **Implemented (Runtime Fixture Corpus Validation + Governed Codec Profile History Windows + Signed Approval Policy Gate + Rolling Trends)** — AI CI runs runtime quantization inspect replay attestation, enforces deterministic encode/decode fixture corpus roundtrip validation, validates runtime codec output against active governed profile windows (`ai_quantization_codec_profile_history.json`), enforces promotion approval metadata + deterministic approval attestation hashes with keyring-verified signatures per history window (`check_ai_quantization_profile_approvals.py`, `ai_quantization_profile_approval_keyring.json`) with `material_env` secret wiring, and now publishes rolling multi-window profile trend analytics (`--trend-window-count`) in quantization contract artifacts | KMS rotation automation active; monitor for expiry | @t81dev | 2026-03-27 |
 | P3 | RFC-0026 | AI-Native Inference Opcodes | **Operationally Closed at Phase-1 Surface** — All six phase-1 opcodes implemented and spec-documented. Deterministic kernel tightening landed for the active AI/tensor math surface while stable conformance hashes remained unchanged. AI-M4 remains intentionally scoped to audited `WLOAD` materialization rather than full policy-gated CanonFS-backed loading. Follow-on work now centers on `WLOAD` promotion review and RFC-0030 float-domain promotion policy, not broad host-float cleanup. | Review `WLOAD` promotion boundary and keep RFC-0030 focused on non-fixed tensor promotion/parity rules | @t81dev | 2026-03-30 |
-| P3 | RFC-00A8 | AI-Native VM Opcode Exploration | **Implemented (Runtime-Bound Dispatch + Execution Evidence Report + Baseline History Windows + Signed Baseline Approval Policy Gate)** — RFC-00A8 exploration constrained by RFC-0026 subset contract and CI-published opcode runtime report (`ai_opcode_runtime_report.*`) plus `/experiments/ai/opcodes/IMPLEMENTATION_REPORT.md`, bound to phase-1 conformance ctest evidence (`ai_phase1_opcode_ctest.log`), per-opcode deterministic output hashes, baseline-vs-current hash diffing with governed baseline history-window selection (`PHASE1_BASELINE_HASHES_HISTORY.json`), and signed opcode baseline window promotion approval verification (`check_ai_opcode_baseline_history_approvals.py`, `ai_opcode_baseline_approval_keyring.json`) enforced against provenance-reference expectations (`ai_opcode_baseline_provenance_expectations.json`) with baseline-window provenance surfaced directly in opcode runtime evidence artifacts, policy-checked for safe/path-bounded references, and now cross-validated by runtime provenance consistency gate (`check_ai_opcode_runtime_provenance.py`) | Maintain provenance references as baseline windows rotate and keep runtime provenance consistency gate aligned with expectations contract changes | @t81dev | 2026-04-02 |
+| P3 | RFC-00A8 | AI-Native VM Opcode Exploration | **Implemented (Runtime-Bound Dispatch + Execution Evidence Report + Baseline History Windows + Signed Baseline Approval Policy Gate)** — RFC-00A8 exploration constrained by RFC-0026 subset contract and CI-published opcode runtime report (`ai_opcode_runtime_report.*`) plus `research/experimental/ai/opcodes/IMPLEMENTATION_REPORT.md`, bound to phase-1 conformance ctest evidence (`ai_phase1_opcode_ctest.log`), per-opcode deterministic output hashes, baseline-vs-current hash diffing with governed baseline history-window selection (`PHASE1_BASELINE_HASHES_HISTORY.json`), and signed opcode baseline window promotion approval verification (`check_ai_opcode_baseline_history_approvals.py`, `ai_opcode_baseline_approval_keyring.json`) enforced against provenance-reference expectations (`ai_opcode_baseline_provenance_expectations.json`) with baseline-window provenance surfaced directly in opcode runtime evidence artifacts, policy-checked for safe/path-bounded references, and now cross-validated by runtime provenance consistency gate (`check_ai_opcode_runtime_provenance.py`) | Maintain provenance references as baseline windows rotate and keep runtime provenance consistency gate aligned with expectations contract changes | @t81dev | 2026-04-02 |
 
 ---
 
@@ -73,7 +80,7 @@ This backlog tracks active AI integration RFC work only. It is separate from str
 - RFC-00A8: `draft` → **`superseded`** by RFC-0026 (ATTN/QMATMUL/EMBED/WLOAD in TISC)
 - ai-opcode-phase1-conformance.md: `phase_status` → `spec_conformant` (was `runtime_bound`)
 - Conformance suite: 27 programs (3 new AI programs: attn-determinism, qmatmul-scale-order, embed-bounds-check)
-- New deliverables: `spec/supplemental/axion-event-registry.md`, `core/vm/ai_backend/backend_adapter.cpp`, `tests/determinism/evidence_collector.cpp`, `tooling/cli/ai/t81_ai_cli.cpp`
+- New deliverables: `spec/supplemental/axion-event-registry.md`, `runtime/vm/ai_backend/backend_adapter.cpp`, `tests/determinism/evidence_collector.cpp`, `cli/cli/ai/t81_ai_cli.cpp`
 
 ## Compliance Snapshot (2026-03-08)
 
@@ -82,7 +89,7 @@ This backlog tracks active AI integration RFC work only. It is separate from str
 - Current gating principle: no AI feature promotion claims without deterministic evidence + provenance + policy enforcement
 - 2026-03-08: RFC-0000 — 7 core implementation items delivered: `EthicsViolation`/`CapabilityDenied` traps, `CanonBlock`, 81-slot Hanoi scheduler + `SchedulerFull` error, ethics-first `boot()`, `t81 axion` CLI surface (5 subcommands), T6561 Tier 6 distributed monads + Θ₇ containment, CanonHash-81 reference vector test suite
 - 2026-03-08: Hanoi kernel — `Kernel::boot()` interface added; ethics-first spawn gate active; `Error::SchedulerFull` added to error enum
-- 2026-03-08: T6561 — `TierId::Tier6`, `MeshReflector`, `MonadState` types; `promotion.cpp` Tier5→Tier6 path; `experimental/tiers/cog/tier6/distributed_monad.cpp`
+- 2026-03-08: T6561 — `TierId::Tier6`, `MeshReflector`, `MonadState` types; `promotion.cpp` Tier5→Tier6 path; `research/experimental/tiers/cog/tier6/distributed_monad.cpp`
 
 ## Compliance Snapshot (2026-03-07)
 

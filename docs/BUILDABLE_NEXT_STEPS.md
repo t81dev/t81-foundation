@@ -27,7 +27,10 @@ If those answers are unclear, narrow the work before starting it.
   Option B, or F01 without explicit maintainer authorization.
 - CI and portability boringness:
   remove concrete toolchain/setup footguns, especially in build, demo, and
-  smoke-test paths contributors are likely to try early.
+  smoke-test paths contributors are likely to try early. The FTXUI archive
+  fetch now retries, Investigation 10A citation outages and the IBM WAF block
+  produce bounded warnings, and a hosted runner miss is rerun once. Next:
+  confirm those paths on hosted CI and review the open PR queue.
 - Keep RFC-00D1 v1 boring:
   symlink imports remain reported as `symlink_not_supported` (naming the
   rejected lexical path, such as `nested/link.txt`) and built-in profile denial
@@ -59,7 +62,7 @@ If those answers are unclear, narrow the work before starting it.
 - Public-story cleanup:
   keep the runtime-first story, handoff docs, and contributor roadmap aligned
   with the strongest usable surfaces
-- Bounded family       stabilization:
+- Bounded family stabilization:
   keep the admitted AI OS-object family baseline, identity invariant,
   admission gate, negative-path enforcement, and maintainer status note
   aligned; do not add a fourth composition unless there is a concrete need
@@ -116,7 +119,7 @@ repo.
 4. Keep interchange JSON payloads, schema IDs, and docs aligned.
 5. Add or refresh one golden CanonFS interchange example under `examples/`.
    Current seed example: `examples/storage-and-canonfs/canonfs-interchange/`.
-6. (IN PROGRESS — major splits landed) Move reusable behavior out of CLI/VM monoliths (`cli/cli/core/main.cpp` split into `cmd_*.{hpp,cpp}` + `help_text.{hpp,cpp}`, including `cmd_receipt.{hpp,cpp}` extracting `1,433` lines of `t81 receipt` logic; `vm/vm.cpp` split `-59.6%` into `vm_support.{hpp,cpp}` + 6 `vm/internal/vm_*_opcodes.inc` groups; `cli/cli/core/mcp_server.cpp` split `-29.5%` from `4,173` to `2,943` lines into `cli/cli/core/mcp_internal/{mcp_json,mcp_io_jail,mcp_policy_eval,mcp_tisc_subgraph}.{hpp,cpp}`).
+6. (IN PROGRESS — major splits landed) Move reusable behavior out of CLI/VM monoliths (`cli/cli/core/main.cpp` split into `cmd_*.{hpp,cpp}` + `help_text.{hpp,cpp}`, including `cmd_receipt.{hpp,cpp}` extracting `1,433` lines of `t81 receipt` logic; `runtime/vm/vm.cpp` split `-59.6%` into `vm_support.{hpp,cpp}` + 6 `runtime/vm/internal/vm_*_opcodes.inc` groups; `cli/cli/core/mcp_server.cpp` split `-29.5%` from `4,173` to `2,943` lines into `cli/cli/core/mcp_internal/{mcp_json,mcp_io_jail,mcp_policy_eval,mcp_tisc_subgraph}.{hpp,cpp}`).
 7. Add fail-fast checks for remaining QEMU/EFI toolchain and smoke-path footguns.
 8. Trim the highest-friction contributor-path docs so they stay short and current.
 9. Review workflow overlap and consolidate only where it lowers maintenance cost.
@@ -153,7 +156,7 @@ repo.
     hardening, not a fourth composition unless a concrete consumer justifies it.
 13. (DONE) Review RFC-00D1 for partial contract promotion after behavior stops moving.
     Current state:
-    RFC-00D1 now explicitly names the current CanonFS interchange v1 candidate
+    RFC-00D1 now explicitly names the accepted CanonFS interchange v1
     contract instead of leaving contributors to infer it from code and tests.
     The RFC now calls out:
     - the stable CLI operations, schema ids, source/target kinds, and
@@ -162,11 +165,11 @@ repo.
       `message`
     - the explicit result linkage fields `provenance_schema` and
       `manifest_schema`
-    - the remaining promotion blockers that still keep the broader RFC in
-      `draft`
+    - the surfaces deferred beyond v1, such as archive/bundle export, symlink
+      interchange, and live-sync
 
     The practical result is that a contributor can now tell which interchange
-    fields are the current v1 candidate surface and which questions are still
+    fields are the accepted v1 surface and which questions are still
     intentionally deferred.
 14. (DONE) Promote the bounded native `t81 ai inference run` lane into a reusable runtime state path.
     Current state:
@@ -322,32 +325,32 @@ Definition of done:
 - CLI and core API remain aligned
 - schema artifacts and emitted JSON stay aligned
 
-## 2. RFC-00D1 contract promotion review
+## 2. RFC-00D1 v1 contract maintenance
 
 Why this matters:
 
-- the subsystem is implemented enough that some parts may be ready to stop moving
+- the RFC-00D1 v1 JSON interchange contract was accepted on 2026-12-06, so changes must stay backward compatible
 
 Concrete work:
 
-- review which RFC-00D1 surfaces are stable enough to promote from `draft`
-- separate stable interchange contract from still-fluid implementation choices
-- tighten docs around supported v1 source/target kinds and explicit deferrals
+- check interchange changes against the RFC-00D1 contract review checklist
+- keep the golden example and negative fixtures aligned with CLI and core behavior
+- keep archive/bundle export, symlink interchange, and live-sync out of v1
 
 Key files:
 
 - [RFC-00D1-canonfs-foreign-filesystem-interchange.md](../spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md)
+- [RFC_00D1_CONTRACT_REVIEW_CHECKLIST.md](reference/RFC_00D1_CONTRACT_REVIEW_CHECKLIST.md)
 - [spec/rfcs/index.md](../spec/rfcs/index.md)
-- [docs/HANDOFF.md](HANDOFF.md)
 
 Definition of done:
 
-- a contributor can tell which RFC-00D1 surfaces are stable
-- promotion blockers are written down explicitly
+- existing v1 interchange inputs keep working
+- any new behavior has matching tests and documentation
 
 Suggested first read:
 
-- [RFC-00D1-canonfs-foreign-filesystem-interchange.md](../spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md)
+- [RFC_00D1_CONTRACT_REVIEW_CHECKLIST.md](reference/RFC_00D1_CONTRACT_REVIEW_CHECKLIST.md)
 - [docs/HANDOFF.md](HANDOFF.md)
 
 ## 3. RFC-00D0 resolver prototype
@@ -367,7 +370,7 @@ Key files:
 
 - [RFC-00D0-base81-aware-tcp-ip-stack.md](../spec/rfcs/RFC-00D0-base81-aware-tcp-ip-stack.md)
 - [spec/rfcs/index.md](../spec/rfcs/index.md)
-- likely new code under `fs/`, `tools/`, or a future `net/` module
+- existing resolver seed in `sdk/python/t81/base81_resolver.py`; any further code would likely sit under `runtime/fs/`, `cli/`, or a future network module
 
 Definition of done:
 

@@ -23,6 +23,6 @@ requirements as the core tier.
 ## Authority
 
 Normative authority hierarchy remains:
-`/spec` (core) > `docs/architecture/OVERVIEW.md` > `/docs` > `/book`
+`/spec` (core) > `docs/architecture/OVERVIEW.md` > `/docs` > `/docs/book`
 
 Supplemental specs inform but do not override core normative docs.

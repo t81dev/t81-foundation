@@ -4,6 +4,8 @@ Status: Active
 Profile Line: v1.x
 Owner: Product/Governance
 
+> Path update (2026-12-29): source and test paths now follow the current repository layout. DCP scope is unchanged.
+
 This document defines the product boundary for the T81 Deterministic Core Profile (DCP).
 
 - `T81` is the full platform (stable + experimental + research surfaces).
@@ -16,7 +18,7 @@ Normative references:
 - `docs/governance/FREEZE_ENFORCEMENT.md`
 - `docs/governance/DETERMINISM_THREAT_MODEL.md`
 - `docs/process/product/RELEASE_DISCIPLINE.md`
-- `docs/status/STRUCTURAL_INTEGRITY_REPORT.md`
+- `archive/records/audits/STRUCTURAL_INTEGRITY_REPORT.md`
 
 ## A. Included in DCP (v1.x)
 
@@ -24,10 +26,10 @@ The following surfaces are included in DCP when they remain Verified in the Dete
 
 | Surface | Scope | Spec Reference | Verification Tests/Scripts | CI/Automation |
 | :--- | :--- | :--- | :--- | :--- |
-| Core Data Types | `core/types/` and canonical numeric aliases in public API | `spec/t81-data-types.md` | `tests/cpp/v1_canonical_numeric_contract_test.cpp`, `tests/cpp/tisc_binary_io_determinism_test.cpp` | `ci.yml` |
-| TISC ISA (Frozen) | opcode encoding/semantics (`core/isa/`) | `spec/tisc-spec.md` | `tests/cpp/vm_determinism_property_test.cpp`, `tests/cpp/test_tritwise_backend_equivalence.cpp`, `scripts/ci/check_tisc_freeze_integrity.py` | `ci.yml` |
-| T81VM Interpreter (non-JIT) | reference interpreter path (`core/vm/`) | `spec/t81vm-spec.md` | `tests/cpp/vm_trace_test.cpp`, `tests/cpp/vm_determinism_property_test.cpp` | `ci.yml` |
-| Soft-float / dmath | deterministic float and numeric behavior | `spec/t81-data-types.md` | `tests/cpp/test_T81Float_arithmetic.cpp`, `tests/cpp/test_T81Float_rounding.cpp` | `ci.yml` |
+| Core Data Types | `runtime/isa/types/` and canonical numeric aliases in public API | `spec/t81-data-types.md` | `tests/cpp/v1_canonical_numeric_contract_test.cpp`, `tests/cpp/tisc_binary_io_determinism_test.cpp` | `ci.yml` |
+| TISC ISA (Frozen) | opcode encoding/semantics (`runtime/isa/`) | `spec/tisc-spec.md` | `tests/cpp/vm_determinism_property_test.cpp`, `tests/cpp/test_tritwise_backend_equivalence.cpp`, `scripts/ci/check_tisc_freeze_integrity.py` | `ci.yml` |
+| T81VM Interpreter (non-JIT) | reference interpreter path (`runtime/vm/`) | `spec/t81vm-spec.md` | `tests/cpp/vm_trace_test.cpp`, `tests/cpp/vm_determinism_property_test.cpp` | `ci.yml` |
+| Soft-float / dmath | deterministic float and numeric behavior | `spec/t81-data-types.md` | `tests/cpp/test_T81Float.cpp`, `tests/cpp/test_T81Float_rounding.cpp` | `ci.yml` |
 | Canonical serialization rules | canonical encodings and binary stability | `spec/t81-data-types.md`, `spec/supplemental/cpp-mapping.md` | `tests/cpp/tisc_binary_io_determinism_test.cpp`, `tests/cpp/v1_canonical_numeric_contract_test.cpp` | `ci.yml` |
 | Determinism gate enforcement | reproducibility and determinism policy gates | `docs/governance/DETERMINISM_SURFACE_REGISTRY.md` | `scripts/ci/t81lang_repro_gate.py`, `scripts/ci/run_determinism_slice.sh`, `scripts/ci/check_core_numeric_wrapper_thinness.py` | `repro-ledger.yml`, `ci.yml` |
 
@@ -37,10 +39,10 @@ DCP inclusion is controlled by the Determinism Surface Registry status. If a sur
 
 The following are out of DCP scope unless explicitly upgraded via verified equivalence work and governance approval.
 
-- Trace-JIT (`runtime/jit/`) unless equivalence is proven and registry status is upgraded.
-- Experimental tiers (`experimental/tiers/`, including cognitive-tier surfaces) are non-DCP and non-verified unless promoted through governance and registry status upgrade.
-- Hanoi VM and related experimental kernel surfaces (`experimental/hanoi/`).
-- Distributed compute surfaces (`experimental/distributed/`).
+- Trace-JIT (`runtime/vm/jit/`) unless equivalence is proven and registry status is upgraded.
+- Experimental tiers (`research/experimental/tiers/`, including cognitive-tier surfaces) are non-DCP and non-verified unless promoted through governance and registry status upgrade.
+- Hanoi VM and related experimental kernel surfaces (`research/experimental/hanoi/`).
+- Distributed compute surfaces (`research/experimental/distributed/`).
 - Research hardware/accelerator paths not covered by verified deterministic contracts.
 - Any surface listed as Partial/Unverified/Planned in `docs/governance/DETERMINISM_SURFACE_REGISTRY.md`.
 
@@ -71,5 +73,5 @@ A release claiming DCP compliance must include:
 
 - Determinism Surface Registry status snapshot.
 - Determinism verification hash summary (repro gate outputs/artifacts).
-- Structural integrity status from `docs/status/STRUCTURAL_INTEGRITY_REPORT.md`.
+- Structural integrity status from `archive/records/audits/STRUCTURAL_INTEGRITY_REPORT.md`.
 - Release discipline conformance from `docs/process/product/RELEASE_DISCIPLINE.md`.

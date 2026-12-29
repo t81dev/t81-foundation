@@ -74,12 +74,13 @@ ______________________________________________________________________
 
 ## 5. Code and Docs Expectations
 
-- Public API (frozen under `docs/governance/PUBLIC_API_LOCK.json` `v2.3.1`): `include/t81/`
-- Implementation: `vm/`, `fs/`, `kernel/axion/`, `lang/`, `tools/`, `src/crypto/`, `src/provider/`, and other subsystem directories (see [project structure](PROJECT_STRUCTURE.md)).
-- Tests: `tests/cpp/`
+- Public API (frozen under `docs/governance/PUBLIC_API_LOCK.json` `v4.0.0`): `include/t81/`
+- Implementation: `runtime/vm/`, `runtime/fs/`, `runtime/kernel/axion/`, `runtime/lang/`, `runtime/src/crypto/`, `runtime/src/provider/`, `cli/`, `sdk/python/t81/`, and other subsystem directories (see [project structure](PROJECT_STRUCTURE.md)).
+- MCP control plane: the 17-tool native MCP server lives in `cli/cli/core/mcp_server.cpp` and `cli/cli/core/mcp_internal/`. Its envelope contract is accepted [RFC-00D8](spec/rfcs/RFC-00D8-mcp-compact-envelope.md); see the [MCP control-plane layer](docs/architecture/layers/mcp-control-plane.md).
+- Tests: `tests/cpp/`, `tests/python/`, and `tests/ci/`
 - Docs: `docs/`
 - Root-file policy: new root-level files are prohibited without explicit approval (see `docs/governance/SPEC_AUTHORITY_MODEL.md`).
-- Records/archive policy: operational reports and snapshots belong under `docs/records/` rather than repository root.
+- Records/archive policy: keep operational reports and snapshots out of the repository root. Historical records live in `archive/records/`; current status reports live in `docs/status/reports/`.
 
 When changing code:
 
@@ -121,7 +122,7 @@ We enforce a consistent coding style using `clang-format`. Please run the follow
 
 ```bash
 # Format all C++ source files
-find src include tests examples -name "*.cpp" -o -name "*.hpp" -o -name "*.c" -o -name "*.h" | xargs clang-format -i
+find runtime/src include tests examples -name "*.cpp" -o -name "*.hpp" -o -name "*.c" -o -name "*.h" | xargs clang-format -i
 ```
 
 Ensure your `clang-format` version is 18 or higher.
@@ -152,8 +153,8 @@ The [`python-wheels`](.github/workflows/python-wheels.yml) workflow publishes bi
 To trigger a release:
 
 ```sh
-git tag v1.9.3
-git push origin v1.9.3
+git tag v4.0.1  # example: the next release version
+git push origin v4.0.1
 ```
 
 The workflow runs cibuildwheel across all platforms, then uploads via `pypa/gh-action-pypi-publish`.

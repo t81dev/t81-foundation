@@ -2,7 +2,7 @@
 
 > **Source of Truth:** This directory contains the **normative specifications** for the T81 ecosystem.
 
-**Last Updated:** February 10, 2026
+**Last Updated:** December 29, 2026
 
 ## 1. Normative Language
 
@@ -23,6 +23,14 @@ The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHALL**, **SHALL NOT**, **
 | [cognitive-tiers.md](cognitive-tiers.md) | Cognitive tier model and constraints |
 | [determinism-profile.md](determinism-profile.md) | Strict Determinism Profile (Tier A) |
 
+### Additional Top-Level Documents
+
+| Document | Description |
+| :--- | :--- |
+| [t81lang_features.md](t81lang_features.md) | T81Lang feature maturity registry (RFC-0029) |
+| [t3k-quantization-spec.md](t3k-quantization-spec.md) | T3K quantization (governed non-spec surface) |
+| [tisc/](tisc/README.md) | TISC opcode registry, semantics, and freeze records |
+
 ### Supplemental Specs (`spec/supplemental/`)
 
 Referenced by core specs and implementation but outside the frozen DCP surface.
@@ -34,6 +42,16 @@ Referenced by core specs and implementation but outside the frozen DCP surface.
 | [supplemental/axion-policy-grammar.md](supplemental/axion-policy-grammar.md) | APL grammar and verification targets |
 | [supplemental/constitution.md](supplemental/constitution.md) | Foundational governance principles and invariants |
 | [supplemental/cpp-mapping.md](supplemental/cpp-mapping.md) | Legacy-to-current C++ API mapping notes |
+| [supplemental/deterministic-core-profile-v1.md](supplemental/deterministic-core-profile-v1.md) | Deterministic Core Profile v1 |
+| [supplemental/axion-event-registry.md](supplemental/axion-event-registry.md) | Axion AI hook event registry |
+
+### Conformance, Formal Models, and Contracts
+
+| Directory | Description |
+| :--- | :--- |
+| [conformance/](conformance/README.md) | Executable conformance suite (RFC-0027) |
+| [formal/](formal/) | TLA+ models for transactions, quarantine resolution, and capability elevation |
+| [contracts/](contracts/README.md) | Runtime compatibility manifests |
 
 ## 3. RFC Process (Change Management)
 
@@ -46,4 +64,4 @@ See `rfcs/README.md` for details.
 
 ## 5. Versioning
 
-Specifications are versioned independently of the runtime implementation, but typically align on MAJOR/MINOR numbers. See [VERSIONING.md](../docs/reference/VERSIONING.md) for the compatibility contract.
+Specifications are versioned independently of the runtime implementation. Runtime `v4.0.0` implements TISC `v1.9.0`. See [VERSIONING.md](../docs/reference/VERSIONING.md) for the compatibility contract.

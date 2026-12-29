@@ -1,0 +1,81 @@
+{
+  "schema": "t81.continuity.arch003-external-watch.v1",
+  "record_status": "observation_only",
+  "authorization": {
+    "arch003_authorization_changed": false,
+    "protocol_changes_authorized": false,
+    "experiments_authorized": false,
+    "governing_proposals": [
+      "docs/research/archive/714-arch002-equality-protocol.md",
+      "docs/research/archive/716-arch003-i2-implementation-report.md",
+      "docs/research/archive/719-arch003-r2-proposal.md"
+    ],
+    "canonical_hypothesis": "H05",
+    "blocking_qualification": "HOST_CLOCK_ENFORCEMENT_BLOCKED"
+  },
+  "entries": [
+    {
+      "window_start": "2026-12-11",
+      "window_end": "2026-12-18",
+      "recorded": "2026-12-18",
+      "briefing_origin": "user-supplied research briefing (AI-assisted; source links carried referral tags that were stripped here)",
+      "host_suspend_gap": {
+        "status": "unresolved",
+        "qualifying_evidence": [],
+        "note": "No primary source in the window reports an ARM64 guest maintaining correct, independently verifiable time across physical host sleep and resume."
+      },
+      "developments": [
+        {
+          "id": "qemu-11.2.0",
+          "title": "QEMU 11.2.0 official release",
+          "evidence_grade": "upstream_release",
+          "date": "2026-12-18",
+          "sources": [
+            "https://www.qemu.org/2026/12/18/qemu-11-2-0/",
+            "https://www.qemu.org/download/"
+          ],
+          "session_verification": "verified",
+          "session_verification_note": "Announcement fetched on 2026-12-18: 3900+ commits, 314 authors, new ARM CPU features, non-confidential guests using guest_memfd. No timekeeping or host-sleep claim is made.",
+          "closes_host_suspend_gap": false,
+          "repo_relevance": "Not adopted. CI uses the unpinned Ubuntu 24.04 distro qemu-system-aarch64; the only recorded local QEMU evidence is 10.2.2 (research/experiments/base01_resource_accounting)."
+        },
+        {
+          "id": "arm64-kvm-fp-stress",
+          "title": "kselftest/arm64: KVM guest coverage for fp-stress (Mark Brown, v2 series)",
+          "evidence_grade": "partially_applied_patch_series",
+          "date": "2026-12-13",
+          "sources": [
+            "https://lists.openwall.net/linux-kernel/2026/12/13/777",
+            "https://lkml.iu.edu/2612.1/14810.html",
+            "https://lists.openwall.net/linux-kernel/2026/12/15/2449",
+            "https://lore-kernel.gnuweeb.org/linux-arm-kernel/20261215202100.1264462-1-fuad.tabba@linux.dev/"
+          ],
+          "session_verification": "verified",
+          "session_verification_note": "Will Deacon applied patches 01-07 to arm64 for-next/selftests on 2026-12-13 and asked KVM maintainers whether 08-11 should use the KVM selftest harness. Reviewer Fuad Tabba reported on-list (2026-12-15) testing the full series on QEMU (VHE, NV, pKVM) and Apple M4 (pKVM), and raised a KVM_CAP_ARM_VM_IPA_SIZE issue in patch 08. The on-list test report is self-reported, not a published result.",
+          "closes_host_suspend_gap": false,
+          "repo_relevance": "Verification pattern only: test guests while the host runs a competing workload."
+        },
+        {
+          "id": "arm64-kvm-cca-realm-mm",
+          "title": "KVM: arm64: CCA: Prepare Realm memory management (Steven Price)",
+          "evidence_grade": "active_patch_development",
+          "date": "2026-12-16",
+          "sources": [
+            "https://lore-kernel.gnuweeb.org/lkml/20261216161749.161009-1-steven.price@arm.com/t/",
+            "https://patchew.org/linux/20261216161749.161009-1-steven.price@arm.com/20261216161749.161009-10-steven.price@arm.com/",
+            "https://lists.openwall.net/linux-kernel/2026/12/10/1242"
+          ],
+          "session_verification": "verified_with_correction",
+          "session_verification_note": "The briefing cites the 2026-12-10 revision (v7). A v8 series was posted 2026-12-16; its cover letter drops earlier Tested-by tags because of teardown changes and states the series alone does not enable Realm creation. Patch 09 advertises private-memory support only for Realm VMs.",
+          "closes_host_suspend_gap": false,
+          "repo_relevance": "Architectural pattern only: ordinary and protected VMs declare distinct memory-management behaviour."
+        }
+      ],
+      "clock_semantics_reference": [
+        "https://docs.kernel.org/core-api/timekeeping.html",
+        "https://www.man7.org/linux/man-pages/man3/clock_gettime.3.html",
+        "https://www.qemu.org/docs/master/system/replay.html"
+      ]
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-// tools/playground/src/wasm_api.cpp
+// cli/playground/src/wasm_api.cpp
 //
 // Emscripten-exported API for the T81Lang in-browser playground.
 // Compiled with: emcc -s MODULARIZE=1 -s EXPORT_NAME='T81VM' --bind ...

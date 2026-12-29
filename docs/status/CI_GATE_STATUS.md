@@ -1,11 +1,19 @@
 # CI Gate Status
 
 Status: Active
-Last Updated: 2026-12-09
+Last Updated: 2026-12-29
 Owner: @t81dev
 Reference Mode: Rolling operational status page
 Current Main Head: Track current `main` in GitHub; do not treat this page as a single-SHA release snapshot
 
+
+## December 29 CI observation
+
+- **`main` at `cc82b445a`:** scheduled `T81 Foundation CI` run `52501466236` failed in `lint / spec & docs` because the link checker received HTTP 403 from an IBM publication cited in `docs/research/INVESTIGATION_10A_PHYSICAL_STORAGE_EVIDENCE_ASSESSMENT.md`. `quality gate / required` failed as a result.
+- **Cross-platform determinism:** run `52528265941` on the same commit had `determinism / macos-arm64` cancelled.
+- **Passing workflows:** `runtime-contract` (2026-12-29), `Reproducibility Ledger` (`52326693190`, 2026-12-28), `CodeQL` (2026-12-28), and `AI Experiments CI` (`49284778938`, 2026-12-14).
+- **Repairs in progress:** branch `fix/substrate-ci-kit-continuity` (PR `#993`) handles the IBM link block and reruns a job once when GitHub assigns no hosted runner. It also points several checks back at the current repository layout.
+- **Required contexts:** `gh api repos/t81dev/t81-foundation/branches/main/protection` returned `quality gate / required` and `Analyze (cpp)` on 2026-12-29.
 
 ## November 13 enforcement and CI audit
 
@@ -50,56 +58,69 @@ gh api repos/t81dev/t81-foundation/branches/main/protection \
 gh api repos/t81dev/t81-foundation/commits/<sha>/check-runs
 ```
 
+## Quality Gate Dependencies
+
+`quality gate / required` passes only when every job below succeeds. A skipped or cancelled dependency also fails the gate.
+
+| Gate | Workflow | Notes |
+| :--- | :--- | :--- |
+| `lint / spec & docs` | `ci.yml` | Markdown links, spec structure, and governance checks |
+| `product / dcp integrity` | `ci.yml` | Deterministic core profile checks |
+| `product / deterministic profile enforcement` | `ci.yml` | Consolidated deterministic-profile static/file checks |
+| `benchmark / vm workload gate` | `ci.yml` | VM workload guardrail |
+| `gate / determinism slice / linux-x86_64 / clang` | `ci.yml` | Full determinism slice on Linux/x86_64/clang |
+| `gate / axion epoch determinism / linux-x86_64 / clang` | `ci.yml` | Experimental TernaryOS + DPE parity lane |
+| `gate / determinism repeatability / linux-x86_64 / clang` | `ci.yml` | Same-machine bit-identity for VM workload signatures |
+| `build / linux-x86_64 / gcc` | `ci.yml` | Standard build lane |
+| `build / linux-x86_64 / clang` | `ci.yml` | Standard build lane |
+| `build / linux-arm64 / clang` | `ci.yml` | Standard build lane |
+| `build / macos-arm64 / clang` | `ci.yml` | Standard build lane |
+| `build / macos-x86_64 / gcc` | `ci.yml` | Standard build lane |
+| `build / windows-x86_64 / msvc` | `ci.yml` | Portability-sensitive lane |
+| `build / windows-x86_64 / clang-cl` | `ci.yml` | Portability-sensitive lane |
+| `gate / t3k cross-arch bit-identity` | `ci.yml` | T3K workload bit-identical across architectures |
+| `gate / t81lang cross-arch bit-identity` | `ci.yml` | T81Lang compiler output bit-identical across x86_64 and arm64 |
+| `cxx-std / linux-x86_64 / clang / ON` | `ci.yml` | C++23 feature set |
+| `cxx-std / linux-x86_64 / clang / OFF` | `ci.yml` | C++20 feature set |
+| `static analysis / clang-tidy` | `ci.yml` | |
+| `build / sanitizers` | `ci.yml` | ASAN + UBSAN build |
+| `fuzzing / parser, vm & mcp (libFuzzer + ASan/UBSan)` | `ci.yml` | Parser, VM, and MCP JSON-RPC fuzz harnesses |
+| `formal verification / ternary logic` | `ci.yml` | |
+| `benchmark / linux-x86_64` | `ci.yml` | Benchmark lane |
+| `gate / tritwise-determinism / no-simd` | `ci.yml` | Tritwise ops deterministic without SIMD |
+| `gate / tritwise-determinism / avx2-asan` | `ci.yml` | Tritwise ops deterministic with AVX2 + ASAN |
+
 ## Informational Gates (Non-Required)
 
-These run on every push/PR but are not branch-protection blocking. Failures are
-tracked here and must be addressed unless explicitly deferred.
+These jobs are outside `quality gate / required`. Failures are tracked here and must be addressed unless explicitly deferred.
 
 | Gate | Workflow | Expected Role | Notes |
 | :--- | :--- | :--- | :--- |
-| `gate / t81lang cross-arch bit-identity` | `ci.yml` | Push/PR informational | T81Lang compiler output bit-identical across x86_64 and arm64 |
-| `gate / t3k cross-arch bit-identity` | `ci.yml` | Push/PR informational | T3K workload bit-identical across architectures |
-| `gate / tritwise-determinism / no-simd` | `ci.yml` | Push/PR informational | Tritwise ops deterministic without SIMD |
-| `gate / tritwise-determinism / avx2-asan` | `ci.yml` | Push/PR informational | Tritwise ops deterministic with AVX2 + ASAN |
-| `gate / determinism repeatability / linux-x86_64 / clang` | `ci.yml` | Push/PR informational | Same-machine bit-identity for VM workload signatures |
-| `gate / determinism slice / linux-x86_64 / clang` | `ci.yml` | Push/PR informational | Full determinism slice on Linux/x86_64/clang |
-| `gate / axion epoch determinism / linux-x86_64 / clang` | `ci.yml` | Push/PR informational | Experimental TernaryOS + DPE parity lane |
+| `architecture / invariants (informational)` | `ci.yml` | Push/PR informational | Includes the dependency firewall check |
+| `governance-metrics` | `ci.yml` | Push/PR informational | Determinism claim registry check |
+| `warn-strict / clang / linux` | `ci.yml` | Push/PR informational | Strict warning build |
 | `cross-compile / linux-armv9 / gcc (informational)` | `ci.yml` | Push/PR informational | ARMv9 cross-compile build; `continue-on-error: true` |
+| `gate / TUI binary size delta` | `ci.yml` | Push/PR informational | TUI binary size check |
+| `build / tsan (dpe, canonfs, mcp)` | `ci.yml` | Push/PR informational | ThreadSanitizer lane |
 | `experimental architectures / group anchor` | `ci.yml` | Scheduled informational | Anchor job for nightly experimental gates |
 | `experimental / oneapi sycl sanity` | `ci.yml` | Scheduled informational | Intel oneAPI SYCL compile check; `continue-on-error: true` |
 | `experimental / ascend cann sanity` | `ci.yml` | Scheduled informational | Ascend CANN toolchain check; opt-in via `T81_ENABLE_ASCEND_CI` |
-| `build / macos-x86_64 / gcc` | `ci.yml` | Push/PR informational | Standard build lane |
-| `build / macos-arm64 / clang` | `ci.yml` | Push/PR informational | Standard build lane |
-| `build / linux-x86_64 / gcc` | `ci.yml` | Push/PR informational | Standard build lane |
-| `build / linux-x86_64 / clang` | `ci.yml` | Push/PR informational | Standard build lane |
-| `build / linux-arm64 / clang` | `ci.yml` | Push/PR informational | Standard build lane |
-| `build / windows-x86_64 / msvc` | `ci.yml` | Push/PR informational | Watch closely; portability-sensitive lane |
-| `build / windows-x86_64 / clang-cl` | `ci.yml` | Push/PR informational | Watch closely; portability-sensitive lane |
-| `build / sanitizers` | `ci.yml` | Push/PR informational | ASAN + UBSAN build |
-| `static analysis / clang-tidy` | `ci.yml` | Push/PR informational | |
-| `fuzzing / frontend` | `ci.yml` | Push/PR informational | Frontend fuzz harness |
-| `formal verification / ternary logic` | `ci.yml` | Push/PR informational | |
-| `benchmark / linux-x86_64` | `bench.yml` | Primary push-sensitive benchmark lane | Main benchmark-sensitive workflow |
-| `benchmark / vm workload gate` | `bench.yml` | Primary push-sensitive benchmark lane | Guardrail: VM workload dispatch/native ratio |
-| `cxx-std / linux-x86_64 / clang / ON` | `ci.yml` | Push/PR informational | C++23 feature set |
-| `cxx-std / linux-x86_64 / clang / OFF` | `ci.yml` | Push/PR informational | C++20 feature set |
-| `governance-metrics` | `ci.yml` | Push/PR informational | Determinism claim registry check |
-| `lint / spec & docs` | `ci.yml` | Push/PR informational | Markdown links + spec structure |
 | `contract-sync` | `runtime-contract.yml` | Cross-repo contract lane | Kept standalone because it validates `t81-vm` alignment and has manual-approval semantics |
-| `format / clang-format` | `format.yml` | Push/PR informational | |
-| `architecture / invariants (informational)` | `ci.yml` | Push/PR informational | |
-| `product / deterministic profile enforcement` | `ci.yml` | Push/PR informational | Consolidated deterministic-profile static/file checks |
-| `product / dcp integrity (informational)` | `ci.yml` | Push/PR informational | |
-| `build` (GitHub Pages / Jekyll) | `documentation.yml` | Documentation-only informational | Keep non-blocking unless release policy changes |
+| `format / clang-format` | `format.yml` | Push/PR informational | Checks changed files in `runtime/src/`, `include/`, `tests/`, and `examples/` |
+| `ubuntu • badge refresh` | `bench.yml` | Push-sensitive benchmark lane | Benchmark badge refresh |
+| `Build PDFs`, `Inject TOCs`, `Generate Sidebar`, `Build Search Index` | `documentation.yml` | Documentation-only informational | Keep non-blocking unless release policy changes |
+
+The full workflow inventory is in [`docs/reference/ci.md`](../reference/ci.md).
 
 ## Benchmark Workflow Split
 
 | Workflow | Role | Trigger Posture |
 | :--- | :--- | :--- |
-| `bench.yml` | Main benchmark-sensitive lane | Push/PR |
+| `bench.yml` | Main benchmark-sensitive lane | Push + manual |
 | `benchmark_packed_trit_vector.yml` | Specialist packed-trit benchmark lane | Scheduled + manual |
 | `inference-bench.yml` | Specialist inference/reporting benchmark lane | Scheduled + manual + release tags |
-| `repro-ledger.yml` | Long-running reproducibility ledger | Scheduled |
+| `avx2-membound-bench.yml` | Native x86-64 AVX2 memory-bound benchmark | Manual |
+| `repro-ledger.yml` | Long-running reproducibility ledger | Scheduled + manual |
 
 ## Operational Notes (2026-04-01)
 
@@ -138,7 +159,7 @@ tracked here and must be addressed unless explicitly deferred.
 
 ## Operational Notes (2026-03-22)
 
-- **Track K — HostFloat result-rep fix** — `vm/tensor_helpers.cpp` native unary fast paths
+- **Track K — HostFloat result-rep fix** — `runtime/vm/tensor_helpers.cpp` native unary fast paths
   (`native_tensor_unary_exp_direct`, `_silu_direct`, `_softmax_direct`) were incorrectly tagged
   `ExactInt`; corrected to `HostFloat`. `strict_core_eligible()` guard added before
   `has_canonical_fixed_data()` in 7 locations across `matmul.hpp`, `reduce.hpp`, `unary.hpp`,
@@ -199,7 +220,16 @@ tracked here and must be addressed unless explicitly deferred.
 
 ## Known Failures
 
-### Windows CI Baseline & AI Status Freshness — Active (2026-11-13)
+### Scheduled CI on `main` — Active (2026-12-29)
+
+| Field | Value |
+| :--- | :--- |
+| **Workflows** | `ci.yml`, `cross-platform-determinism.yml` |
+| **Observed Runs** | `52501466236` (`lint / spec & docs`, HTTP 403 on an IBM citation) and `52528265941` (`determinism / macos-arm64` cancelled) |
+| **Resolution Path** | PR `#993` on `fix/substrate-ci-kit-continuity` |
+| **Blocking Release** | Yes — `quality gate / required` is a required branch-protection context on `main`. |
+
+### Windows CI Baseline & AI Status Freshness — Historical (2026-11-13)
 
 | Field | Value |
 | :--- | :--- |
@@ -254,7 +284,7 @@ tracked here and must be addressed unless explicitly deferred.
 
 | Gate | Current Threshold | Last Status | Notes |
 | :--- | :--- | :--- | :--- |
-| `benchmark / vm workload gate` — dispatch/native ratio | Enforced (threshold in `bench.yml`) | Pass ✅ | Guardrail verifies that VM workload dispatch does not regress below the established native-execution ratio. Alert threshold: >5% regression vs. baseline |
+| `benchmark / vm workload gate` — dispatch/native ratio | Enforced (`scripts/ci/check_vm_workload_benchmark_regression.py`) | Recorded pass in an earlier snapshot; not re-verified on 2026-12-29 | Guardrail verifies that VM workload dispatch does not regress below the established native-execution ratio. Alert threshold: >5% regression vs. baseline |
 
 **Variability note:** Benchmark results are sensitive to runner environment.
 If two consecutive runs on identical environments diverge by >5%, revisit the
@@ -285,6 +315,8 @@ across platforms.
 | T3K cross-arch bit-identity | 2026-02-28 | Pass ✅ |
 | Tritwise determinism slices | 2026-02-28 | Pass ✅ |
 
+The latest `repro-ledger.yml` run (`52326693190`, 2026-12-28) succeeded.
+
 Repro hash refresh is automated via `t81lang-repro-hash-refresh.yml` and
 `scripts/ci/t81lang_repro_gate.py`.
 
@@ -292,7 +324,7 @@ Repro hash refresh is automated via `t81lang-repro-hash-refresh.yml` and
 
 The stdlib surface baseline CI gate (`check_stdlib_surface_baseline.py`) is
 wired into `ci.yml` and the governance hygiene check. It enforces that the
-module surface of `lang/stdlib/std/` matches the declared baseline.
+module surface of `runtime/lang/stdlib/std/` matches the declared baseline.
 
 | Gate | Last Status |
 | :--- | :--- |
@@ -301,18 +333,20 @@ module surface of `lang/stdlib/std/` matches the declared baseline.
 
 ## Governance and Hygiene Gates
 
+Local results on `fix/substrate-ci-kit-continuity` on 2026-12-29 unless noted.
+
 | Gate | Script | Last Status |
 | :--- | :--- | :--- |
 | Governance policy structure / license / artifact | `check_root_structure.py`, `check_readme_naming.py` | Pass ✅ |
 | Docs governance hygiene | `check_docs_governance_hygiene.py` | Pass ✅ |
-| Public API semver lock | `check_public_api_semver.py` | Pass ✅ (lock refreshed 2026-03-05) |
+| Public API semver lock | `check_public_api_semver.py` | Pass ✅ (`4.0.0`) |
 | RFC lifecycle hygiene | `check_rfc_lifecycle_hygiene.py` | Pass ✅ |
 | TISC v1.1.0 freeze integrity | `check_tisc_freeze_integrity.py` | Pass ✅ |
 | Architecture target table vs. CMake | `check_architecture_targets.py` | Pass ✅ |
 | Workflow action pinning policy | `audit_workflow_actions.py` | Pass ✅ |
 | Workflow permissions policy | `audit_workflow_permissions.py` | Pass ✅ |
-| C2 month-close check | `c2_month_close_check.py` | Pass ✅ |
-| C2 month-close preflight | `c2_month_close_preflight.py` | Pass ✅ |
+| C2 month-close check | `c2_month_close_check.py` | Manual; the 2026-12-29 run found broken links that were then repaired |
+| C2 month-close preflight | `c2_month_close_preflight.py` | Manual; not completed on 2026-12-29 |
 
 ## Cadence
 

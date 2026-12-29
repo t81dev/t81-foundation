@@ -23,156 +23,17 @@ title: "Guide: Adding a Language Feature"
 
 <!-- T81-TOC:END -->
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 This guide provides a step-by-step walkthrough for adding a new feature to the T81Lang language. We will use the example of adding a new binary operator, the modulo operator (`%`), to illustrate the process.
+
+> **Frozen public API:** `include/t81/**/*.hpp` is locked by `docs/governance/PUBLIC_API_LOCK.json`. Changes to the frontend headers or the T81Lang specification need governance approval before implementation.
 
 **Companion Documents:**
 - **Specification:** [`spec/t81lang-spec.md`](../../../spec/t81lang-spec.md)
 - **Architecture:** [`ARCHITECTURE.md`](../../explanation/ARCHITECTURE.md)
 - **Key Source Files:**
     - `include/t81/frontend/lexer.hpp`, `parser.hpp`, `ir_generator.hpp`
-    - `lang/frontend/lexer.cpp`, `parser.cpp`, `ir_generator.cpp`
-- **Tests:** `tests/cpp/t81_frontend_*_test.cpp`, `tests/cpp/e2e_*_test.cpp`
+    - `runtime/lang/frontend/lexer.cpp`, `parser.cpp`, `ir_generator.cpp`
+- **Tests:** `tests/cpp/frontend_*_test.cpp`, `tests/cpp/e2e_*_test.cpp`
 
 ______________________________________________________________________
 
@@ -206,7 +67,7 @@ Plus, Minus, Star, Slash, Percent, // <-- Add Percent
 
 ### 2.2 Recognize the Lexeme
 
-In `lang/frontend/lexer.cpp`, find the `next_token()` method and add a case for the `%` character in the `switch` statement.
+In `runtime/lang/frontend/lexer.cpp`, find the `next_token()` method and add a case for the `%` character in the `switch` statement.
 
 ```cpp
 // in Lexer::next_token()
@@ -225,7 +86,7 @@ Next, update the parser to understand the operator's precedence. The modulo oper
 
 ### 3.1 Update the Grammar Rule
 
-In `lang/frontend/parser.cpp`, find the `factor()` method. Update the `while` loop to include `TokenType::Percent`.
+In `runtime/lang/frontend/parser.cpp`, find the `factor()` method. Update the `while` loop to include `TokenType::Percent`.
 
 ```cpp
 // in Parser::factor()
@@ -250,7 +111,7 @@ Finally, teach the IR generator how to convert the new AST node into a TISC inst
 
 ### 4.1 Implement the Visitor Logic
 
-In `lang/frontend/ir_generator.cpp`, find the `visit(const BinaryExpr& expr)` method. Add a `case` for `TokenType::Percent`.
+In `runtime/lang/frontend/ir_generator.cpp`, find the `visit(const BinaryExpr& expr)` method. Add a `case` for `TokenType::Percent`.
 
 ```cpp
 // in IRGenerator::visit(const BinaryExpr& expr)
@@ -280,7 +141,7 @@ No feature is complete without a test. An end-to-end test is the best way to val
 
 1.  **Create a Test File:** Add a new file in `tests/cpp/`, such as `e2e_mod_test.cpp`.
 2.  **Write the Test:** The test should compile a snippet of T81Lang code using `%` and then execute it on the VM, asserting the final result is correct. See `tests/cpp/e2e_arithmetic_test.cpp` for a complete example.
-3.  **Add to CMake:** Add your new test file as an executable and test target in the root `CMakeLists.txt`.
+3.  **Add to CMake:** Add your new test file as an executable and test target in `tests/CMakeLists.txt`.
 
 This process—**Lexer -> Parser -> IR Generator -> E2E Test**—is the standard workflow for adding new language features.
 

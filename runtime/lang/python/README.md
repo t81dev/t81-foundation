@@ -1,10 +1,10 @@
-# `src/python`
+# `runtime/lang/python`
 
-Directory documentation for `src/python`.
+Directory documentation for `runtime/lang/python`.
 
 ## Purpose
-- Describe what this module/folder owns.
-- Point contributors to related code and docs.
+- Native `_t81` Python extension bindings (`t81_python.cpp`).
+- The Python package lives in `sdk/python/t81/`.
 
 ## Expectations
 - Keep behavior deterministic and reproducible.
@@ -12,5 +12,5 @@ Directory documentation for `src/python`.
 
 ## See Also
 - Root `README.md`
-- `../../docs/explanation/ARCHITECTURE.md`
+- `../../../docs/explanation/ARCHITECTURE.md`
 - Relevant docs under `docs/`
