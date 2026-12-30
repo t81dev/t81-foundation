@@ -6,6 +6,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -29,6 +30,43 @@ void unset_env(const char* name) {
   unsetenv(name);
 #endif
 }
+
+std::optional<std::string> read_env(const char* name) {
+  const char* value = std::getenv(name);
+  if (value == nullptr) {
+    return std::nullopt;
+  }
+  return std::string(value);
+}
+
+void restore_env(const char* name, const std::optional<std::string>& value) {
+  if (value) {
+    set_env(name, *value);
+  } else {
+    unset_env(name);
+  }
+}
+
+struct HubCacheEnvGuard {
+  std::optional<std::string> hf_hub_cache = read_env("HF_HUB_CACHE");
+  std::optional<std::string> huggingface_hub_cache = read_env("HUGGINGFACE_HUB_CACHE");
+  std::optional<std::string> hf_home = read_env("HF_HOME");
+  std::optional<std::string> xdg_cache_home = read_env("XDG_CACHE_HOME");
+
+  HubCacheEnvGuard() {
+    unset_env("HF_HUB_CACHE");
+    unset_env("HUGGINGFACE_HUB_CACHE");
+    unset_env("HF_HOME");
+    unset_env("XDG_CACHE_HOME");
+  }
+
+  ~HubCacheEnvGuard() {
+    restore_env("HF_HUB_CACHE", hf_hub_cache);
+    restore_env("HUGGINGFACE_HUB_CACHE", huggingface_hub_cache);
+    restore_env("HF_HOME", hf_home);
+    restore_env("XDG_CACHE_HOME", xdg_cache_home);
+  }
+};
 
 bool contains(std::string_view text, std::string_view pattern) {
   return text.find(pattern) != std::string_view::npos;
@@ -217,6 +255,7 @@ int main(int argc, char** argv) {
     fs::create_directories(hf_home / "hub" / "models--acme--tiny-local" / "refs");
     write_bytes(hf_home / "hub" / "models--acme--tiny-local" / "refs" / "main", revision + "\n");
 
+    HubCacheEnvGuard env_guard;
     set_env("HF_HOME", hf_home.string());
     const auto by_sha = run_cli(t81_bin, {"model", "resolve-hf", "--repo", repo, "--revision",
                                           revision, "--json"});
@@ -235,8 +274,48 @@ int main(int argc, char** argv) {
         run_cli(t81_bin, {"model", "resolve-hf", "--repo", repo, "--revision", "does-not-exist"});
     T81_TEST_CHECK(missing_snap.exit_code != 0);
     T81_TEST_CHECK(contains(missing_snap.stdout_text, "Hub cache snapshot is missing"));
-    unset_env("HF_HOME");
     fs::remove_all(hf_home);
+  }
+
+  {
+    const fs::path hub_cache = make_temp_dir("t81-resolve-hf-hub-cache");
+    const fs::path ignored_home = make_temp_dir("t81-resolve-hf-ignored-home");
+    const std::string repo = "acme/tiny-local";
+    const std::string revision = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    const fs::path snapshot =
+        hub_cache / "models--acme--tiny-local" / "snapshots" / revision;
+    fs::create_directories(snapshot);
+    copy_fixture_file(fixture / "model.safetensors", snapshot / "model.safetensors");
+
+    HubCacheEnvGuard env_guard;
+    set_env("HF_HOME", ignored_home.string());
+    set_env("HF_HUB_CACHE", hub_cache.string());
+    const auto by_hub_cache =
+        run_cli(t81_bin, {"model", "resolve-hf", "--repo", repo, "--revision", revision});
+    T81_TEST_CHECK(by_hub_cache.exit_code == 0);
+    T81_TEST_CHECK(contains(by_hub_cache.stdout_text, "\"source\": \"hub-cache\""));
+    T81_TEST_CHECK(contains(by_hub_cache.stdout_text, expected_hash));
+    fs::remove_all(hub_cache);
+    fs::remove_all(ignored_home);
+  }
+
+  {
+    const fs::path xdg_cache = make_temp_dir("t81-resolve-hf-xdg");
+    const std::string repo = "acme/tiny-local";
+    const std::string revision = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+    const fs::path snapshot = xdg_cache / "huggingface" / "hub" / "models--acme--tiny-local" /
+                              "snapshots" / revision;
+    fs::create_directories(snapshot);
+    copy_fixture_file(fixture / "model.safetensors", snapshot / "model.safetensors");
+
+    HubCacheEnvGuard env_guard;
+    set_env("XDG_CACHE_HOME", xdg_cache.string());
+    const auto by_xdg =
+        run_cli(t81_bin, {"model", "resolve-hf", "--repo", repo, "--revision", revision});
+    T81_TEST_CHECK(by_xdg.exit_code == 0);
+    T81_TEST_CHECK(contains(by_xdg.stdout_text, "\"source\": \"hub-cache\""));
+    T81_TEST_CHECK(contains(by_xdg.stdout_text, expected_hash));
+    fs::remove_all(xdg_cache);
   }
 
   {

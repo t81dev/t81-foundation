@@ -436,8 +436,9 @@ Optional `--hf-repo`, `--hf-revision`, and `--hf-local-dir` add provenance keys
 
 `model resolve-hf` is local-only: it never opens a network socket and never
 downloads from huggingface.co. `--local-dir` reads an `hf download --local-dir`
-tree. `--repo` / `--revision` locate an existing Hub cache snapshot under
-`HF_HOME/hub` or `~/.cache/huggingface/hub`. The command prefers
+tree. `--repo` / `--revision` locate an existing Hub cache snapshot using
+Hugging Face cache order: `HF_HUB_CACHE`, then `HF_HOME/hub`, then
+`$XDG_CACHE_HOME/huggingface/hub`, then `~/.cache/huggingface/hub`. The command prefers
 `model.safetensors`, then a single `.gguf`, then a single `.onnx`, records
 sibling `config.json` / `tokenizer.json` when present, and emits
 `t81.model-resolve-hf.v1` JSON with resolved paths, the weight SHA3-512, companion

@@ -1187,7 +1187,8 @@ and never downloads from huggingface.co.
 
 Inputs:
   --local-dir <path>   Directory produced by `hf download --local-dir`
-  --repo <org/name>    Locate an existing snapshot under HF_HOME/hub or
+  --repo <org/name>    Locate an existing snapshot under HF_HUB_CACHE,
+                       HF_HOME/hub, $XDG_CACHE_HOME/huggingface/hub, or
                        ~/.cache/huggingface/hub
   --revision <rev>     Snapshot commit SHA or cache ref name such as main
   --file <name>        Select one weight file when the directory has several

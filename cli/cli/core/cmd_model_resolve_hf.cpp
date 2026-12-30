@@ -86,8 +86,20 @@ std::optional<std::string> env_value(const char* name) {
 }
 
 std::optional<fs::path> huggingface_hub_root(std::string& error) {
+  // Match huggingface_hub cache resolution:
+  // HF_HUB_CACHE, then deprecated HUGGINGFACE_HUB_CACHE, then HF_HOME/hub,
+  // then $XDG_CACHE_HOME/huggingface/hub, then ~/.cache/huggingface/hub.
+  if (const auto hub_cache = env_value("HF_HUB_CACHE")) {
+    return fs::path(*hub_cache);
+  }
+  if (const auto legacy_hub_cache = env_value("HUGGINGFACE_HUB_CACHE")) {
+    return fs::path(*legacy_hub_cache);
+  }
   if (const auto hf_home = env_value("HF_HOME")) {
     return fs::path(*hf_home) / "hub";
+  }
+  if (const auto xdg_cache = env_value("XDG_CACHE_HOME")) {
+    return fs::path(*xdg_cache) / "huggingface" / "hub";
   }
   auto home = env_value("HOME");
 #ifdef _WIN32
@@ -96,7 +108,8 @@ std::optional<fs::path> huggingface_hub_root(std::string& error) {
   }
 #endif
   if (!home) {
-    error = "model resolve-hf: HOME is unset and HF_HOME is unset; cannot locate the Hub cache";
+    error = "model resolve-hf: HOME is unset and no HF_HUB_CACHE, HF_HOME, or "
+            "XDG_CACHE_HOME override is set; cannot locate the Hub cache";
     return std::nullopt;
   }
   return fs::path(*home) / ".cache" / "huggingface" / "hub";
