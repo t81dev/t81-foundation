@@ -41,6 +41,10 @@ static t81::canonfs::CanonBlock make_block(uint8_t fill) {
   return b;
 }
 
+static std::string temp_block_path(const char* leaf) {
+  return (std::filesystem::temp_directory_path() / leaf).string();
+}
+
 class FaultInjectingBlockDev final : public IBlockDevice {
 public:
   explicit FaultInjectingBlockDev(HostedBlockDev& backing)
@@ -110,7 +114,7 @@ static void test_hosted_block_dev_rw() {
 static void test_hosted_block_dev_persist() {
   std::printf("\n[D1b] HostedBlockDev save/load (reboot simulation)\n");
 
-  const std::string path = "/tmp/ternos_test_blockdev.blk";
+  const std::string path = temp_block_path("ternos_test_blockdev.blk");
 
   {
     HostedBlockDev dev(16);
@@ -135,7 +139,7 @@ static void test_hosted_block_dev_persist() {
   }
 
   // Invalid file
-  auto bad = HostedBlockDev::load("/tmp/no_such_file_ternos_12345.blk");
+  auto bad = HostedBlockDev::load(temp_block_path("no_such_file_ternos_12345.blk"));
   check(!bad.has_value(), "load of nonexistent file returns nullopt");
 
   std::filesystem::remove(path);
@@ -295,7 +299,7 @@ static void test_canon_store_get_unknown() {
 
 static void test_canon_store_reboot() {
   std::printf("\n[D3] CanonStore flush + reboot cycle\n");
-  const std::string path = "/tmp/ternos_test_canonstore.blk";
+  const std::string path = temp_block_path("ternos_test_canonstore.blk");
 
   // Blocks to store
   auto b1 = make_block(0x10);
@@ -347,7 +351,7 @@ static void test_canon_store_reboot() {
 static void test_virtualbox_guest_reboot_persistence() {
   std::printf("\n[D3b] VirtualBox guest bootstrap persistence path\n");
 
-  const std::string path = "/tmp/ternos_test_vbox_guest_reboot.blk";
+  const std::string path = temp_block_path("ternos_test_vbox_guest_reboot.blk");
   VBoxBootSpec spec;
   spec.ram_bytes = 128ULL * 1024 * 1024;
 
@@ -429,7 +433,7 @@ static void test_virtualbox_guest_reboot_persistence() {
 static void test_virtualbox_guest_rebuild_after_corruption() {
   std::printf("\n[D3c] VirtualBox guest rebuild after header + payload corruption\n");
 
-  const std::string path = "/tmp/ternos_test_vbox_guest_rebuild.blk";
+  const std::string path = temp_block_path("ternos_test_vbox_guest_rebuild.blk");
   VBoxBootSpec spec;
   spec.ram_bytes = 128ULL * 1024 * 1024;
 
@@ -520,7 +524,7 @@ static void test_virtualbox_guest_rebuild_after_corruption() {
 static void test_virtualbox_guest_capacity_reboot() {
   std::printf("\n[D3d] VirtualBox guest persistence across multiple index blocks\n");
 
-  const std::string path = "/tmp/ternos_test_vbox_guest_capacity.blk";
+  const std::string path = temp_block_path("ternos_test_vbox_guest_capacity.blk");
   VBoxBootSpec spec;
   spec.ram_bytes = 128ULL * 1024 * 1024;
   constexpr std::size_t kTargetEntries =
@@ -592,7 +596,7 @@ static void test_virtualbox_guest_capacity_reboot() {
 static void test_virtualbox_guest_torn_header_recovery() {
   std::printf("\n[D3e] VirtualBox guest recovery after torn index header\n");
 
-  const std::string path = "/tmp/ternos_test_vbox_guest_torn_header.blk";
+  const std::string path = temp_block_path("ternos_test_vbox_guest_torn_header.blk");
   VBoxBootSpec spec;
   spec.ram_bytes = 128ULL * 1024 * 1024;
 
@@ -680,7 +684,7 @@ static void test_virtualbox_guest_torn_header_recovery() {
 static void test_virtualbox_guest_interrupted_flush_recovery() {
   std::printf("\n[D3f] VirtualBox guest interrupted flush preserves durable state\n");
 
-  const std::string path = "/tmp/ternos_test_vbox_guest_interrupted_flush.blk";
+  const std::string path = temp_block_path("ternos_test_vbox_guest_interrupted_flush.blk");
   VBoxBootSpec spec;
   spec.ram_bytes = 128ULL * 1024 * 1024;
 

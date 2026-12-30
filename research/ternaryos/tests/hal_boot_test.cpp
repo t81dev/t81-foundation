@@ -11197,9 +11197,10 @@ static void test_kernel_execution_abi_calls() {
           "execution ABI executable registration from published repository preserves label");
   }
 
-  constexpr const char* kPublishedExecStorePath =
-      "/tmp/axion-published-executable-store-test.blk";
-  std::remove(kPublishedExecStorePath);
+  const std::string published_exec_store_path =
+      (std::filesystem::temp_directory_path() / "axion-published-executable-store-test.blk")
+          .string();
+  std::filesystem::remove(published_exec_store_path);
 
   auto publishing_state = axion_kernel_bootstrap(ctx);
   check(publishing_state.has_value(),
@@ -11207,7 +11208,7 @@ static void test_kernel_execution_abi_calls() {
   if (publishing_state) {
     auto external_store =
         std::make_unique<t81::ternaryos::dev::HostedBlockDev>(128, "published-exec-store");
-    external_store->set_backing_file(kPublishedExecStorePath);
+    external_store->set_backing_file(published_exec_store_path);
     check(axion_kernel_bind_published_executable_store(*publishing_state,
                                                        std::move(external_store)),
           "execution ABI can bind an external published-executable store");
@@ -11269,7 +11270,7 @@ static void test_kernel_execution_abi_calls() {
               "execution ABI external-store publish reports published state");
 
         auto reloaded_store =
-            t81::ternaryos::dev::HostedBlockDev::load(kPublishedExecStorePath);
+            t81::ternaryos::dev::HostedBlockDev::load(published_exec_store_path);
         check(reloaded_store.has_value(),
               "execution ABI can reload the external published-executable store");
 
@@ -11323,7 +11324,7 @@ static void test_kernel_execution_abi_calls() {
       }
     }
   }
-  std::remove(kPublishedExecStorePath);
+  std::filesystem::remove(published_exec_store_path);
 
   const auto canonfs_root =
       std::filesystem::temp_directory_path() / "axion-exec-canonfs-test";
@@ -11561,13 +11562,14 @@ static void test_kernel_execution_abi_calls() {
     std::filesystem::remove_all(canonfs_env_root, ec);
   }
 
-  constexpr const char* kVboxExecStorePath =
-      "/tmp/axion-vbox-executable-store-test.blk";
-  std::remove(kVboxExecStorePath);
+  const std::string vbox_exec_store_path =
+      (std::filesystem::temp_directory_path() / "axion-vbox-executable-store-test.blk")
+          .string();
+  std::filesystem::remove(vbox_exec_store_path);
   {
     VBoxBootSpec spec;
     t81::ternaryos::dev::HostedBlockDev backing(128, "vbox-exec-store");
-    backing.set_backing_file(kVboxExecStorePath);
+    backing.set_backing_file(vbox_exec_store_path);
     auto guest = bootstrap_virtualbox_guest(spec, backing);
     check(guest.has_value(),
           "execution ABI can bootstrap a VirtualBox guest for executable storage");
@@ -11634,7 +11636,7 @@ static void test_kernel_execution_abi_calls() {
                   "execution ABI VirtualBox guest-storage publish reports published state");
 
             auto loaded_backing =
-                t81::ternaryos::dev::HostedBlockDev::load(kVboxExecStorePath);
+                t81::ternaryos::dev::HostedBlockDev::load(vbox_exec_store_path);
             check(loaded_backing.has_value(),
                   "execution ABI can reload the VirtualBox executable-store backing image");
             if (loaded_backing) {
@@ -11694,7 +11696,7 @@ static void test_kernel_execution_abi_calls() {
       }
     }
   }
-  std::remove(kVboxExecStorePath);
+  std::filesystem::remove(vbox_exec_store_path);
 
   auto missing_executable_image_tva = axion_kernel_call(
       *state,

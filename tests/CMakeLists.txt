@@ -1817,7 +1817,7 @@ target_link_libraries(axion_policy_segment_event_test PRIVATE t81_isa t81_vm)
   add_test(NAME t81_ternaryos_cli_test
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/python/test_ternaryos_cli.py)
   set_tests_properties(t81_ternaryos_cli_test PROPERTIES
-    ENVIRONMENT "T81_BIN=$<TARGET_FILE:t81>"
+    ENVIRONMENT "T81_BIN=$<TARGET_FILE:t81>;T81_REPO_ROOT=${CMAKE_SOURCE_DIR}"
   )
 
 # --- Post-conformance unit tests ---

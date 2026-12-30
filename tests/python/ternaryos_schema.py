@@ -4,11 +4,24 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 from typing import Any
 
-SCHEMA_DIR = Path(__file__).resolve().parents[2] / "docs/reference/contracts/ternaryos"
+
+def _repo_root() -> Path:
+    override = os.environ.get("T81_REPO_ROOT") or os.environ.get("T81_SOURCE_DIR")
+    if override:
+        return Path(override).resolve()
+    here = Path(__file__).resolve()
+    # When bytecode is imported from __pycache__, parents[2] is tests/, not the repo root.
+    if here.parent.name == "__pycache__":
+        return here.parents[3]
+    return here.parents[2]
+
+
+SCHEMA_DIR = _repo_root() / "docs/reference/contracts/ternaryos"
 
 FILES = {
     "t81.ternaryos-shell.v1": "shell.schema.json",
