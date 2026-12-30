@@ -8,6 +8,7 @@ add_library(t81_vm STATIC
   ${PROJECT_SOURCE_DIR}/runtime/vm/runtime_state_helpers.cpp
   ${PROJECT_SOURCE_DIR}/runtime/vm/gc_helpers.cpp
   ${PROJECT_SOURCE_DIR}/runtime/vm/tensor_helpers.cpp
+  ${PROJECT_SOURCE_DIR}/runtime/vm/dualrail_avx512.cpp
   ${PROJECT_SOURCE_DIR}/runtime/vm/ffi_dispatcher.cpp
   # RFC-0032 Phase 4 -- promoted AI VM backend adapter (C-02)
   ${PROJECT_SOURCE_DIR}/runtime/vm/ai_backend/backend_adapter.cpp
