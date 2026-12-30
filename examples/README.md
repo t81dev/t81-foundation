@@ -49,7 +49,7 @@ Depending on your background and goals, we recommend the following learning path
 *   **The Governance Demo (`governance/governance-demo/`)** ✅
     Proves our core thesis: computation can be dynamically policy-gated. Run `bash examples/governance/governance-demo/run_governance_demo.sh` to see an Axion policy allow and deny the same weights-backed tensor program.
 *   **Model Loading via CanonFS (`ai-and-inference/model-load-canonfs/`)** ⚠️
-    Demonstrates bridging the outside world into T81's immutable storage (CanonFS). Features scripts like `run_real_hf_tiny_model.sh` and tools that parse and probe real Hugging Face model weights deterministically.
+    Demonstrates bridging the outside world into T81's immutable storage (CanonFS). `run_real_hf_tiny_model.sh` resolves an already-local Hugging Face directory with `t81 model resolve-hf`, then imports beside copied `config.json` / `tokenizer.json`. Hub download stays an optional operator `hf download` step. Default CI uses the offline `tests/fixtures/hf-local-intake` fixture for resolve/import only.
 *   **Model Artifact Review (`ai-and-inference/model-artifact-review/`)** ✅
     Shows the current artifact-intake wedge with `model import`, persisted
     manifests, raw representation-sensitive diff, and opt-in normalized
