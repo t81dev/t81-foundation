@@ -1,3 +1,4 @@
+#include "internal/dualrail_avx512.hpp"
 #include "internal/tensor_helpers.hpp"
 
 #include <algorithm>
@@ -1819,6 +1820,14 @@ bool try_dualrail_ternary_matmul_2d(const t81::T729DynamicTensor& lhs,
       }
 
       std::size_t n = 0;
+      // AVX-512 8-word chunks need W64 >= 8; shorter rows keep the AVX2/scalar path.
+      if (W64 >= 8 && dualrail_avx512_vpopcntdq_available()) {
+        for (; n < N; ++n) {
+          const std::uint64_t* bp = Bp.data() + n * W64;
+          const std::uint64_t* bn = Bn.data() + n * W64;
+          c_data[m * N + n] = static_cast<float>(dualrail_dot_avx512(ap, an, bp, bn, W64));
+        }
+      }
 #if defined(__aarch64__) && defined(__ARM_NEON)
       for (; n + 4 <= N; n += 4) {
         const std::uint64_t* bp0 = Bp.data() + (n + 0) * W64;

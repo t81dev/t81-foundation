@@ -15,6 +15,8 @@
 
 #include "t81/packed_trit_vector.hpp"
 
+#include "../../runtime/vm/internal/dualrail_avx512.hpp"
+
 #if defined(__aarch64__) && defined(__ARM_NEON)
 #include <arm_neon.h>
 #endif
@@ -157,12 +159,15 @@ struct DualRail64 {
 };
 
 int64_t dual_rail_dot(const DualRail64& a, const DualRail64& b) {
-  int64_t acc = 0;
   const size_t words = a.pos.size();
   const uint64_t* ap = a.pos.data();
   const uint64_t* an = a.neg.data();
   const uint64_t* bp = b.pos.data();
   const uint64_t* bn = b.neg.data();
+  if (words >= 8 && t81::vm::internal::dualrail_avx512_vpopcntdq_available()) {
+    return t81::vm::internal::dualrail_dot_avx512(ap, an, bp, bn, words);
+  }
+  int64_t acc = 0;
   for (size_t w = 0; w < words; ++w) {
     const uint64_t same = (ap[w] & bp[w]) | (an[w] & bn[w]);
     const uint64_t diff = (ap[w] & bn[w]) | (an[w] & bp[w]);
@@ -204,6 +209,18 @@ int64_t int8_dot_competent(const std::vector<int8_t>& a, const std::vector<int8_
   }
   acc0 = vaddq_s32(vaddq_s32(acc0, acc1), vaddq_s32(acc2, acc3));
   total = static_cast<int64_t>(vaddvq_s32(acc0));
+#elif defined(__x86_64__) && defined(__AVX2__)
+  __m256i acc256 = _mm256_setzero_si256();
+  for (; i + 16 <= n; i += 16) {
+    const __m256i a16 =
+        _mm256_cvtepi8_epi16(_mm_loadu_si128(reinterpret_cast<const __m128i*>(ap + i)));
+    const __m256i b16 =
+        _mm256_cvtepi8_epi16(_mm_loadu_si128(reinterpret_cast<const __m128i*>(bp + i)));
+    acc256 = _mm256_add_epi32(acc256, _mm256_madd_epi16(a16, b16));
+  }
+  alignas(32) int32_t lanes[8];
+  _mm256_store_si256(reinterpret_cast<__m256i*>(lanes), acc256);
+  for (int32_t lane : lanes) total += lane;
 #endif
   int32_t tail = 0;
   for (; i < n; ++i) {

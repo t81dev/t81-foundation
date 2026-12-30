@@ -19,6 +19,7 @@ if(NOT DEFINED T81_MAIN_CMAKE)
         policy_trace_bridge.cpp
         runtime_state_helpers.cpp
         tensor_helpers.cpp
+        dualrail_avx512.cpp
         gc_helpers.cpp
         tier_limits.cpp
         value_ops.cpp

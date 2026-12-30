@@ -16,6 +16,8 @@
 
 #include <benchmark/benchmark.h>
 
+#include "../../runtime/vm/internal/dualrail_avx512.hpp"
+
 #include <algorithm>
 #include <atomic>
 #include <bit>
@@ -360,6 +362,12 @@ void matvec_int8_sparse(const int8_t* act, const LayerSet::SparseInt8Layer& laye
 void matvec_dualrail_dense(const uint64_t* ap, const uint64_t* an, const uint64_t* Bp,
                            const uint64_t* Bn, int32_t* out) {
   size_t n = 0;
+  if (kW64 >= 8 && t81::vm::internal::dualrail_avx512_vpopcntdq_available()) {
+    for (; n < kN; ++n) {
+      out[n] = t81::vm::internal::dualrail_dot_avx512(ap, an, Bp + n * kW64, Bn + n * kW64, kW64);
+    }
+    return;
+  }
 #if defined(__aarch64__) && defined(__ARM_NEON)
   for (; n + 4 <= kN; n += 4) {
     const uint64_t* bp0 = Bp + (n + 0) * kW64;
