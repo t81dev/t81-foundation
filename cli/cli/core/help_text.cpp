@@ -282,10 +282,14 @@ Options:
   --canonfs-root <path>     CanonFS root for hash-based model loading (default: ./.t81_canonfs)
 
 Notes:
-  - This surface is experimental and non-DCP.
+  - This surface is experimental, governed, and non-DCP (DEC-003).
   - Default builds omit it unless configured with -DT81_ENABLE_LLAMA_CPP=ON.
   - --policy is required and must include allowed-tensor-hashes for model authorization.
   - Bare model names are resolved from the nearest `./model/` or `./models/` directory.
+  - Use a separate build directory such as `build-llama`; the default CMake flag stays OFF.
+  - `t81 ai inference run` with `--mode reproducible_nondeterministic` dispatches here when
+    the adapter is present; otherwise it fails closed with
+    preferred_gguf_runtime_unavailable_in_this_build.
 )";
 }
 
