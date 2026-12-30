@@ -23,6 +23,36 @@ cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel
 ```
 
+## Opt-in llama.cpp GGUF backend
+
+The default build keeps `T81_ENABLE_LLAMA_CPP=OFF`. llama.cpp stays a governed
+non-DCP adapter under DEC-003: practical reproducibility only, outside
+`t81_reference_vm` and the admitted `ai task *-fixed` family.
+
+```bash
+git submodule update --init third_party/llama.cpp
+cmake -S . -B build-llama -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DT81_ENABLE_LLAMA_CPP=ON
+cmake --build build-llama --target t81 -j4
+
+# Hash a local GGUF, admit it in policy, then run the governed adapter.
+python3 scripts/ci/llama_model_hash.py --t81-bin build-llama/t81 model.gguf
+build-llama/t81 internal llama-run model.gguf "hello" --policy policy.apl
+build-llama/t81 ai backend capabilities
+build-llama/t81 ai inference run --model local-gguf --model-file model.gguf \
+  --mode reproducible_nondeterministic --prompt "hello" --policy policy.apl
+```
+
+When this build includes llama.cpp, `ai backend capabilities` reports
+`llama.cpp.available: true`. Default builds keep llama.cpp unavailable. The
+adapter hashes the model file and evaluates `--policy` before loading GGUF
+bytes into llama.cpp. If `ai inference run` selects llama.cpp and the adapter
+is absent, the command fails closed with
+`preferred_gguf_runtime_unavailable_in_this_build`. Use
+`--mode strict_deterministic` for the `t81_reference_vm` lane. Convert a local
+SafeTensors file with `t81 weights quantize --to-gguf` when the GGUF is not
+already on disk. T81 does not download Hugging Face artifacts.
+
 ## Verify Installation
 T81 ships with an exhaustive determinism and conformance test suite.
 

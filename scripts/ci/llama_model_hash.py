@@ -41,6 +41,7 @@ def main() -> int:
 
     cmd = [
         str(t81_bin),
+        "internal",
         "llama-run",
         str(model),
         "hash probe",

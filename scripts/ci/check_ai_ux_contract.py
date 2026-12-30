@@ -643,9 +643,16 @@ def validate_runtime(
         ]
     )
     runtime["inference_run"] = {"rc": inference_result["rc"], "stdout_sha256": sha256_text(inference_result["stdout"])}
-    if inference_result["rc"] != 0:
+    llama_unavailable = "preferred_gguf_runtime_unavailable_in_this_build" in (
+        inference_result.get("stderr", "") + inference_result.get("stdout", "")
+    )
+    if llama_unavailable:
+        if inference_result["rc"] == 0:
+            errs.append("inference run must fail closed when llama.cpp is unavailable")
+        runtime["inference_fail_closed"] = True
+    elif inference_result["rc"] != 0:
         errs.append("inference run failed")
-    if not inference_path.exists():
+    elif not inference_path.exists():
         errs.append("inference run did not emit artifact")
     else:
         inference = parse_json(inference_path)
