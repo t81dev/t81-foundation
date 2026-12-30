@@ -33,6 +33,7 @@ classifiers = [
 ]
 
 [project.scripts]
+t81 = "t81.__main__:main"
 t81-stranger-proof = "t81.examples.stranger_proof:main"
 t81-inspect = "t81.inspector:main"
 

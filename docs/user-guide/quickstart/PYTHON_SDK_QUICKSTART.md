@@ -9,7 +9,8 @@ scope.
 ## 1. Install the SDK
 
 The SDK supports CPython 3.9–3.14. The wheel bundles the native `t81` CLI, and
-`t81.cli_path()` returns its location.
+`t81.cli_path()` returns its location. Wheels built from `main` also install a
+`t81` command that runs that binary.
 
 ```bash
 python3 -m venv .venv-t81

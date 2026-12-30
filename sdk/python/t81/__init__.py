@@ -89,6 +89,22 @@ except ModuleNotFoundError as exc:  # pragma: no cover - pure-Python CLI/dev tre
     _HAS_NATIVE_EXT = False
 
 
+def _is_python_launcher(candidate: _Path) -> bool:
+    """Return True for the pip-installed ``t81`` console script that forwards to the CLI."""
+    try:
+        with candidate.open("rb") as handle:
+            head = handle.read(4096)
+            if _os.name == "nt":
+                size = candidate.stat().st_size
+                handle.seek(max(0, size - 4096))
+                head = handle.read()
+            elif not head.startswith(b"#!"):
+                return False
+    except OSError:
+        return False
+    return b"t81.__main__" in head
+
+
 def cli_path() -> _Path:
     """Return the path to the bundled native ``t81`` CLI binary.
 
@@ -110,9 +126,10 @@ def cli_path() -> _Path:
     dev_build = _Path(__file__).resolve().parents[3] / "build" / exe_name
     if dev_build.is_file():
         return dev_build
-    found = _shutil.which("t81")
-    if found:
-        return _Path(found)
+    for entry in _os.environ.get("PATH", "").split(_os.pathsep):
+        found = _shutil.which("t81", path=entry) if entry else None
+        if found and not _is_python_launcher(_Path(found)):
+            return _Path(found)
     raise FileNotFoundError(
         f"Native t81 CLI binary not found at {bundled}, {dev_build}, or on PATH. "
         "Reinstall the t81 wheel or set T81_BIN=/path/to/t81."

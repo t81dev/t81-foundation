@@ -3885,6 +3885,10 @@ int main(int argc, char* argv[]) {
           }
           created = true;
         }
+        // MCP clients may not share this shell's PATH, so name the running binary directly.
+        const auto exe_path = discover_exe_path_internal();
+        const std::string mcp_command =
+            json_escape(exe_path && !exe_path->empty() ? exe_path->generic_string() : "t81");
         if (as_json) {
           std::cout << "{\n"
                     << "  \"schema\": \"t81.mcp-init.v1\",\n"
@@ -3898,7 +3902,8 @@ int main(int argc, char* argv[]) {
                       << "  \"ternaryos_policy_created\": " << (ternos_created ? "true" : "false")
                       << ",\n";
           }
-          std::cout                    << "  \"mcp_config\": {\"mcpServers\":{\"t81\":{\"command\":\"t81\",\"args\":["
+          std::cout << "  \"mcp_config\": {\"mcpServers\":{\"t81\":{\"command\":\"" << mcp_command
+                    << "\",\"args\":["
                        "\"mcp\",\"serve\",\"--root\",\""
                     << json_escape(root_str) << "\"" << ternos_json_args << "]}}}\n"
                     << "}\n";
@@ -3915,8 +3920,9 @@ int main(int argc, char* argv[]) {
                     << "{\n"
                     << "  \"mcpServers\": {\n"
                     << "    \"t81\": {\n"
-                    << "      \"command\": \"t81\",\n"
-                    << "      \"args\": [\"mcp\", \"serve\", \"--root\", \"" << root_str << "\"" << ternos_text_args << "]\n"
+                    << "      \"command\": \"" << mcp_command << "\",\n"
+                    << "      \"args\": [\"mcp\", \"serve\", \"--root\", \"" << root_str << "\""
+                    << ternos_text_args << "]\n"
                     << "    }\n"
                     << "  }\n"
                     << "}\n";

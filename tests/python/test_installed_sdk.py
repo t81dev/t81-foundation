@@ -194,6 +194,22 @@ class InstalledSdkTest(unittest.TestCase):
             self.assertTrue(res["offline_verification"]["ed25519_dag_ok"])
             self.assertTrue(res["offline_verification"]["tamper_rejected"])
 
+    def test_t81_console_script_runs_bundled_cli(self):
+        import json
+        import os
+        import sysconfig
+
+        exe = "t81.exe" if os.name == "nt" else "t81"
+        script = Path(sysconfig.get_path("scripts")) / exe
+        self.assertTrue(script.is_file(), f"console script missing: {script}")
+        env = {k: v for k, v in os.environ.items() if k not in ("T81_BIN", "PYTHONPATH")}
+        with tempfile.TemporaryDirectory(prefix="t81-console-") as td:
+            out = subprocess.check_output(
+                [str(script), "mcp", "init", "--root", td, "--json"], cwd=td, env=env, text=True
+            )
+            command = Path(json.loads(out)["mcp_config"]["mcpServers"]["t81"]["command"])
+            self.assertTrue(command.samefile(Path(t81.__file__).resolve().parent / "bin" / exe))
+
     def test_external_consumer_template_out_of_tree(self):
         import json
         import os

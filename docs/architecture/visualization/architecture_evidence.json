@@ -1,7 +1,12 @@
 {
   "schema_version": "1.0.0",
-  "baseline_commit": "4f96cb24358bfd260e67387b2c4db2797b01236f",
-  "verification_timestamp": "2026-11-06",
+  "baseline_commit": "24742f65f0d1086cea037337e4a5e4b6f55cd72b",
+  "release": "4.0.0",
+  "verification_timestamp": "2026-12-29T21:41:25Z",
+  "derived_from": {
+    "snapshot": "docs/architecture/visualization/history/2026-11-30",
+    "synchronized_commit": "fc1c8800b7a78cbc88171f79f9f91ecad763e9f2"
+  },
   "authoritative_references": [
     {
       "id": "ref.master_continuity_charter",
@@ -21,12 +26,74 @@
     {
       "id": "ref.tisc_opcode_registry",
       "path": "spec/tisc/opcode-registry.md",
-      "description": "Normative register of 209 frozen opcodes and undefined opcode ranges."
+      "description": "Normative register of the 209 TISC v1.9.0 opcodes, with 0–173 as the frozen core."
+    },
+    {
+      "id": "ref.architecture_overview",
+      "path": "docs/architecture/OVERVIEW.md",
+      "description": "Current architecture overview by layer and plane."
+    },
+    {
+      "id": "ref.substrate_contracts",
+      "path": "docs/governance/SUBSTRATE_CONTRACTS.json",
+      "description": "Machine-verifiable v4.0.0 substrate contracts."
+    },
+    {
+      "id": "ref.public_api_lock",
+      "path": "docs/governance/PUBLIC_API_LOCK.json",
+      "description": "Locked public API surface at 4.0.0."
+    },
+    {
+      "id": "ref.substrate_boundary",
+      "path": "docs/architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md",
+      "description": "v4.0.0 substrate and ecosystem boundary."
+    },
+    {
+      "id": "ref.rfc00d1",
+      "path": "spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md",
+      "description": "Accepted CanonFS v1 JSON interchange contract."
+    },
+    {
+      "id": "ref.rfc00d4",
+      "path": "spec/rfcs/RFC-00D4-accountable-decision-bundle.md",
+      "description": "Accepted accountable decision bundle contract."
+    },
+    {
+      "id": "ref.rfc00d6",
+      "path": "spec/rfcs/RFC-00D6-versioned-tisc-state-transition-contract.md",
+      "description": "Accepted versioned TISC state transition contract."
+    },
+    {
+      "id": "ref.rfc00d8",
+      "path": "spec/rfcs/RFC-00D8-mcp-compact-envelope.md",
+      "description": "Accepted MCP compact envelope contract."
+    },
+    {
+      "id": "ref.rfc00d9",
+      "path": "spec/rfcs/RFC-00D9-receipt-backed-capability-elevation.md",
+      "description": "Accepted receipt-backed capability elevation contract."
+    },
+    {
+      "id": "ref.rfc00e1",
+      "path": "spec/rfcs/RFC-00E1-balanced-ternary-multi-precision-arithmetic-contract.md",
+      "description": "Accepted SCG-08 multi-precision arithmetic evaluation contract."
+    },
+    {
+      "id": "ref.dec004_blueprint",
+      "path": "docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md",
+      "description": "DEC-004 stratified AI OS blueprint; Horizon D is planned only."
+    },
+    {
+      "id": "ref.current_state",
+      "path": "docs/ai-context/CURRENT_STATE.json",
+      "description": "Dated operational status index and active holds."
     }
   ],
   "unresolved_architectural_questions": [
     "UQ-01: Scope and execution profile of DAIOS (RFC-00D2) relative to TernaryOS guest microkernel.",
     "UQ-02: Historical multi-component failure causal attribution for Karatsuba F3 prior to F1 Booth table repair.",
-    "UQ-03: Viability and energy-delay scaling of native 3-state devices beyond binary-emulated bitplanes."
+    "UQ-03: Viability and energy-delay scaling of native 3-state devices beyond binary-emulated bitplanes.",
+    "UQ-04: Integration of DpeMcpCoordinator and RegimeSelector into the default MCP and VM call paths.",
+    "UQ-05: Canonical rendering of T81BigInt::str() in a future governed major API version."
   ]
 }

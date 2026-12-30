@@ -44,6 +44,7 @@ add_library(t81_tool_cli STATIC
   ${PROJECT_SOURCE_DIR}/cli/cli/core/mcp_internal/mcp_json.cpp
   ${PROJECT_SOURCE_DIR}/cli/cli/core/mcp_internal/mcp_policy_eval.cpp
   ${PROJECT_SOURCE_DIR}/cli/cli/core/mcp_internal/mcp_tisc_subgraph.cpp
+  ${PROJECT_SOURCE_DIR}/cli/cli/core/mcp_internal/mcp_tool_docs.cpp
   ${PROJECT_SOURCE_DIR}/cli/cli/core/mcp_server.cpp
   ${PROJECT_SOURCE_DIR}/cli/cli/core/ternaryos_core.cpp
   ${PROJECT_SOURCE_DIR}/cli/cli/core/ternaryos_session.cpp

@@ -150,7 +150,7 @@ Examples:
 
 void print_help_hook() {
   std::cerr << R"(
-Usage: t81 hook eval --policy <file.apl> [--root <dir>] [--json|--text]
+Usage: t81 hook eval --policy <file.apl> [--root <dir>] [--json|--text] [--trit-exit-codes]
 
 Drop-in PreToolUse hook bridge for coding agents (Claude Code, Cursor, custom harnesses).
 Reads PreToolUse JSON on stdin (file_path/path or command/cmd), evaluates Axion .apl
@@ -160,6 +160,9 @@ and exits 0 (Allow) or 2 (Defer/Deny, fail-closed).
 Process exit matches Claude Code PreToolUse (0 continue, 2 block). Defer and Deny
 both exit 2; hosts must read JSON `trit` (+1 Allow, 0 Defer/ask, -1 Deny) and
 `decision` to distinguish ask vs deny.
+
+Pass --trit-exit-codes to use the substrate ternary exit codes instead:
+0 (Allow), 2 (Defer), 1 (Deny). Keep the default for Claude Code PreToolUse hooks.
 
 Example:
   echo '{"tool_input":{"command":"git push origin main"}}' | \

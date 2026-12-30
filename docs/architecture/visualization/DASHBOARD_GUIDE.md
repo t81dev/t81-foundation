@@ -1,11 +1,11 @@
 # T81 Architecture & Research Status Dashboard Guide (`T81-ARCH-VIZ-003`)
 
-> **Historical snapshot (noted 2026-12-29).** This material describes the repository as of November 2026, when TISC was at v1.1.0. Source paths use the layout from before the v3.0.0 restructure, and they were last synchronized at `fc1c8800b` (2026-11-30). `scripts/ci/validate_architecture_visualization.py` checks those paths and line numbers against that commit. Running `--drift-check` against the current tree reports the moved paths. For the current architecture, see [OVERVIEW.md](../OVERVIEW.md).
-
-**Document ID:** `T81-ARCH-VIZ-003-GUIDE-R3`
-**Authoritative Baseline:** Multi-Baseline Provenance Architecture (Taxonomy: `4f96cb2435`, Evidence: `9a3e307ad2`, Snapshots: `6c9eaf1a2f`)
-**Status:** Corrected & Verified under Multi-Baseline Provenance Framework
+**Document ID:** `T81-ARCH-VIZ-003-GUIDE-R4`
+**Release:** `v4.0.0`
+**Authoritative Baseline:** `24742f65f0d1086cea037337e4a5e4b6f55cd72b` (2026-12-29)
 **Audience:** Maintainers, Researchers, System Integrators, and External Auditors
+
+The November 2026 snapshot is preserved in [`history/2026-11-30/`](history/2026-11-30/DASHBOARD_GUIDE.md).
 
 ---
 
@@ -14,11 +14,11 @@
 The **T81 Architecture & Research Status Dashboard** is an evidence-grounded, browser-based user interface extending the machine-readable dataset foundation created in `T81-ARCH-VIZ-001` and `T81-ARCH-VIZ-002`, combined with the diagnostic audit framework established in `T81-ARCH-ENG-002`.
 
 It provides an interactive interface to explore:
-1. **Repository Components & Structure:** All 35 architectural components across the 7 established architectural layers.
-2. **Relationships & Interfaces:** 32 technical dependency edges, 6 public subsystem interfaces, and 9 statically supported execution pathways (rendered via canonical `paths` and `step.module`).
+1. **Repository Components & Structure:** 46 architectural components across the 7 established architectural layers, including the native MCP control plane, the Python SDK, Ed25519 receipts, provider governance, and Dual-Rail TMatMul.
+2. **Relationships & Interfaces:** 58 technical dependency edges, 10 public subsystem interfaces, and 13 statically supported execution pathways (rendered via canonical `paths` and `step.module`).
 3. **Evidence Classifications:** Real-time inspection of source code files, CMake test targets, and formal scientific receipts (`VERIFIED`, `STATICALLY_SUPPORTED`, `UNVERIFIED`, `NOT_MAPPED`).
 4. **Independent Status Overlays:** Multi-dimensional tracking separating Implementation Maturity, Research Qualification, and Engineering Activity.
-5. **Research Program Tracking:** Direct traceability to SCG-01..08, TernaryOS ARCH-ENG-002 Phases 1..4, TISC v1.1.0/v2.0, CanonFS, Hardware/RTL feasibility, and empirical hypothesis register H01–H08.
+5. **Research Program Tracking:** Direct traceability to SCG-01..08, TernaryOS ARCH-ENG-002 Phases 1..4, TISC v1.9.0, CanonFS, the v4.0.0 substrate, active research holds, Hardware/RTL feasibility, and empirical hypothesis register H01–H08.
 6. **Pull Request Subsystem Activity:** Deterministic tracking of open and recently merged pull requests affecting specific subsystems at snapshot time.
 7. **Dataset Provenance & Freshness Transparency:** Per-dataset inspection of recorded baseline SHAs, timestamps, and scopes across the loaded dataset inventory (currently 13 required datasets). Clear distinction between historical qualification anchors (SCG-07 Phase 6, CPA-004) and recorded point-in-time progress snapshots.
 
@@ -32,7 +32,7 @@ It provides an interactive interface to explore:
 │   component_evidence_index  ───┤      │ (Fail-Closed Semantic & Drift Checks)   │
 │   research_programs.json    ───┤      ▼                                         │
 │   pull_requests_snapshot    ───┴──► [Interactive Web Dashboard]                │
-│                                     ├── 3D WebGL / Isometric Canvas Engine     │
+│                                     ├── 3D Isometric Canvas Engine             │
 │                                     ├── Accessible 2D Structural Grid Fallback  │
 │                                     ├── Multi-Overlay Status Discriminator      │
 │                                     └── Component Detail & Modals               │
@@ -63,7 +63,11 @@ python3 -m http.server 8080
 # Navigate to: http://localhost:8080/docs/architecture/visualization/
 ```
 
-### 2.2 Browser Support
+### 2.2 Embedded in the Root `index.html`
+
+Deck 81-03 of the root `index.html` embeds this dashboard with `?embed=1`. Serve the repository root and open `http://localhost:8080/#planes`. When the root page is opened directly from disk, it loads the hosted copy from GitHub Pages because browsers block JSON fetches from `file://` URLs.
+
+### 2.3 Browser Support
 - **Chrome / Chromium / Edge:** Version 100+ (fully supported in both 3D and 2D).
 - **Firefox:** Version 100+ (fully supported).
 - **Safari:** Version 15+ (fully supported).
@@ -77,7 +81,7 @@ python3 -m http.server 8080
 The 3D canvas renders each of the 7 layers at elevation levels defined in `visualization_layout.json` ($y \in [0, 600]$), using an isometric perspective projection.
 - **Orbit (Rotate Pitch/Yaw):** Left Click + Drag on the canvas.
 - **Pan (Translate View):** Right Click + Drag on the canvas.
-- **Zoom (Scale):** Mouse Scroll Wheel or trackpad pinch.
+- **Zoom (Scale):** Mouse Scroll Wheel or trackpad pinch. In the embedded view, hold Ctrl or ⌘ while scrolling.
 - **Select Component:** Left Click directly on any node disk. The camera view maintains focus and opens the right detail drawer.
 - **Reset Camera:** Click the **"Reset View"** button on the bottom left overlay.
 
@@ -86,7 +90,6 @@ Click the **"Accessible 2D"** toggle in the top header.
 - **Full Parity:** The 2D view presents every component grouped under its architectural layer card.
 - **Keyboard Navigation:** Full keyboard focus management (`Tab`, `Shift+Tab`, `Enter`, `Space` to select).
 - **Substantive Equivalence:** Shows status badges, categories, descriptions, and opens the exact same detailed evidence inspector.
-- **Automatic Fallback:** If WebGL or 2D canvas context initialization fails or is disabled, the dashboard automatically transitions to the 2D structural view.
 
 ### 3.3 Layer Visibility & Filtering
 - **Layer Toggles:** Click any layer in the left sidebar to toggle visibility on/off in both 3D and 2D modes.
@@ -95,8 +98,8 @@ Click the **"Accessible 2D"** toggle in the top header.
 - **Text Search:** Type in the component search box to match names, IDs, descriptions, source files, or public interfaces.
 
 ### 3.4 Execution Pathways & Architecture Gaps
-- **Execution Pathway Selector:** Highlights canonical end-to-end sequences (e.g., `01_bigint_add.trace`, `08_qemu_boot`).
-- **Architecture Gap Selector:** Highlights documented architectural gaps (e.g., `gap.01_cpa006_parity_mismatch`).
+- **Execution Pathway Selector:** Highlights canonical end-to-end sequences (e.g., `path.02_tisc_decode_and_exec`, `path.10_sdk_mcp_subgraph`).
+- **Architecture Gap Selector:** Highlights documented architectural gaps (e.g., `gap.horizon_d_plane2`).
 
 ---
 
@@ -128,7 +131,7 @@ Click **"Research Programs"** in the top header to inspect the comprehensive pro
 ### 5.1 SCG-01 through SCG-08 Boundaries
 - **SCG-07 Phase 6:** Executive disposition is `QUALIFIED WITH LIMITATIONS`. All reproducers F1–F7 pass unconditionally against an independent base-$10^9$ exact integer oracle. F3 Karatsuba intermediate carry-loss invariance is proven congruent to $0 \pmod{3^{54}}$ under canonical modular residue semantics.
 - **SCG-08 Phase 0:** Charter integrated via PR #753 (`0bd0817e`). Derives 3-state carry Markov chain ($E[c_{\text{active}}] = N/4$).
-- **SCG-08 Phase 1 Contract:** Standardizes signed $B$-bit domain $[-2^{B-1}, 2^{B-1}-1]$. **Implementation authorization (Gate 1) and full campaign execution (Gate 2) remain strictly withheld.**
+- **SCG-08 Gates 1 and 2:** Gate 1 was accepted on 2026-12-02. Gate 2 Option A is closed: Tier 1 H02a was supported and the Tier 2 software-limb comparison was falsified. **Option B remains unauthorized.**
 
 ### 5.2 TernaryOS & ARCH-ENG-002 Boundaries
 - **Phase 1 (PR #755):** Audited `((COMPLETED_TESTS++))` arithmetic defect under `set -e`.
@@ -139,13 +142,17 @@ Click **"Research Programs"** in the top header to inspect the comprehensive pro
 ### 5.3 Hypothesis Register H01–H08 Dispositions & Linked Studies
 All eight empirical hypotheses preserve their exact formal claims, source citations, evidence tiers, and canonical results from `docs/research/continuity/HYPOTHESIS_REGISTER_v1.json`:
 - **H01 (Tiers B, D):** "Equal-information ternary storage can have lower total physical cost than binary storage under stated device and overhead assumptions." Linked historical finding: software scalar tryte addition incurred 10.6x instruction overhead compared to native 64-bit Boolean addition (closed for scalar software; multi-precision re-evaluated in SCG-08).
-- **H02 (Tiers A, B):** "Balanced ternary can improve a specified signed arithmetic or rounding task at equal semantics and cost accounting." Linked findings: SCG-07 qualified arithmetic primitives with limitations; SCG-08 derived 3-state carry Markov chain (1/4 non-zero carry occurrence vs 1/2 in binary); Tier 2 benchmark preregistered.
+- **H02 (Tiers A, B):** "Balanced ternary can improve a specified signed arithmetic or rounding task at equal semantics and cost accounting." Linked findings: SCG-07 qualified arithmetic primitives with limitations; SCG-08 Option A supported Tier 1 H02a and falsified the Tier 2 software-limb comparison; the substrate conformance kit recorded the `T81BigInt::str()` sign-magnitude discrepancy.
 - **H03 (Tiers B, D):** "Grouping four trits as base-81 can provide a workload-specific interface or execution benefit beyond equivalent binary packing." Linked status: Base-81 grouping established; execution advantage unverified.
 - **H04 (Tier B):** "An explicitly defined adaptive ternary representation policy can beat fixed ternary and an equally capable adaptive binary policy on a specified workload." Linked refinements: H04-R01 specification; EXP-H04-R03 Candidate A correctness and weak-reference wire-frame retention verified (PR #727); Phase C performance measurement frozen.
 - **H05 (Tier B):** "A specified three-state primitive can reduce circuit or system cost against an equivalent Boolean implementation." Linked status: Verilog RTL simulation models 2-bit-per-trit dot product; comparative Boolean synthesis unperformed.
 - **H06 (Tiers B, C):** "Ternary weights or activations can improve accuracy-constrained inference versus equally optimized binary low-bit alternatives." Linked status: Prior reports exist; independent accuracy-constrained benchmarks unperformed.
-- **H07 (Tiers B, C):** "Representation-independent governed execution can improve a defined auditability property." Linked status: Axion PolicyEngine active; security certification pending independent protocol completion.
+- **H07 (Tiers B, C):** "Representation-independent governed execution can improve a defined auditability property." Linked status: closed as PARTIALLY SUPPORTED (REGIME-BOUNDED); Protocol 001 remains NOT READY.
 - **H08 (Tiers C, E):** "AI-assisted iteration improves research trustworthiness or discovery under an independently auditable process." Linked status: Audited via continuous session handoffs, negative result preservation, and mathematical oracle qualification.
+
+### 5.4 v4.0.0 Substrate and Active Holds
+- **v4.0.0 substrate:** Accepted RFC-00D1, RFC-00D4, RFC-00D6, RFC-00D8, and RFC-00D9; `PUBLIC_API_LOCK.json` and `SUBSTRATE_CONTRACTS.json` at 4.0.0.
+- **Active holds:** F01 M1–M6 STOP, H01/Investigation 10A blocked, AXION-AI-001 archived, T81-AIOPT-001 M2 execution blocked, DEC-004 Horizon D planned only, H05 abstention protocol unauthorized, and ARCH-003 host-clock enforcement blocked.
 
 ---
 
@@ -165,12 +172,17 @@ When refreshing PR status:
    git fetch origin
    git log -n 10 --oneline origin/main
    ```
-2. Update `pull_requests_snapshot.json` with new PR numbers, affected subsystem IDs, and timestamps.
+2. Update the `PRS` table and `STAMP` in `scripts/architecture/refresh_architecture_visualization.py`, then regenerate the datasets:
+   ```bash
+   python3 scripts/architecture/refresh_architecture_visualization.py
+   ```
 3. Validate schema and referential integrity:
    ```bash
    python3 scripts/ci/validate_architecture_visualization.py --drift-check
    pytest tests/ci/test_architecture_dashboard.py
    ```
+
+To move the whole dashboard to a newer commit, change `NEW` and `RELEASE` in the refresh script and rerun it. The script relocates historical line anchors by matching source text and stops if an anchor cannot be found.
 
 ---
 

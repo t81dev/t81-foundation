@@ -8,6 +8,7 @@
 #include "cli/cli/core/mcp_internal/mcp_json.hpp"
 #include "cli/cli/core/mcp_internal/mcp_policy_eval.hpp"
 #include "cli/cli/core/mcp_internal/mcp_tisc_subgraph.hpp"
+#include "cli/cli/core/mcp_internal/mcp_tool_docs.hpp"
 #include "crypto/ed25519_bundle.hpp"
 #include "provider/provider_governor.hpp"
 #include "t81/axion/ai_hooks.hpp"
@@ -112,7 +113,9 @@ std::string build_tools_list_json() {
          "\"description\":\"Commit an active single-file or multi-file transaction after required "
          ".apl policy (hash allowlist or path-scoped allow/defer/deny), concurrency, capability-"
          "budget, optional CanonFS SBDR1T2D, and T81VM subgraph checks. Seals signed Ed25519 "
-         "RFC-00D4 receipts for +1 Allow, 0 Defer (with CanonFS quarantine), and -1 Deny.\","
+         "RFC-00D4 receipts for +1 Allow, 0 Defer (with CanonFS quarantine), and -1 Deny. "
+         "Most calls need only tx_id, policy_path, and agent_id; the other parameters are "
+         "optional checks and metadata.\","
          "\"inputSchema\":{\"type\":\"object\",\"required\":[\"tx_id\",\"policy_path\"],"
          "\"properties\":{\"tx_id\":{\"type\":\"string\"},\"policy_path\":{\"type\":\"string\"},"
          "\"agent_id\":{\"type\":\"string\"},\"expected_parent_sha3_512\":{\"type\":\"string\"},"
@@ -622,7 +625,8 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
       std::cout << "{\"jsonrpc\":\"2.0\",\"id\":" << id
                 << ",\"result\":{\"protocolVersion\":\"2024-11-05\",\"serverInfo\":{\"name\":\"t81-"
                    "native-mcp\",\"version\":\""
-                << T81_VERSION_STR << "\"},\"capabilities\":{\"tools\":{}}}}\n"
+                << T81_VERSION_STR << "\"},\"capabilities\":{\"tools\":{}},\"instructions\":\""
+                << json_escape_mcp(mcp_server_instructions()) << "\"}}\n"
                 << std::flush;
     } else if (method == "ping") {
       std::cout << "{\"jsonrpc\":\"2.0\",\"id\":" << id << ",\"result\":{}}\n" << std::flush;
@@ -633,7 +637,7 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
         tools += "," + ternos::mcp_tools_json() + "]";
       }
       std::cout << "{\"jsonrpc\":\"2.0\",\"id\":" << id
-                << ",\"result\":{\"tools\":" << tools << "}}\n"
+                << ",\"result\":{\"tools\":" << annotate_tools_list_json(tools) << "}}\n"
                 << std::flush;
     } else if (method == "tools/call") {
       static const JsonNode kEmptyObj{JsonNode::Kind::Object, {}, "{}", {}, {}};
@@ -648,8 +652,9 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
           (args_it != params.obj.end() && args_it->second.kind == JsonNode::Kind::Object)
               ? args_it->second
               : kEmptyObj;
-      std::string structured = "{\"ok\":false,\"error\":\"unknown tool\",\"hint\":\"call "
-                               "tools/list to inspect valid tool names and inputSchema\"}";
+      std::string structured =
+          "{\"ok\":false,\"code\":\"ERR_UNKNOWN_TOOL\",\"error\":\"unknown tool\",\"hint\":\"call "
+          "tools/list to inspect valid tool names and inputSchema\"}";
 
       if (!ternos_policy.empty() &&
           ternos::mcp_call(name, args, jail, ternos_policy_text, ternos_agent, structured)) {
@@ -2943,14 +2948,17 @@ bool fuzz_mcp_jsonrpc_input(std::string_view raw) {
 
 int run_hook_eval_command(const std::vector<std::string>& command_args) {
   if (command_args.empty() || command_args[0] != "eval") {
-    std::cerr << "Usage: t81 hook eval --policy <file.apl> [--root <dir>] [--json]\n"
+    std::cerr << "Usage: t81 hook eval --policy <file.apl> [--root <dir>] [--json|--text] "
+                 "[--trit-exit-codes]\n"
               << "Reads PreToolUse JSON from stdin and returns 0 (Allow) or 2 (Defer/Deny).\n"
-              << "Defer and Deny both exit 2; read JSON trit/decision to distinguish them.\n";
+              << "Defer and Deny both exit 2; read JSON trit/decision to distinguish them.\n"
+              << "With --trit-exit-codes: 0 (Allow), 2 (Defer), 1 (Deny).\n";
     return 1;
   }
   fs::path policy_path = "axion_root.apl";
   fs::path root_dir = fs::current_path();
   bool json_out = true;
+  bool trit_exit_codes = false;
   for (size_t i = 1; i < command_args.size(); ++i) {
     const std::string& tok = command_args[i];
     if (tok == "--policy" && i + 1 < command_args.size()) {
@@ -2961,6 +2969,8 @@ int run_hook_eval_command(const std::vector<std::string>& command_args) {
       json_out = true;
     } else if (tok == "--text") {
       json_out = false;
+    } else if (tok == "--trit-exit-codes") {
+      trit_exit_codes = true;
     } else {
       std::cerr << "t81 hook eval: unknown option '" << tok << "'\n";
       return 1;
@@ -2985,7 +2995,8 @@ int run_hook_eval_command(const std::vector<std::string>& command_args) {
       std::cout << "t81 hook eval: " << verdict << " (trit=" << trit << ", decision=" << decision
                 << ", code=" << code << ")\n";
     }
-    return trit == 1 ? 0 : 2;
+    if (trit == 1) return 0;
+    return (trit_exit_codes && trit == -1) ? 1 : 2;
   };
 
   PathJail jail;

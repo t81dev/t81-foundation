@@ -4671,9 +4671,9 @@
         {
           "id": "ai_usage_perception",
           "priority": "P2",
-          "state": "local_inspection_recorded",
+          "state": "friction_fixes_on_branch",
           "source": "docs/ai-context/history/T81_STATUS_2026-12-29_POST_PR993.md",
-          "next": "Decide whether to expose the bundled t81 CLI on PATH, fix the README McpClient example, and describe MCP input parameters."
+          "next": "Review and merge fix/ai-usage-friction. The t81 console script reaches PyPI users with the next release."
         },
         {
           "id": "F01-HOST-BOLQ-v1",

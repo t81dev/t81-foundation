@@ -12,13 +12,13 @@
     <header class="dashboard-header">
       <div class="header-left">
         <h1 class="header-title">T81 Architecture &amp; Research Status Dashboard</h1>
-        <span class="badge badge-meta">T81-ARCH-VIZ-003</span>
+        <span class="badge badge-meta" id="release-badge">T81-ARCH-VIZ-003</span>
         <button class="badge badge-baseline badge-interactive" id="baseline-badge" aria-label="Dataset Provenance &amp; Freshness" title="Click to view detailed dataset provenance across loaded datasets">Dataset Provenance (loading)</button>
       </div>
       <div class="header-right">
         <!-- View Mode Switcher -->
         <div class="view-mode-toggle" role="group" aria-label="Visualization Mode">
-          <button id="view-mode-3d" class="toggle-btn active" title="3D WebGL / Isometric Canvas View">3D Layout</button>
+          <button id="view-mode-3d" class="toggle-btn active" title="3D Isometric Canvas View">3D Layout</button>
           <button id="view-mode-2d" class="toggle-btn" title="Accessible 2D Structural Grid View">Accessible 2D</button>
         </div>
         <!-- Active Overlay Selector -->
@@ -57,10 +57,10 @@
           <span class="section-label">Evidence Filter</span>
           <div class="filter-chips" id="evidence-filter-chips">
             <button class="chip active" data-filter="ALL">All</button>
-            <button class="chip" data-filter="VERIFIED">Verified (9)</button>
-            <button class="chip" data-filter="STATICALLY_SUPPORTED">Static (22)</button>
-            <button class="chip" data-filter="UNVERIFIED">Unverified (3)</button>
-            <button class="chip" data-filter="NOT_MAPPED">Not Mapped (1)</button>
+            <button class="chip" data-filter="VERIFIED" data-label="Verified">Verified</button>
+            <button class="chip" data-filter="STATICALLY_SUPPORTED" data-label="Static">Static</button>
+            <button class="chip" data-filter="UNVERIFIED" data-label="Unverified">Unverified</button>
+            <button class="chip" data-filter="NOT_MAPPED" data-label="Not Mapped">Not Mapped</button>
           </div>
         </div>
 
@@ -189,13 +189,13 @@
     <!-- Bottom Status Bar -->
     <footer class="dashboard-footer">
       <div class="footer-left">
-        <span>Components: <strong id="footer-component-count">35</strong></span>
+        <span>Components: <strong id="footer-component-count">–</strong></span>
         <span class="sep">&bull;</span>
-        <span>Verified Primitives: <strong id="footer-verified-count">9</strong></span>
+        <span>Verified Primitives: <strong id="footer-verified-count">–</strong></span>
         <span class="sep">&bull;</span>
-        <span>Coverage: <strong id="footer-coverage-metric">51.43% (18/35 dirs)</strong></span>
+        <span>Coverage: <strong id="footer-coverage-metric">–</strong></span>
         <span class="sep">&bull;</span>
-        <span>Active Blocker: <strong>QEMU 5-check Native Qualification</strong></span>
+        <span>Open Holds: <strong id="footer-holds-count">–</strong></span>
       </div>
       <div class="footer-right">
         <span class="semantic-warning">Notice: Evidence presence does not signify system-wide completion or physical hardware advantage.</span>

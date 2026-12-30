@@ -1,7 +1,13 @@
 {
   "schema_version": "1.1.0",
-  "baseline_commit": "4f96cb24358bfd260e67387b2c4db2797b01236f",
-  "total_nodes": 35,
+  "baseline_commit": "24742f65f0d1086cea037337e4a5e4b6f55cd72b",
+  "release": "4.0.0",
+  "generated_at": "2026-12-29T21:41:25Z",
+  "derived_from": {
+    "snapshot": "docs/architecture/visualization/history/2026-11-30",
+    "synchronized_commit": "fc1c8800b7a78cbc88171f79f9f91ecad763e9f2"
+  },
+  "total_nodes": 46,
   "nodes": [
     {
       "id": "sub.layer.1_lang.frontend",
@@ -18,10 +24,10 @@
         "production_status": "PRODUCTION_CORE"
       },
       "source_paths": [
-        "lang/frontend/lexer.cpp",
-        "lang/frontend/parser.cpp",
-        "lang/frontend/semantic_analyzer.cpp",
-        "lang/frontend/ir_generator.cpp",
+        "runtime/lang/frontend/lexer.cpp",
+        "runtime/lang/frontend/parser.cpp",
+        "runtime/lang/frontend/semantic_analyzer.cpp",
+        "runtime/lang/frontend/ir_generator.cpp",
         "include/t81/frontend/ast.hpp"
       ],
       "public_interfaces": [
@@ -36,7 +42,7 @@
         "execution_evidence": "Demonstrated in HOSTED execution profile",
         "test_evidence": "Verified under test_coverage DEDICATED_SUITE",
         "qualification_evidence": "Unverified for formal qualification; implements T81Lang Compiler Frontend with automated test coverage but no continuity qualification receipt.",
-        "production_evidence": "Linked into core compiler pipeline via lang/CMakeLists.txt (t81_lang_frontend) and driven by tools/cli/core/main.cpp."
+        "production_evidence": "Linked into core compiler pipeline via runtime/src/lang/CMakeLists.txt (t81_lang_frontend) and driven by cli/cli/core/main.cpp."
       }
     },
     {
@@ -54,7 +60,7 @@
         "production_status": "PRODUCTION_CORE"
       },
       "source_paths": [
-        "lang/frontend/lexer.cpp",
+        "runtime/lang/frontend/lexer.cpp",
         "include/t81/frontend/lexer.hpp"
       ],
       "public_interfaces": [
@@ -67,7 +73,7 @@
         "execution_evidence": "Demonstrated in HOSTED execution profile",
         "test_evidence": "Verified under test_coverage DEDICATED_SUITE",
         "qualification_evidence": "Unverified for formal qualification; implements T81Lang Lexer with automated test coverage but no continuity qualification receipt.",
-        "production_evidence": "Linked into core compiler pipeline via lang/CMakeLists.txt (t81_lang_frontend) and driven by tools/cli/core/main.cpp."
+        "production_evidence": "Linked into core compiler pipeline via runtime/src/lang/CMakeLists.txt (t81_lang_frontend) and driven by cli/cli/core/main.cpp."
       }
     },
     {
@@ -85,7 +91,7 @@
         "production_status": "PRODUCTION_CORE"
       },
       "source_paths": [
-        "lang/frontend/parser.cpp",
+        "runtime/lang/frontend/parser.cpp",
         "include/t81/frontend/parser.hpp",
         "include/t81/frontend/ast.hpp"
       ],
@@ -98,7 +104,7 @@
         "execution_evidence": "Demonstrated in HOSTED execution profile",
         "test_evidence": "Verified under test_coverage DEDICATED_SUITE",
         "qualification_evidence": "Unverified for formal qualification; implements T81Lang Parser with automated test coverage but no continuity qualification receipt.",
-        "production_evidence": "Linked into core compiler pipeline via lang/CMakeLists.txt (t81_lang_frontend) and driven by tools/cli/core/main.cpp."
+        "production_evidence": "Linked into core compiler pipeline via runtime/src/lang/CMakeLists.txt (t81_lang_frontend) and driven by cli/cli/core/main.cpp."
       }
     },
     {
@@ -116,7 +122,7 @@
         "production_status": "PRODUCTION_CORE"
       },
       "source_paths": [
-        "lang/frontend/semantic_analyzer.cpp",
+        "runtime/lang/frontend/semantic_analyzer.cpp",
         "include/t81/frontend/semantic_analyzer.hpp"
       ],
       "public_interfaces": [
@@ -128,7 +134,7 @@
         "execution_evidence": "Demonstrated in HOSTED execution profile",
         "test_evidence": "Verified under test_coverage DEDICATED_SUITE",
         "qualification_evidence": "Unverified for formal qualification; implements T81Lang Semantic Analyzer with automated test coverage but no continuity qualification receipt.",
-        "production_evidence": "Linked into core compiler pipeline via lang/CMakeLists.txt (t81_lang_frontend) and driven by tools/cli/core/main.cpp."
+        "production_evidence": "Linked into core compiler pipeline via runtime/src/lang/CMakeLists.txt (t81_lang_frontend) and driven by cli/cli/core/main.cpp."
       }
     },
     {
@@ -146,7 +152,7 @@
         "production_status": "PRODUCTION_CORE"
       },
       "source_paths": [
-        "lang/frontend/ir_generator.cpp",
+        "runtime/lang/frontend/ir_generator.cpp",
         "include/t81/frontend/ir_generator.hpp"
       ],
       "public_interfaces": [
@@ -158,7 +164,7 @@
         "execution_evidence": "Demonstrated in HOSTED execution profile",
         "test_evidence": "Verified under test_coverage DEDICATED_SUITE",
         "qualification_evidence": "Unverified for formal qualification; implements T81Lang IR Generator with automated test coverage but no continuity qualification receipt.",
-        "production_evidence": "Linked into core compiler pipeline via lang/CMakeLists.txt (t81_lang_frontend) and driven by tools/cli/core/main.cpp."
+        "production_evidence": "Linked into core compiler pipeline via runtime/src/lang/CMakeLists.txt (t81_lang_frontend) and driven by cli/cli/core/main.cpp."
       }
     },
     {
@@ -176,21 +182,21 @@
         "production_status": "PRODUCTION_CORE"
       },
       "source_paths": [
-        "tools/cli/core/main.cpp",
-        "tools/cli/core/driver.cpp",
+        "cli/cli/core/main.cpp",
+        "cli/cli/core/driver.cpp",
         "include/t81/cli/driver.hpp"
       ],
       "public_interfaces": [
         "int main(int argc, char* argv[])",
         "t81::cli::execute_command()"
       ],
-      "description": "Unified entry point for compilation, VM execution, tensor canonization, CanonFS operations, and weight importing.",
+      "description": "Unified entry point for compilation, VM execution, CanonFS operations, weight import, MCP serving, receipt inspection, hook evaluation, and the experimental enclave runner.",
       "maturity_evidence": {
         "compilation_evidence": "CMake target / build system verification",
         "execution_evidence": "Demonstrated in HOSTED execution profile",
         "test_evidence": "Verified under test_coverage DEDICATED_SUITE",
         "qualification_evidence": "Unverified for formal qualification; implements T81 Unified CLI Driver with automated test coverage but no continuity qualification receipt.",
-        "production_evidence": "Main CLI driver entry point in tools/cli/core/main.cpp compiled as executable target t81."
+        "production_evidence": "Main CLI driver entry point in cli/cli/core/main.cpp compiled as executable target t81."
       }
     },
     {
@@ -208,8 +214,8 @@
         "production_status": "PRODUCTION_CORE"
       },
       "source_paths": [
-        "tools/cli/core/main.cpp",
-        "tools/model/weights.cpp",
+        "cli/cli/core/main.cpp",
+        "cli/model/weights.cpp",
         "include/t81/weights.hpp"
       ],
       "public_interfaces": [
@@ -223,7 +229,7 @@
         "execution_evidence": "Demonstrated in HOSTED execution profile",
         "test_evidence": "Verified under test_coverage DEDICATED_SUITE",
         "qualification_evidence": "Unverified for formal qualification; implements Weights & Model Interchange CLI with automated test coverage but no continuity qualification receipt.",
-        "production_evidence": "Main CLI driver entry point in tools/cli/core/main.cpp compiled as executable target t81."
+        "production_evidence": "Main CLI driver entry point in cli/cli/core/main.cpp compiled as executable target t81."
       }
     },
     {
@@ -241,21 +247,134 @@
         "production_status": "EXPERIMENTAL_FRONTIER"
       },
       "source_paths": [
-        "lang/llvm/tisc_to_llvm.cpp",
-        "lang/mlir/t81_dialect.cpp",
-        "lang/mlir/tisc_to_mlir.cpp"
+        "runtime/lang/llvm/tisc_to_llvm.cpp",
+        "runtime/lang/mlir/t81_dialect.cpp",
+        "runtime/lang/mlir/tisc_to_mlir.cpp"
       ],
       "public_interfaces": [
         "t81::llvm::translate_tisc_to_llvm()",
         "mlir::t81::registerT81Dialect()"
       ],
-      "description": "Exploratory translation bridges mapping TISC bytecode into LLVM IR and MLIR dialect representations.",
+      "description": "Opt-in translation bridges mapping TISC bytecode into LLVM IR and MLIR dialect representations; off by default.",
       "maturity_evidence": {
         "compilation_evidence": "CMake target / build system verification",
         "execution_evidence": "Demonstrated in HOSTED execution profile",
         "test_evidence": "Verified under test_coverage SMOKE_ONLY",
         "qualification_evidence": "Exploratory bridge/JIT prototype without formal qualification receipt.",
         "production_evidence": "Experimental feature sub.layer.1_lang.toolchain_bridges maintained for frontier research (e.g. freestanding QEMU boot, JIT compiler)."
+      }
+    },
+    {
+      "id": "sub.layer.1_lang.mcp_control_plane",
+      "name": "Native C++ MCP Control Plane",
+      "layer_id": "layer.1_lang",
+      "category": "subsystem",
+      "parent_id": null,
+      "maturity": {
+        "source_presence": true,
+        "compilation": true,
+        "execution": "HOSTED",
+        "test_coverage": "DEDICATED_SUITE",
+        "qualification": "UNVERIFIED",
+        "production_status": "PRODUCTION_CORE"
+      },
+      "source_paths": [
+        "cli/cli/core/mcp_server.cpp",
+        "cli/cli/core/mcp_server.hpp",
+        "cli/cli/core/mcp_internal/mcp_policy_eval.cpp",
+        "cli/cli/core/mcp_internal/mcp_io_jail.cpp",
+        "cli/cli/core/mcp_internal/mcp_tisc_subgraph.cpp",
+        "spec/rfcs/RFC-00D8-mcp-compact-envelope.md"
+      ],
+      "public_interfaces": [
+        "t81::cli::run_mcp_serve()",
+        "t81::cli::run_hook_eval_command()",
+        "t81 mcp serve",
+        "t81 hook eval"
+      ],
+      "description": "17-tool stdio JSON-RPC MCP server with RFC-00D8 compact framing, policy preflight, transactional tx_begin/tx_commit/tx_abort, subgraph execution, and the t81 hook eval PreToolUse bridge.",
+      "maturity_evidence": {
+        "compilation_evidence": "CMake target / build system verification",
+        "execution_evidence": "Demonstrated in HOSTED execution profile",
+        "test_evidence": "Verified under test_coverage DEDICATED_SUITE",
+        "qualification_evidence": "Unverified for formal qualification; Native C++ MCP Control Plane has no continuity qualification receipt.",
+        "production_evidence": "Compiled into t81_tool_cli and linked by the t81 executable; Governed non-DCP surface."
+      }
+    },
+    {
+      "id": "mod.cli.receipt_commands",
+      "name": "Receipt CLI Commands",
+      "layer_id": "layer.1_lang",
+      "category": "module",
+      "parent_id": "sub.layer.1_lang.cli",
+      "maturity": {
+        "source_presence": true,
+        "compilation": true,
+        "execution": "HOSTED",
+        "test_coverage": "DEDICATED_SUITE",
+        "qualification": "UNVERIFIED",
+        "production_status": "PRODUCTION_CORE"
+      },
+      "source_paths": [
+        "cli/cli/core/cmd_receipt.cpp",
+        "cli/cli/core/cmd_receipt_elevation.cpp",
+        "spec/rfcs/RFC-00D9-receipt-backed-capability-elevation.md"
+      ],
+      "public_interfaces": [
+        "run_receipt_command()",
+        "t81 receipt inspect",
+        "t81 receipt verify-packet"
+      ],
+      "description": "Offline receipt inspection, diffing, approval, rejection, export, packet verification, and RFC-00D9 capability elevation checks.",
+      "maturity_evidence": {
+        "compilation_evidence": "CMake target / build system verification",
+        "execution_evidence": "Demonstrated in HOSTED execution profile",
+        "test_evidence": "Verified under test_coverage DEDICATED_SUITE",
+        "qualification_evidence": "Unverified for formal qualification; Receipt CLI Commands has no continuity qualification receipt.",
+        "production_evidence": "Dispatched from cli/cli/core/main.cpp as the receipt subcommand of the t81 executable."
+      }
+    },
+    {
+      "id": "sub.layer.1_lang.python_sdk",
+      "name": "Python SDK (t81==4.0.0)",
+      "layer_id": "layer.1_lang",
+      "category": "subsystem",
+      "parent_id": null,
+      "maturity": {
+        "source_presence": true,
+        "compilation": true,
+        "execution": "HOSTED",
+        "test_coverage": "DEDICATED_SUITE",
+        "qualification": "UNVERIFIED",
+        "production_status": "PRODUCTION_CORE"
+      },
+      "source_paths": [
+        "sdk/python/t81/__init__.py",
+        "sdk/python/t81/mcp_client.py",
+        "sdk/python/t81/advisory.py",
+        "sdk/python/t81/eval_compare.py",
+        "sdk/python/t81/base81_resolver.py",
+        "sdk/python/t81/crypto_agility.py",
+        "sdk/python/t81/federated_handoff.py",
+        "runtime/lang/python/t81_python.cpp",
+        "pyproject.toml"
+      ],
+      "public_interfaces": [
+        "t81.McpClient",
+        "t81.AdvisoryProposer",
+        "t81.eval_compare",
+        "t81.base81_resolver",
+        "t81.crypto_agility",
+        "t81.federated_handoff",
+        "t81._t81"
+      ],
+      "description": "Python package for CPython 3.9–3.14 combining the native _t81 pybind11 bindings with pure-Python MCP, advisory, evaluation, resolver, crypto-agility, and federated handoff modules.",
+      "maturity_evidence": {
+        "compilation_evidence": "CMake target / build system verification",
+        "execution_evidence": "Demonstrated in HOSTED execution profile",
+        "test_evidence": "Verified under test_coverage DEDICATED_SUITE",
+        "qualification_evidence": "Unverified for formal qualification; Python SDK (t81==4.0.0) has no continuity qualification receipt.",
+        "production_evidence": "Packaged by pyproject.toml as t81==4.0.0; _t81 is built by pybind11_add_module in CMakeLists.txt."
       }
     },
     {
@@ -273,11 +392,13 @@
         "production_status": "PRODUCTION_CORE"
       },
       "source_paths": [
-        "isa/encoding.cpp",
-        "isa/binary_io.cpp",
+        "runtime/isa/encoding.cpp",
+        "runtime/isa/binary_io.cpp",
         "include/t81/isa/opcodes.hpp",
         "include/t81/isa/program.hpp",
-        "spec/tisc/opcode-registry.md"
+        "spec/tisc/opcode-registry.md",
+        "spec/tisc-spec.md",
+        "spec/rfcs/RFC-00D6-versioned-tisc-state-transition-contract.md"
       ],
       "public_interfaces": [
         "t81::tisc::Opcode",
@@ -285,13 +406,13 @@
         "t81::tisc::Program",
         "t81::tisc::encode_instruction()"
       ],
-      "description": "TISC v1.1.0 specification defining balanced-ternary arithmetic, AI tensor opcodes, and Axion governance primitives.",
+      "description": "Frozen TISC v1.9.0 specification with 209 opcodes (0–173 frozen core) covering balanced-ternary arithmetic, AI tensor opcodes, and Axion governance primitives.",
       "maturity_evidence": {
         "compilation_evidence": "CMake target / build system verification",
         "execution_evidence": "Demonstrated in HOSTED execution profile",
         "test_evidence": "Verified under test_coverage DEDICATED_SUITE",
         "qualification_evidence": "Unverified for formal qualification; implements TISC Instruction Set Computer with automated test coverage but no continuity qualification receipt.",
-        "production_evidence": "Core execution engine in src/vm/CMakeLists.txt (t81_vm) and instruction contract in src/isa/CMakeLists.txt (t81_isa)."
+        "production_evidence": "Core execution engine in runtime/src/vm/CMakeLists.txt (t81_vm) and instruction contract in runtime/src/isa/CMakeLists.txt (t81_isa)."
       }
     },
     {
@@ -309,11 +430,13 @@
         "production_status": "PRODUCTION_CORE"
       },
       "source_paths": [
-        "vm/vm.cpp",
-        "vm/runtime_state_helpers.cpp",
-        "vm/memory_segments.cpp",
+        "runtime/vm/vm.cpp",
+        "runtime/vm/runtime_state_helpers.cpp",
+        "runtime/vm/memory_segments.cpp",
         "include/t81/vm/vm.hpp",
-        "include/t81/vm/state.hpp"
+        "include/t81/vm/state.hpp",
+        "runtime/vm/vm_support.cpp",
+        "spec/t81vm-spec.md"
       ],
       "public_interfaces": [
         "t81::vm::IVirtualMachine",
@@ -321,13 +444,13 @@
         "t81::vm::IVirtualMachine::step()",
         "t81::vm::IVirtualMachine::run_to_halt()"
       ],
-      "description": "Interpreter executing TISC programs with round-robin multi-context scheduling, fault injection, and Axion policy checks.",
+      "description": "Interpreter executing TISC programs with multi-context scheduling, fault injection, Axion policy checks before side effects, and the Dual-Rail TMatMul fast path.",
       "maturity_evidence": {
         "compilation_evidence": "CMake target / build system verification",
         "execution_evidence": "Demonstrated in HOSTED execution profile",
         "test_evidence": "Verified under test_coverage DEDICATED_SUITE",
         "qualification_evidence": "Unverified for formal qualification; implements T81 Deterministic Virtual Machine with automated test coverage but no continuity qualification receipt.",
-        "production_evidence": "Core execution engine in src/vm/CMakeLists.txt (t81_vm) and instruction contract in src/isa/CMakeLists.txt (t81_isa)."
+        "production_evidence": "Core execution engine in runtime/src/vm/CMakeLists.txt (t81_vm) and instruction contract in runtime/src/isa/CMakeLists.txt (t81_isa)."
       }
     },
     {
@@ -345,20 +468,20 @@
         "production_status": "PRODUCTION_CORE"
       },
       "source_paths": [
-        "vm/vm.cpp",
+        "runtime/vm/vm.cpp",
         "include/t81/vm/vm.hpp"
       ],
       "public_interfaces": [
         "t81::vm::IVirtualMachine::step()",
         "eval_axion_call()"
       ],
-      "description": "Primary switch statement dispatching 244 TISC opcodes, updating program counter, registers, and memory.",
+      "description": "Primary switch statement dispatching the 209 TISC opcodes, updating program counter, registers, and memory.",
       "maturity_evidence": {
         "compilation_evidence": "CMake target / build system verification",
         "execution_evidence": "Demonstrated in HOSTED execution profile",
         "test_evidence": "Verified under test_coverage DEDICATED_SUITE",
         "qualification_evidence": "Unverified for formal qualification; implements T81VM Interpreter Dispatch Loop with automated test coverage but no continuity qualification receipt.",
-        "production_evidence": "Core execution engine in src/vm/CMakeLists.txt (t81_vm) and instruction contract in src/isa/CMakeLists.txt (t81_isa)."
+        "production_evidence": "Core execution engine in runtime/src/vm/CMakeLists.txt (t81_vm) and instruction contract in runtime/src/isa/CMakeLists.txt (t81_isa)."
       }
     },
     {
@@ -376,7 +499,7 @@
         "production_status": "PRODUCTION_CORE"
       },
       "source_paths": [
-        "vm/runtime_state_helpers.cpp",
+        "runtime/vm/runtime_state_helpers.cpp",
         "include/t81/vm/state.hpp"
       ],
       "public_interfaces": [
@@ -390,7 +513,7 @@
         "execution_evidence": "Demonstrated in HOSTED execution profile",
         "test_evidence": "Verified under test_coverage DEDICATED_SUITE",
         "qualification_evidence": "Unverified for formal qualification; implements T81VM System Registers & Entropy Tracking with automated test coverage but no continuity qualification receipt.",
-        "production_evidence": "Core execution engine in src/vm/CMakeLists.txt (t81_vm) and instruction contract in src/isa/CMakeLists.txt (t81_isa)."
+        "production_evidence": "Core execution engine in runtime/src/vm/CMakeLists.txt (t81_vm) and instruction contract in runtime/src/isa/CMakeLists.txt (t81_isa)."
       }
     },
     {
@@ -408,7 +531,7 @@
         "production_status": "EXPERIMENTAL_FRONTIER"
       },
       "source_paths": [
-        "vm/jit/jit_compiler.cpp",
+        "runtime/vm/jit/jit_compiler.cpp",
         "include/t81/jit/jit.hpp",
         "include/t81/jit/jit_trace_cache.hpp"
       ],
@@ -440,9 +563,9 @@
         "production_status": "EXPERIMENTAL_FRONTIER"
       },
       "source_paths": [
-        "ternaryos/hal/qemu_slice6_bare_kernel.c",
-        "ternaryos/hal/qemu_armv8_efi_stub.c",
-        "ternaryos/hal/aarch64_exception_vectors.S"
+        "research/ternaryos/hal/qemu_slice6_bare_kernel.c",
+        "research/ternaryos/hal/qemu_armv8_efi_stub.c",
+        "research/ternaryos/hal/aarch64_exception_vectors.S"
       ],
       "public_interfaces": [
         "bare_pl011_putchar()",
@@ -455,6 +578,68 @@
         "test_evidence": "Verified under test_coverage DEDICATED_SUITE",
         "qualification_evidence": "CPA-004 bounded cross-profile campaign (351-byte program, 17 opcodes on AArch64 QEMU).",
         "production_evidence": "Experimental feature sub.layer.2_exec.freestanding_runtime maintained for frontier research (e.g. freestanding QEMU boot, JIT compiler)."
+      }
+    },
+    {
+      "id": "mod.vm.dualrail",
+      "name": "Dual-Rail TMatMul & SBDR1T2D Cache",
+      "layer_id": "layer.2_exec",
+      "category": "module",
+      "parent_id": "sub.layer.2_exec.t81vm",
+      "maturity": {
+        "source_presence": true,
+        "compilation": true,
+        "execution": "HOSTED",
+        "test_coverage": "DEDICATED_SUITE",
+        "qualification": "UNVERIFIED",
+        "production_status": "PRODUCTION_CORE"
+      },
+      "source_paths": [
+        "runtime/vm/tensor_helpers.cpp",
+        "runtime/vm/internal/vm_tensor_adt_opcodes.inc",
+        "runtime/src/vm/dualrail_telemetry.hpp"
+      ],
+      "public_interfaces": [
+        "t81::vm::internal::tensor_matmul_checked_cached()",
+        "t81::vm::internal::dualrail_telemetry()"
+      ],
+      "description": "Dual-Rail (P, N) ternary matrix multiplication fast path with SBDR1T2D weight caching and process-wide fallback telemetry.",
+      "maturity_evidence": {
+        "compilation_evidence": "CMake target / build system verification",
+        "execution_evidence": "Demonstrated in HOSTED execution profile",
+        "test_evidence": "Verified under test_coverage DEDICATED_SUITE",
+        "qualification_evidence": "Unverified for formal qualification; Dual-Rail TMatMul & SBDR1T2D Cache has no continuity qualification receipt.",
+        "production_evidence": "Compiled into t81_vm; telemetry is staged under runtime/src/vm/ outside PUBLIC_API_LOCK.json."
+      }
+    },
+    {
+      "id": "sub.layer.2_exec.regime_dispatch",
+      "name": "Regime Dispatch Selector (R0–R4)",
+      "layer_id": "layer.2_exec",
+      "category": "subsystem",
+      "parent_id": null,
+      "maturity": {
+        "source_presence": true,
+        "compilation": true,
+        "execution": "HOSTED",
+        "test_coverage": "DEDICATED_SUITE",
+        "qualification": "UNVERIFIED",
+        "production_status": "EXPERIMENTAL_FRONTIER"
+      },
+      "source_paths": [
+        "runtime/src/vm/regime_dispatch.cpp",
+        "runtime/src/vm/regime_dispatch.hpp"
+      ],
+      "public_interfaces": [
+        "t81::vm::RegimeSelector"
+      ],
+      "description": "Deterministic multi-batch regime selector for kernel choice and worker counts. Staged as a standalone library used by tests, examples, and benchmarks.",
+      "maturity_evidence": {
+        "compilation_evidence": "CMake target / build system verification",
+        "execution_evidence": "Demonstrated in HOSTED execution profile",
+        "test_evidence": "Verified under test_coverage DEDICATED_SUITE",
+        "qualification_evidence": "Unverified for formal qualification; Regime Dispatch Selector (R0–R4) has no continuity qualification receipt.",
+        "production_evidence": "Built as the standalone t81_regime_dispatch library; not linked by t81_vm or the t81 CLI."
       }
     },
     {
@@ -542,7 +727,7 @@
       },
       "source_paths": [
         "include/t81/types/T81BigInt.hpp",
-        "isa/types/bigint.cpp",
+        "runtime/isa/types/bigint.cpp",
         "tests/cpp/test_t81bigint_sub.cpp"
       ],
       "public_interfaces": [
@@ -576,7 +761,7 @@
       },
       "source_paths": [
         "include/t81/types/T81Fraction.hpp",
-        "isa/types/fraction.cpp",
+        "runtime/isa/types/fraction.cpp",
         "tests/cpp/test_t81fraction.cpp"
       ],
       "public_interfaces": [
@@ -611,7 +796,7 @@
         "include/t81/tensor.hpp",
         "include/t81/tensor/matmul.hpp",
         "include/t81/tensor/ternary_native.hpp",
-        "vm/tensor_helpers.cpp"
+        "runtime/vm/tensor_helpers.cpp"
       ],
       "public_interfaces": [
         "t81::T81Tensor",
@@ -642,7 +827,7 @@
         "production_status": "PRODUCTION_CORE"
       },
       "source_paths": [
-        "isa/math/t81_soft_math/t81_soft_math.cpp",
+        "runtime/isa/math/t81_soft_math/t81_soft_math.cpp",
         "include/t81/math/t81_soft_math/t81_soft_math.hpp"
       ],
       "public_interfaces": [
@@ -674,9 +859,9 @@
         "production_status": "PRODUCTION_CORE"
       },
       "source_paths": [
-        "kernel/axion/policy_engine.cpp",
-        "kernel/axion/policy_validator.cpp",
-        "kernel/axion/ethics.cpp",
+        "runtime/kernel/axion/policy_engine.cpp",
+        "runtime/kernel/axion/policy_validator.cpp",
+        "runtime/kernel/axion/ethics.cpp",
         "include/t81/axion/policy_engine.hpp",
         "include/t81/axion/ethics.hpp"
       ],
@@ -686,13 +871,13 @@
         "t81::axion::PolicyEngine::evaluate()",
         "t81::axion::check_ethics()"
       ],
-      "description": "Mandatory policy arbiter enforcing ethical constraints Theta-1..9, loop bound limits, memory quotas, and tensor hash allowlists.",
+      "description": "Mandatory policy arbiter enforcing ethics constraints Theta-1..9, loop bound limits, memory quotas, tensor hash allowlists, and immutable axion_root.apl policy.",
       "maturity_evidence": {
         "compilation_evidence": "CMake target / build system verification",
         "execution_evidence": "Demonstrated in HOSTED execution profile",
         "test_evidence": "Verified under test_coverage DEDICATED_SUITE",
         "qualification_evidence": "Unverified for formal qualification; implements Axion Governance Kernel with automated test coverage but no continuity qualification receipt.",
-        "production_evidence": "Axion governance kernel in src/axion/CMakeLists.txt (t81_axion) enforcing constitutional policy on system calls."
+        "production_evidence": "Axion governance kernel in runtime/src/axion/CMakeLists.txt (t81_axion) enforcing constitutional policy on system calls."
       }
     },
     {
@@ -710,11 +895,12 @@
         "production_status": "PRODUCTION_CORE"
       },
       "source_paths": [
-        "fs/persistent_driver.cpp",
-        "fs/in_memory_driver.cpp",
-        "fs/canonfs_interchange.cpp",
+        "runtime/fs/persistent_driver.cpp",
+        "runtime/fs/in_memory_driver.cpp",
+        "runtime/fs/canonfs_interchange.cpp",
         "include/t81/canonfs/canon_driver.hpp",
-        "include/t81/canonfs/storage_key.hpp"
+        "include/t81/canonfs/storage_key.hpp",
+        "spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md"
       ],
       "public_interfaces": [
         "t81::canonfs::Driver",
@@ -723,13 +909,13 @@
         "storage_key_v1()",
         "snapshot_storage_key_v1()"
       ],
-      "description": "Cryptographically verifiable immutable storage mapping content to Base-81 / portable hex keys (objects/h1-<hash>.blk).",
+      "description": "Content-addressed immutable storage keyed by CanonHash81 (objects/h1-<hash>.blk), with the accepted RFC-00D1 v1 JSON interchange contract.",
       "maturity_evidence": {
         "compilation_evidence": "CMake target / build system verification",
         "execution_evidence": "Demonstrated in HOSTED execution profile",
         "test_evidence": "Verified under test_coverage DEDICATED_SUITE",
         "qualification_evidence": "Unverified for formal qualification; implements CanonFS Content-Addressed Storage Subsystem with automated test coverage but no continuity qualification receipt.",
-        "production_evidence": "CanonFS content-addressed storage implementation in fs/persistent_driver.cpp linked into t81_core."
+        "production_evidence": "CanonFS content-addressed storage implementation in runtime/fs/persistent_driver.cpp linked into t81_core."
       }
     },
     {
@@ -747,9 +933,9 @@
         "production_status": "PRODUCTION_CORE"
       },
       "source_paths": [
-        "codec/base81.cpp",
-        "codec/base81_packed.cpp",
-        "codec/base243.cpp",
+        "runtime/codec/base81.cpp",
+        "runtime/codec/base81_packed.cpp",
+        "runtime/codec/base243.cpp",
         "include/t81/codec/base81.hpp"
       ],
       "public_interfaces": [
@@ -780,12 +966,12 @@
         "production_status": "PRODUCTION_CORE"
       },
       "source_paths": [
-        "crypto/sha3.cpp",
+        "runtime/crypto/sha3.cpp",
         "include/t81/crypto/sha3.hpp",
-        "vm/determinism/canon_hash81.cpp"
+        "runtime/vm/determinism/canon_hash81.cpp"
       ],
       "public_interfaces": [
-        "t81::crypto::sha3_256()",
+        "t81::crypto::sha3_512()",
         "t81::CanonHash81"
       ],
       "description": "Cryptographic digest routines providing root hashes for model weights, storage objects, and execution traces.",
@@ -795,6 +981,74 @@
         "test_evidence": "Verified under test_coverage DEDICATED_SUITE",
         "qualification_evidence": "Unverified for formal qualification; implements Deterministic Hash & Cryptographic Engine with automated test coverage but no continuity qualification receipt.",
         "production_evidence": "Core data structures and acceleration primitives compiled directly into t81_core static library."
+      }
+    },
+    {
+      "id": "sub.layer.4_services.ed25519_receipts",
+      "name": "Ed25519 Receipt Sealing & DAG Verification",
+      "layer_id": "layer.4_services",
+      "category": "subsystem",
+      "parent_id": null,
+      "maturity": {
+        "source_presence": true,
+        "compilation": true,
+        "execution": "HOSTED",
+        "test_coverage": "DEDICATED_SUITE",
+        "qualification": "UNVERIFIED",
+        "production_status": "PRODUCTION_CORE"
+      },
+      "source_paths": [
+        "runtime/src/crypto/ed25519_bundle.cpp",
+        "runtime/src/crypto/ed25519_bundle.hpp",
+        "spec/rfcs/RFC-00D4-accountable-decision-bundle.md"
+      ],
+      "public_interfaces": [
+        "t81::crypto::sign_rfc00d4_payload_b64()",
+        "t81::crypto::verify_rfc00d4_payload_b64()",
+        "t81::crypto::verify_dag()"
+      ],
+      "description": "Native C++23 Ed25519 signing and verification for RFC-00D4 accountable decision bundles and receipt DAG verification.",
+      "maturity_evidence": {
+        "compilation_evidence": "CMake target / build system verification",
+        "execution_evidence": "Demonstrated in HOSTED execution profile",
+        "test_evidence": "Verified under test_coverage DEDICATED_SUITE",
+        "qualification_evidence": "Unverified for formal qualification; Ed25519 Receipt Sealing & DAG Verification has no continuity qualification receipt.",
+        "production_evidence": "Built as t81_crypto in runtime/src/crypto/CMakeLists.txt and linked by t81_tool_cli and _t81."
+      }
+    },
+    {
+      "id": "sub.layer.4_services.provider_governance",
+      "name": "Provider Governance (ProviderGovernor & DpeMcpCoordinator)",
+      "layer_id": "layer.4_services",
+      "category": "subsystem",
+      "parent_id": null,
+      "maturity": {
+        "source_presence": true,
+        "compilation": true,
+        "execution": "HOSTED",
+        "test_coverage": "DEDICATED_SUITE",
+        "qualification": "UNVERIFIED",
+        "production_status": "EXPERIMENTAL_FRONTIER"
+      },
+      "source_paths": [
+        "runtime/src/provider/provider_governor.cpp",
+        "runtime/src/provider/provider_governor.hpp",
+        "runtime/src/provider/t81_vm_provider.cpp",
+        "runtime/src/provider/dpe_mcp_coordinator.cpp",
+        "docs/research/proposals/PROVIDER_EXECUTION_CONTRACT_v0.1.md"
+      ],
+      "public_interfaces": [
+        "t81::provider::ProviderGovernor::execute()",
+        "t81::provider::DpeMcpCoordinator",
+        "t81.provider.evidence.v1"
+      ],
+      "description": "Runs provider requests under Axion policy and records t81.provider.evidence.v1. DpeMcpCoordinator is unit-tested and is not on the MCP server call path.",
+      "maturity_evidence": {
+        "compilation_evidence": "CMake target / build system verification",
+        "execution_evidence": "Demonstrated in HOSTED execution profile",
+        "test_evidence": "Verified under test_coverage DEDICATED_SUITE",
+        "qualification_evidence": "Unverified for formal qualification; Provider Governance (ProviderGovernor & DpeMcpCoordinator) has no continuity qualification receipt.",
+        "production_evidence": "Built as t81_provider and t81_provider_adapters; governed by a draft execution contract."
       }
     },
     {
@@ -812,16 +1066,17 @@
         "production_status": "EXPERIMENTAL_FRONTIER"
       },
       "source_paths": [
-        "ternaryos/hal/hal_main.cpp",
-        "ternaryos/kernel/kernel_runtime.cpp",
-        "ternaryos/hal/qemu_platform.cpp",
-        "ternaryos/hal/hal.hpp"
+        "research/ternaryos/hal/hal_main.cpp",
+        "research/ternaryos/kernel/kernel_runtime.cpp",
+        "research/ternaryos/hal/qemu_platform.cpp",
+        "research/ternaryos/hal/hal.hpp",
+        "docs/research/proposals/TERNARYOS_BOOT_TO_RECEIPT_CONTRACT_v0.1.md"
       ],
       "public_interfaces": [
         "t81::ternaryos::hal::init()",
         "t81::ternaryos::kernel::KernelRuntime"
       ],
-      "description": "Hardware abstraction layer, interrupt handlers, and kernel services booting on QEMU AArch64 and x86_64.",
+      "description": "Experimental hardware abstraction layer, interrupt handlers, and kernel services booting on QEMU AArch64 and x86_64, plus the headless t81 enclave run path. Outside the deterministic-core guarantees.",
       "maturity_evidence": {
         "compilation_evidence": "CMake target / build system verification",
         "execution_evidence": "Demonstrated in FREESTANDING execution profile",
@@ -845,9 +1100,9 @@
         "production_status": "EXPERIMENTAL_FRONTIER"
       },
       "source_paths": [
-        "ternaryos/sched/scheduler.cpp",
-        "ternaryos/sched/context_switch.cpp",
-        "ternaryos/sched/scheduler.hpp"
+        "research/ternaryos/sched/scheduler.cpp",
+        "research/ternaryos/sched/context_switch.cpp",
+        "research/ternaryos/sched/scheduler.hpp"
       ],
       "public_interfaces": [
         "t81::ternaryos::sched::Scheduler::schedule()",
@@ -877,9 +1132,9 @@
         "production_status": "EXPERIMENTAL_FRONTIER"
       },
       "source_paths": [
-        "ternaryos/mmu/ternary_page_alloc.cpp",
-        "ternaryos/mmu/page_table.cpp",
-        "ternaryos/mmu/page_table.hpp"
+        "research/ternaryos/mmu/ternary_page_alloc.cpp",
+        "research/ternaryos/mmu/page_table.cpp",
+        "research/ternaryos/mmu/page_table.hpp"
       ],
       "public_interfaces": [
         "t81::ternaryos::mmu::TernaryPageAllocator",
@@ -922,6 +1177,34 @@
       }
     },
     {
+      "id": "sub.layer.5_os.horizon_d_plane2",
+      "name": "DEC-004 Horizon D Plane 2 (Planned)",
+      "layer_id": "layer.5_os",
+      "category": "subsystem",
+      "parent_id": null,
+      "maturity": {
+        "source_presence": true,
+        "compilation": false,
+        "execution": "NONE",
+        "test_coverage": "NONE",
+        "qualification": "UNVERIFIED",
+        "production_status": "DESIGN_ONLY"
+      },
+      "source_paths": [
+        "docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md",
+        "docs/ai-context/DECISIONS_AND_GOVERNANCE.md"
+      ],
+      "public_interfaces": [],
+      "description": "Planned / Design Target for advisory neural OS helpers with a < 100 MB RSS cap on 8 GB M2 hosts. Not implemented; holds no direct write or commit authority.",
+      "maturity_evidence": {
+        "compilation_evidence": "Not compiled (Python tooling or documentation)",
+        "execution_evidence": "Specification / charter only, no runtime execution",
+        "test_evidence": "No dedicated automated test suite",
+        "qualification_evidence": "Planned design target (DEC-004); no implementation exists to qualify.",
+        "production_evidence": "Design target recorded in docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md without an implementation."
+      }
+    },
+    {
       "id": "sub.layer.6_hw.rtl_feasibility",
       "name": "Ternary RTL Hardware Feasibility Models",
       "layer_id": "layer.6_hw",
@@ -936,10 +1219,10 @@
         "production_status": "RESEARCH_PROTOTYPE"
       },
       "source_paths": [
-        "experiments/ternary_hardware_feasibility/design_c_ht1_ternary.v",
-        "experiments/ternary_hardware_feasibility/design_a_general_mac.v",
-        "experiments/ternary_hardware_feasibility/design_b_optimized_binary.v",
-        "experiments/ternary_hardware_feasibility/tb_dot_product.v"
+        "research/experiments/ternary_hardware_feasibility/design_c_ht1_ternary.v",
+        "research/experiments/ternary_hardware_feasibility/design_a_general_mac.v",
+        "research/experiments/ternary_hardware_feasibility/design_b_optimized_binary.v",
+        "research/experiments/ternary_hardware_feasibility/tb_dot_product.v"
       ],
       "public_interfaces": [
         "design_c_ht1_ternary",
@@ -970,7 +1253,7 @@
         "production_status": "PRODUCTION_CORE"
       },
       "source_paths": [
-        "inference/simd/base81_digits_avx2.cpp",
+        "runtime/inference/simd/base81_digits_avx2.cpp",
         "include/t81/simd/simd.hpp"
       ],
       "public_interfaces": [
@@ -1000,10 +1283,10 @@
         "production_status": "EXPERIMENTAL_FRONTIER"
       },
       "source_paths": [
-        "ternaryos/dev/pl011_uart.cpp",
-        "ternaryos/dev/gicv3.cpp",
-        "ternaryos/dev/virtio_blk_mmio.cpp",
-        "drivers/qemu/scripts/boot_demo.sh"
+        "research/ternaryos/dev/pl011_uart.cpp",
+        "research/ternaryos/dev/gicv3.cpp",
+        "research/ternaryos/dev/virtio_blk_mmio.cpp",
+        "runtime/drivers/qemu/scripts/boot_demo.sh"
       ],
       "public_interfaces": [
         "t81::ternaryos::dev::PL011Uart",
@@ -1021,7 +1304,7 @@
     },
     {
       "id": "sub.layer.7_assurance.hypothesis_register",
-      "name": "Empirical Research Hypothesis Register (H01\u2013H08)",
+      "name": "Empirical Research Hypothesis Register (H01–H08)",
       "layer_id": "layer.7_assurance",
       "category": "subsystem",
       "parent_id": null,
@@ -1122,17 +1405,17 @@
       ],
       "public_interfaces": [
         "t81_phase6_qualification_test",
-        "t81_int_test",
+        "t81_t81int_test",
         "t81_t81fraction_test",
         "t81_bigint_sub_test",
         "t81_cli_contract_test"
       ],
-      "description": "Over 400 test drivers executing unconditional fail-closed validation under both Debug and Release (-DNDEBUG) modes.",
+      "description": "428 C++ test sources under tests/cpp/ executing fail-closed validation under both Debug and Release (-DNDEBUG) modes.",
       "maturity_evidence": {
         "compilation_evidence": "CMake target / build system verification",
         "execution_evidence": "Demonstrated in HOSTED execution profile",
         "test_evidence": "Verified under test_coverage DEDICATED_SUITE",
-        "qualification_evidence": "Test harness infrastructure (419 test files); acts as verifier, not qualified subject.",
+        "qualification_evidence": "Test harness infrastructure (428 C++ test sources); acts as verifier, not qualified subject.",
         "production_evidence": "Assurance artifact sub.layer.7_assurance.cpp_test_suite maintained for repository verification, CI governance, and research continuity."
       }
     },
@@ -1154,7 +1437,8 @@
         ".github/workflows/ci.yml",
         "scripts/governance/check_root_structure.py",
         "scripts/ci/check_tisc_freeze_integrity.py",
-        "scripts/ci/provision_model_fixtures.sh"
+        "scripts/ci/provision_model_fixtures.sh",
+        "scripts/ci/check_agent_synthesis_gate.py"
       ],
       "public_interfaces": [
         "check_root_structure.py",
@@ -1168,6 +1452,106 @@
         "test_evidence": "Verified under test_coverage DEDICATED_SUITE",
         "qualification_evidence": "Governance / research assurance artifact; not a qualified software subsystem.",
         "production_evidence": "Assurance artifact sub.layer.7_assurance.ci_governance maintained for repository verification, CI governance, and research continuity."
+      }
+    },
+    {
+      "id": "sub.layer.7_assurance.substrate_contracts",
+      "name": "v4.0.0 Substrate Contracts & API Lock",
+      "layer_id": "layer.7_assurance",
+      "category": "subsystem",
+      "parent_id": null,
+      "maturity": {
+        "source_presence": true,
+        "compilation": false,
+        "execution": "HOSTED",
+        "test_coverage": "DEDICATED_SUITE",
+        "qualification": "UNVERIFIED",
+        "production_status": "GOVERNANCE_AND_ASSURANCE"
+      },
+      "source_paths": [
+        "docs/governance/SUBSTRATE_CONTRACTS.json",
+        "docs/governance/PUBLIC_API_LOCK.json",
+        "docs/governance/MATURITY_CANONICAL_STATUS.json",
+        "docs/architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md",
+        "docs/architecture/DEPENDENCY_FIREWALL.md"
+      ],
+      "public_interfaces": [
+        "SUBSTRATE_CONTRACTS.json",
+        "PUBLIC_API_LOCK.json"
+      ],
+      "description": "Machine-verifiable substrate contract manifest and public API lock at 4.0.0, with the substrate/ecosystem boundary and dependency firewall guidance.",
+      "maturity_evidence": {
+        "compilation_evidence": "Not compiled (Python tooling or documentation)",
+        "execution_evidence": "Demonstrated in HOSTED execution profile",
+        "test_evidence": "Verified under test_coverage DEDICATED_SUITE",
+        "qualification_evidence": "Governance / research assurance artifact; not a qualified software subsystem.",
+        "production_evidence": "Checked by t81_substrate_contracts_test and the repository governance gates."
+      }
+    },
+    {
+      "id": "sub.layer.7_assurance.substrate_kit",
+      "name": "Ternary Substrate Conformance Kit (v0.1.0)",
+      "layer_id": "layer.7_assurance",
+      "category": "subsystem",
+      "parent_id": null,
+      "maturity": {
+        "source_presence": true,
+        "compilation": true,
+        "execution": "HOSTED",
+        "test_coverage": "DEDICATED_SUITE",
+        "qualification": "EXPLORATORY",
+        "production_status": "RESEARCH_PROTOTYPE"
+      },
+      "source_paths": [
+        "research/experiments/ternary_substrate_kit/README.md",
+        "research/experiments/ternary_substrate_kit/corpus.v1.json",
+        "research/experiments/ternary_substrate_kit/oracle.py",
+        "research/experiments/ternary_substrate_kit/trit_machine.py",
+        "research/experiments/ternary_substrate_kit/cpp/substrate_kit_runner.cpp"
+      ],
+      "public_interfaces": [
+        "t81.substrate-kit-result.v1",
+        "t81_substrate_kit_runner"
+      ],
+      "description": "Experimental correctness-only corpus of 4388 balanced-ternary vectors with an independent trit model and a C++ runner. Says nothing about speed, energy, or hardware advantage.",
+      "maturity_evidence": {
+        "compilation_evidence": "CMake target / build system verification",
+        "execution_evidence": "Demonstrated in HOSTED execution profile",
+        "test_evidence": "Verified under test_coverage DEDICATED_SUITE",
+        "qualification_evidence": "Self-authored correctness corpus; not independently qualified.",
+        "production_evidence": "Registered under tests/CMakeLists.txt as an experimental research instrument."
+      }
+    },
+    {
+      "id": "sub.layer.7_assurance.research_commons",
+      "name": "Research Commons",
+      "layer_id": "layer.7_assurance",
+      "category": "subsystem",
+      "parent_id": null,
+      "maturity": {
+        "source_presence": true,
+        "compilation": false,
+        "execution": "HOSTED",
+        "test_coverage": "DEDICATED_SUITE",
+        "qualification": "UNVERIFIED",
+        "production_status": "GOVERNANCE_AND_ASSURANCE"
+      },
+      "source_paths": [
+        "cli/research_commons/commons.py",
+        "docs/research/commons/manifest.v1.json",
+        "docs/research/commons/README.md"
+      ],
+      "public_interfaces": [
+        "cli/research_commons/commons.py",
+        "manifest.v1.json"
+      ],
+      "description": "Offline, read-only discovery CLI over a versioned manifest that pins research evidence by commit, path, and hash.",
+      "maturity_evidence": {
+        "compilation_evidence": "Not compiled (Python tooling or documentation)",
+        "execution_evidence": "Demonstrated in HOSTED execution profile",
+        "test_evidence": "Verified under test_coverage DEDICATED_SUITE",
+        "qualification_evidence": "Governance / research assurance artifact; not a qualified software subsystem.",
+        "production_evidence": "Exercised by tests/research_commons/test_commons.py in the research-commons workflow."
       }
     }
   ],
