@@ -25,8 +25,8 @@ bool fail(Failure& err, std::string code, std::string message, std::string rule 
 
 }  // namespace
 
-bool evaluate_guest_program(const GuestProgram& program, std::uint64_t steps, std::uint32_t max_stack,
-                            Execution& out, Failure& err) {
+bool evaluate_guest_program(const GuestProgram& program, std::uint64_t steps,
+                            std::uint32_t max_stack, Execution& out, Failure& err) {
   subset::Symbols symbols{};
   if (!subset::decode_symbols(program.symbols.data(),
                               static_cast<std::uint32_t>(program.symbols.size()), symbols)) {
