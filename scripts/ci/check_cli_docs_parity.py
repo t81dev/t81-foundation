@@ -21,6 +21,7 @@ HELP_TOPICS = [
     "feedback",
     "benchmark",
     "weights",
+    "model",
     "policy",
     "trace",
     "canonfs",

@@ -56,6 +56,7 @@ void print_help_labs();
 void print_help_weights_import();
 void print_help_model_import();
 void print_help_model_diff();
+void print_help_model_resolve_hf();
 void print_help_weights_info();
 void print_help_weights_verify();
 void print_help_weights_quantize();

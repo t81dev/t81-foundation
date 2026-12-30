@@ -55,7 +55,7 @@ std::string build_bash_completion() {
       COMPREPLY=( $(compgen -W "import info verify export quantize" -- "${cur}") )
       ;;
     model)
-      COMPREPLY=( $(compgen -W "import inspect diff" -- "${cur}") )
+      COMPREPLY=( $(compgen -W "import inspect diff resolve-hf" -- "${cur}") )
       ;;
     policy)
       COMPREPLY=( $(compgen -W "compile validate run test list" -- "${cur}") )
@@ -210,7 +210,7 @@ case $state in
         _values 'weights action' import info verify export quantize
         ;;
       model)
-        _values 'model action' import inspect diff
+        _values 'model action' import inspect diff resolve-hf
         ;;
       policy)
         _values 'policy action' compile validate run test list
