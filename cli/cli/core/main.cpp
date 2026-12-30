@@ -3301,6 +3301,9 @@ int run_onnx_run(const Args& args) {
             << "  \"reproducibility_class\": \"" << json_escape(receipt->reproducibility_class)
             << "\",\n"
             << "  \"governance\": \"" << json_escape(receipt->governance) << "\",\n"
+            << "  \"execution_kind\": \"" << json_escape(receipt->execution_kind) << "\",\n"
+            << "  \"input_mode\": \"" << json_escape(receipt->input_mode) << "\",\n"
+            << "  \"note\": \"" << json_escape(receipt->note) << "\",\n"
             << "  \"dcp\": " << (receipt->dcp ? "true" : "false") << ",\n"
             << "  \"model_path\": \"" << json_escape(receipt->model_path) << "\",\n"
             << "  \"model_hash\": \"" << json_escape(receipt->model_hash) << "\",\n"

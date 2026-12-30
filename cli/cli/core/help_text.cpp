@@ -301,6 +301,8 @@ Notes:
   - Default builds omit it unless configured with -DT81_ENABLE_ONNX_RUNTIME=ON.
   - --policy is required and must include allowed-tensor-hashes for model authorization.
   - The runner hashes the model, evaluates policy before inference, and emits receipt-shaped JSON.
+  - This first slice is a zero-input smoke test: declared inputs are zero-filled.
+  - Caller tensor binding is not implemented; the receipt labels execution_kind=zero_input_smoke.
   - model import v1 formats stay safetensors / bitnet / gguf; ONNX is not an import format.
 )";
 }

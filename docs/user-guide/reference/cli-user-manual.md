@@ -714,7 +714,10 @@ Options:
 This command requires `--policy`, hashes the local ONNX model, and emits
 receipt-shaped JSON. It is governed non-DCP / statistical and is absent from
 default builds unless configured with `-DT81_ENABLE_ONNX_RUNTIME=ON`.
-`t81 model import` v1 formats remain `safetensors` / `bitnet` / `gguf`.
+The first slice is a zero-input smoke test: declared inputs are zero-filled,
+and the receipt records `execution_kind: zero_input_smoke`. Caller tensor
+binding is not implemented. `t81 model import` v1 formats remain
+`safetensors` / `bitnet` / `gguf`.
 
 ### 4.21 `completion`
 

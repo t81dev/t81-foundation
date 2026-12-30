@@ -54,6 +54,7 @@ class TestOnnxOptIn(unittest.TestCase):
         self.assertIn("--policy", text)
         self.assertIn("T81_ENABLE_ONNX_RUNTIME", text)
         self.assertIn("non-DCP", text)
+        self.assertIn("zero-input smoke", text)
 
     def test_onnx_run_requires_policy(self) -> None:
         res = run_t81(["internal", "onnx-run", str(MODEL_PATH)])
@@ -87,7 +88,11 @@ class TestOnnxOptIn(unittest.TestCase):
                 self.assertEqual(receipt["model_hash"], sha3_512_prefixed(MODEL_PATH))
                 self.assertEqual(receipt["policy_result"], "allowed")
                 self.assertEqual(receipt["status"], "pass")
+                self.assertEqual(receipt["execution_kind"], "zero_input_smoke")
+                self.assertEqual(receipt["input_mode"], "zero_fill")
+                self.assertIn("does not bind caller tensors", receipt["note"])
                 self.assertTrue(receipt["outputs"])
+                self.assertTrue(receipt["outputs"][0]["values_hash"].startswith("sha3-512:"))
                 deny = Path(td) / "deny.apl"
                 write_policy(deny, "sha3-512:" + ("00" * 64))
                 denied = run_t81(

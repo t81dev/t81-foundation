@@ -145,7 +145,8 @@ void append_preview(OnnxRuntimeTensorView& view, ONNXTensorElementDataType type,
   }
 }
 
-OnnxRuntimeTensorView describe_tensor(const std::string& name, const Ort::Value& value) {
+t81::expected<OnnxRuntimeTensorView, std::string> describe_tensor(const std::string& name,
+                                                                  const Ort::Value& value) {
   OnnxRuntimeTensorView view;
   view.name = name;
   const auto info = value.GetTensorTypeAndShapeInfo();
@@ -154,22 +155,21 @@ OnnxRuntimeTensorView describe_tensor(const std::string& name, const Ort::Value&
   view.shape = info.GetShape();
   const std::size_t count = info.GetElementCount();
   const std::size_t width = elem_size(type);
-  if (width == 0 || count == 0) {
-    view.values_hash = hash_text(name);
-    return view;
+  if (width == 0) {
+    return t81::make_unexpected("unsupported ONNX tensor type for " + name);
   }
-  const auto* raw = static_cast<const std::uint8_t*>(value.GetTensorRawData());
-  std::vector<std::uint8_t> bytes(raw, raw + (count * width));
+  if (count > kMaxTensorElements) {
+    return t81::make_unexpected("ONNX tensor size exceeds the bounded runner for " + name);
+  }
+  std::vector<std::uint8_t> bytes;
+  if (count > 0) {
+    const auto* raw = static_cast<const std::uint8_t*>(value.GetTensorRawData());
+    bytes.assign(raw, raw + (count * width));
+    append_preview(view, type, raw, count);
+  }
   view.values_hash = hash_bytes(bytes);
-  append_preview(view, type, raw, count);
   return view;
 }
-
-#ifdef _WIN32
-std::wstring native_model_path(const std::filesystem::path& path) { return path.wstring(); }
-#else
-std::string native_model_path(const std::filesystem::path& path) { return path.string(); }
-#endif
 
 }  // namespace
 
@@ -215,8 +215,7 @@ t81::expected<OnnxRuntimeReceipt, std::string> OnnxRuntimeAdapter::run(
     session_options.SetInterOpNumThreads(1);
     session_options.SetGraphOptimizationLevel(GraphOptimizationLevel::ORT_DISABLE_ALL);
 
-    const auto native_path = native_model_path(model_path);
-    Ort::Session session(env, native_path.c_str(), session_options);
+    Ort::Session session(env, model_bytes->data(), model_bytes->size(), session_options);
     Ort::AllocatorWithDefaultOptions allocator;
 
     const std::size_t input_count = session.GetInputCount();
@@ -281,10 +280,18 @@ t81::expected<OnnxRuntimeReceipt, std::string> OnnxRuntimeAdapter::run(
     receipt.policy_allowed = true;
     receipt.status = "pass";
     for (std::size_t i = 0; i < input_tensors.size(); ++i) {
-      receipt.inputs.push_back(describe_tensor(input_names_owned[i], input_tensors[i]));
+      auto described = describe_tensor(input_names_owned[i], input_tensors[i]);
+      if (!described.has_value()) {
+        return t81::make_unexpected(described.error());
+      }
+      receipt.inputs.push_back(std::move(described.value()));
     }
     for (std::size_t i = 0; i < outputs.size(); ++i) {
-      receipt.outputs.push_back(describe_tensor(output_names_owned[i], outputs[i]));
+      auto described = describe_tensor(output_names_owned[i], outputs[i]);
+      if (!described.has_value()) {
+        return t81::make_unexpected(described.error());
+      }
+      receipt.outputs.push_back(std::move(described.value()));
     }
     return receipt;
   } catch (const Ort::Exception& ex) {

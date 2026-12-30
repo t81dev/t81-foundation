@@ -25,6 +25,10 @@ struct OnnxRuntimeReceipt {
   std::string backend_name{"onnx_runtime"};
   std::string reproducibility_class{"statistical_deterministic"};
   std::string governance{"governed_non_dcp"};
+  std::string execution_kind{"zero_input_smoke"};
+  std::string input_mode{"zero_fill"};
+  std::string note{
+      "First-slice runner zero-fills declared inputs; it does not bind caller tensors."};
   bool dcp{false};
   std::string model_path;
   std::string model_hash;
