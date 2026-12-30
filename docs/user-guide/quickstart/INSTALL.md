@@ -44,9 +44,11 @@ build-llama/t81 ai inference run --model local-gguf --model-file model.gguf \
 ```
 
 When this build includes llama.cpp, `ai backend capabilities` reports
-`llama.cpp.available: true`. Default builds keep llama.cpp unavailable. If
-`ai inference run` selects llama.cpp and the adapter is absent, the command
-fails closed with `preferred_gguf_runtime_unavailable_in_this_build`. Use
+`llama.cpp.available: true`. Default builds keep llama.cpp unavailable. The
+adapter hashes the model file and evaluates `--policy` before loading GGUF
+bytes into llama.cpp. If `ai inference run` selects llama.cpp and the adapter
+is absent, the command fails closed with
+`preferred_gguf_runtime_unavailable_in_this_build`. Use
 `--mode strict_deterministic` for the `t81_reference_vm` lane. Convert a local
 SafeTensors file with `t81 weights quantize --to-gguf` when the GGUF is not
 already on disk. T81 does not download Hugging Face artifacts.

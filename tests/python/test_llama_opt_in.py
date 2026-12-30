@@ -90,6 +90,58 @@ class TestLlamaOptIn(unittest.TestCase):
         self.assertNotEqual(res.returncode, 0, (res.stdout, res.stderr))
         self.assertIn("requires --mode strict_deterministic", res.stderr)
 
+    def test_deny_happens_before_llama_load(self) -> None:
+        if not llama_available():
+            self.skipTest("llama.cpp adapter is not present in this build")
+        with tempfile.TemporaryDirectory() as td:
+            model = Path(td) / "unapproved.gguf"
+            model.write_bytes(b"GGUF-not-a-real-model")
+            policy = Path(td) / "deny.apl"
+            policy.write_text(
+                '(policy\n  (tier 1)\n  (allowed-tensor-hashes ["sha3-512:0"]))\n',
+                encoding="utf-8",
+            )
+            llama = run_t81(
+                [
+                    "internal",
+                    "llama-run",
+                    str(model),
+                    "hello",
+                    "--policy",
+                    str(policy),
+                    "--max-tokens",
+                    "1",
+                ]
+            )
+            combined = llama.stdout + llama.stderr
+            self.assertNotEqual(llama.returncode, 0, combined)
+            self.assertIn("policy denied inference", combined)
+            self.assertIn("policy_violation hash=sha3-512:", combined)
+            self.assertNotIn("llama_model_load_from_file failed", combined)
+            infer = run_t81(
+                [
+                    "ai",
+                    "inference",
+                    "run",
+                    "--model",
+                    "unapproved",
+                    "--model-file",
+                    str(model),
+                    "--mode",
+                    "reproducible_nondeterministic",
+                    "--prompt",
+                    "hello",
+                    "--policy",
+                    str(policy),
+                    "--max-tokens",
+                    "1",
+                ]
+            )
+            infer_combined = infer.stdout + infer.stderr
+            self.assertNotEqual(infer.returncode, 0, infer_combined)
+            self.assertIn("policy denied inference", infer_combined)
+            self.assertNotIn("llama_model_load_from_file failed", infer_combined)
+
     def test_llama_inference_dispatches_when_adapter_present(self) -> None:
         if not llama_available():
             self.skipTest("llama.cpp adapter is not present in this build")

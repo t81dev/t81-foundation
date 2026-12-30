@@ -701,8 +701,9 @@ Options:
 - `--expected-model-hash <h>`
 - `--canonfs-root <path>`
 
-This path is governed non-DCP (DEC-003). Default builds omit it. Enable it in a
-separate directory:
+This path is governed non-DCP (DEC-003). The adapter hashes the model and
+evaluates `--policy` before loading the GGUF into llama.cpp. Default builds
+omit it. Enable it in a separate directory:
 
 ```bash
 git submodule update --init third_party/llama.cpp
