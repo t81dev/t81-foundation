@@ -6,7 +6,7 @@ std::string build_bash_completion() {
   return R"(_t81_complete() {
   local cur prev words cword
   _init_completion || return
-  local commands="code lang project env internal canonfs determinism vm tisc ir tier tensor ai weights model policy axion trace mcp ternaryos enclave c rust python llvm mlir repl studio agent ui completion man feedback version help"
+  local commands="code lang project env internal canonfs determinism vm tisc ir tier tensor ai weights model policy axion receipt hook artifact trace mcp ternaryos enclave c rust python llvm mlir repl studio agent ui completion man feedback version help"
   if [[ ${cword} -eq 1 ]]; then
     COMPREPLY=( $(compgen -W "${commands}" -- "${cur}") )
     return
@@ -62,6 +62,15 @@ std::string build_bash_completion() {
       ;;
     axion)
       COMPREPLY=( $(compgen -W "status optimize simulate explain snapshot snapshot-diff rollback log audit" -- "${cur}") )
+      ;;
+    receipt)
+      COMPREPLY=( $(compgen -W "inspect diff approve reject export grant-elevation revoke-elevation verify-elevation verify-handoff verify-envelope verify-packet" -- "${cur}") )
+      ;;
+    hook)
+      COMPREPLY=( $(compgen -W "eval" -- "${cur}") )
+      ;;
+    artifact)
+      COMPREPLY=( $(compgen -W "write-record write-store-record store-bundle validate-record store-record read-field" -- "${cur}") )
       ;;
     trace)
       COMPREPLY=( $(compgen -W "show diff replay summary stats filter canonicalize export" -- "${cur}") )
@@ -127,6 +136,8 @@ commands=(
   'policy:Axion policy tools'
   'axion:Axion governor tools'
   'receipt:Receipt inspect, quarantine resolve, and offline bundles'
+  'hook:PreToolUse path and command gating'
+  'artifact:fixed-schema artifact validation helpers'
   'trace:trace inspection tools'
   'mcp:native C++ JSON-RPC 2.0 MCP server (17 tools)'
   'ternaryos:non-interactive TernaryOS shell and guest tools'
@@ -207,6 +218,15 @@ case $state in
       axion)
         _values 'axion action' status optimize simulate explain snapshot snapshot-diff rollback log audit
         ;;
+      receipt)
+        _values 'receipt action' inspect diff approve reject export grant-elevation revoke-elevation verify-elevation verify-handoff verify-envelope verify-packet
+        ;;
+      hook)
+        _values 'hook action' eval
+        ;;
+      artifact)
+        _values 'artifact action' write-record write-store-record store-bundle validate-record store-record read-field
+        ;;
       trace)
         _values 'trace action' show diff replay summary stats filter canonicalize export
         ;;
@@ -247,7 +267,7 @@ esac
 }
 
 std::string build_fish_completion() {
-  return R"(complete -c t81 -f -n '__fish_use_subcommand' -a 'code lang project env internal canonfs determinism vm tisc ir tier tensor ai weights model policy axion trace mcp ternaryos enclave c rust python llvm mlir repl studio agent ui completion man feedback version help'
+  return R"(complete -c t81 -f -n '__fish_use_subcommand' -a 'code lang project env internal canonfs determinism vm tisc ir tier tensor ai weights model policy axion receipt hook artifact trace mcp ternaryos enclave c rust python llvm mlir repl studio agent ui completion man feedback version help'
 complete -c t81 -f -n '__fish_seen_subcommand_from completion' -a 'bash zsh fish'
 complete -c t81 -f -n '__fish_seen_subcommand_from lang' -a 'check lint fmt build run test disasm debug repl show dump export validate profile'
 complete -c t81 -f -n '__fish_seen_subcommand_from code' -a 'check lint fmt build run test disasm debug repl profile'
@@ -266,6 +286,9 @@ complete -c t81 -f -n '__fish_seen_subcommand_from weights' -a 'import info veri
 complete -c t81 -f -n '__fish_seen_subcommand_from model' -a 'import inspect diff'
 complete -c t81 -f -n '__fish_seen_subcommand_from policy' -a 'compile validate run test list'
 complete -c t81 -f -n '__fish_seen_subcommand_from axion' -a 'status optimize simulate explain snapshot snapshot-diff rollback log audit'
+complete -c t81 -f -n '__fish_seen_subcommand_from receipt' -a 'inspect diff approve reject export grant-elevation revoke-elevation verify-elevation verify-handoff verify-envelope verify-packet'
+complete -c t81 -f -n '__fish_seen_subcommand_from hook' -a 'eval'
+complete -c t81 -f -n '__fish_seen_subcommand_from artifact' -a 'write-record write-store-record store-bundle validate-record store-record read-field'
 complete -c t81 -f -n '__fish_seen_subcommand_from trace' -a 'show diff replay summary stats filter canonicalize export'
 complete -c t81 -f -n '__fish_seen_subcommand_from mcp' -a 'serve help'
 complete -c t81 -f -n '__fish_seen_subcommand_from ternaryos' -a 'commands shell guest store image verify help'
@@ -321,6 +344,15 @@ Compile, run, and test Axion policies.
 .TP
 axion
 Inspect governor state, simulate, snapshot, diff snapshots, and roll back.
+.TP
+receipt
+Inspect, verify, and export RFC-00D4 receipts, elevation grants, and federated handoffs.
+.TP
+hook
+Evaluate PreToolUse path and command gates against an Axion policy.
+.TP
+artifact
+Validate and store fixed-schema task artifacts.
 .TP
 trace
 Show, diff, replay, canonicalize, and export execution traces.

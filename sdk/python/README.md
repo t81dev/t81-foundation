@@ -10,6 +10,13 @@ The current release is `t81==4.0.0` and supports CPython 3.9–3.14.
 python -m pip install t81==4.0.0
 ```
 
+The wheel includes the compiled `_t81` extension. A source checkout with
+`-DT81_BUILD_PYTHON_BINDINGS=OFF` can still import `t81.McpClient` and the
+other pure-Python modules. `t81.BigInt`, `t81.compile_and_run`, and
+`t81.examples.stranger_proof` need the wheel or a rebuild with
+`-DT81_BUILD_PYTHON_BINDINGS=ON`. Check `t81._HAS_NATIVE_EXT` before using
+those APIs.
+
 ```python
 import t81
 
@@ -56,6 +63,7 @@ the original store and `get` writes the original bytes to stdout.
 ## MCP control plane
 
 `t81.McpClient` starts `t81 mcp serve` and exposes the 17 native MCP tools.
+Pass `ternaryos_policy="ternaryos.apl"` to start the opt-in TernaryOS tools.
 
 ```python
 import t81

@@ -33,14 +33,12 @@
 #include <type_traits>
 #include <unordered_set>
 #include <vector>
-#include "crypto/ed25519_bundle.hpp"
 #include "cli/cli/core/cli_docs_gen.hpp"
 #include "cli/cli/core/cmd_axion_canonfs.hpp"
 #include "cli/cli/core/cmd_determinism.hpp"
 #include "cli/cli/core/cmd_policy.hpp"
 #include "cli/cli/core/cmd_receipt.hpp"
 #include "cli/cli/core/cmd_ternaryos.hpp"
-#include "cli/cli/core/ternaryos_core.hpp"
 #include "cli/cli/core/cmd_vm_tisc_ir.hpp"
 #include "cli/cli/core/cmd_weights_model.hpp"
 #include "cli/cli/core/execution_policy.hpp"
@@ -48,6 +46,8 @@
 #include "cli/cli/core/mcp_internal/mcp_policy_eval.hpp"
 #include "cli/cli/core/mcp_server.hpp"
 #include "cli/cli/core/process_capture.hpp"
+#include "cli/cli/core/ternaryos_core.hpp"
+#include "crypto/ed25519_bundle.hpp"
 
 #ifdef _WIN32
 #ifndef WIN32_LEAN_AND_MEAN
@@ -77,6 +77,8 @@
 #include <io.h>
 #endif
 
+#include "cli/cli/ai/ai_cli_shared.hpp"
+#include "cli/cli/logging.hpp"
 #include "t81/axion/policy_validator.hpp"
 #include "t81/canonfs/canon_driver.hpp"
 #include "t81/canonfs/canon_types.hpp"
@@ -100,8 +102,6 @@
 #include "t81/tracing/canonhash.hpp"
 #include "t81/vm/vm.hpp"
 #include "t81/weights.hpp"
-#include "cli/cli/ai/ai_cli_shared.hpp"
-#include "cli/cli/logging.hpp"
 #if defined(T81_HAS_LLAMA_CPP)
 #include "t81/experimental/llama_cpp_adapter.hpp"
 #endif
@@ -405,10 +405,14 @@ Args parse_args(int argc, char* argv[]) {
     else if (arg == "-q" || arg == "--quiet")
       g_flags.quiet = true;
     else if (arg == "-o" || arg == "--output" || arg == "--out") {
-      if (++i >= argc) {
-        throw_usage_error("Missing argument after -o");
+      if (a.command == "trace") {
+        a.command_args.emplace_back(argv[i]);
+      } else {
+        if (++i >= argc) {
+          throw_usage_error("Missing argument after -o");
+        }
+        a.output = fs::path(argv[i]);
       }
-      a.output = fs::path(argv[i]);
     } else if (arg == "--weights-model") {
       if (++i >= argc) {
         throw_usage_error("Missing argument after --weights-model");
@@ -456,8 +460,8 @@ Args parse_args(int argc, char* argv[]) {
                  a.command == "canonize-file" || a.command == "memory-stats" ||
                  a.command == "tier" || a.command == "profile" || a.command == "c" ||
                  a.command == "rust" || a.command == "python" || a.command == "llvm" ||
-                 a.command == "mlir" || a.command == "mcp" || a.command == "enclave" || a.command == "ternaryos" ||
-                 a.command == "receipt" || a.command == "hook") {
+                 a.command == "mlir" || a.command == "mcp" || a.command == "enclave" ||
+                 a.command == "ternaryos" || a.command == "receipt" || a.command == "hook") {
         a.command_args.emplace_back(argv[i]);
       } else {
         throw_usage_error("Unknown option: " + std::string(arg));
@@ -478,8 +482,8 @@ Args parse_args(int argc, char* argv[]) {
                  a.command == "canonize-file" || a.command == "memory-stats" ||
                  a.command == "tier" || a.command == "c" || a.command == "rust" ||
                  a.command == "python" || a.command == "llvm" || a.command == "mlir" ||
-                 a.command == "mcp" || a.command == "enclave" || a.command == "ternaryos" || a.command == "receipt" ||
-                 a.command == "hook") {
+                 a.command == "mcp" || a.command == "enclave" || a.command == "ternaryos" ||
+                 a.command == "receipt" || a.command == "hook") {
         a.command_args.emplace_back(argv[i]);
       } else {
         if (!a.input.empty()) {
@@ -783,6 +787,11 @@ int run_artifact_command(const Args& args) {
       return 1;
     }
     const std::string payload = t81::cli::artifact_family::render_artifact(schema, field_map);
+    std::string validation_error;
+    if (!t81::cli::artifact_family::validate_artifact(schema, payload, validation_error)) {
+      error("artifact " + subcommand + ": " + validation_error);
+      return 1;
+    }
     if (subcommand == "write-store-record") {
       if (!write_and_store_payload(canonfs_root, "t81.artifact.record-write-store.v1",
                                    "validated downstream record written and stored in CanonFS",
@@ -886,8 +895,8 @@ int run_benchmark(const char* command_name, const Args& args) {
   [[maybe_unused]] [[maybe_unused]] auto runner_path = find_benchmark_runner(exe_path);
 
   if (!runner_path) {
-    error(
-        "Could not locate benchmark_runner (looked next to the CLI and under ./build/research/benchmarks)");
+    error("Could not locate benchmark_runner (looked next to the CLI and under "
+          "./build/research/benchmarks)");
     return 1;
   }
 
@@ -1648,6 +1657,9 @@ fs::path discover_build_dir() {
 }
 
 fs::path discover_canonfs_root() {
+  if (const char* env = std::getenv("T81_CANONFS_ROOT"); env != nullptr && env[0] != '\0') {
+    return fs::path(env);
+  }
   std::error_code ec;
   const fs::path cwd = fs::current_path();
   if (fs::exists(cwd / ".t81_canonfs", ec)) {
@@ -2209,11 +2221,10 @@ int run_doctor(const Args& args) {
                "Run ctest -R canonfs to diagnose storage integrity.");
 
     // 3. Axion policy parse + command-chaining guard check
-    const std::string pol_text =
-        "(policy\n"
-        "  (require-axion-event (reason \"allow-path:src/**\"))\n"
-        "  (require-axion-event (reason \"allow-cmd:pytest*\"))\n"
-        ")\n";
+    const std::string pol_text = "(policy\n"
+                                 "  (require-axion-event (reason \"allow-path:src/**\"))\n"
+                                 "  (require-axion-event (reason \"allow-cmd:pytest*\"))\n"
+                                 ")\n";
     auto parsed = t81::axion::parse_policy(pol_text);
     const auto safe_cmd = t81::cli::mcp_detail::evaluate_command_capability(pol_text, "pytest -q");
     const auto chain_cmd =
@@ -2230,8 +2241,7 @@ int run_doctor(const Args& args) {
     const auto kp = t81::crypto::ed25519_generate_keypair();
     const std::string payload = t81::crypto::rfc00d4_canonical_signing_payload(
         "{\"action\":\"doctor_smoke\"}", "{\"ok\":true}", "{\"verdict\":\"Allow\"}");
-    const std::string sig =
-        t81::crypto::sign_rfc00d4_payload_b64(kp.seed, kp.public_key, payload);
+    const std::string sig = t81::crypto::sign_rfc00d4_payload_b64(kp.seed, kp.public_key, payload);
     const bool verify_ok = t81::crypto::verify_rfc00d4_payload_b64(kp.public_key, payload, sig);
     const bool tamper_rejected =
         !t81::crypto::verify_rfc00d4_payload_b64(kp.public_key, payload + " ", sig);
@@ -3804,7 +3814,8 @@ int main(int argc, char* argv[]) {
           ternos::PathJail jail;
           jail.roots.push_back(resolved_root.lexically_normal());
           fs::path ternos_path;
-          const std::string wanted = ternos_policy_arg.empty() ? "ternaryos.apl" : ternos_policy_arg;
+          const std::string wanted =
+              ternos_policy_arg.empty() ? "ternaryos.apl" : ternos_policy_arg;
           if (!jail.resolve(wanted, ternos_path)) {
             error("mcp init: --ternaryos-policy must be inside --root");
             return 1;

@@ -3,7 +3,7 @@
 This is the operator manual for the `t81` CLI.
 Everything in this document is intended to match the current shipped binary behavior.
 
-**Last Updated:** December 29, 2026
+**Last Updated:** December 30, 2026
 
 ## 1. Quick Start
 
@@ -154,6 +154,7 @@ t81 policy <action> [args]
 t81 axion <action> [args]
 t81 trace <action> [args]
 t81 ai <action> [args]
+t81 artifact <action> [args]
 t81 completion <bash|zsh|fish>
 t81 man [--install-dir <dir>]
 t81 feedback <submit|report> [options]
@@ -493,6 +494,7 @@ s-expression dialect rooted at `(policy ...)` — e.g. `(policy (tier 1))`, `(po
 and prints their paths. `--json` uses schema `t81.policy-list.v1`.
 `policy run --json` uses schema `t81.policy-run.v1`.
 `policy test --json` uses schema `t81.policy-test.v1`.
+Human-readable success prints `Status: VALID`. The command accepts hashes listed in `allowed-tensor-hashes` or `allowed-ternary-model-hashes`.
 
 ### 4.17a `axion`
 
@@ -705,7 +707,26 @@ t81 completion <bash|zsh|fish>
 
 Prints shell completion script to `stdout`.
 
-### 4.21 `c`
+### 4.21 `artifact`
+
+```text
+t81 artifact <action> [args]
+```
+
+Fixed-schema helpers for the admitted `*-fixed` task family. `write-record`, `write-store-record`, `store-record`, `validate-record`, and `store-bundle` reject CanonFS refs that are not canonical `sha3-256:` CanonHash81 values.
+
+```text
+t81 artifact write-record --schema <schema-id> --out <file> --field key=value [--field key=value ...]
+t81 artifact write-store-record --schema <schema-id> --field key=value [--field key=value ...] [--canonfs-root <path>]
+t81 artifact store-bundle --schema <schema-id> --field key=value [--field key=value ...] [--canonfs-root <path>]
+t81 artifact validate-record <file|sha3-256:hash> --schema <schema-id> [--canonfs-root <path>]
+t81 artifact store-record --schema <schema-id> --file <path> [--canonfs-root <path>]
+t81 artifact read-field <file|sha3-256:hash> --schema <schema-id> --field <name> [--canonfs-root <path>]
+```
+
+Run `t81 help artifact` for the supported schemas and field lists.
+
+### 4.22 `c`
 
 ```text
 t81 c compile <file.c> [-o <file.mlir>] [--emit mlir] [--mode <compat|dcp>] [--dialect <standard|t81>] [--no-comments]
@@ -731,7 +752,7 @@ Behavior notes:
 - only `--emit mlir` is supported in v0
 - `--dialect=t81` routes accepted programs through the custom `t81.*` MLIR surface
 
-### 4.22 `llvm`
+### 4.23 `llvm`
 
 ```text
 t81 llvm compile <file.t81|file.tisc> [-o <file.ll|file.bc>] [--bitcode] [--no-comments]
@@ -746,7 +767,7 @@ Options:
 - `--bitcode`
 - `--no-comments`
 
-### 4.23 `mlir`
+### 4.24 `mlir`
 
 ```text
 t81 mlir compile <file.t81|file.tisc> [-o <file.mlir>] [--mode <compat|dcp>] [--dialect <standard|t81>] [--no-comments]
@@ -777,7 +798,7 @@ Behavior notes:
   immediate-address memory `Load`/`Store` traffic, and stack-semantic
   `Push`/`Pop` lowering before converting them back to standard MLIR.
 
-### 4.24 `man`
+### 4.25 `man`
 
 ```text
 t81 man [--install-dir <dir>]
@@ -785,7 +806,7 @@ t81 man [--install-dir <dir>]
 
 Shows embedded manpage text or installs `t81.1`.
 
-### 4.25 `feedback`
+### 4.26 `feedback`
 
 ```text
 t81 feedback submit --rating <1-5> [--note <text>] [--path <file>]
@@ -796,7 +817,7 @@ Local CLI UX feedback loop.
 Submit writes JSONL entries with schema `t81.feedback.v1`.
 Report emits schema `t81.feedback-report.v1`.
 
-### 4.26 `mcp`
+### 4.27 `mcp`
 
 ```text
 t81 mcp <action> [options]
@@ -816,7 +837,7 @@ To inspect the evidence offline, run `t81 receipt inspect --ledger <dir>` or `t8
 
 `t81 mcp init --ternaryos` creates a starter `ternaryos.apl` and adds `--ternaryos-policy` to the printed client config. This policy is separate because `axion_root.apl` allows only host commands. Pass `--ternaryos-policy` to use an existing policy inside `--root`, and `--ternaryos-agent` to set the agent id. With `--json`, the output also includes `ternaryos_policy` and `ternaryos_policy_created`.
 
-### 4.27 `enclave`
+### 4.28 `enclave`
 
 ```text
 t81 enclave run --payload <ref|file> --policy <apl> [--efi <BOOTAA64.EFI>] [--timeout <s>] [--dry-run] [--json]
@@ -828,7 +849,7 @@ Requires `--payload` (a T81Lang or TISC file, or a `sha3-256:` CanonFS ref) and 
 
 `--dry-run` reports the payload status, the planned QEMU command, and the policy digest without launching the guest. For a resolved payload it also runs T81VM and reports `guest_supported`, with `guest_unsupported_reason` when the guest cannot run it. Repeat `--input <value>` to pass values to a `main` with parameters. `--efi` defaults to `T81_TERNARYOS_EFI` or `<build>/ternaryos/qemu_slice6/BOOTAA64.EFI`. `--timeout` bounds the guest (default 60 seconds). `--allow-host-exec` falls back to host T81VM when the guest subset cannot run the payload. See `t81 help enclave`.
 
-### 4.28 `hook`
+### 4.29 `hook`
 
 ```text
 t81 hook eval --policy <file.apl> [--root <dir>] [--json|--text] [--trit-exit-codes]
@@ -843,7 +864,7 @@ echo '{"tool_input":{"command":"git push origin main"}}' | \
   ./build/t81 hook eval --policy axion_root.apl --root . --json
 ```
 
-### 4.29 `receipt`
+### 4.30 `receipt`
 
 ```text
 t81 receipt <action> [options]
@@ -861,13 +882,13 @@ Inspects, verifies, resolves, and exports RFC-00D4 Ed25519 receipt ledgers and C
 | `grant-elevation` | `--agent-id <id> --scope-glob <glob> --policy <apl>` | Seal an RFC-00D9 capability elevation grant. Optional `--max-uses` and `--expires-utc` bound it. |
 | `revoke-elevation` | `--grant-ref <hex_ref>` | Permanently revoke an RFC-00D9 grant. |
 | `verify-elevation` | `--grant-ref <hex_ref> --policy <apl>` | Verify a grant's signature, policy binding, expiry, budget, and revocation status. |
-| `verify-handoff` | `--bundle <handoff.json>` | Verify an offline federated handoff bundle. |
-| `verify-envelope` | `--envelope <sig_envelope.json>` | Verify a `t81.sig-envelope.v1` signature envelope against the crypto-epoch policy. |
+| `verify-handoff` | `--bundle <handoff.json> --pubkey <key_id>=<pem>` | Recompute the handoff digest and verify Ed25519/PQC signatures. JSON `"verified"` flags are ignored. |
+| `verify-envelope` | `--envelope <sig_envelope.json> --payload <file> --pubkey <key_id>=<pem>` | Verify a `t81.sig-envelope.v1` signature envelope against the signed payload and public keys. |
 | `verify-packet` | `--packet <dir>` | Verify a SHA3-512 `t81.eval-packet-manifest.v1` evidence packet offline. |
 
 Every action accepts `--json`. Signing actions accept `--key <priv.pem>` and `--approver <id>`, and `approve`, `reject`, and `grant-elevation` also accept `--require-distinct-approver`. Run `t81 help receipt` for the full option list. Locked output schemas are listed in [`docs/governance/SUBSTRATE_CONTRACTS.json`](../../governance/SUBSTRATE_CONTRACTS.json). Quarantine resolution is specified in [`TRIT0_QUARANTINE_RESOLUTION_V1_CONTRACT.md`](../../reference/contracts/TRIT0_QUARANTINE_RESOLUTION_V1_CONTRACT.md).
 
-### 4.30 `ternaryos`
+### 4.31 `ternaryos`
 
 ```text
 t81 ternaryos <action> [options]
@@ -979,10 +1000,11 @@ Runtime trap exit codes used by `t81 code run` / `t81 code debug`:
 
 This manual intentionally excludes deprecated or non-shipping flags.
 If behavior changes, update this file in the same change set as the CLI implementation.
-### 4.22 `rust`
 
-```bash
-t81 rust compile <file.rs> [-o <file.mlir>] [--emit mlir] [--mode <compat|dcp>] [--dialect <standard|t81>] [--no-comments]
+### 4.32 `rust`
+
+```text
+t81 rust compile <input.rs> [-o <output>] [options]
 ```
 
 Experimental Rust-subset frontend.
@@ -994,12 +1016,10 @@ Current status:
 - current subset v0: `fn main() -> i32`, helper `i32` functions, local `let` / `let mut` bindings, fixed local `[i32; N]` arrays with compile-time constant indexing, assignment, integer literals, arithmetic, bitwise, comparisons, logical `!` / `&&` / `||`, `if` / `else`, `while`, same-file helper calls, and reachable `return`
 - unsupported constructs fail closed with explicit diagnostics
 
-### 4.23 `llvm`
+### 4.33 `python`
 
-### 4.23 `python`
-
-```bash
-t81 python compile <file.py> [-o <file.mlir>] [--emit mlir] [--mode <compat|dcp>] [--dialect <standard|t81>] [--no-comments]
+```text
+t81 python compile <input.py> [-o <output>] [options]
 ```
 
 Experimental Python-subset frontend.
@@ -1011,4 +1031,3 @@ Current status:
 - current subset v0: `def main() -> int`, helper `int` functions, annotated local bindings, fixed local list literals with compile-time constant indexing, assignment, integer and boolean literals, arithmetic, bitwise, comparisons, logical `not` / `and` / `or`, `if` / `else`, `while`, same-file helper calls, and reachable `return`
 - unsupported constructs fail closed with explicit diagnostics
 
-### 4.24 `llvm`

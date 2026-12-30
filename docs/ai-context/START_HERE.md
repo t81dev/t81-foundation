@@ -1,16 +1,16 @@
 # T81 Research Continuity — START_HERE
 
 **Document ID:** `docs/ai-context/START_HERE.md`
-**Version:** 1.1.0 · **Last Reviewed:** 2026-12-29
-**Source Snapshot:** `origin/main` at `24742f65f0d1086cea037337e4a5e4b6f55cd72b` (refresh before use; tag `v4.0.0` remains `d9d27885`)
+**Version:** 1.1.0 · **Last Reviewed:** 2026-12-30
+**Source Snapshot:** `origin/main` at `56ec261d6be03faca89269eb1bd36e8c74ea0047` (refresh before use; tag `v4.0.0` remains `d9d27885`)
 **Status:** Non-normative navigation and research handoff index; not an accepted contract or independent verification
 
 ---
 
-## Current State (2026-12-29)
+## Current State (2026-12-30)
 
-- **Repository:** `origin/main` is `24742f65f` after PR [`#993`](https://github.com/t81dev/t81-foundation/pull/993). The release is `v4.0.0` (`d9d27885`), and PyPI serves `t81==4.0.0`.
-- **Latest review:** [T81_STATUS_2026-12-29_POST_PR993.md](history/T81_STATUS_2026-12-29_POST_PR993.md). The `selected_view` in [CURRENT_STATE.json](CURRENT_STATE.json) holds the machine-readable state.
+- **Repository:** `origin/main` is `56ec261d6` after PR [`#997`](https://github.com/t81dev/t81-foundation/pull/997). The release is `v4.0.0` (`d9d27885`), and PyPI serves `t81==4.0.0`.
+- **Latest review:** [T81_STATUS_2026-12-30_POST_PR997.md](history/T81_STATUS_2026-12-30_POST_PR997.md). The `selected_view` in [CURRENT_STATE.json](CURRENT_STATE.json) holds the machine-readable state.
 - **Frozen surfaces:** `TISC v1.9.0` (209 opcodes), [`PUBLIC_API_LOCK.json`](../governance/PUBLIC_API_LOCK.json) `4.0.0`, and `include/t81/**/*.hpp`.
 - **Active holds:** `F01` M1–M6 `STOP`; `SCG-08` Option A closed and Option B unauthorized; `H01`/10A `BLOCKED`; `AXION-AI-001` archived; `T81-AIOPT-001` M2 `EXECUTION_BLOCKED`; the [H05 abstention protocol](../research/proposals/H05_ABSTENTION_COST_PROTOCOL_v0.1.md) is unauthorized; ARCH-003 `HOST_CLOCK_ENFORCEMENT_BLOCKED`.
 - **`DEC-004`:** Horizon D neural OS helpers in the [AI OS blueprint](../architecture/AI_OS_STRATIFIED_BLUEPRINT.md) are planned only. Any learned helper is an advisory Plane 2 proposer with no direct write authority, a declared `reproducibility_class`, and a deterministic fallback.

@@ -1,17 +1,18 @@
 #include "ai_cli_shared.hpp"
 
 #include "t81/axion/policy.hpp"
-#include "t81/cli/driver.hpp"
 #include "t81/canonfs/canon_driver.hpp"
 #include "t81/canonfs/canon_types.hpp"
+#include "t81/cli/driver.hpp"
 #include "t81/crypto/sha3.hpp"
 #include "t81/math/quantization/ternary_codec.hpp"
+#include "t81/vm/decode_state.hpp"
 #include "t81/vm/decoder.hpp"
 #include "t81/vm/vm.hpp"
-#include "t81/vm/decode_state.hpp"
 
 #include <algorithm>
 #include <array>
+#include <cctype>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
@@ -20,7 +21,6 @@
 #include <iostream>
 #include <limits>
 #include <optional>
-#include <cctype>
 #include <span>
 #include <sstream>
 #include <stdexcept>
@@ -67,9 +67,10 @@ struct TaskMaterialization {
 };
 
 struct FixedLabelTaskDescriptor;
-using TaskMaterializer = TaskMaterialization (*)(
-    const FixedLabelTaskDescriptor& descriptor, std::string_view input_hash,
-    std::string_view model_hash, int token_id, std::string_view termination_reason);
+using TaskMaterializer = TaskMaterialization (*)(const FixedLabelTaskDescriptor& descriptor,
+                                                 std::string_view input_hash,
+                                                 std::string_view model_hash, int token_id,
+                                                 std::string_view termination_reason);
 
 struct FixedLabelTaskDescriptor {
   std::string_view cli_name;
@@ -94,14 +95,12 @@ struct AssessFixedVocabularyEntry {
 };
 
 TaskMaterialization materialize_fixed_label_task(const FixedLabelTaskDescriptor& descriptor,
-                                                std::string_view input_hash,
-                                                std::string_view model_hash,
-                                                int token_id,
-                                                std::string_view termination_reason);
+                                                 std::string_view input_hash,
+                                                 std::string_view model_hash, int token_id,
+                                                 std::string_view termination_reason);
 TaskMaterialization materialize_assess_fixed_task(const FixedLabelTaskDescriptor& descriptor,
                                                   std::string_view input_hash,
-                                                  std::string_view model_hash,
-                                                  int token_id,
+                                                  std::string_view model_hash, int token_id,
                                                   std::string_view termination_reason);
 
 constexpr std::array<FixedLabelVocabularyEntry, 2> kAnswerFixedVocabulary{{
@@ -183,7 +182,8 @@ constexpr FixedLabelTaskDescriptor kAssessFixedDescriptor{
     .result_value_field = "decision",
     .result_token_ids_field = "decision_token_ids",
     .result_summary = "assess-fixed task completed and stored a canonical assessment artifact",
-    .result_meaning = "produced a bounded, canonical assessment artifact with fixed decision metadata",
+    .result_meaning =
+        "produced a bounded, canonical assessment artifact with fixed decision metadata",
     .output_kind = "canonical_task_assessment",
     .materialize = materialize_assess_fixed_task,
 };
@@ -240,10 +240,9 @@ bool is_tensor_handle_output(std::string_view text) {
 }
 
 bool all_unknown_token_pieces(const std::vector<std::string>& pieces) {
-  return !pieces.empty() &&
-         std::all_of(pieces.begin(), pieces.end(), [](const std::string& piece) {
-           return piece.rfind("<unk:", 0) == 0;
-         });
+  return !pieces.empty() && std::all_of(pieces.begin(), pieces.end(), [](const std::string& piece) {
+    return piece.rfind("<unk:", 0) == 0;
+  });
 }
 
 std::string fingerprint_file(const fs::path& path) {
@@ -261,13 +260,15 @@ std::string fingerprint_file(const fs::path& path) {
   std::vector<char> buffer(window);
   in.read(buffer.data(), static_cast<std::streamsize>(buffer.size()));
   const auto read_head = static_cast<std::size_t>(std::max<std::streamsize>(in.gcount(), 0));
-  sample.insert(sample.end(), buffer.begin(), buffer.begin() + static_cast<std::ptrdiff_t>(read_head));
+  sample.insert(sample.end(), buffer.begin(),
+                buffer.begin() + static_cast<std::ptrdiff_t>(read_head));
   if (size > window) {
     in.clear();
     in.seekg(static_cast<std::streamoff>(size - window), std::ios::beg);
     in.read(buffer.data(), static_cast<std::streamsize>(buffer.size()));
     const auto read_tail = static_cast<std::size_t>(std::max<std::streamsize>(in.gcount(), 0));
-    sample.insert(sample.end(), buffer.begin(), buffer.begin() + static_cast<std::ptrdiff_t>(read_tail));
+    sample.insert(sample.end(), buffer.begin(),
+                  buffer.begin() + static_cast<std::ptrdiff_t>(read_tail));
   }
   return sha3_hex_bytes(sample);
 }
@@ -315,8 +316,7 @@ std::string normalize_task_input_text(std::string_view text) {
     }
     normalized.push_back(ch);
   }
-  while (!normalized.empty() &&
-         (normalized.back() == '\n' || normalized.back() == '\r')) {
+  while (!normalized.empty() && (normalized.back() == '\n' || normalized.back() == '\r')) {
     normalized.pop_back();
   }
   return normalized;
@@ -334,7 +334,8 @@ std::string full_sha3_512_file_hex(const fs::path& path, std::string& error) {
     error = "could not read " + path.string();
     return {};
   }
-  std::vector<std::uint8_t> bytes((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+  std::vector<std::uint8_t> bytes((std::istreambuf_iterator<char>(in)),
+                                  std::istreambuf_iterator<char>());
   return sha3_hex_bytes(bytes);
 }
 
@@ -375,6 +376,7 @@ struct BackendSelection {
   std::string selected_backend;
   std::string decision_reason;
   std::string support_state;
+  bool backend_available = true;
   bool strict_core_eligible = false;
   std::string numeric_kernel_class;
   std::string effective_determinism_class;
@@ -391,8 +393,15 @@ BackendSelection select_backend(std::string format, std::string mode) {
       sel.requested_mode == "reproducible_nondeterministic") {
     sel.supported = true;
     sel.selected_backend = "llama.cpp";
+#if defined(T81_HAS_LLAMA_CPP)
     sel.decision_reason = "preferred_gguf_runtime";
     sel.support_state = "supported";
+    sel.backend_available = true;
+#else
+    sel.decision_reason = "preferred_gguf_runtime_unavailable_in_this_build";
+    sel.support_state = "unavailable";
+    sel.backend_available = false;
+#endif
     sel.strict_core_eligible = false;
     sel.numeric_kernel_class = "host_float";
     sel.effective_determinism_class = "reproducible_nondeterministic";
@@ -415,8 +424,9 @@ BackendSelection select_backend(std::string format, std::string mode) {
   if (sel.requested_format == "onnx" && sel.requested_mode == "statistical_deterministic") {
     sel.supported = true;
     sel.selected_backend = "onnx_runtime";
-    sel.decision_reason = "onnx_statistical_lane";
-    sel.support_state = "supported";
+    sel.decision_reason = "onnx_statistical_lane_unavailable_in_this_build";
+    sel.support_state = "unavailable";
+    sel.backend_available = false;
     sel.strict_core_eligible = false;
     sel.numeric_kernel_class = "host_float";
     sel.effective_determinism_class = "statistical_deterministic";
@@ -432,9 +442,9 @@ BackendSelection select_backend(std::string format, std::string mode) {
 }
 
 std::string backend_selection_json(const BackendSelection& sel) {
-  const std::string trace_seed =
-      sel.requested_format + "|" + sel.requested_mode + "|" + sel.selected_backend + "|" +
-      sel.support_state + "|" + sel.decision_reason;
+  const std::string trace_seed = sel.requested_format + "|" + sel.requested_mode + "|" +
+                                 sel.selected_backend + "|" + sel.support_state + "|" +
+                                 sel.decision_reason;
   const std::string trace_hash = sha3_hex_text(trace_seed);
   std::ostringstream out;
   out << "{\n"
@@ -462,6 +472,7 @@ std::string backend_selection_json(const BackendSelection& sel) {
   }
   out << "  \"decision_reason\": \"" << json_escape(sel.decision_reason) << "\",\n"
       << "  \"support_state\": \"" << json_escape(sel.support_state) << "\",\n"
+      << "  \"backend_available\": " << (sel.backend_available ? "true" : "false") << ",\n"
       << "  \"strict_core_eligible\": " << (sel.strict_core_eligible ? "true" : "false") << ",\n"
       << "  \"numeric_kernel_class\": \"" << json_escape(sel.numeric_kernel_class) << "\",\n"
       << "  \"trace_sha256\": \"" << trace_hash << "\",\n"
@@ -693,8 +704,7 @@ std::optional<std::string> extract_json_string_field(std::string_view text,
     return std::nullopt;
   }
   std::size_t value_pos = colon_pos + 1;
-  while (value_pos < text.size() &&
-         std::isspace(static_cast<unsigned char>(text[value_pos]))) {
+  while (value_pos < text.size() && std::isspace(static_cast<unsigned char>(text[value_pos]))) {
     ++value_pos;
   }
   if (value_pos >= text.size() || text[value_pos] != '"') {
@@ -741,7 +751,8 @@ bool parse_prefixed_canon_ref(std::string_view prefixed_hash, t81::canonfs::Cano
     return false;
   }
   try {
-    ref.hash.h = t81::hash::CanonHash81::from_string(std::string(prefixed_hash.substr(prefix.size())));
+    ref.hash.h =
+        t81::hash::CanonHash81::from_string(std::string(prefixed_hash.substr(prefix.size())));
     return true;
   } catch (...) {
     return false;
@@ -798,8 +809,8 @@ int cmd_task_read_field(const Options& opts, const std::vector<std::string>& pos
   const std::string selector = positional.front();
   if (selector.rfind("sha3-256:", 0) == 0) {
     std::string read_error;
-    if (!load_canonfs_raw_block_text(resolve_canonfs_root(opts.canonfs_root), selector, artifact_text,
-                                     read_error)) {
+    if (!load_canonfs_raw_block_text(resolve_canonfs_root(opts.canonfs_root), selector,
+                                     artifact_text, read_error)) {
       std::cerr << "error: read-field: " << read_error << "\n";
       return 1;
     }
@@ -831,7 +842,8 @@ int cmd_task_read_field(const Options& opts, const std::vector<std::string>& pos
 
 int cmd_checkpoint_verify(const Options& opts, const std::vector<std::string>& positional) {
   if (positional.size() != 1) {
-    std::cerr << "error: checkpoint-verify requires exactly one <artifact.json|sha3-256:head-ref>\n";
+    std::cerr
+        << "error: checkpoint-verify requires exactly one <artifact.json|sha3-256:head-ref>\n";
     return 1;
   }
 
@@ -900,8 +912,8 @@ int cmd_checkpoint_verify(const Options& opts, const std::vector<std::string>& p
       return std::nullopt;
     }
     std::size_t i = colon + 1;
-    while (i < text.size() && (text[i] == ' ' || text[i] == '\t' || text[i] == '\n' ||
-                               text[i] == '\r')) {
+    while (i < text.size() &&
+           (text[i] == ' ' || text[i] == '\t' || text[i] == '\n' || text[i] == '\r')) {
       ++i;
     }
     if (i >= text.size() || text[i] < '0' || text[i] > '9') {
@@ -921,8 +933,8 @@ int cmd_checkpoint_verify(const Options& opts, const std::vector<std::string>& p
                 << "  \"schema\": \"t81.ai.checkpoint-verify.v1\",\n"
                 << "  \"ok\": false,\n"
                 << "  \"head_ref\": \"" << json_escape(head_ref) << "\",\n"
-                << "  \"error\": \"cycle detected in checkpoint chain at "
-                << json_escape(curr_ref) << "\"\n"
+                << "  \"error\": \"cycle detected in checkpoint chain at " << json_escape(curr_ref)
+                << "\"\n"
                 << "}\n";
       return 1;
     }
@@ -1053,8 +1065,7 @@ std::unordered_map<std::string, int> parse_vocab_map(std::string_view vocab_json
       break;
     }
     ++i;
-    while (i < vocab_json.size() &&
-           std::isspace(static_cast<unsigned char>(vocab_json[i]))) {
+    while (i < vocab_json.size() && std::isspace(static_cast<unsigned char>(vocab_json[i]))) {
       ++i;
     }
     std::size_t value_end = i;
@@ -1064,8 +1075,7 @@ std::unordered_map<std::string, int> parse_vocab_map(std::string_view vocab_json
     }
     if (value_end > i) {
       try {
-        vocab.emplace(std::move(key),
-                      std::stoi(std::string(vocab_json.substr(i, value_end - i))));
+        vocab.emplace(std::move(key), std::stoi(std::string(vocab_json.substr(i, value_end - i))));
       } catch (...) {
       }
     }
@@ -1073,7 +1083,6 @@ std::unordered_map<std::string, int> parse_vocab_map(std::string_view vocab_json
   }
   return vocab;
 }
-
 
 std::unordered_map<int, std::string> parse_inverse_vocab_map(std::string_view vocab_json) {
   std::unordered_map<int, std::string> inverse_vocab;
@@ -1145,17 +1154,16 @@ bool policy_requires_task_marker(const t81::axion::Policy& policy, std::string_v
                      });
 }
 
-bool policy_allows_single_model_hash(const t81::axion::Policy& policy, std::string_view model_hash) {
+bool policy_allows_single_model_hash(const t81::axion::Policy& policy,
+                                     std::string_view model_hash) {
   return policy.allowed_ternary_model_hashes.size() == 1 &&
          policy.allowed_ternary_model_hashes.front() == model_hash;
 }
 
 std::string render_fixed_label_result_artifact(const FixedLabelTaskDescriptor& descriptor,
                                                std::string_view input_hash,
-                                               std::string_view model_hash,
-                                               std::string_view value,
-                                               int token_id,
-                                               std::string_view termination_reason) {
+                                               std::string_view model_hash, std::string_view value,
+                                               int token_id, std::string_view termination_reason) {
   std::ostringstream out;
   out << "{\n"
       << "  \"schema\": \"" << descriptor.result_schema << "\",\n"
@@ -1170,10 +1178,9 @@ std::string render_fixed_label_result_artifact(const FixedLabelTaskDescriptor& d
 }
 
 TaskMaterialization materialize_fixed_label_task(const FixedLabelTaskDescriptor& descriptor,
-                                                std::string_view input_hash,
-                                                std::string_view model_hash,
-                                                int token_id,
-                                                std::string_view termination_reason) {
+                                                 std::string_view input_hash,
+                                                 std::string_view model_hash, int token_id,
+                                                 std::string_view termination_reason) {
   const std::string value = fixed_label_value_for_token(token_id, descriptor);
   TaskMaterialization materialization;
   materialization.output_preview = value;
@@ -1188,8 +1195,7 @@ TaskMaterialization materialize_fixed_label_task(const FixedLabelTaskDescriptor&
 
 TaskMaterialization materialize_assess_fixed_task(const FixedLabelTaskDescriptor& descriptor,
                                                   std::string_view input_hash,
-                                                  std::string_view model_hash,
-                                                  int token_id,
+                                                  std::string_view model_hash, int token_id,
                                                   std::string_view termination_reason) {
   std::string decision = "UNKNOWN";
   std::string reason_code = "UNMAPPED_TOKEN";
@@ -1251,10 +1257,10 @@ std::string render_task_provenance_artifact(
       << "    \"step\": " << step.step << ",\n"
       << "    \"transition_kind\": \"" << json_escape(step.transition_kind) << "\",\n"
       << "    \"decode_mode_kind\": \"" << json_escape(step.decode_mode_kind) << "\",\n"
-      << "    \"selection_policy_kind\": \""
-      << json_escape(step.probe.selection_policy_kind) << "\",\n"
-      << "    \"candidate_selection_mode\": \""
-      << json_escape(step.probe.candidate_selection_mode) << "\",\n"
+      << "    \"selection_policy_kind\": \"" << json_escape(step.probe.selection_policy_kind)
+      << "\",\n"
+      << "    \"candidate_selection_mode\": \"" << json_escape(step.probe.candidate_selection_mode)
+      << "\",\n"
       << "    \"candidate_selection_basis\": \""
       << json_escape(step.probe.candidate_selection_basis) << "\",\n"
       << "    \"selected_token_id\": ";
@@ -1380,15 +1386,16 @@ int run_fixed_label_task(const FixedLabelTaskDescriptor& descriptor, const Optio
     return 1;
   }
   if (!policy_allows_single_model_hash(policy, model_hash)) {
-    return emit_security_fault(
-        std::string(descriptor.cli_name) +
-        " denied (policy must admit exactly one allowed-ternary-model-hashes entry matching model checksum=" +
-        model_hash + "; add (allowed-ternary-model-hashes [\"" + model_hash + "\"]))");
+    return emit_security_fault(std::string(descriptor.cli_name) +
+                               " denied (policy must admit exactly one "
+                               "allowed-ternary-model-hashes entry matching model checksum=" +
+                               model_hash + "; add (allowed-ternary-model-hashes [\"" + model_hash +
+                               "\"]))");
   }
   if (!policy_requires_task_marker(policy, descriptor.task_marker)) {
-    return emit_security_fault(
-        std::string(descriptor.cli_name) + " denied (policy is missing require-axion-event reason \"" +
-        std::string(descriptor.task_marker) + "\")");
+    return emit_security_fault(std::string(descriptor.cli_name) +
+                               " denied (policy is missing require-axion-event reason \"" +
+                               std::string(descriptor.task_marker) + "\")");
   }
 
   const auto input_hash = canon_sha3_256_ref(normalized_input);
@@ -1407,8 +1414,8 @@ int run_fixed_label_task(const FixedLabelTaskDescriptor& descriptor, const Optio
               << " supports only llama-dense-v1 narrow greedy decode\n";
     return 1;
   }
-  const auto companions = t81::vm::find_model_companion_files(
-      resolved_model_path.value_or(fs::absolute(model_file)));
+  const auto companions =
+      t81::vm::find_model_companion_files(resolved_model_path.value_or(fs::absolute(model_file)));
   const auto probe = t81::vm::run_native_vm_probe(t81::vm::make_initial_probe_request(
       model, architecture_profile, task_prompt,
       companions.has_tokenizer ? std::optional<fs::path>(companions.tokenizer_path)
@@ -1470,15 +1477,15 @@ int run_fixed_label_task(const FixedLabelTaskDescriptor& descriptor, const Optio
     return 1;
   }
 
-  const std::string next_step_hint =
-      "next (progress): t81 canonfs get " + result_ref +
-      " --out <path>. next (inspect): t81 canonfs get " + provenance_ref;
+  const std::string next_step_hint = "next (progress): t81 canonfs get " + result_ref +
+                                     " --out <path>. next (inspect): t81 canonfs get " +
+                                     provenance_ref;
   std::ostringstream out;
   out << "{\n"
       << "  \"schema\": \"t81.ai.task-run." << descriptor.cli_name << ".v1\",\n"
       << "  \"task_kind\": \"" << descriptor.task_kind << "\",\n"
-      << "  \"model_id\": \"" << json_escape(opts.model_id.empty() ? model_file.stem().string()
-                                                                  : opts.model_id) << "\",\n"
+      << "  \"model_id\": \""
+      << json_escape(opts.model_id.empty() ? model_file.stem().string() : opts.model_id) << "\",\n"
       << "  \"model_file\": \"" << json_escape(fs::absolute(model_file).string()) << "\",\n"
       << "  \"model_hash\": \"" << json_escape(model_hash) << "\",\n"
       << "  \"requested_mode\": \"strict_deterministic\",\n"
@@ -1495,8 +1502,7 @@ int run_fixed_label_task(const FixedLabelTaskDescriptor& descriptor, const Optio
       << "  \"policy_result\": \"allowed\",\n"
       << "  \"policy_hash\": \"" << json_escape(policy_hash) << "\",\n"
       << "  \"input_hash\": \"" << json_escape(input_hash) << "\",\n"
-      << materialization.cli_fields_json
-      << "  \"status\": \"pass\"\n"
+      << materialization.cli_fields_json << "  \"status\": \"pass\"\n"
       << "}\n";
   return emit_or_write(out.str(), opts.out);
 }
@@ -1505,8 +1511,8 @@ bool write_canonfs_raw_block(const fs::path& canonfs_root, std::string_view text
                              std::string& error) {
   auto driver = t81::canonfs::make_persistent_driver(canonfs_root);
   const auto* begin = reinterpret_cast<const std::byte*>(text.data());
-  auto write_res = driver->write_object(
-      t81::canonfs::ObjectType::RawBlock, std::span<const std::byte>(begin, text.size()));
+  auto write_res = driver->write_object(t81::canonfs::ObjectType::RawBlock,
+                                        std::span<const std::byte>(begin, text.size()));
   if (!write_res) {
     error = "failed to write CanonFS object";
     return false;
@@ -1516,44 +1522,55 @@ bool write_canonfs_raw_block(const fs::path& canonfs_root, std::string_view text
 }
 
 int cmd_backend_capabilities() {
-  std::cout
-      << "{\n"
-      << "  \"schema\": \"t81.ai.backend-capabilities.v1\",\n"
-      << "  \"default_backend\": \"llama.cpp\",\n"
-      << "  \"selection_policy\": \"deterministic_preferred_order.v1\",\n"
-      << "  \"backends\": [\n"
-      << "    {\n"
-      << "      \"backend_name\": \"llama.cpp\",\n"
-      << "      \"supported_formats\": [\"gguf\", \"t81_canonical\"],\n"
-      << "      \"determinism_modes\": [\"reproducible_nondeterministic\"],\n"
-      << "      \"strict_core_eligible\": false,\n"
-      << "      \"numeric_kernel_class\": \"host_float\",\n"
-      << "      \"max_context_tokens\": 4096,\n"
-      << "      \"supports_streaming\": true,\n"
-      << "      \"supports_logit_bias\": true\n"
-      << "    },\n"
-      << "    {\n"
-      << "      \"backend_name\": \"t81_reference_vm\",\n"
-      << "      \"supported_formats\": [\"gguf\", \"t3k\", \"t81_canonical\"],\n"
-      << "      \"determinism_modes\": [\"strict_deterministic\", \"reproducible_nondeterministic\"],\n"
-      << "      \"strict_core_eligible\": true,\n"
-      << "      \"numeric_kernel_class\": \"ternary_vm\",\n"
-      << "      \"max_context_tokens\": 2048,\n"
-      << "      \"supports_streaming\": false,\n"
-      << "      \"supports_logit_bias\": false\n"
-      << "    },\n"
-      << "    {\n"
-      << "      \"backend_name\": \"onnx_runtime\",\n"
-      << "      \"supported_formats\": [\"onnx\"],\n"
-      << "      \"determinism_modes\": [\"statistical_deterministic\"],\n"
-      << "      \"strict_core_eligible\": false,\n"
-      << "      \"numeric_kernel_class\": \"host_float\",\n"
-      << "      \"max_context_tokens\": 8192,\n"
-      << "      \"supports_streaming\": true,\n"
-      << "      \"supports_logit_bias\": false\n"
-      << "    }\n"
-      << "  ]\n"
-      << "}\n";
+#if defined(T81_HAS_LLAMA_CPP)
+  constexpr bool kLlamaCppAvailable = true;
+#else
+  constexpr bool kLlamaCppAvailable = false;
+#endif
+  constexpr bool kOnnxRuntimeAvailable = false;
+  std::cout << "{\n"
+            << "  \"schema\": \"t81.ai.backend-capabilities.v1\",\n"
+            << "  \"default_backend\": \"llama.cpp\",\n"
+            << "  \"selection_policy\": \"deterministic_preferred_order.v1\",\n"
+            << "  \"note\": \"available reports whether this build can execute the backend; "
+               "default_backend is the selection-policy name\",\n"
+            << "  \"backends\": [\n"
+            << "    {\n"
+            << "      \"backend_name\": \"llama.cpp\",\n"
+            << "      \"available\": " << (kLlamaCppAvailable ? "true" : "false") << ",\n"
+            << "      \"supported_formats\": [\"gguf\", \"t81_canonical\"],\n"
+            << "      \"determinism_modes\": [\"reproducible_nondeterministic\"],\n"
+            << "      \"strict_core_eligible\": false,\n"
+            << "      \"numeric_kernel_class\": \"host_float\",\n"
+            << "      \"max_context_tokens\": 4096,\n"
+            << "      \"supports_streaming\": true,\n"
+            << "      \"supports_logit_bias\": true\n"
+            << "    },\n"
+            << "    {\n"
+            << "      \"backend_name\": \"t81_reference_vm\",\n"
+            << "      \"available\": true,\n"
+            << "      \"supported_formats\": [\"gguf\", \"t3k\", \"t81_canonical\"],\n"
+            << "      \"determinism_modes\": [\"strict_deterministic\", "
+               "\"reproducible_nondeterministic\"],\n"
+            << "      \"strict_core_eligible\": true,\n"
+            << "      \"numeric_kernel_class\": \"ternary_vm\",\n"
+            << "      \"max_context_tokens\": 2048,\n"
+            << "      \"supports_streaming\": false,\n"
+            << "      \"supports_logit_bias\": false\n"
+            << "    },\n"
+            << "    {\n"
+            << "      \"backend_name\": \"onnx_runtime\",\n"
+            << "      \"available\": " << (kOnnxRuntimeAvailable ? "true" : "false") << ",\n"
+            << "      \"supported_formats\": [\"onnx\"],\n"
+            << "      \"determinism_modes\": [\"statistical_deterministic\"],\n"
+            << "      \"strict_core_eligible\": false,\n"
+            << "      \"numeric_kernel_class\": \"host_float\",\n"
+            << "      \"max_context_tokens\": 8192,\n"
+            << "      \"supports_streaming\": true,\n"
+            << "      \"supports_logit_bias\": false\n"
+            << "    }\n"
+            << "  ]\n"
+            << "}\n";
   return 0;
 }
 
@@ -1609,21 +1626,18 @@ int cmd_verify_hash(std::string_view model_hash) {
   std::cout << "Model Verification\n"
             << "Hash: " << model_hash << "\n"
             << "Determinism mode: strict\n"
-            << "Status: Verification completed\n";
+            << "execution_kind: synthetic_stub\n"
+            << "Status: synthetic compatibility alias; hash was not loaded or verified\n";
   return 0;
 }
 
-std::string make_runtime_payload(std::string_view schema, std::string_view model_id,
-                                 const fs::path& model_file, const BackendSelection& sel,
-                                 std::string_view extra_lines,
-                                 std::string_view status = "pass",
-                                 std::string_view result_summary = {},
-                                 std::string_view result_class = {},
-                                 std::string_view result_meaning = {},
-                                 std::string_view next_step_hint = {},
-                                 std::string_view termination_reason = {},
-                                 std::string_view output_kind = {},
-                                 std::string_view output_preview = {}) {
+std::string make_runtime_payload(
+    std::string_view schema, std::string_view model_id, const fs::path& model_file,
+    const BackendSelection& sel, std::string_view extra_lines, std::string_view status = "pass",
+    std::string_view result_summary = {}, std::string_view result_class = {},
+    std::string_view result_meaning = {}, std::string_view next_step_hint = {},
+    std::string_view termination_reason = {}, std::string_view output_kind = {},
+    std::string_view output_preview = {}) {
   const fs::path abs_model = fs::absolute(model_file);
   const std::string model_fingerprint = fingerprint_file(abs_model);
   const std::string trace_json = backend_selection_json(sel);
@@ -1637,6 +1651,7 @@ std::string make_runtime_payload(std::string_view schema, std::string_view model
       << "  \"requested_format\": \"" << json_escape(sel.requested_format) << "\",\n"
       << "  \"requested_mode\": \"" << json_escape(sel.requested_mode) << "\",\n"
       << "  \"selected_backend\": \"" << json_escape(sel.selected_backend) << "\",\n"
+      << "  \"backend_available\": " << (sel.backend_available ? "true" : "false") << ",\n"
       << "  \"strict_core_eligible\": " << (sel.strict_core_eligible ? "true" : "false") << ",\n"
       << "  \"numeric_kernel_class\": \"" << json_escape(sel.numeric_kernel_class) << "\",\n"
       << "  \"effective_determinism_class\": \"" << json_escape(sel.effective_determinism_class)
@@ -1662,10 +1677,8 @@ std::string make_runtime_payload(std::string_view schema, std::string_view model
   if (!output_preview.empty()) {
     out << "  \"output_preview\": \"" << json_escape(output_preview) << "\",\n";
   }
-  out
-      << "  \"backend_selection_trace_sha256\": \"" << trace_sha << "\",\n"
-      << extra_lines
-      << "  \"status\": \"" << json_escape(status) << "\"\n"
+  out << "  \"backend_selection_trace_sha256\": \"" << trace_sha << "\",\n"
+      << extra_lines << "  \"status\": \"" << json_escape(status) << "\"\n"
       << "}\n";
   return out.str();
 }
@@ -1703,8 +1716,8 @@ int cmd_inference_run(const Options& opts) {
       return 1;
     }
     const std::string architecture_profile = t81::vm::detect_architecture_profile(*model);
-    const auto companions = t81::vm::find_model_companion_files(
-        resolved_model_path.value_or(fs::absolute(model_file)));
+    const auto companions =
+        t81::vm::find_model_companion_files(resolved_model_path.value_or(fs::absolute(model_file)));
     const auto probe = t81::vm::run_native_vm_probe(t81::vm::make_initial_probe_request(
         model, architecture_profile, prompt,
         companions.has_tokenizer ? std::optional<fs::path>(companions.tokenizer_path)
@@ -1729,8 +1742,7 @@ int cmd_inference_run(const Options& opts) {
             << "    \"token_index\": " << probe.token_index << "\n"
             << "  },\n";
     }
-    extra
-          << "  \"tensor_probe\": {\n"
+    extra << "  \"tensor_probe\": {\n"
           << "    \"lhs\": \"" << json_escape(probe.lhs_tensor) << "\",\n"
           << "    \"rhs\": \"" << json_escape(probe.rhs_tensor) << "\"";
     if (!probe.value_tensor.empty()) {
@@ -1747,8 +1759,7 @@ int cmd_inference_run(const Options& opts) {
     } else {
       extra << "\n";
     }
-    extra
-          << "  },\n"
+    extra << "  },\n"
           << "  \"logits_projection_supported\": "
           << (probe.logits_projection_supported ? "true" : "false") << ",\n"
           << "  \"logits_row_probe_supported\": "
@@ -1759,17 +1770,16 @@ int cmd_inference_run(const Options& opts) {
     }
     if (!probe.sampled_token_ids.empty() &&
         probe.sampled_token_ids.size() == probe.sampled_token_scores.size()) {
-        std::size_t generated_tokens = 1;
-        std::string termination_reason = "single_probe_only";
-        std::string bounded_decode_health_kind = "healthy";
-        bool guarded_bounded_decode = false;
-        std::string decode_probe_failure_trap;
-        std::vector<int> top_level_generated_token_ids;
-        std::string confidence_envelope = "bounded_native_probe.v1";
-        bool architecture_state_supported = false;
-        std::string final_architecture_state_stability_kind =
-            "not_applicable_single_probe.v1";
-        bool architecture_state_guardrail_triggered = false;
+      std::size_t generated_tokens = 1;
+      std::string termination_reason = "single_probe_only";
+      std::string bounded_decode_health_kind = "healthy";
+      bool guarded_bounded_decode = false;
+      std::string decode_probe_failure_trap;
+      std::vector<int> top_level_generated_token_ids;
+      std::string confidence_envelope = "bounded_native_probe.v1";
+      bool architecture_state_supported = false;
+      std::string final_architecture_state_stability_kind = "not_applicable_single_probe.v1";
+      bool architecture_state_guardrail_triggered = false;
       if (probe.selected_token_id.has_value() && probe.logits_row_probe_supported) {
         struct DecodeStep {
           std::size_t step = 0;
@@ -1848,103 +1858,100 @@ int cmd_inference_run(const Options& opts) {
         bool stability_recovery_exhausted = false;
         t81::vm::DecodeState decode_state;
         apply_state_transition(decode_state, derive_initial_transition(probe));
-        const auto step0_context = decode_context_history(decode_state, kDecodeContextHistoryWindow);
+        const auto step0_context =
+            decode_context_history(decode_state, kDecodeContextHistoryWindow);
         const auto step0_combined_history = combined_decode_history(decode_state);
         const std::size_t step0_next_window_start =
             next_decode_window_start(decode_state, probe.logits_vocab_size);
-        decode_steps.push_back({0,
-                                std::string(t81::vm::kDecodeStateKind),
-                                "prompt_seed_to_bounded_decode_state.v1",
-                                "hidden_state_class_projection_mode_conditioned_window_seed.v1",
-                                probe.candidate_selection_basis,
-                                "initial_probe_window.v1",
-                                probe.selection_policy_kind,
-                                "initial_probe_decode_mode.v1",
-                                probe.candidate_selection_mode,
-                                decode_state.window_start,
-                                step0_next_window_start,
-                                probe.logits_sample_window,
-                                kDecodeContextHistoryWindow,
-                                decode_state.input_token_id,
-                                decode_state.prompt_anchor_token_id,
-                                decode_state.prompt_token_history,
-                                decode_state.generated_token_history,
-                                step0_combined_history,
-                                step0_context,
-                                {},
-                                {},
-                                {},
-                                decode_state.seed_token_id,
-                                *probe.selected_token_id,
-                                probe.selected_token_score.value_or(0.0),
-                                decode_state.hidden_carry_row_ids,
-                                decode_state.hidden_carry_scores,
-                                decode_state.hidden_carry_signature_sha256,
-                                decode_state.carry_probe_layout_kind,
-                                decode_state.hidden_projection_row_ids,
-                                decode_state.hidden_projection_scores,
-                                decode_state.hidden_projection_signature_sha256,
-                                decode_state.forward_state_kind,
-                                decode_state.forward_state_row_ids,
-                                decode_state.forward_state_scores,
-                                decode_state.forward_state_signature_sha256,
-                                decode_state.forward_state_generation,
-                                decode_state.forward_state_class,
-                                decode_state.forward_state_class_signature_sha256,
-                                decode_state.hidden_tensor_signature_sha256,
-                                decode_state.hidden_tensor_rank,
-                                decode_state.hidden_tensor_elements,
-                                probe.hidden_tensor_import_used,
-                                probe.hidden_tensor_blend_used,
-                                decode_state.hidden_tensor_carry_mode_kind,
-                                decode_state.kv_state_kind,
-                                decode_state.q_tensor_signature_sha256,
-                                decode_state.k_tensor_signature_sha256,
-                                decode_state.kv_tensor_rank,
-                                decode_state.kv_tensor_elements,
-                                decode_state.kv_state_signature_sha256,
-                                decode_state.kv_state_carry_mode_kind,
-                                decode_state.architecture_state_kind,
-                                decode_state.architecture_state_signature_sha256,
-                                decode_state.architecture_state_class,
-                                decode_state.architecture_state_class_signature_sha256,
-                                architecture_state_confidence_score(decode_state),
-                                architecture_state_stability_kind(decode_state),
-                                decode_state.projection_carry_mode_kind,
-                                decode_state.hidden_state_class,
-                                decode_state.hidden_state_class_signature_sha256,
-                                state_rationale_summary(decode_state.hidden_state_class,
-                                                        decode_state.carry_probe_layout_kind,
-                                                        decode_state.projection_carry_mode_kind,
-                                                        probe.selection_policy_kind,
-                                                        "initial_probe_decode_mode.v1"),
-                                probe.confidence_score,
-                                probe.logits_margin,
-                                probe.hidden_carry_peak,
-                                probe.stability_kind,
-                                decode_state_seed_digest(decode_state),
-                                candidate_window_seed_digest(decode_state)});
+        decode_steps.push_back(
+            {0,
+             std::string(t81::vm::kDecodeStateKind),
+             "prompt_seed_to_bounded_decode_state.v1",
+             "hidden_state_class_projection_mode_conditioned_window_seed.v1",
+             probe.candidate_selection_basis,
+             "initial_probe_window.v1",
+             probe.selection_policy_kind,
+             "initial_probe_decode_mode.v1",
+             probe.candidate_selection_mode,
+             decode_state.window_start,
+             step0_next_window_start,
+             probe.logits_sample_window,
+             kDecodeContextHistoryWindow,
+             decode_state.input_token_id,
+             decode_state.prompt_anchor_token_id,
+             decode_state.prompt_token_history,
+             decode_state.generated_token_history,
+             step0_combined_history,
+             step0_context,
+             {},
+             {},
+             {},
+             decode_state.seed_token_id,
+             *probe.selected_token_id,
+             probe.selected_token_score.value_or(0.0),
+             decode_state.hidden_carry_row_ids,
+             decode_state.hidden_carry_scores,
+             decode_state.hidden_carry_signature_sha256,
+             decode_state.carry_probe_layout_kind,
+             decode_state.hidden_projection_row_ids,
+             decode_state.hidden_projection_scores,
+             decode_state.hidden_projection_signature_sha256,
+             decode_state.forward_state_kind,
+             decode_state.forward_state_row_ids,
+             decode_state.forward_state_scores,
+             decode_state.forward_state_signature_sha256,
+             decode_state.forward_state_generation,
+             decode_state.forward_state_class,
+             decode_state.forward_state_class_signature_sha256,
+             decode_state.hidden_tensor_signature_sha256,
+             decode_state.hidden_tensor_rank,
+             decode_state.hidden_tensor_elements,
+             probe.hidden_tensor_import_used,
+             probe.hidden_tensor_blend_used,
+             decode_state.hidden_tensor_carry_mode_kind,
+             decode_state.kv_state_kind,
+             decode_state.q_tensor_signature_sha256,
+             decode_state.k_tensor_signature_sha256,
+             decode_state.kv_tensor_rank,
+             decode_state.kv_tensor_elements,
+             decode_state.kv_state_signature_sha256,
+             decode_state.kv_state_carry_mode_kind,
+             decode_state.architecture_state_kind,
+             decode_state.architecture_state_signature_sha256,
+             decode_state.architecture_state_class,
+             decode_state.architecture_state_class_signature_sha256,
+             architecture_state_confidence_score(decode_state),
+             architecture_state_stability_kind(decode_state),
+             decode_state.projection_carry_mode_kind,
+             decode_state.hidden_state_class,
+             decode_state.hidden_state_class_signature_sha256,
+             state_rationale_summary(decode_state.hidden_state_class,
+                                     decode_state.carry_probe_layout_kind,
+                                     decode_state.projection_carry_mode_kind,
+                                     probe.selection_policy_kind, "initial_probe_decode_mode.v1"),
+             probe.confidence_score,
+             probe.logits_margin,
+             probe.hidden_carry_peak,
+             probe.stability_kind,
+             decode_state_seed_digest(decode_state),
+             candidate_window_seed_digest(decode_state)});
         if (stability_requires_recovery(decode_state)) {
           weak_steps.push_back(0);
           consecutive_recovery_steps = 1;
         }
         termination_reason = "max_tokens_reached";
-        const std::size_t decode_limit =
-            std::min<std::size_t>(static_cast<std::size_t>(opts.max_tokens),
-                                  kBoundedDecodeTraceSteps);
+        const std::size_t decode_limit = std::min<std::size_t>(
+            static_cast<std::size_t>(opts.max_tokens), kBoundedDecodeTraceSteps);
         for (std::size_t step = 1; step < decode_limit; ++step) {
-          const std::string decode_mode_kind =
-              stability_conditioned_decode_mode(decode_state);
+          const std::string decode_mode_kind = stability_conditioned_decode_mode(decode_state);
           const std::size_t context_window_used =
               stability_conditioned_context_window(decode_state);
-          const std::string transition_kind =
-              stability_conditioned_transition_kind(decode_state);
+          const std::string transition_kind = stability_conditioned_transition_kind(decode_state);
           const std::string carry_probe_layout_kind =
               stability_conditioned_carry_probe_layout(decode_state);
           std::vector<int> consumed_hidden_projection_row_ids =
               decode_state.hidden_projection_row_ids;
-          std::vector<int> consumed_forward_state_row_ids =
-              decode_state.forward_state_row_ids;
+          std::vector<int> consumed_forward_state_row_ids = decode_state.forward_state_row_ids;
           const std::size_t hidden_projection_keep = class_conditioned_hidden_projection_keep(
               decode_state.hidden_state_class, consumed_hidden_projection_row_ids.size());
           consumed_hidden_projection_row_ids.resize(hidden_projection_keep);
@@ -1958,13 +1965,11 @@ int cmd_inference_run(const Options& opts) {
           decode_state.seed_token_id =
               static_cast<int>(next_decode_window_start(decode_state, probe.logits_vocab_size));
           const auto decode_context = decode_context_history(decode_state, context_window_used);
-          const auto decode_probe = t81::vm::run_native_vm_probe(
-              t81::vm::make_decode_probe_request(
-                  model, architecture_profile, prompt, decode_state, probe.logits_vocab_size,
-                  companions.has_tokenizer
-                      ? std::optional<fs::path>(companions.tokenizer_path)
-                      : std::nullopt,
-                  probe.tokenizer_seed_supported));
+          const auto decode_probe = t81::vm::run_native_vm_probe(t81::vm::make_decode_probe_request(
+              model, architecture_profile, prompt, decode_state, probe.logits_vocab_size,
+              companions.has_tokenizer ? std::optional<fs::path>(companions.tokenizer_path)
+                                       : std::nullopt,
+              probe.tokenizer_seed_supported));
           if (!decode_probe.ok || !decode_probe.selected_token_id.has_value() ||
               !decode_probe.selected_token_score.has_value()) {
             termination_reason = "decode_probe_unavailable";
@@ -1972,8 +1977,7 @@ int cmd_inference_run(const Options& opts) {
             break;
           }
           apply_state_transition(
-              decode_state,
-              derive_probe_transition(decode_state, decode_probe, transition_kind));
+              decode_state, derive_probe_transition(decode_state, decode_probe, transition_kind));
           const auto combined_history = combined_decode_history(decode_state);
           decode_steps.push_back(
               {step,
@@ -2096,9 +2100,8 @@ int cmd_inference_run(const Options& opts) {
         for (const auto& step : decode_steps) {
           max_forward_state_generation =
               std::max(max_forward_state_generation, step.forward_state_generation);
-          max_consumed_forward_state_count =
-              std::max(max_consumed_forward_state_count,
-                       step.consumed_forward_state_row_ids.size());
+          max_consumed_forward_state_count = std::max(max_consumed_forward_state_count,
+                                                      step.consumed_forward_state_row_ids.size());
           max_state_input_row_count =
               std::max(max_state_input_row_count, step.consumed_state_input_row_ids.size());
           intermediate_tensor_export_supported =
@@ -2111,8 +2114,7 @@ int cmd_inference_run(const Options& opts) {
               step.hidden_tensor_carry_mode_kind != "unavailable") {
             ++hidden_tensor_feedback_steps;
           }
-          max_hidden_tensor_rank =
-              std::max(max_hidden_tensor_rank, step.hidden_tensor_rank);
+          max_hidden_tensor_rank = std::max(max_hidden_tensor_rank, step.hidden_tensor_rank);
           max_hidden_tensor_elements =
               std::max(max_hidden_tensor_elements, step.hidden_tensor_elements);
           kv_state_supported = kv_state_supported || !step.kv_state_signature_sha256.empty();
@@ -2125,11 +2127,9 @@ int cmd_inference_run(const Options& opts) {
           architecture_state_supported =
               architecture_state_supported || !step.architecture_state_signature_sha256.empty();
           if (!step.architecture_state_signature_sha256.empty()) {
-            max_architecture_state_confidence =
-                std::max(max_architecture_state_confidence,
-                         step.architecture_state_confidence_score);
-            final_architecture_state_stability_kind =
-                step.architecture_state_stability_kind;
+            max_architecture_state_confidence = std::max(max_architecture_state_confidence,
+                                                         step.architecture_state_confidence_score);
+            final_architecture_state_stability_kind = step.architecture_state_stability_kind;
           }
           if (step.transition_kind == "architecture_state_feedback_state_transition.v1" ||
               step.transition_kind == "architecture_state_deep_feedback_state_transition.v1") {
@@ -2152,12 +2152,9 @@ int cmd_inference_run(const Options& opts) {
               decode_steps.back().consumed_forward_state_row_ids.size();
           final_state_input_row_count = decode_steps.back().consumed_state_input_row_ids.size();
           final_state_input_signature_sha256 = state_input_seed_digest(decode_state);
-          final_hidden_tensor_signature_sha256 =
-              decode_steps.back().hidden_tensor_signature_sha256;
-          final_kv_state_signature_sha256 =
-              decode_steps.back().kv_state_signature_sha256;
-          final_kv_state_carry_mode_kind =
-              decode_steps.back().kv_state_carry_mode_kind;
+          final_hidden_tensor_signature_sha256 = decode_steps.back().hidden_tensor_signature_sha256;
+          final_kv_state_signature_sha256 = decode_steps.back().kv_state_signature_sha256;
+          final_kv_state_carry_mode_kind = decode_steps.back().kv_state_carry_mode_kind;
           final_architecture_state_signature_sha256 =
               decode_steps.back().architecture_state_signature_sha256;
           final_architecture_state_class = decode_steps.back().architecture_state_class;
@@ -2174,9 +2171,9 @@ int cmd_inference_run(const Options& opts) {
             architecture_state_guardrail_triggered = true;
           }
         }
-        const bool guarded_weak_nonrecovery =
-            !stability_recovery_exhausted && termination_reason != "decode_probe_unavailable" &&
-            recovery_steps.empty() && !weak_steps.empty();
+        const bool guarded_weak_nonrecovery = !stability_recovery_exhausted &&
+                                              termination_reason != "decode_probe_unavailable" &&
+                                              recovery_steps.empty() && !weak_steps.empty();
         if (stability_recovery_exhausted) {
           bounded_decode_health_kind = "degraded";
           payload_status = "degraded";
@@ -2191,22 +2188,19 @@ int cmd_inference_run(const Options& opts) {
           guarded_bounded_decode = false;
         }
         generated_tokens = decode_steps.size();
-        if (termination_reason == "max_tokens_reached" &&
-            architecture_state_deep_feedback_used &&
+        if (termination_reason == "max_tokens_reached" && architecture_state_deep_feedback_used &&
             generated_tokens == decode_limit && decode_limit == kBoundedDecodeTraceSteps) {
           termination_reason = "deep_architecture_state_horizon_reached";
         }
         const bool guarded_artifact_caution = bounded_decode_health_kind == "guarded";
-        confidence_envelope =
-            architecture_state_deep_feedback_used
-                ? "bounded_deep_architecture_state_probe.v1"
-                : architecture_state_supported ? "bounded_architecture_state_probe.v1"
-                                               : "bounded_native_probe.v1";
+        confidence_envelope = architecture_state_deep_feedback_used
+                                  ? "bounded_deep_architecture_state_probe.v1"
+                              : architecture_state_supported ? "bounded_architecture_state_probe.v1"
+                                                             : "bounded_native_probe.v1";
         const std::string decode_trace_detail_policy =
-            bounded_decode_health_kind == "degraded"
-                ? "summary_only_on_degraded.v1"
-                : guarded_artifact_caution ? "full_evidence_with_guarded_caution.v1"
-                                           : "full_evidence.v1";
+            bounded_decode_health_kind == "degraded" ? "summary_only_on_degraded.v1"
+            : guarded_artifact_caution               ? "full_evidence_with_guarded_caution.v1"
+                                                     : "full_evidence.v1";
         std::vector<std::string> checkpoint_canonfs_refs;
         if (opts.checkpoint_canonfs && !decode_steps.empty()) {
           const fs::path canon_root = resolve_canonfs_root(opts.canonfs_root);
@@ -2229,8 +2223,8 @@ int cmd_inference_run(const Options& opts) {
             std::string ref;
             std::string ckpt_error;
             if (!write_canonfs_raw_block(canon_root, ckpt.str(), ref, ckpt_error)) {
-              std::cerr << "error: failed to checkpoint inference step to CanonFS: "
-                        << ckpt_error << "\n";
+              std::cerr << "error: failed to checkpoint inference step to CanonFS: " << ckpt_error
+                        << "\n";
               return 1;
             }
             checkpoint_canonfs_refs.push_back(ref);
@@ -2265,9 +2259,13 @@ int cmd_inference_run(const Options& opts) {
           extra << "    \"missing_primitive\": \"intermediate_tensor_import.v1\",\n";
         }
         extra << "    \"summary\": \""
-              << json_escape(intermediate_tensor_import_used
-                                 ? "later decode steps imported a bounded carried hidden tensor through a compiled tensor-literal path and blended it with current attn0"
-                                 : "later decode steps carry derived row-based state and exported hidden-tensor signatures, but not imported intermediate tensors or KV-cache state")
+              << json_escape(
+                     intermediate_tensor_import_used
+                         ? "later decode steps imported a bounded carried hidden tensor through a "
+                           "compiled tensor-literal path and blended it with current attn0"
+                         : "later decode steps carry derived row-based state and exported "
+                           "hidden-tensor signatures, but not imported intermediate tensors or "
+                           "KV-cache state")
               << "\"\n"
               << "  },\n"
               << "  \"intermediate_tensor_export_supported\": "
@@ -2295,11 +2293,12 @@ int cmd_inference_run(const Options& opts) {
               << final_hidden_tensor_signature_sha256 << "\",\n"
               << "    \"feedback_steps\": " << hidden_tensor_feedback_steps << ",\n"
               << "    \"summary\": \""
-              << json_escape(intermediate_tensor_export_supported
-                                 ? "native probes exported intermediate hidden-tensor evidence from live VM state and carried it forward across " +
-                                       std::to_string(hidden_tensor_feedback_steps) +
-                                       " feedback steps"
-                                 : "native probes did not export intermediate hidden-tensor evidence")
+              << json_escape(
+                     intermediate_tensor_export_supported
+                         ? "native probes exported intermediate hidden-tensor evidence from live "
+                           "VM state and carried it forward across " +
+                               std::to_string(hidden_tensor_feedback_steps) + " feedback steps"
+                         : "native probes did not export intermediate hidden-tensor evidence")
               << "\"\n"
               << "  },\n"
               << "  \"kv_state_summary\": {\n"
@@ -2307,12 +2306,13 @@ int cmd_inference_run(const Options& opts) {
               << "    \"supported\": " << (kv_state_supported ? "true" : "false") << ",\n"
               << "    \"max_rank\": " << max_kv_tensor_rank << ",\n"
               << "    \"max_elements\": " << max_kv_tensor_elements << ",\n"
-              << "    \"final_kv_state_signature_sha256\": \""
-              << final_kv_state_signature_sha256 << "\",\n"
+              << "    \"final_kv_state_signature_sha256\": \"" << final_kv_state_signature_sha256
+              << "\",\n"
               << "    \"final_kv_state_carry_mode_kind\": \""
               << json_escape(final_kv_state_carry_mode_kind) << "\",\n"
               << "    \"feedback_steps\": " << kv_feedback_steps << ",\n"
-              << "    \"summary\": \"native probes exported bounded q/k tensor signatures and carried them forward across "
+              << "    \"summary\": \"native probes exported bounded q/k tensor signatures and "
+                 "carried them forward across "
               << kv_feedback_steps << " feedback steps for architecture-state carry\"\n"
               << "  },\n"
               << "  \"architecture_state_summary\": {\n"
@@ -2327,8 +2327,7 @@ int cmd_inference_run(const Options& opts) {
               << json_escape(final_architecture_state_stability_kind) << "\",\n"
               << "    \"deep_feedback_used\": "
               << (architecture_state_deep_feedback_used ? "true" : "false") << ",\n"
-              << "    \"deep_feedback_steps\": " << architecture_state_deep_feedback_steps
-              << ",\n"
+              << "    \"deep_feedback_steps\": " << architecture_state_deep_feedback_steps << ",\n"
               << "    \"utilization\": "
               << (architecture_state_feedback_steps == 0
                       ? 0.0
@@ -2336,9 +2335,9 @@ int cmd_inference_run(const Options& opts) {
                             static_cast<double>(architecture_state_feedback_steps))
               << ",\n"
               << "    \"feedback_steps\": " << architecture_state_feedback_steps << ",\n"
-              << "    \"summary\": \"native probes carried a bounded combined architecture state across hidden-tensor, q/k, and forward-state evidence through "
-              << architecture_state_feedback_steps
-              << " architecture-state-led feedback steps\"\n"
+              << "    \"summary\": \"native probes carried a bounded combined architecture state "
+                 "across hidden-tensor, q/k, and forward-state evidence through "
+              << architecture_state_feedback_steps << " architecture-state-led feedback steps\"\n"
               << "  },\n"
               << "  \"requested_max_tokens\": " << opts.max_tokens << ",\n"
               << "  \"bounded_horizon_steps\": " << kBoundedDecodeTraceSteps << ",\n"
@@ -2348,10 +2347,9 @@ int cmd_inference_run(const Options& opts) {
                       : (kBoundedDecodeTraceSteps - generated_tokens))
               << ",\n"
               << "  \"bounded_horizon_utilization\": "
-              << (kBoundedDecodeTraceSteps == 0
-                      ? 0.0
-                      : static_cast<double>(generated_tokens) /
-                            static_cast<double>(kBoundedDecodeTraceSteps))
+              << (kBoundedDecodeTraceSteps == 0 ? 0.0
+                                                : static_cast<double>(generated_tokens) /
+                                                      static_cast<double>(kBoundedDecodeTraceSteps))
               << ",\n"
               << "  \"bounded_horizon_reached\": "
               << ((termination_reason == "deep_architecture_state_horizon_reached" ||
@@ -2361,8 +2359,8 @@ int cmd_inference_run(const Options& opts) {
               << ",\n"
               << "  \"stability_recovery_exhausted\": "
               << (stability_recovery_exhausted ? "true" : "false") << ",\n"
-              << "  \"recovery_triggered\": "
-              << (!recovery_steps.empty() ? "true" : "false") << ",\n"
+              << "  \"recovery_triggered\": " << (!recovery_steps.empty() ? "true" : "false")
+              << ",\n"
               << "  \"recovery_steps\": [";
         for (std::size_t i = 0; i < recovery_steps.size(); ++i) {
           if (i != 0) {
@@ -2378,119 +2376,116 @@ int cmd_inference_run(const Options& opts) {
           }
           extra << weak_steps[i];
         }
-        extra << "],\n"
-              << "  \"bounded_decode_health\": {\n"
-              << "    \"kind\": \"" << json_escape(bounded_decode_health_kind) << "\",\n"
-              << "    \"confidence_envelope\": \"" << json_escape(confidence_envelope)
-              << "\",\n"
-              << "    \"architecture_state_supported\": "
-              << (architecture_state_supported ? "true" : "false") << ",\n"
-              << "    \"architecture_state_deep_feedback_used\": "
-              << (architecture_state_deep_feedback_used ? "true" : "false") << ",\n"
-              << "    \"architecture_state_stability_kind\": \""
-              << json_escape(final_architecture_state_stability_kind) << "\",\n"
-              << "    \"architecture_state_guardrail_triggered\": "
-              << (architecture_state_guardrail_triggered ? "true" : "false") << ",\n"
-              << "    \"recovery_triggered\": "
-              << (!recovery_steps.empty() ? "true" : "false") << ",\n"
-              << "    \"stability_recovery_exhausted\": "
-              << (stability_recovery_exhausted ? "true" : "false") << ",\n"
-              << "    \"summary\": \""
-              << json_escape(
-                     bounded_decode_health_kind == "degraded"
-                         ? "bounded decode terminated after repeated weak or unavailable steps"
-                         : bounded_decode_health_kind == "guarded"
-                               ? (!recovery_steps.empty()
-                                      ? "bounded decode completed with recovery on the control path"
-                                      : "bounded decode completed with weak evidence inside the guarded envelope")
-                               : "bounded decode completed without recovery exhaustion")
-              << "\"\n"
-              << "  },\n"
-              << "  \"readiness\": {\n"
-              << "    \"kind\": \""
-              << json_escape(bounded_decode_health_kind == "degraded"
-                                 ? "degraded"
-                                 : bounded_decode_health_kind == "guarded" ? "guarded"
-                                                                            : "ready")
-              << "\",\n"
-              << "    \"confidence_envelope\": \"" << json_escape(confidence_envelope)
-              << "\",\n"
-              << "    \"architecture_state_supported\": "
-              << (architecture_state_supported ? "true" : "false") << ",\n"
-              << "    \"architecture_state_deep_feedback_used\": "
-              << (architecture_state_deep_feedback_used ? "true" : "false") << ",\n"
-              << "    \"architecture_state_stability_kind\": \""
-              << json_escape(final_architecture_state_stability_kind) << "\",\n"
-              << "    \"architecture_state_guardrail_triggered\": "
-              << (architecture_state_guardrail_triggered ? "true" : "false") << ",\n"
-              << "    \"recovery_triggered\": "
-              << (!recovery_steps.empty() ? "true" : "false") << ",\n"
-              << "    \"stability_recovery_exhausted\": "
-              << (stability_recovery_exhausted ? "true" : "false") << ",\n"
-              << "    \"summary\": \""
-              << json_escape(
-                     bounded_decode_health_kind == "degraded"
-                         ? "bounded native inference is degraded and should be treated conservatively"
-                         : bounded_decode_health_kind == "guarded"
-                               ? (!recovery_steps.empty()
-                                      ? "bounded native inference completed with guarded confidence"
-                                      : "bounded native inference completed with guarded confidence after weak bounded evidence")
-                               : "bounded native inference completed within its ready envelope")
-              << "\"\n"
-              << "  },\n"
-              << "  \"forward_state_summary\": {\n"
-              << "    \"kind\": \"evolving_projection_forward_state.v1\",\n"
-              << "    \"max_generation\": " << max_forward_state_generation << ",\n"
-              << "    \"feedback_steps\": " << forward_state_feedback_steps << ",\n"
-              << "    \"max_consumed_forward_state_count\": "
-              << max_consumed_forward_state_count << ",\n"
-              << "    \"max_state_input_row_count\": " << max_state_input_row_count << ",\n"
-              << "    \"final_forward_state_row_count\": " << final_forward_state_row_count
-              << ",\n"
-              << "    \"final_consumed_forward_state_count\": "
-              << final_consumed_forward_state_count << ",\n"
-              << "    \"summary\": \""
-              << json_escape("bounded decode carried forward-state through " +
-                             std::to_string(forward_state_feedback_steps) +
-                             " feedback steps and reached generation " +
-                             std::to_string(max_forward_state_generation))
-              << "\"\n"
-              << "  },\n"
-              << "  \"state_input_summary\": {\n"
-              << "    \"kind\": \"merged_forward_projection_state_input.v1\",\n"
-              << "    \"max_state_input_row_count\": " << max_state_input_row_count << ",\n"
-              << "    \"final_state_input_row_count\": " << final_state_input_row_count << ",\n"
-              << "    \"final_state_input_signature_sha256\": \""
-              << final_state_input_signature_sha256 << "\",\n"
-              << "    \"summary\": \""
-              << json_escape("bounded decode fed back up to " +
-                             std::to_string(max_state_input_row_count) +
-                             " carried state rows into later VM steps")
-              << "\"\n"
-              << "  },\n"
-              << "  \"decode_trace_policy\": \""
-              << json_escape(bounded_decode_health_kind == "degraded"
-                                 ? "boundary_steps_only_on_degraded.v1"
-                                 : guarded_artifact_caution ? "full_trace_with_guarded_caution.v1"
-                                                            : "full_trace.v1")
-              << "\",\n";
+        extra
+            << "],\n"
+            << "  \"bounded_decode_health\": {\n"
+            << "    \"kind\": \"" << json_escape(bounded_decode_health_kind) << "\",\n"
+            << "    \"confidence_envelope\": \"" << json_escape(confidence_envelope) << "\",\n"
+            << "    \"architecture_state_supported\": "
+            << (architecture_state_supported ? "true" : "false") << ",\n"
+            << "    \"architecture_state_deep_feedback_used\": "
+            << (architecture_state_deep_feedback_used ? "true" : "false") << ",\n"
+            << "    \"architecture_state_stability_kind\": \""
+            << json_escape(final_architecture_state_stability_kind) << "\",\n"
+            << "    \"architecture_state_guardrail_triggered\": "
+            << (architecture_state_guardrail_triggered ? "true" : "false") << ",\n"
+            << "    \"recovery_triggered\": " << (!recovery_steps.empty() ? "true" : "false")
+            << ",\n"
+            << "    \"stability_recovery_exhausted\": "
+            << (stability_recovery_exhausted ? "true" : "false") << ",\n"
+            << "    \"summary\": \""
+            << json_escape(
+                   bounded_decode_health_kind == "degraded"
+                       ? "bounded decode terminated after repeated weak or unavailable steps"
+                   : bounded_decode_health_kind == "guarded"
+                       ? (!recovery_steps.empty()
+                              ? "bounded decode completed with recovery on the control path"
+                              : "bounded decode completed with weak evidence inside the guarded "
+                                "envelope")
+                       : "bounded decode completed without recovery exhaustion")
+            << "\"\n"
+            << "  },\n"
+            << "  \"readiness\": {\n"
+            << "    \"kind\": \""
+            << json_escape(bounded_decode_health_kind == "degraded"  ? "degraded"
+                           : bounded_decode_health_kind == "guarded" ? "guarded"
+                                                                     : "ready")
+            << "\",\n"
+            << "    \"confidence_envelope\": \"" << json_escape(confidence_envelope) << "\",\n"
+            << "    \"architecture_state_supported\": "
+            << (architecture_state_supported ? "true" : "false") << ",\n"
+            << "    \"architecture_state_deep_feedback_used\": "
+            << (architecture_state_deep_feedback_used ? "true" : "false") << ",\n"
+            << "    \"architecture_state_stability_kind\": \""
+            << json_escape(final_architecture_state_stability_kind) << "\",\n"
+            << "    \"architecture_state_guardrail_triggered\": "
+            << (architecture_state_guardrail_triggered ? "true" : "false") << ",\n"
+            << "    \"recovery_triggered\": " << (!recovery_steps.empty() ? "true" : "false")
+            << ",\n"
+            << "    \"stability_recovery_exhausted\": "
+            << (stability_recovery_exhausted ? "true" : "false") << ",\n"
+            << "    \"summary\": \""
+            << json_escape(
+                   bounded_decode_health_kind == "degraded"
+                       ? "bounded native inference is degraded and should be treated conservatively"
+                   : bounded_decode_health_kind == "guarded"
+                       ? (!recovery_steps.empty()
+                              ? "bounded native inference completed with guarded confidence"
+                              : "bounded native inference completed with guarded confidence after "
+                                "weak bounded evidence")
+                       : "bounded native inference completed within its ready envelope")
+            << "\"\n"
+            << "  },\n"
+            << "  \"forward_state_summary\": {\n"
+            << "    \"kind\": \"evolving_projection_forward_state.v1\",\n"
+            << "    \"max_generation\": " << max_forward_state_generation << ",\n"
+            << "    \"feedback_steps\": " << forward_state_feedback_steps << ",\n"
+            << "    \"max_consumed_forward_state_count\": " << max_consumed_forward_state_count
+            << ",\n"
+            << "    \"max_state_input_row_count\": " << max_state_input_row_count << ",\n"
+            << "    \"final_forward_state_row_count\": " << final_forward_state_row_count << ",\n"
+            << "    \"final_consumed_forward_state_count\": " << final_consumed_forward_state_count
+            << ",\n"
+            << "    \"summary\": \""
+            << json_escape("bounded decode carried forward-state through " +
+                           std::to_string(forward_state_feedback_steps) +
+                           " feedback steps and reached generation " +
+                           std::to_string(max_forward_state_generation))
+            << "\"\n"
+            << "  },\n"
+            << "  \"state_input_summary\": {\n"
+            << "    \"kind\": \"merged_forward_projection_state_input.v1\",\n"
+            << "    \"max_state_input_row_count\": " << max_state_input_row_count << ",\n"
+            << "    \"final_state_input_row_count\": " << final_state_input_row_count << ",\n"
+            << "    \"final_state_input_signature_sha256\": \""
+            << final_state_input_signature_sha256 << "\",\n"
+            << "    \"summary\": \""
+            << json_escape("bounded decode fed back up to " +
+                           std::to_string(max_state_input_row_count) +
+                           " carried state rows into later VM steps")
+            << "\"\n"
+            << "  },\n"
+            << "  \"decode_trace_policy\": \""
+            << json_escape(bounded_decode_health_kind == "degraded"
+                               ? "boundary_steps_only_on_degraded.v1"
+                           : guarded_artifact_caution ? "full_trace_with_guarded_caution.v1"
+                                                      : "full_trace.v1")
+            << "\",\n";
         const bool truncate_decode_trace =
             bounded_decode_health_kind == "degraded" && decode_steps.size() > 2;
         const bool degrade_trace_detail = bounded_decode_health_kind == "degraded";
-        extra << "  \"decode_trace_truncated\": "
-              << (truncate_decode_trace ? "true" : "false") << ",\n"
-              << "  \"decode_trace_detail_policy\": \""
-              << json_escape(decode_trace_detail_policy)
+        extra << "  \"decode_trace_truncated\": " << (truncate_decode_trace ? "true" : "false")
+              << ",\n"
+              << "  \"decode_trace_detail_policy\": \"" << json_escape(decode_trace_detail_policy)
               << "\",\n"
               << "  \"decode_trace_full_steps\": " << decode_steps.size() << ",\n"
               << "  \"decode_trace_exposed_steps\": "
               << (truncate_decode_trace ? 2 : decode_steps.size()) << ",\n";
         if (!decode_probe_failure_trap.empty()) {
-          extra << "  \"decode_probe_failure_trap\": \""
-                << json_escape(decode_probe_failure_trap) << "\",\n";
+          extra << "  \"decode_probe_failure_trap\": \"" << json_escape(decode_probe_failure_trap)
+                << "\",\n";
         }
-        extra
-              << "  \"decode_trace\": [\n";
+        extra << "  \"decode_trace\": [\n";
         std::vector<std::size_t> exposed_step_indexes;
         if (truncate_decode_trace) {
           exposed_step_indexes = {0, decode_steps.size() - 1};
@@ -2505,18 +2500,16 @@ int cmd_inference_run(const Options& opts) {
           extra << "    {\n"
                 << "      \"step\": " << step.step << ",\n"
                 << "      \"state_kind\": \"" << json_escape(step.state_kind) << "\",\n"
-                << "      \"transition_kind\": \"" << json_escape(step.transition_kind)
+                << "      \"transition_kind\": \"" << json_escape(step.transition_kind) << "\",\n"
+                << "      \"window_selection_kind\": \"" << json_escape(step.window_selection_kind)
                 << "\",\n"
-                << "      \"window_selection_kind\": \""
-                << json_escape(step.window_selection_kind) << "\",\n"
-                << "      \"candidate_basis_kind\": \""
-                << json_escape(step.candidate_basis_kind) << "\",\n"
-                << "      \"sample_window_kind\": \""
-                << json_escape(step.sample_window_kind) << "\",\n"
-                << "      \"selection_policy_kind\": \""
-                << json_escape(step.selection_policy_kind) << "\",\n"
-                << "      \"decode_mode_kind\": \""
-                << json_escape(step.decode_mode_kind) << "\",\n"
+                << "      \"candidate_basis_kind\": \"" << json_escape(step.candidate_basis_kind)
+                << "\",\n"
+                << "      \"sample_window_kind\": \"" << json_escape(step.sample_window_kind)
+                << "\",\n"
+                << "      \"selection_policy_kind\": \"" << json_escape(step.selection_policy_kind)
+                << "\",\n"
+                << "      \"decode_mode_kind\": \"" << json_escape(step.decode_mode_kind) << "\",\n"
                 << "      \"mode\": \"" << json_escape(step.mode) << "\",\n"
                 << "      \"window_start\": " << step.window_start << ",\n"
                 << "      \"next_window_start\": " << step.next_window_start << ",\n"
@@ -2530,19 +2523,18 @@ int cmd_inference_run(const Options& opts) {
             extra << "null";
           }
           extra << ",\n"
-                << "      \"evidence_visibility\": \""
-                << json_escape(decode_trace_detail_policy)
+                << "      \"evidence_visibility\": \"" << json_escape(decode_trace_detail_policy)
                 << "\",\n";
           if (degrade_trace_detail) {
             extra << "      \"prompt_token_history_count\": "
                   << step.prompt_token_history_token_ids.size() << ",\n"
                   << "      \"generated_token_history_count\": "
                   << step.generated_token_history_token_ids.size() << ",\n"
-                  << "      \"combined_history_count\": "
-                  << step.combined_history_token_ids.size() << ",\n"
+                  << "      \"combined_history_count\": " << step.combined_history_token_ids.size()
+                  << ",\n"
                   << "      \"context_history_window\": " << kDecodeContextHistoryWindow << ",\n"
-                  << "      \"context_history_count\": "
-                  << step.context_history_token_ids.size() << ",\n"
+                  << "      \"context_history_count\": " << step.context_history_token_ids.size()
+                  << ",\n"
                   << "      \"consumed_hidden_projection_count\": "
                   << step.consumed_hidden_projection_row_ids.size() << ",\n"
                   << "      \"consumed_forward_state_count\": "
@@ -2608,8 +2600,7 @@ int cmd_inference_run(const Options& opts) {
             }
             extra << "],\n";
           }
-          extra
-                << "      \"seed_token_id\": ";
+          extra << "      \"seed_token_id\": ";
           if (step.seed_token_id.has_value()) {
             extra << *step.seed_token_id;
           } else {
@@ -2617,8 +2608,8 @@ int cmd_inference_run(const Options& opts) {
           }
           extra << ",\n";
           if (degrade_trace_detail) {
-            extra << "      \"hidden_projection_count\": "
-                  << step.hidden_projection_row_ids.size() << ",\n"
+            extra << "      \"hidden_projection_count\": " << step.hidden_projection_row_ids.size()
+                  << ",\n"
                   << "      \"forward_state_count\": " << step.forward_state_row_ids.size()
                   << ",\n";
           } else {
@@ -2638,8 +2629,8 @@ int cmd_inference_run(const Options& opts) {
               extra << step.hidden_projection_scores[j];
             }
             extra << "],\n"
-                  << "      \"forward_state_kind\": \""
-                  << json_escape(step.forward_state_kind) << "\",\n"
+                  << "      \"forward_state_kind\": \"" << json_escape(step.forward_state_kind)
+                  << "\",\n"
                   << "      \"forward_state_row_ids\": [";
             for (std::size_t j = 0; j < step.forward_state_row_ids.size(); ++j) {
               if (j != 0) {
@@ -2656,11 +2647,10 @@ int cmd_inference_run(const Options& opts) {
               extra << step.forward_state_scores[j];
             }
             extra << "],\n"
-                  << "      \"forward_state_class\": \""
-                  << json_escape(step.forward_state_class) << "\",\n";
+                  << "      \"forward_state_class\": \"" << json_escape(step.forward_state_class)
+                  << "\",\n";
           }
-          extra
-                << "      \"hidden_projection_signature_sha256\": \""
+          extra << "      \"hidden_projection_signature_sha256\": \""
                 << step.hidden_projection_signature_sha256 << "\",\n"
                 << "      \"forward_state_kind\": \"" << json_escape(step.forward_state_kind)
                 << "\",\n"
@@ -2681,16 +2671,15 @@ int cmd_inference_run(const Options& opts) {
                 << (step.hidden_tensor_blend_used ? "true" : "false") << ",\n"
                 << "      \"hidden_tensor_carry_mode_kind\": \""
                 << json_escape(step.hidden_tensor_carry_mode_kind) << "\",\n"
-                << "      \"kv_state_kind\": \"" << json_escape(step.kv_state_kind)
+                << "      \"kv_state_kind\": \"" << json_escape(step.kv_state_kind) << "\",\n"
+                << "      \"q_tensor_signature_sha256\": \"" << step.q_tensor_signature_sha256
                 << "\",\n"
-                << "      \"q_tensor_signature_sha256\": \""
-                << step.q_tensor_signature_sha256 << "\",\n"
-                << "      \"k_tensor_signature_sha256\": \""
-                << step.k_tensor_signature_sha256 << "\",\n"
+                << "      \"k_tensor_signature_sha256\": \"" << step.k_tensor_signature_sha256
+                << "\",\n"
                 << "      \"kv_tensor_rank\": " << step.kv_tensor_rank << ",\n"
                 << "      \"kv_tensor_elements\": " << step.kv_tensor_elements << ",\n"
-                << "      \"kv_state_signature_sha256\": \""
-                << step.kv_state_signature_sha256 << "\",\n"
+                << "      \"kv_state_signature_sha256\": \"" << step.kv_state_signature_sha256
+                << "\",\n"
                 << "      \"kv_state_carry_mode_kind\": \""
                 << json_escape(step.kv_state_carry_mode_kind) << "\",\n"
                 << "      \"architecture_state_kind\": \""
@@ -2722,8 +2711,7 @@ int cmd_inference_run(const Options& opts) {
                 << json_escape(step.selection_policy_kind) << "\",\n"
                 << "        \"decode_mode_kind\": \"" << json_escape(step.decode_mode_kind)
                 << "\",\n"
-                << "        \"summary\": \""
-                << json_escape(step.state_rationale_summary) << "\"\n"
+                << "        \"summary\": \"" << json_escape(step.state_rationale_summary) << "\"\n"
                 << "      },\n"
                 << "      \"stability\": {\n"
                 << "        \"kind\": \"" << json_escape(step.stability_kind) << "\",\n"
@@ -2732,8 +2720,7 @@ int cmd_inference_run(const Options& opts) {
                 << "        \"hidden_carry_peak\": " << step.hidden_carry_peak << "\n"
                 << "      },\n";
           if (degrade_trace_detail) {
-            extra << "      \"hidden_carry_count\": " << step.hidden_carry_row_ids.size()
-                  << ",\n";
+            extra << "      \"hidden_carry_count\": " << step.hidden_carry_row_ids.size() << ",\n";
           } else {
             extra << "      \"hidden_carry_row_ids\": [";
             for (std::size_t j = 0; j < step.hidden_carry_row_ids.size(); ++j) {
@@ -2752,14 +2739,13 @@ int cmd_inference_run(const Options& opts) {
             }
             extra << "],\n";
           }
-          extra
-                << "      \"hidden_carry_signature_sha256\": \""
+          extra << "      \"hidden_carry_signature_sha256\": \""
                 << step.hidden_carry_signature_sha256 << "\",\n"
                 << "      \"carry_probe_layout_kind\": \""
                 << json_escape(step.carry_probe_layout_kind) << "\",\n"
                 << "      \"state_seed_sha256\": \"" << step.state_seed_sha256 << "\",\n"
-                << "      \"candidate_window_seed_sha256\": \""
-                << step.candidate_window_seed_sha256 << "\",\n"
+                << "      \"candidate_window_seed_sha256\": \"" << step.candidate_window_seed_sha256
+                << "\",\n"
                 << "      \"selected_token_id\": " << step.selected_token_id << ",\n"
                 << "      \"selected_score\": " << step.selected_score << "\n"
                 << "    }";
@@ -2780,12 +2766,12 @@ int cmd_inference_run(const Options& opts) {
                 << json_escape(final_step.window_selection_kind) << "\",\n"
                 << "    \"candidate_basis_kind\": \""
                 << json_escape(final_step.candidate_basis_kind) << "\",\n"
-                << "    \"sample_window_kind\": \""
-                << json_escape(final_step.sample_window_kind) << "\",\n"
+                << "    \"sample_window_kind\": \"" << json_escape(final_step.sample_window_kind)
+                << "\",\n"
                 << "    \"selection_policy_kind\": \""
                 << json_escape(final_step.selection_policy_kind) << "\",\n"
-                << "    \"decode_mode_kind\": \""
-                << json_escape(final_step.decode_mode_kind) << "\",\n"
+                << "    \"decode_mode_kind\": \"" << json_escape(final_step.decode_mode_kind)
+                << "\",\n"
                 << "    \"last_step\": " << final_step.step << ",\n"
                 << "    \"context_anchor_token_id\": ";
           if (final_step.context_anchor_token_id.has_value()) {
@@ -2794,8 +2780,7 @@ int cmd_inference_run(const Options& opts) {
             extra << "null";
           }
           extra << ",\n"
-                << "    \"evidence_visibility\": \""
-                << json_escape(decode_trace_detail_policy)
+                << "    \"evidence_visibility\": \"" << json_escape(decode_trace_detail_policy)
                 << "\",\n";
           if (degrade_trace_detail) {
             extra << "    \"prompt_token_history_count\": "
@@ -2836,8 +2821,7 @@ int cmd_inference_run(const Options& opts) {
             }
             extra << "],\n"
                   << "    \"consumed_hidden_projection_row_ids\": [";
-            for (std::size_t j = 0; j < final_step.consumed_hidden_projection_row_ids.size();
-                 ++j) {
+            for (std::size_t j = 0; j < final_step.consumed_hidden_projection_row_ids.size(); ++j) {
               if (j != 0) {
                 extra << ", ";
               }
@@ -2861,8 +2845,7 @@ int cmd_inference_run(const Options& opts) {
             }
             extra << "],\n";
           }
-          extra
-                << "    \"last_selected_token_id\": " << final_step.selected_token_id << ",\n"
+          extra << "    \"last_selected_token_id\": " << final_step.selected_token_id << ",\n"
                 << "    \"last_window_start\": " << final_step.window_start << ",\n"
                 << "    \"next_window_start\": " << final_step.next_window_start << ",\n"
                 << "    \"sample_window_used\": " << final_step.sample_window_used << ",\n"
@@ -2889,8 +2872,8 @@ int cmd_inference_run(const Options& opts) {
               extra << final_step.hidden_projection_scores[j];
             }
             extra << "],\n"
-                  << "    \"forward_state_kind\": \""
-                  << json_escape(final_step.forward_state_kind) << "\",\n"
+                  << "    \"forward_state_kind\": \"" << json_escape(final_step.forward_state_kind)
+                  << "\",\n"
                   << "    \"forward_state_row_ids\": [";
             for (std::size_t j = 0; j < final_step.forward_state_row_ids.size(); ++j) {
               if (j != 0) {
@@ -2910,17 +2893,16 @@ int cmd_inference_run(const Options& opts) {
                   << "    \"forward_state_class\": \""
                   << json_escape(final_step.forward_state_class) << "\",\n";
           }
-          extra
-                << "    \"hidden_projection_signature_sha256\": \""
+          extra << "    \"hidden_projection_signature_sha256\": \""
                 << final_step.hidden_projection_signature_sha256 << "\",\n"
-                << "    \"forward_state_kind\": \""
-                << json_escape(final_step.forward_state_kind) << "\",\n"
+                << "    \"forward_state_kind\": \"" << json_escape(final_step.forward_state_kind)
+                << "\",\n"
                 << "    \"forward_state_signature_sha256\": \""
                 << final_step.forward_state_signature_sha256 << "\",\n"
                 << "    \"forward_state_generation\": " << final_step.forward_state_generation
                 << ",\n"
-                << "    \"forward_state_class\": \""
-                << json_escape(final_step.forward_state_class) << "\",\n"
+                << "    \"forward_state_class\": \"" << json_escape(final_step.forward_state_class)
+                << "\",\n"
                 << "    \"forward_state_class_signature_sha256\": \""
                 << final_step.forward_state_class_signature_sha256 << "\",\n"
                 << "    \"hidden_tensor_signature_sha256\": \""
@@ -2933,16 +2915,15 @@ int cmd_inference_run(const Options& opts) {
                 << (final_step.hidden_tensor_blend_used ? "true" : "false") << ",\n"
                 << "    \"hidden_tensor_carry_mode_kind\": \""
                 << json_escape(final_step.hidden_tensor_carry_mode_kind) << "\",\n"
-                << "    \"kv_state_kind\": \"" << json_escape(final_step.kv_state_kind)
+                << "    \"kv_state_kind\": \"" << json_escape(final_step.kv_state_kind) << "\",\n"
+                << "    \"q_tensor_signature_sha256\": \"" << final_step.q_tensor_signature_sha256
                 << "\",\n"
-                << "    \"q_tensor_signature_sha256\": \""
-                << final_step.q_tensor_signature_sha256 << "\",\n"
-                << "    \"k_tensor_signature_sha256\": \""
-                << final_step.k_tensor_signature_sha256 << "\",\n"
+                << "    \"k_tensor_signature_sha256\": \"" << final_step.k_tensor_signature_sha256
+                << "\",\n"
                 << "    \"kv_tensor_rank\": " << final_step.kv_tensor_rank << ",\n"
                 << "    \"kv_tensor_elements\": " << final_step.kv_tensor_elements << ",\n"
-                << "    \"kv_state_signature_sha256\": \""
-                << final_step.kv_state_signature_sha256 << "\",\n"
+                << "    \"kv_state_signature_sha256\": \"" << final_step.kv_state_signature_sha256
+                << "\",\n"
                 << "    \"kv_state_carry_mode_kind\": \""
                 << json_escape(final_step.kv_state_carry_mode_kind) << "\",\n"
                 << "    \"architecture_state_kind\": \""
@@ -2959,8 +2940,8 @@ int cmd_inference_run(const Options& opts) {
                 << json_escape(final_step.architecture_state_stability_kind) << "\",\n"
                 << "    \"projection_carry_mode_kind\": \""
                 << json_escape(final_step.projection_carry_mode_kind) << "\",\n"
-                << "    \"hidden_state_class\": \""
-                << json_escape(final_step.hidden_state_class) << "\",\n"
+                << "    \"hidden_state_class\": \"" << json_escape(final_step.hidden_state_class)
+                << "\",\n"
                 << "    \"hidden_state_class_signature_sha256\": \""
                 << final_step.hidden_state_class_signature_sha256 << "\",\n"
                 << "    \"state_rationale\": {\n"
@@ -2972,10 +2953,10 @@ int cmd_inference_run(const Options& opts) {
                 << json_escape(final_step.projection_carry_mode_kind) << "\",\n"
                 << "      \"selection_policy_kind\": \""
                 << json_escape(final_step.selection_policy_kind) << "\",\n"
-                << "      \"decode_mode_kind\": \""
-                << json_escape(final_step.decode_mode_kind) << "\",\n"
-                << "      \"summary\": \""
-                << json_escape(final_step.state_rationale_summary) << "\"\n"
+                << "      \"decode_mode_kind\": \"" << json_escape(final_step.decode_mode_kind)
+                << "\",\n"
+                << "      \"summary\": \"" << json_escape(final_step.state_rationale_summary)
+                << "\"\n"
                 << "    },\n"
                 << "    \"stability\": {\n"
                 << "      \"kind\": \"" << json_escape(final_step.stability_kind) << "\",\n"
@@ -3004,8 +2985,7 @@ int cmd_inference_run(const Options& opts) {
             }
             extra << "],\n";
           }
-          extra
-                << "    \"hidden_carry_signature_sha256\": \""
+          extra << "    \"hidden_carry_signature_sha256\": \""
                 << final_step.hidden_carry_signature_sha256 << "\",\n"
                 << "    \"carry_probe_layout_kind\": \""
                 << json_escape(final_step.carry_probe_layout_kind) << "\",\n"
@@ -3036,8 +3016,8 @@ int cmd_inference_run(const Options& opts) {
               << "  },\n"
               << "  \"termination_reason\": \"" << json_escape(termination_reason) << "\",\n";
         if (!decode_probe_failure_trap.empty()) {
-          extra << "  \"decode_probe_failure_trap\": \""
-                << json_escape(decode_probe_failure_trap) << "\",\n";
+          extra << "  \"decode_probe_failure_trap\": \"" << json_escape(decode_probe_failure_trap)
+                << "\",\n";
         }
       }
       if (generated_tokens == 1 && probe.selected_token_id.has_value()) {
@@ -3066,11 +3046,9 @@ int cmd_inference_run(const Options& opts) {
             << (probe.tokenizer_seed_supported ? "true" : "false") << ",\n"
             << "    \"basis\": \"" << json_escape(probe.candidate_selection_basis) << "\",\n"
             << "    \"evidence_policy\": \""
-            << json_escape(suppress_candidate_window
-                               ? "summary_only_on_degraded.v1"
-                               : guarded_artifact_caution
-                                     ? "full_evidence_with_guarded_caution.v1"
-                                     : "full_evidence.v1")
+            << json_escape(suppress_candidate_window  ? "summary_only_on_degraded.v1"
+                           : guarded_artifact_caution ? "full_evidence_with_guarded_caution.v1"
+                                                      : "full_evidence.v1")
             << "\",\n"
             << "    \"vocab_size\": " << probe.logits_vocab_size << ",\n"
             << "    \"prompt_token_history_count\": " << probe.prompt_token_ids.size() << ",\n"
@@ -3083,8 +3061,8 @@ int cmd_inference_run(const Options& opts) {
       extra << "    \"window_start\": " << probe.logits_candidate_window_start << ",\n"
             << "    \"window_end\": " << window_end << ",\n"
             << "    \"candidate_window_count\": " << probe.sampled_token_ids.size() << ",\n"
-            << "    \"candidate_window_signature_sha256\": \""
-            << candidate_window_signature_sha256 << "\"";
+            << "    \"candidate_window_signature_sha256\": \"" << candidate_window_signature_sha256
+            << "\"";
       if (!suppress_candidate_window) {
         extra << ",\n"
               << "    \"prompt_token_history_token_ids\": [";
@@ -3110,15 +3088,13 @@ int cmd_inference_run(const Options& opts) {
           sampled_logits_digest(probe.sampled_token_ids, probe.sampled_token_scores);
       const bool suppress_top_level_logits = payload_status == "degraded";
       extra << "  \"logits_evidence_policy\": \""
-            << json_escape(suppress_top_level_logits
-                               ? "summary_only_on_degraded.v1"
-                               : guarded_artifact_caution
-                                     ? "full_evidence_with_guarded_caution.v1"
-                                     : "full_evidence.v1")
+            << json_escape(suppress_top_level_logits  ? "summary_only_on_degraded.v1"
+                           : guarded_artifact_caution ? "full_evidence_with_guarded_caution.v1"
+                                                      : "full_evidence.v1")
             << "\",\n"
             << "  \"sampled_logits_count\": " << probe.sampled_token_ids.size() << ",\n"
-            << "  \"sampled_logits_signature_sha256\": \""
-            << sampled_logits_signature_sha256 << "\",\n";
+            << "  \"sampled_logits_signature_sha256\": \"" << sampled_logits_signature_sha256
+            << "\",\n";
       if (!suppress_top_level_logits) {
         extra << "  \"sampled_logits\": [\n";
         for (std::size_t i = 0; i < probe.sampled_token_ids.size(); ++i) {
@@ -3145,8 +3121,8 @@ int cmd_inference_run(const Options& opts) {
       }
       if (is_tensor_handle_output(top_level_output)) {
         output_kind = "tensor_handle";
-        output_summary =
-            "raw VM probe output retained; '<tensor#N>' is a VM tensor handle, not materialized tensor contents";
+        output_summary = "raw VM probe output retained; '<tensor#N>' is a VM tensor handle, not "
+                         "materialized tensor contents";
         result_summary =
             "bounded native inference completed; result is retained as a VM tensor handle";
       }
@@ -3159,10 +3135,11 @@ int cmd_inference_run(const Options& opts) {
         } else if (guarded_artifact_caution) {
           generated_preview_policy = "full_sequence_with_guarded_caution.v1";
         }
-        top_level_generated_text_preview = render_token_piece_preview(top_level_generated_token_pieces);
+        top_level_generated_text_preview =
+            render_token_piece_preview(top_level_generated_token_pieces);
         if (all_unknown_token_pieces(top_level_generated_token_pieces)) {
-          generated_preview_summary =
-              "generated preview uses tokenizer evidence only; '<unk:N>' means no piece text was available for token N";
+          generated_preview_summary = "generated preview uses tokenizer evidence only; '<unk:N>' "
+                                      "means no piece text was available for token N";
         } else {
           generated_preview_summary =
               "generated preview renders tokenizer pieces for the selected token sequence";
@@ -3177,23 +3154,32 @@ int cmd_inference_run(const Options& opts) {
       }
       if (output_kind == "tensor_handle") {
         result_class = "tensor_handle";
-        result_meaning =
-            "the result is an intermediate VM tensor handle rather than materialized tensor contents";
+        result_meaning = "the result is an intermediate VM tensor handle rather than materialized "
+                         "tensor contents";
         next_step_hint =
-            "next (progress): none on this path; the result remains a bounded VM tensor handle. next (inspect): inspect output_summary for handle semantics, then read decode_trace and final_decode_state below for the bounded evidence path";
+            "next (progress): none on this path; the result remains a bounded VM tensor handle. "
+            "next (inspect): inspect output_summary for handle semantics, then read decode_trace "
+            "and final_decode_state below for the bounded evidence path";
       } else if (!top_level_generated_text_preview.empty()) {
         result_class = "bounded_inference_text";
-        result_meaning =
-            "the preview is a bounded tokenizer-backed text glimpse, while the full probe evidence remains below";
+        result_meaning = "the preview is a bounded tokenizer-backed text glimpse, while the full "
+                         "probe evidence remains below";
         next_step_hint = all_unknown_token_pieces(top_level_generated_token_pieces)
-                             ? "next (progress): none on this path; this run does not expose a richer user-visible result beyond the tokenizer-only preview. next (inspect): inspect generated_preview_summary, then forward_state_summary or decode_trace for deeper evidence"
-                             : "next (progress): start with generated_text_preview for the bounded visible result; next (inspect): inspect forward_state_summary or decode_trace for deeper evidence";
+                             ? "next (progress): none on this path; this run does not expose a "
+                               "richer user-visible result beyond the tokenizer-only preview. next "
+                               "(inspect): inspect generated_preview_summary, then "
+                               "forward_state_summary or decode_trace for deeper evidence"
+                             : "next (progress): start with generated_text_preview for the bounded "
+                               "visible result; next (inspect): inspect forward_state_summary or "
+                               "decode_trace for deeper evidence";
       } else {
         result_class = "probe_output";
-        result_meaning =
-            "the result is retained bounded probe output rather than a separately materialized artifact";
+        result_meaning = "the result is retained bounded probe output rather than a separately "
+                         "materialized artifact";
         next_step_hint =
-            "next (progress): none on this path; the result remains retained bounded probe output. next (inspect): start with output and artifact_visibility, then inspect decode_trace below if you need the full bounded evidence path";
+            "next (progress): none on this path; the result remains retained bounded probe output. "
+            "next (inspect): start with output and artifact_visibility, then inspect decode_trace "
+            "below if you need the full bounded evidence path";
       }
       if (payload_status == "degraded") {
         extra << "  \"degraded_artifact_summary\": {\n"
@@ -3210,9 +3196,10 @@ int cmd_inference_run(const Options& opts) {
                                                           : "full_evidence.v1")
               << "\",\n"
               << "    \"output_policy\": \"" << json_escape(output_policy) << "\",\n"
-              << "    \"generated_preview_policy\": \""
-              << json_escape(generated_preview_policy) << "\",\n"
-              << "    \"summary\": \"conservative evidence shaping applied because bounded decode degraded\"\n"
+              << "    \"generated_preview_policy\": \"" << json_escape(generated_preview_policy)
+              << "\",\n"
+              << "    \"summary\": \"conservative evidence shaping applied because bounded decode "
+                 "degraded\"\n"
               << "  },\n";
       } else if (guarded_artifact_caution) {
         extra << "  \"guarded_artifact_summary\": {\n"
@@ -3223,50 +3210,43 @@ int cmd_inference_run(const Options& opts) {
               << "    \"decode_trace_detail_policy\": \""
               << "full_evidence_with_guarded_caution.v1\",\n"
               << "    \"output_policy\": \"" << json_escape(output_policy) << "\",\n"
-              << "    \"generated_preview_policy\": \""
-              << json_escape(generated_preview_policy) << "\",\n"
-              << "    \"summary\": \"guarded evidence retained with explicit caution because bounded decode stayed weak\"\n"
+              << "    \"generated_preview_policy\": \"" << json_escape(generated_preview_policy)
+              << "\",\n"
+              << "    \"summary\": \"guarded evidence retained with explicit caution because "
+                 "bounded decode stayed weak\"\n"
               << "  },\n";
       }
       extra << "  \"artifact_visibility\": {\n"
             << "    \"kind\": \""
-            << json_escape(payload_status == "degraded"
-                               ? "degraded"
-                               : guarded_artifact_caution ? "guarded"
-                                                          : "ready")
+            << json_escape(payload_status == "degraded" ? "degraded"
+                           : guarded_artifact_caution   ? "guarded"
+                                                        : "ready")
             << "\",\n"
-            << "    \"confidence_envelope\": \"" << json_escape(confidence_envelope)
-            << "\",\n"
+            << "    \"confidence_envelope\": \"" << json_escape(confidence_envelope) << "\",\n"
             << "    \"architecture_state_supported\": "
             << (architecture_state_supported ? "true" : "false") << ",\n"
             << "    \"architecture_state_deep_feedback_used\": "
             << (confidence_envelope == "bounded_deep_architecture_state_probe.v1" ? "true"
-                                                                                   : "false")
+                                                                                  : "false")
             << ",\n"
             << "    \"architecture_state_stability_kind\": \""
             << json_escape(final_architecture_state_stability_kind) << "\",\n"
             << "    \"architecture_state_guardrail_triggered\": "
             << (architecture_state_guardrail_triggered ? "true" : "false") << ",\n"
             << "    \"candidate_selection_evidence_policy\": \""
-            << json_escape(suppress_candidate_window
-                               ? "summary_only_on_degraded.v1"
-                               : guarded_artifact_caution
-                                     ? "full_evidence_with_guarded_caution.v1"
-                                     : "full_evidence.v1")
+            << json_escape(suppress_candidate_window  ? "summary_only_on_degraded.v1"
+                           : guarded_artifact_caution ? "full_evidence_with_guarded_caution.v1"
+                                                      : "full_evidence.v1")
             << "\",\n"
             << "    \"logits_evidence_policy\": \""
-            << json_escape(suppress_top_level_logits
-                               ? "summary_only_on_degraded.v1"
-                               : guarded_artifact_caution
-                                     ? "full_evidence_with_guarded_caution.v1"
-                                     : "full_evidence.v1")
+            << json_escape(suppress_top_level_logits  ? "summary_only_on_degraded.v1"
+                           : guarded_artifact_caution ? "full_evidence_with_guarded_caution.v1"
+                                                      : "full_evidence.v1")
             << "\",\n"
             << "    \"decode_trace_detail_policy\": \""
-            << json_escape(payload_status == "degraded"
-                               ? "summary_only_on_degraded.v1"
-                               : guarded_artifact_caution
-                                     ? "full_evidence_with_guarded_caution.v1"
-                                     : "full_evidence.v1")
+            << json_escape(payload_status == "degraded" ? "summary_only_on_degraded.v1"
+                           : guarded_artifact_caution   ? "full_evidence_with_guarded_caution.v1"
+                                                        : "full_evidence.v1")
             << "\",\n"
             << "    \"output_policy\": \"" << json_escape(output_policy) << "\",\n"
             << "    \"generated_preview_policy\": \"" << json_escape(generated_preview_policy)
@@ -3274,9 +3254,9 @@ int cmd_inference_run(const Options& opts) {
             << "    \"summary\": \""
             << json_escape(payload_status == "degraded"
                                ? "bounded decode evidence is summarized or suppressed"
-                               : guarded_artifact_caution
-                                     ? "bounded decode evidence is retained with explicit caution"
-                                     : "bounded decode evidence is fully retained")
+                           : guarded_artifact_caution
+                               ? "bounded decode evidence is retained with explicit caution"
+                               : "bounded decode evidence is fully retained")
             << "\"\n"
             << "  },\n";
       extra << "  \"output_policy\": \"" << json_escape(output_policy) << "\",\n"
@@ -3292,8 +3272,8 @@ int cmd_inference_run(const Options& opts) {
       extra << "]";
       if (!top_level_generated_token_pieces.empty()) {
         extra << ",\n"
-              << "  \"generated_preview_policy\": \""
-              << json_escape(generated_preview_policy) << "\",\n"
+              << "  \"generated_preview_policy\": \"" << json_escape(generated_preview_policy)
+              << "\",\n"
               << "  \"generated_token_pieces\": [";
         for (std::size_t j = 0; j < top_level_generated_token_pieces.size(); ++j) {
           if (j != 0) {
@@ -3302,29 +3282,35 @@ int cmd_inference_run(const Options& opts) {
           extra << "\"" << json_escape(top_level_generated_token_pieces[j]) << "\"";
         }
         extra << "],\n"
-              << "  \"generated_text_preview\": \""
-              << json_escape(top_level_generated_text_preview) << "\",\n"
-              << "  \"generated_preview_summary\": \""
-              << json_escape(generated_preview_summary) << "\",\n";
+              << "  \"generated_text_preview\": \"" << json_escape(top_level_generated_text_preview)
+              << "\",\n"
+              << "  \"generated_preview_summary\": \"" << json_escape(generated_preview_summary)
+              << "\",\n";
       } else {
         extra << ",\n";
       }
       extra << "  \"generated_tokens\": " << generated_tokens << ",\n";
     } else {
       const bool single_probe_tensor_handle = is_tensor_handle_output(probe.stdout_text);
-      result_summary = single_probe_tensor_handle
-                           ? "single native probe completed; result is retained as a VM tensor handle"
-                           : "single native probe completed and retained probe output";
+      result_summary =
+          single_probe_tensor_handle
+              ? "single native probe completed; result is retained as a VM tensor handle"
+              : "single native probe completed and retained probe output";
       result_class = single_probe_tensor_handle ? "tensor_handle" : "probe_output";
-      result_meaning = single_probe_tensor_handle
-                           ? "the result is an intermediate VM tensor handle rather than materialized tensor contents"
-                           : "the result is the retained output from one deterministic native probe";
-      next_step_hint = single_probe_tensor_handle
-                           ? "next (progress): none on this path; this run does not expose a richer bounded decode result. next (inspect): inspect output_summary for handle semantics"
-                           : "next (progress): none on this path; the result remains retained probe output. next (inspect): start with output for the retained probe result, then inspect tensor_probe if you need the exact native probe inputs";
+      result_meaning =
+          single_probe_tensor_handle
+              ? "the result is an intermediate VM tensor handle rather than materialized tensor "
+                "contents"
+              : "the result is the retained output from one deterministic native probe";
+      next_step_hint =
+          single_probe_tensor_handle
+              ? "next (progress): none on this path; this run does not expose a richer bounded "
+                "decode result. next (inspect): inspect output_summary for handle semantics"
+              : "next (progress): none on this path; the result remains retained probe output. "
+                "next (inspect): start with output for the retained probe result, then inspect "
+                "tensor_probe if you need the exact native probe inputs";
       promoted_termination_reason = "no_logits_row_probe";
-      promoted_output_kind =
-          single_probe_tensor_handle ? "tensor_handle" : "raw_vm_probe_text";
+      promoted_output_kind = single_probe_tensor_handle ? "tensor_handle" : "raw_vm_probe_text";
       promoted_output_preview = probe.stdout_text;
       extra << ",\n";
       extra << "  \"requested_max_tokens\": " << opts.max_tokens << ",\n"
@@ -3358,7 +3344,8 @@ int cmd_inference_run(const Options& opts) {
             << "  },\n"
             << "  \"output_summary\": \""
             << json_escape(single_probe_tensor_handle
-                               ? "raw VM probe output retained; '<tensor#N>' is a VM tensor handle, not materialized tensor contents"
+                               ? "raw VM probe output retained; '<tensor#N>' is a VM tensor "
+                                 "handle, not materialized tensor contents"
                                : "raw VM probe output retained")
             << "\",\n"
             << "  \"output\": \"" << json_escape(probe.stdout_text) << "\",\n"
@@ -3369,9 +3356,10 @@ int cmd_inference_run(const Options& opts) {
     const std::string output = "deterministic:" + sha3_hex_text(prompt).substr(0, 16);
     result_summary = "synthetic inference payload emitted";
     result_class = "synthetic_output";
-    result_meaning = "the result is a deterministic placeholder payload rather than native VM probe evidence";
-    next_step_hint =
-        "use a real model file on the supported t81_reference_vm lane if you need native probe evidence instead of a synthetic payload";
+    result_meaning =
+        "the result is a deterministic placeholder payload rather than native VM probe evidence";
+    next_step_hint = "use a real model file on the supported t81_reference_vm lane if you need "
+                     "native probe evidence instead of a synthetic payload";
     promoted_termination_reason = "synthetic_payload";
     promoted_output_kind = "synthetic_text";
     promoted_output_preview = output;
@@ -3384,8 +3372,7 @@ int cmd_inference_run(const Options& opts) {
   return emit_or_write(
       make_runtime_payload("t81.ai.inference-run.v1", model_id, model_file, sel, extra.str(),
                            payload_status, result_summary, result_class, result_meaning,
-                           next_step_hint,
-                           promoted_termination_reason, promoted_output_kind,
+                           next_step_hint, promoted_termination_reason, promoted_output_kind,
                            promoted_output_preview),
       opts.out);
 }
@@ -3420,11 +3407,14 @@ int cmd_quantization_inspect(const Options& opts) {
   }
   const std::string model_id = opts.model_id.empty() ? model_file.stem().string() : opts.model_id;
   std::ostringstream extra;
-  extra << "  \"codec\": \"T3_K_RUNTIME_V1\",\n"
+  extra << "  \"execution_kind\": \"scaffold\",\n"
+        << "  \"codec\": \"T3_K_RUNTIME_V1\",\n"
         << "  \"bits_per_weight\": 2,\n"
-        << "  \"quantization_profile\": \"runtime-balanced\",\n";
+        << "  \"quantization_profile\": \"runtime-balanced\",\n"
+        << "  \"note\": \"quantization inspect records declared codec metadata; it does not "
+           "analyze weights in the model file\",\n";
   return emit_or_write(make_runtime_payload("t81.ai.quantization-inspect.v1", model_id, model_file,
-                                            sel, extra.str()),
+                                            sel, extra.str(), "scaffold"),
                        opts.out);
 }
 
@@ -3441,15 +3431,17 @@ int cmd_benchmark_run(const Options& opts) {
     return 1;
   }
   const std::string model_id = opts.model_id.empty() ? model_file.stem().string() : opts.model_id;
-  const double latency_ms = sel.strict_core_eligible ? 1.900 : 2.000;
-  const double throughput = sel.strict_core_eligible ? 520.0 : 540.0;
   std::ostringstream extra;
-  extra << "  \"latency_ms\": " << latency_ms << ",\n"
-        << "  \"throughput_tokens_per_sec\": " << throughput << ",\n"
-        << "  \"determinism_score\": 1.0,\n";
-  return emit_or_write(
-      make_runtime_payload("t81.ai.benchmark-run.v1", model_id, model_file, sel, extra.str()),
-      opts.out);
+  extra << "  \"execution_kind\": \"scaffold\",\n"
+        << "  \"measurement\": \"unmeasured\",\n"
+        << "  \"latency_ms\": null,\n"
+        << "  \"throughput_tokens_per_sec\": null,\n"
+        << "  \"determinism_score\": null,\n"
+        << "  \"note\": \"benchmark run records backend selection only; it does not measure "
+           "latency or throughput\",\n";
+  return emit_or_write(make_runtime_payload("t81.ai.benchmark-run.v1", model_id, model_file, sel,
+                                            extra.str(), "unmeasured"),
+                       opts.out);
 }
 
 int cmd_policy_test(const Options& opts) {
@@ -3476,7 +3468,11 @@ int cmd_policy_test(const Options& opts) {
       << "  \"reason_code\": \"" << reason_code << "\",\n"
       << "  \"status\": \"" << (allow ? "pass" : "fail") << "\"\n"
       << "}\n";
-  return emit_or_write(out.str(), opts.out);
+  const int emit_rc = emit_or_write(out.str(), opts.out);
+  if (emit_rc != 0) {
+    return emit_rc;
+  }
+  return allow ? 0 : 1;
 }
 
 int cmd_workflow_run(const std::string& name, const Options& opts) {
@@ -3496,17 +3492,51 @@ int cmd_workflow_run(const std::string& name, const Options& opts) {
           << "  \"workflow_id\": \"" << json_escape(name) << "\",\n"
           << "  \"session_id\": \"" << session_id << "\",\n"
           << "  \"seed\": " << opts.seed << ",\n"
-          << "  \"steps\": [\n"
-          << "    {\"action\": \"backend.select\", \"status\": \"pass\"},\n"
-          << "    {\"action\": \"policy.test\", \"status\": \"pass\"},\n"
-          << "    {\"action\": \"inference.run\", \"status\": \"pass\"}\n"
-          << "  ],\n"
-          << "  \"policy_decision\": \"allow\",\n"
-          << "  \"policy_reason_code\": \"" << kPolicyAllowReason << "\",\n"
+          << "  \"execution_kind\": \"scaffold\",\n"
+          << "  \"status\": \"scaffold\",\n"
+          << "  \"policy_decision\": \"not_evaluated\",\n"
+          << "  \"policy_reason_code\": \"AI_WORKFLOW_SCAFFOLD_NOT_EXECUTED\",\n"
           << "  \"replay_hash\": \"" << replay_hash << "\",\n"
-          << "  \"status\": \"pass\"\n"
+          << "  \"note\": \"workflow run writes a deterministic replay artifact; it does not "
+             "execute backend selection, policy, or inference\",\n"
+          << "  \"steps\": [\n"
+          << "    {\"action\": \"backend.select\", \"status\": \"unexecuted\"},\n"
+          << "    {\"action\": \"policy.test\", \"status\": \"unexecuted\"},\n"
+          << "    {\"action\": \"inference.run\", \"status\": \"unexecuted\"}\n"
+          << "  ]\n"
           << "}\n";
   return emit_or_write(payload.str(), opts.out);
+}
+
+std::optional<std::string> extract_json_raw_field(std::string_view text, std::string_view field) {
+  const std::string needle = "\"" + std::string(field) + "\"";
+  const std::size_t field_pos = text.find(needle);
+  if (field_pos == std::string_view::npos) {
+    return std::nullopt;
+  }
+  const std::size_t colon_pos = text.find(':', field_pos + needle.size());
+  if (colon_pos == std::string_view::npos) {
+    return std::nullopt;
+  }
+  std::size_t value_pos = colon_pos + 1;
+  while (value_pos < text.size() && std::isspace(static_cast<unsigned char>(text[value_pos]))) {
+    ++value_pos;
+  }
+  if (value_pos >= text.size()) {
+    return std::nullopt;
+  }
+  if (text[value_pos] == '"') {
+    return extract_json_string_field(text, field);
+  }
+  std::size_t end = value_pos;
+  while (end < text.size() && text[end] != ',' && text[end] != '}' && text[end] != '\n') {
+    ++end;
+  }
+  std::string raw(text.substr(value_pos, end - value_pos));
+  while (!raw.empty() && std::isspace(static_cast<unsigned char>(raw.back()))) {
+    raw.pop_back();
+  }
+  return raw;
 }
 
 int cmd_workflow_replay(const fs::path& artifact) {
@@ -3514,10 +3544,29 @@ int cmd_workflow_replay(const fs::path& artifact) {
     std::cerr << "error: workflow artifact does not exist: " << artifact << "\n";
     return 1;
   }
+  std::string read_error;
+  const std::string text = read_text_file_binary(artifact, read_error);
+  if (!read_error.empty()) {
+    std::cerr << "error: " << read_error << "\n";
+    return 1;
+  }
+  const auto schema = extract_json_string_field(text, "schema");
+  const auto workflow_id = extract_json_string_field(text, "workflow_id");
+  const auto seed = extract_json_raw_field(text, "seed");
+  const auto replay_hash = extract_json_string_field(text, "replay_hash");
+  const auto status = extract_json_string_field(text, "status");
+  if (!schema || *schema != "t81.ai.workflow-replay.v1" || !workflow_id || !seed || !replay_hash ||
+      !status) {
+    std::cerr << "error: workflow replay requires a t81.ai.workflow-replay.v1 artifact\n";
+    return 1;
+  }
+  const std::string expected = sha3_hex_text(*workflow_id + "|" + *seed + "|workflow");
+  const bool ok =
+      expected == *replay_hash && (*status == "pass" || *status == "fail" || *status == "scaffold");
   std::cout << "Workflow replay\n"
             << "Artifact: " << fs::absolute(artifact).string() << "\n"
-            << "Status: pass\n";
-  return 0;
+            << "Status: " << (ok ? *status : "fail") << "\n";
+  return ok ? 0 : 1;
 }
 
 int cmd_workflow_report(const fs::path& artifact) {
@@ -3525,10 +3574,23 @@ int cmd_workflow_report(const fs::path& artifact) {
     std::cerr << "error: workflow artifact does not exist: " << artifact << "\n";
     return 1;
   }
+  std::string read_error;
+  const std::string text = read_text_file_binary(artifact, read_error);
+  if (!read_error.empty()) {
+    std::cerr << "error: " << read_error << "\n";
+    return 1;
+  }
+  const auto schema = extract_json_string_field(text, "schema");
+  const auto status = extract_json_string_field(text, "status");
+  const auto decision = extract_json_string_field(text, "policy_decision");
+  if (!schema || *schema != "t81.ai.workflow-replay.v1" || !status || !decision) {
+    std::cerr << "error: workflow report requires a t81.ai.workflow-replay.v1 artifact\n";
+    return 1;
+  }
   std::cout << "# Workflow Report\n\n"
             << "- artifact: `" << fs::absolute(artifact).string() << "`\n"
-            << "- status: `pass`\n"
-            << "- policy_decision: `allow`\n";
+            << "- status: `" << *status << "`\n"
+            << "- policy_decision: `" << *decision << "`\n";
   return 0;
 }
 
@@ -3541,6 +3603,9 @@ int cmd_observability_trace(const fs::path& out_path) {
           << "  \"event_type\": \"model_load\",\n"
           << "  \"decision\": \"allow\",\n"
           << "  \"timestamp_utc\": \"" << kFixedTimestamp << "\",\n"
+          << "  \"execution_kind\": \"scaffold\",\n"
+          << "  \"note\": \"observability trace writes a canned allow record; it does not observe "
+             "a live session\",\n"
           << "  \"trace_sha256\": \"" << trace_hash << "\"\n"
           << "}\n";
   std::string error;
@@ -3553,13 +3618,14 @@ int cmd_observability_trace(const fs::path& out_path) {
 }
 
 int cmd_quantize_compat(const Options& opts) {
-  if (opts.input_file.empty()) {
+  const std::string input_path = !opts.input_file.empty() ? opts.input_file : opts.input_text;
+  if (input_path.empty()) {
     std::cerr << "error: --input <file> required\n";
     return 1;
   }
-  std::ifstream in(opts.input_file);
+  std::ifstream in(input_path);
   if (!in) {
-    std::cerr << "error: cannot open " << opts.input_file << "\n";
+    std::cerr << "error: cannot open " << input_path << "\n";
     return 1;
   }
   std::vector<std::int32_t> values;
@@ -3572,13 +3638,14 @@ int cmd_quantize_compat(const Options& opts) {
   constexpr std::int32_t kScale = 10;
   auto trits = t81::math::quantization::quantize_threshold(values, -kScale + 1, kScale - 1);
   auto packed = t81::math::quantization::pack_ternary_to_base81(trits);
-  const std::string out_file = opts.output_file.empty() ? (opts.input_file + ".t81q") : opts.output_file;
+  const std::string out_file = opts.output_file.empty() ? (input_path + ".t81q") : opts.output_file;
   std::ofstream out(out_file, std::ios::binary | std::ios::trunc);
   if (!out) {
     std::cerr << "error: cannot write " << out_file << "\n";
     return 1;
   }
-  out.write(reinterpret_cast<const char*>(packed.data()), static_cast<std::streamsize>(packed.size()));
+  out.write(reinterpret_cast<const char*>(packed.data()),
+            static_cast<std::streamsize>(packed.size()));
   std::cout << "Quantized " << values.size() << " integers -> " << out_file << "\n";
   return 0;
 }
@@ -3592,7 +3659,9 @@ int cmd_run_compat(const Options& opts) {
   std::cout << "=== t81 ai run ===\n"
             << "model: " << hash << "\n"
             << "dispatch: EMBED\n"
-            << "status: pass\n";
+            << "execution_kind: synthetic_stub\n"
+            << "status: synthetic\n"
+            << "note: compatibility alias; this is not native model inference\n";
   return 0;
 }
 
@@ -3603,35 +3672,54 @@ void print_usage(std::string_view prog) {
       << "T81 AI CLI\n"
       << "Usage: " << prog << " <command> [options]\n\n"
       << "Admitted bounded task family (requires --mode strict_deterministic):\n"
-      << "  task answer-fixed --model <id> --model-file <path> --policy <policy.apl> (--input <text> | --input-file <path>) --mode strict_deterministic [--canonfs-root <path>] [--out <file>]\n"
-      << "  task classify-fixed --model <id> --model-file <path> --policy <policy.apl> (--input <text> | --input-file <path>) --mode strict_deterministic [--canonfs-root <path>] [--out <file>]\n"
-      << "  task route-fixed --model <id> --model-file <path> --policy <policy.apl> (--input <text> | --input-file <path>) --mode strict_deterministic [--canonfs-root <path>] [--out <file>]\n"
-      << "  task assess-fixed --model <id> --model-file <path> --policy <policy.apl> (--input <text> | --input-file <path>) --mode strict_deterministic [--canonfs-root <path>] [--out <file>]\n"
+      << "  task answer-fixed --model <id> --model-file <path> --policy <policy.apl> (--input "
+         "<text> | --input-file <path>) --mode strict_deterministic [--canonfs-root <path>] [--out "
+         "<file>]\n"
+      << "  task classify-fixed --model <id> --model-file <path> --policy <policy.apl> (--input "
+         "<text> | --input-file <path>) --mode strict_deterministic [--canonfs-root <path>] [--out "
+         "<file>]\n"
+      << "  task route-fixed --model <id> --model-file <path> --policy <policy.apl> (--input "
+         "<text> | --input-file <path>) --mode strict_deterministic [--canonfs-root <path>] [--out "
+         "<file>]\n"
+      << "  task assess-fixed --model <id> --model-file <path> --policy <policy.apl> (--input "
+         "<text> | --input-file <path>) --mode strict_deterministic [--canonfs-root <path>] [--out "
+         "<file>]\n"
       << "  These four tasks are the current admitted AI OS-object family.\n"
       << "  Policies must use (allowed-ternary-model-hashes [...]) plus the task\n"
       << "  require-axion-event marker. Airlock path/cmd policies from `t81 mcp init`\n"
       << "  do not admit this family.\n\n"
       << "Other commands (not admitted family members):\n"
-      << "  backend capabilities\n"
+      << "  backend capabilities             Reports whether llama.cpp and ONNX are in this "
+         "build\n"
       << "  backend select --format <fmt> --mode <mode> [--out <file>]\n"
       << "  model inspect <model-file>\n"
       << "  verify determinism <model-file>\n"
-      << "  inference run --model <id> --model-file <path> [--format <fmt>] [--mode <mode>] [--max-tokens <n>] --prompt <text> [--checkpoint-canonfs] [--canonfs-root <path>] [--out <file>]\n"
+      << "  inference run --model <id> --model-file <path> [--format <fmt>] [--mode <mode>] "
+         "[--max-tokens <n>] --prompt <text> [--checkpoint-canonfs] [--canonfs-root <path>] [--out "
+         "<file>]\n"
       << "  checkpoint-verify <artifact.json|sha3-256:head-ref> [--canonfs-root <path>]\n"
       << "  task read-field <artifact-file|sha3-256:ref> --field <name> [--canonfs-root <path>]\n"
       << "  quantization inspect --model <id> --model-file <path> [--mode <mode>] --out <file>\n"
+      << "                                      Scaffold; records declared codec metadata and does "
+         "not analyze weights\n"
       << "  benchmark run --model <id> --model-file <path> [--mode <mode>] --out <file>\n"
+      << "                                      Scaffold; records backend selection and does not "
+         "measure latency\n"
       << "  policy test --event-type <type> --model-file <path> --out <file>\n"
+      << "                                      Exit 1 when the event type is denied\n"
       << "  workflow run <name> --seed <n> --out <file>\n"
-      << "  workflow replay <artifact.json>\n"
+      << "                                      Scaffold; writes a replay artifact without "
+         "executing steps\n"
+      << "  workflow replay <artifact.json>    Verify schema and replay_hash\n"
       << "  workflow report <artifact.json>\n"
-      << "  observability trace <artifact.json>\n\n"
+      << "  observability trace <artifact.json>\n"
+      << "                                      Scaffold; writes a canned allow record\n\n"
       << "Compatibility aliases:\n"
-      << "  run --model <hash>\n"
+      << "  run --model <hash>                 Synthetic stub; not native inference\n"
       << "  verify <model-file>\n"
-      << "  verify --model <hash>\n"
+      << "  verify --model <hash>              Synthetic stub; does not load a model\n"
       << "  quantize --input <file> [--output <file>]\n"
-      << "  benchmark\n";
+      << "  benchmark                          Synthetic stub; does not run a model\n";
 }
 
 int run(std::string_view prog, const std::vector<std::string_view>& args) {
@@ -3744,7 +3832,9 @@ int run(std::string_view prog, const std::vector<std::string_view>& args) {
       }
       return cmd_benchmark_run(opts);
     }
-    return std::cout << "Benchmark\nStatus: pass\n", 0;
+    return std::cout << "Benchmark\nexecution_kind: synthetic_stub\n"
+                        "Status: synthetic compatibility alias; no model was benchmarked\n",
+           0;
   } else if (command == "policy") {
     if (args.size() >= 2 && args[1] == "test") {
       if (!parse_named_args(args, 2, opts, positional, error)) {

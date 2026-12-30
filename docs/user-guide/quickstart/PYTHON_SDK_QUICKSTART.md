@@ -10,7 +10,11 @@ scope.
 
 The SDK supports CPython 3.9–3.14. The wheel bundles the native `t81` CLI, and
 `t81.cli_path()` returns its location. Wheels built from `main` also install a
-`t81` command that runs that binary.
+`t81` command that runs that binary. The wheel also includes the compiled
+`_t81` extension. A source checkout configured with
+`-DT81_BUILD_PYTHON_BINDINGS=OFF` can use `t81.McpClient`, but `t81.BigInt`,
+`t81.compile_and_run`, and `t81-stranger-proof` need the wheel or a rebuild
+with `-DT81_BUILD_PYTHON_BINDINGS=ON`.
 
 ```bash
 python3 -m venv .venv-t81
@@ -121,7 +125,8 @@ with t81.McpClient("workspace") as client:
 With the starter policy, `src/app.py` is `Allow` and `config/prod.json` is
 `Defer`. `McpClient` also wraps `tx_begin`, `tx_commit`, `tx_abort`,
 `policy_validate`, and `receipt_inspect`. Use `client.call(name, arguments)` for
-any other tool. See the [Agent Sidecar Quickstart](AGENT_SIDECAR_QUICKSTART.md)
+any other tool. Pass `ternaryos_policy="ternaryos.apl"` to start the opt-in
+TernaryOS tools. See the [Agent Sidecar Quickstart](AGENT_SIDECAR_QUICKSTART.md)
 for a full transaction.
 
 ## 6. Other SDK modules

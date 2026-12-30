@@ -25,7 +25,7 @@
       ]
     },
     "sig_envelope_verify": {
-      "command": "t81 receipt verify-envelope --envelope <file> [--policy <apl>] [--policy-mode <mode>] --json",
+      "command": "t81 receipt verify-envelope --envelope <file> --payload <file> --pubkey <key_id>=<pem> [--keys <json>] [--policy <apl>] [--policy-mode <mode>] --json",
       "input_schema": "t81.sig-envelope.v1",
       "output_schema": "t81.sig-envelope-verify.v1",
       "policy_modes": [
@@ -36,7 +36,7 @@
       ]
     },
     "federated_handoff_verify": {
-      "command": "t81 receipt verify-handoff --bundle <file> [--policy <apl>] [--policy-mode <mode>] --json",
+      "command": "t81 receipt verify-handoff --bundle <file> --pubkey <key_id>=<pem> [--keys <json>] [--policy <apl>] [--policy-mode <mode>] --json",
       "input_schema": "t81.federated-handoff.v1",
       "output_schema": "t81.handoff-verify.v1",
       "descriptor_schema": "t81.rfc00d0-service-descriptor.v1"

@@ -41,6 +41,6 @@ t81 receipt grant-elevation --agent-id coding-agent --approver human-op \
   --max-uses 3 --expires-utc 2027-01-01T00:00:00Z --require-distinct-approver --json
 
 # Verify offline RFC-00D0 + RFC-00D4-PQC federated handoffs & signature envelopes against axion_root.apl
-t81 receipt verify-handoff --bundle .t81/handoffs/handoff.json --policy axion_root.apl --json
-t81 receipt verify-envelope --envelope .t81/envelopes/sig.json --policy axion_root.apl --json
+t81 receipt verify-handoff --bundle .t81/handoffs/handoff.json --keys .t81/keys.json --policy axion_root.apl --json
+t81 receipt verify-envelope --envelope .t81/envelopes/sig.json --payload .t81/envelopes/sig.payload --keys .t81/keys.json --policy axion_root.apl --json
 ```

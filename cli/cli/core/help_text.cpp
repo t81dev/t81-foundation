@@ -2,9 +2,9 @@
 
 #include <iostream>
 
+#include "cli/cli/ai/ai_cli_shared.hpp"
 #include "t81/canonfs/interchange_ops.hpp"
 #include "t81/config.hpp"
-#include "cli/cli/ai/ai_cli_shared.hpp"
 
 void print_help_weights() {
   std::cerr << R"(
@@ -89,6 +89,7 @@ Examples:
   t81 policy validate policy.apl --json
   t81 policy run policy.apl --json
   t81 policy test policy.apl --model-hash sha3-512:...
+  Accepts hashes listed in allowed-tensor-hashes or allowed-ternary-model-hashes.
 )";
 }
 
@@ -132,11 +133,16 @@ Actions:
                    [--now-utc <iso>] [--json]
                    Verify signature, policy binding, expiry, budget, and revocation status
 
-  verify-handoff   --bundle <handoff.json> [--policy <apl>] [--policy-mode <mode>] [--json]
-                   Verify an offline RFC-00D0 + RFC-00D4-PQC federated handoff bundle
+  verify-handoff   --bundle <handoff.json> --pubkey <key_id>=<pem> [--keys <json>]
+                   [--policy <apl>] [--policy-mode <mode>] [--json]
+                   Recompute the handoff digest and verify Ed25519/PQC signatures.
+                   Claimed JSON "verified" flags are ignored.
 
-  verify-envelope  --envelope <sig_envelope.json> [--policy <apl>] [--policy-mode <mode>] [--json]
-                   Verify a standalone RFC-00D4-PQC t81.sig-envelope.v1 against CryptoEpochPolicy
+  verify-envelope  --envelope <sig_envelope.json> --payload <file>
+                   --pubkey <key_id>=<pem> [--keys <json>]
+                   [--policy <apl>] [--policy-mode <mode>] [--json]
+                   Verify a standalone RFC-00D4-PQC t81.sig-envelope.v1 against
+                   the signed payload and supplied public keys.
 
   verify-packet    --packet <dir> [--json]
                    Verify a SHA3-512 t81.eval-packet-manifest.v1 evidence packet offline
@@ -871,9 +877,10 @@ void print_help_init() {
   std::cerr << R"(
 Usage: t81 init <project_name>
 
-Scaffolds a new T81 project.
+Scaffolds a new T81 project. Prefer `t81 project init`.
 
 Example:
+  t81 project init my_project
   t81 init my_project
 )";
 }
@@ -1078,6 +1085,9 @@ Advanced commands (supported expert workflows):
   model <subcommand> [args]           Model artifact intake and review-oriented inspection
   policy <subcommand> [args]          Axion policy compile/run/test tools
   axion <subcommand> [args]           Axion governor: status/optimize/simulate/explain/snapshot/snapshot-diff/rollback
+  receipt <action> [args]             Receipt inspect, verify, export, elevation, and handoff
+  hook eval [args]                    PreToolUse path and command gating
+  mcp <action> [args]                 Native C++ MCP server
   trace <subcommand> [args]           Trace inspection, diff, replay, canonicalize, export
   determinism <action> [args]         Determinism verification and hashing
   canonfs <action> [args]             CanonFS inspection and snapshot tooling
@@ -1095,6 +1105,9 @@ Use:
   t81 help model
   t81 help policy
   t81 help axion
+  t81 help receipt
+  t81 help hook
+  t81 help mcp
   t81 help trace
   t81 help determinism
   t81 help canonfs
@@ -1206,7 +1219,8 @@ void print_help_policy_test() {
   std::cerr << R"(
 Usage: t81 policy test <file.apl|file.axionb> --model-hash <hash> [--json]
 
-Checks whether a candidate model hash is allowed by the supplied policy.
+Checks whether a candidate model hash is listed in allowed-tensor-hashes
+or allowed-ternary-model-hashes.
 )";
 }
 
@@ -1469,6 +1483,7 @@ AI, Tensors & Ternary Weights:
   weights <action> [args]               Model weights import, inspect, and verify
   model  <action> [args]                Model artifact intake and inspection
   tensor <action> [args]                Tensor artifact canonicalization and inspection
+  artifact <action> [args]              Fixed-schema artifact validation helpers
 
 Agent, MCP & Interactive:
   mcp     <action> [args]               Native C++ MCP server (`t81 mcp serve`, 17 tools)
@@ -1522,6 +1537,9 @@ More command groups:
   t81 help model
   t81 help policy
   t81 help axion
+  t81 help receipt
+  t81 help hook
+  t81 help artifact
   t81 help trace
   t81 help c
   t81 help rust

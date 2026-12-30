@@ -429,6 +429,30 @@ class TestMcpClientAndExports(unittest.TestCase):
             self.assertTrue(t81._is_python_launcher(script))
             self.assertFalse(t81._is_python_launcher(self._binary()))
 
+    def test_mcp_client_forwards_ternaryos_policy(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="t81_mcp_ternaryos_") as tmp:
+            ws = Path(tmp).resolve()
+            init_res = subprocess.run(
+                [str(self._binary()), "mcp", "init", "--root", str(ws), "--ternaryos", "--json"],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            init_json = json.loads(init_res.stdout)
+            self.assertEqual(init_json["ternaryos_policy"], "ternaryos.apl")
+            with t81.McpClient(ws, binary=self._binary()) as default_client:
+                default_tools = {t["name"] for t in default_client.list_tools()}
+            self.assertNotIn("t81.ternaryos_shell", default_tools)
+            with t81.McpClient(
+                ws,
+                binary=self._binary(),
+                ternaryos_policy="ternaryos.apl",
+                ternaryos_agent="bot",
+            ) as client:
+                tools = {t["name"] for t in client.list_tools()}
+            self.assertIn("t81.ternaryos_shell", tools)
+            self.assertIn("t81.ternaryos_commands", tools)
+
     def test_documented_mcp_examples_run_in_fresh_workspace(self) -> None:
         import re
 

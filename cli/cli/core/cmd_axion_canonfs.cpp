@@ -16,6 +16,8 @@
 #include <unordered_set>
 #include <vector>
 
+#include "cli/cli/core/help_text.hpp"
+#include "cli/cli/logging.hpp"
 #include "t81/axion/policy_validator.hpp"
 #include "t81/canonfs/canon_driver.hpp"
 #include "t81/canonfs/canon_types.hpp"
@@ -26,16 +28,14 @@
 #include "t81/isa/binary_io.hpp"
 #include "t81/tracing/canonhash.hpp"
 #include "t81/vm/vm.hpp"
-#include "cli/cli/core/help_text.hpp"
-#include "cli/cli/logging.hpp"
 
 namespace fs = std::filesystem;
 
 namespace {
 
 std::string classify_policy_profile(const t81::axion::Policy& policy) {
-  const bool hashes = !policy.allowed_tensor_hashes.empty() ||
-                      !policy.allowed_ternary_model_hashes.empty();
+  const bool hashes =
+      !policy.allowed_tensor_hashes.empty() || !policy.allowed_ternary_model_hashes.empty();
   const bool events = !policy.axion_event_requirements.empty();
   if (hashes && events) return "mixed";
   if (events) return "airlock";
@@ -509,9 +509,8 @@ int run_axion(const Args& args) {
     if (!violation.has_value() && profile == "invalid") {
       t81::axion::PolicyViolation empty{};
       empty.rule = "missing_policy_constraints";
-      empty.reason =
-          "Policy must include allowed-tensor-hashes, allowed-ternary-model-hashes, "
-          "or require-axion-event path/command rules";
+      empty.reason = "Policy must include allowed-tensor-hashes, allowed-ternary-model-hashes, "
+                     "or require-axion-event path/command rules";
       empty.is_violation = true;
       violation = empty;
     }
@@ -860,18 +859,35 @@ int run_canonfs_command(const Args& args) {
   if (action == "gc") {
     // Collect all objects
     const fs::path objects_dir = canonfs_root / "objects";
-    // Collect hashes referenced by any snapshot
+    // Snapshot directories store MANIFEST.txt, not object blobs. Live roots are
+    // the objects/<storage-key>.blk paths recorded in those manifests.
     std::unordered_set<std::string> referenced;
     std::error_code ec;
     const fs::path snaps_dir = canonfs_root / "snapshots";
+    bool saw_snapshot_manifest = false;
     if (fs::exists(snaps_dir)) {
       for (const auto& snap_entry : fs::directory_iterator(snaps_dir, ec)) {
         if (ec) break;
         if (!snap_entry.is_directory()) continue;
-        for (const auto& f : fs::directory_iterator(snap_entry.path(), ec)) {
-          if (ec) break;
-          if (f.is_regular_file()) referenced.insert(f.path().stem().string());
+        const fs::path manifest = snap_entry.path() / "MANIFEST.txt";
+        if (!fs::exists(manifest)) continue;
+        saw_snapshot_manifest = true;
+        std::ifstream in(manifest);
+        std::string line;
+        while (std::getline(in, line)) {
+          const auto tab = line.find('\t');
+          const std::string rel = tab == std::string::npos ? line : line.substr(0, tab);
+          constexpr std::string_view kObjects = "objects/";
+          if (rel.rfind(kObjects, 0) != 0) continue;
+          const fs::path obj_path(rel);
+          if (obj_path.extension() == ".blk") referenced.insert(obj_path.stem().string());
         }
+      }
+    }
+    if (!saw_snapshot_manifest && fs::exists(objects_dir)) {
+      for (const auto& obj : fs::directory_iterator(objects_dir, ec)) {
+        if (ec) break;
+        if (obj.is_regular_file()) referenced.insert(obj.path().stem().string());
       }
     }
     std::size_t removed = 0;
@@ -934,6 +950,9 @@ int run_canonfs_command(const Args& args) {
     std::size_t checked_snapshots = 0;
     std::vector<std::string> errors;
     std::error_code ec;
+    if (!fs::exists(canonfs_root) || !fs::is_directory(canonfs_root)) {
+      errors.push_back("CanonFS root missing: " + canonfs_root.string());
+    }
 
     if (fs::exists(objects_dir)) {
       for (const auto& obj : fs::directory_iterator(objects_dir, ec)) {

@@ -21,6 +21,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **Receipt verification.** `t81 receipt verify-handoff` and `verify-envelope` recompute SHA3-512 digests and verify Ed25519/PQC signatures. Claimed JSON `"verified"` flags are ignored. Both commands require public keys; envelope verification also requires `--payload`.
+- **CanonFS GC and fsck.** Snapshot `MANIFEST.txt` object paths are GC roots, and `fsck` fails when the store is missing.
+- **CLI contracts.** `trace canonicalize|export -o` writes the output file, `policy test` accepts `allowed-ternary-model-hashes` and keeps the human `Status: VALID` report, `env doctor`/`env paths` honor `T81_CANONFS_ROOT`, and `ai quantize --input` reads the documented file flag.
+- **Artifact writes.** `t81 artifact write-record` validates CanonHash81 refs before writing, matching `write-store-record` and `validate-record`.
+- **AI scaffolds.** `ai benchmark run` no longer emits canned latency or throughput, `ai policy test` exits 1 on deny, and `workflow replay`/`report` inspect the artifact instead of always printing pass. `ai quantization inspect`, `ai workflow run`, and `ai observability trace` now label scaffold behavior. Backend selection reports `backend_available: false` when llama.cpp is not in the build. `ai backend capabilities` reports whether llama.cpp and ONNX are available in the current build.
+- **Python consumer path.** Source-tree docs state the native `_t81` requirement, and `McpClient` can forward `--ternaryos-policy`.
+- **Examples and help.** The CanonFS policy proof and supply-chain quarantine demo match current WeightsLoad and dual-rail checks. `ai run`, `ai verify --model`, and `ai benchmark` are labeled synthetic stubs. Help, completions, the man page, and `project init` name `receipt`, `hook`, and `artifact`. Example runners compile `runtime/crypto/sha3.cpp` and `runtime/isa/encoding.cpp`.
 - **Agent onboarding.** `t81 mcp init` prints the absolute path of the running binary, the documented `McpClient` examples create their sample files, and `ai_usability_eval.py` exercises all 17 MCP tools.
 - **Explicit deny guidance.** `minimal_delta` for an explicit `deny-path` rule points to another path or the policy owner. Unknown MCP tools return `ERR_UNKNOWN_TOOL`.
 - **AI-context entry point.** `START_HERE.md` opens with one live status block and a task-based loading order. Older overlays moved to `docs/ai-context/history/`.

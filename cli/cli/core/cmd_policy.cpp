@@ -10,11 +10,12 @@
 #include <string_view>
 #include <vector>
 
+#include "cli/cli/core/help_text.hpp"
+#include "cli/cli/logging.hpp"
+#include "t81/axion/policy.hpp"
 #include "t81/axion/policy_validator.hpp"
 #include "t81/cli/driver.hpp"
 #include "t81/vm/vm.hpp"
-#include "cli/cli/core/help_text.hpp"
-#include "cli/cli/logging.hpp"
 
 namespace fs = std::filesystem;
 
@@ -378,25 +379,27 @@ int run_policy(const Args& args) {
         return 1;
       }
       const auto& policy = res.value();
-      if (std::find(policy.allowed_tensor_hashes.begin(), policy.allowed_tensor_hashes.end(),
-                    model_hash) == policy.allowed_tensor_hashes.end()) {
-        if (as_json) {
-          std::cout
-              << "{\n  \"schema\": \"t81.policy-test.v1\",\n  \"ok\": false,\n  \"model_hash\": \""
-              << json_escape(model_hash) << "\",\n  \"rule\": \"hash_not_allowed\"\n}\n";
-        } else {
-          error("Policy test failed: model hash is not allowed.");
-        }
-        return 1;
-      }
+      const bool allowed =
+          std::find(policy.allowed_tensor_hashes.begin(), policy.allowed_tensor_hashes.end(),
+                    model_hash) != policy.allowed_tensor_hashes.end() ||
+          std::find(policy.allowed_ternary_model_hashes.begin(),
+                    policy.allowed_ternary_model_hashes.end(),
+                    model_hash) != policy.allowed_ternary_model_hashes.end();
+      t81::axion::PolicyViolation violation{};
+      violation.rule = allowed ? "hash_valid" : "hash_not_allowed";
+      violation.reason = allowed ? "Model hash is allowed by policy"
+                                 : "Model hash is not listed in allowed-tensor-hashes or "
+                                   "allowed-ternary-model-hashes";
+      violation.is_violation = !allowed;
       if (as_json) {
-        std::cout
-            << "{\n  \"schema\": \"t81.policy-test.v1\",\n  \"ok\": true,\n  \"model_hash\": \""
-            << json_escape(model_hash) << "\",\n  \"rule\": \"hash_valid\"\n}\n";
+        std::cout << "{\n  \"schema\": \"t81.policy-test.v1\",\n  \"ok\": "
+                  << (allowed ? "true" : "false") << ",\n  \"model_hash\": \""
+                  << json_escape(model_hash) << "\",\n  \"rule\": \"" << violation.rule
+                  << "\"\n}\n";
       } else {
-        info("Policy test passed.");
+        std::cout << t81::axion::PolicyValidator::generate_policy_report(violation) << "\n";
       }
-      return 0;
+      return allowed ? 0 : 1;
     }
     policy_text.assign((std::istreambuf_iterator<char>(ifs)), std::istreambuf_iterator<char>());
     auto violation = t81::axion::PolicyValidator::validate_tensor_hash(model_hash, policy_text);

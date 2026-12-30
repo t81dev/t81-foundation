@@ -73,6 +73,7 @@ model_checksum="$(
 cat >"$allow_policy" <<EOF
 (policy
   (tier 2)
+  (allowed-tensor-hashes ["mat_a" "mat_b"])
   (allowed-ternary-model-hashes ["sha3-512:$model_checksum"]))
 EOF
 
@@ -141,7 +142,7 @@ T81_CANONFS_ROOT="$canon_root" \
   >"$allow_replay_stdout" 2>"$allow_replay_stderr"
 normalize_exec_output "$allow_replay_stdout"
 if [[ "$(normalize_exec_output "$allow_stdout")" == "$(normalize_exec_output "$allow_replay_stdout")" ]] && \
-   [[ "$(cat "$allow_stderr")" == "$(cat "$allow_replay_stderr")" ]]; then
+   [[ "$(normalize_exec_output "$allow_stderr")" == "$(normalize_exec_output "$allow_replay_stderr")" ]]; then
   echo "deterministic_replay: yes"
 else
   echo "deterministic_replay: no"

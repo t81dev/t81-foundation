@@ -12,13 +12,13 @@ SRC="${ROOT_DIR}/examples/research/heterogeneous-dualrail/heterogeneous_dualrail
 if [[ "$(uname -s)" == "Darwin" ]]; then
   "${CXX}" -std=c++23 -O3 -DNDEBUG -mcpu=native -x objective-c++ -fobjc-arc \
     -I"${ROOT_DIR}/include" \
-    "${SRC}" "${ROOT_DIR}/crypto/sha3.cpp" \
+    "${SRC}" "${ROOT_DIR}/runtime/crypto/sha3.cpp" \
     -framework Metal -framework Foundation \
     -o "${BIN}"
 else
   "${CXX}" -std=c++23 -O3 -DNDEBUG \
     -I"${ROOT_DIR}/include" \
-    "${SRC}" "${ROOT_DIR}/crypto/sha3.cpp" \
+    "${SRC}" "${ROOT_DIR}/runtime/crypto/sha3.cpp" \
     -o "${BIN}"
 fi
 

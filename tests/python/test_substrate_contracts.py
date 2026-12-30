@@ -68,11 +68,14 @@ class TestSubstrateContracts(unittest.TestCase):
 
         # 2. t81 receipt verify-envelope against airlock starter policy (quarantine-classical)
         env_spec = self.contracts["cli_json_contracts"]["sig_envelope_verify"]
+        fixture_dir = REPO_ROOT / "tests" / "fixtures" / "receipt_crypto"
+        payload_path = fixture_dir / "payload.bin"
+        pubkey_path = fixture_dir / "ed25519_pub.pem"
         classical_env = t81.SignatureEnvelope.from_legacy_ed25519(
-            payload_sha3_512="sha3-512:" + ("a" * 128),
+            payload_sha3_512="sha3-512:cc56185e3ebe1b546917cb65d7e67bd2a1cc40461454240b747d41b4b700ca89db55efe180f2b4d1b9fb606e9f6fdde97975d71f0267f84586d6dc60f0b3950a",
             key_id="airlock-test-ed25519",
-            sig_b64="AAAA",
-            ed25519_verified=True,
+            sig_b64="BGHKt/TyeRPMLM52srKosERTfrdGURbkU4/TcsOOIbOACR5MukhfqqPCpWdYUGzquUQ3Qu9i4Z/S2oqww6VzAQ==",
+            ed25519_verified=False,
         ).to_dict()
         self.assertEqual(classical_env["schema"], env_spec["input_schema"])
 
@@ -86,6 +89,10 @@ class TestSubstrateContracts(unittest.TestCase):
                     "verify-envelope",
                     "--envelope",
                     str(env_file),
+                    "--payload",
+                    str(payload_path),
+                    "--pubkey",
+                    f"airlock-test-ed25519={pubkey_path}",
                     "--policy",
                     str(AIRLOCK_POLICY),
                     "--json",

@@ -1,6 +1,6 @@
 # Deterministic Cyber-Defense Risk & Bayesian Triage Gate
 
-Standalone C++23 example consuming T81's locked `v2.0.0` core data types (`include/t81/types/T81Prob.hpp`, `T81Fraction.hpp`, `T81Result.hpp`) plus `crypto/sha3.cpp`.
+Standalone C++23 example consuming T81's locked `v2.0.0` core data types (`include/t81/types/T81Prob.hpp`, `T81Fraction.hpp`, `T81Result.hpp`) plus `runtime/crypto/sha3.cpp`.
 
 ## What It Demonstrates
 
