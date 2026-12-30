@@ -1,7 +1,13 @@
 {
   "schema_version": "1.0.0",
-  "baseline_commit": "4f96cb24358bfd260e67387b2c4db2797b01236f",
-  "total_interfaces": 6,
+  "baseline_commit": "24742f65f0d1086cea037337e4a5e4b6f55cd72b",
+  "release": "4.0.0",
+  "generated_at": "2026-12-29T21:41:25Z",
+  "derived_from": {
+    "snapshot": "docs/architecture/visualization/history/2026-11-30",
+    "synchronized_commit": "fc1c8800b7a78cbc88171f79f9f91ecad763e9f2"
+  },
+  "total_interfaces": 10,
   "interfaces": [
     {
       "id": "iface.frontend.ir_generator",
@@ -16,7 +22,7 @@
       "outputs": "TISC IntermediateProgram",
       "error_handling": "Throws t81::frontend::CompileError on malformed AST nodes",
       "determinism_requirements": "Deterministic symbol resolution and label indexing",
-      "test_evidence": "tests/cpp/test_t81lang_frontend.cpp"
+      "test_evidence": "tests/cpp/frontend_ir_generator_test.cpp"
     },
     {
       "id": "iface.vm.step",
@@ -32,7 +38,7 @@
       "outputs": "std::expected<void, Trap>",
       "error_handling": "Returns std::unexpected(Trap) on faults or policy denials",
       "determinism_requirements": "Bit-exact state progression, no unseeded randomness or unmapped system time",
-      "test_evidence": "tests/cpp/test_vm_execution.cpp"
+      "test_evidence": "tests/cpp/vm_decoder_test.cpp"
     },
     {
       "id": "iface.num.limb27_mul",
@@ -72,7 +78,8 @@
       "provider_node_id": "sub.layer.4_services.axion_kernel",
       "consumer_node_ids": [
         "mod.vm.interpreter_core",
-        "sub.layer.4_services.canonfs"
+        "sub.layer.4_services.canonfs",
+        "sub.layer.4_services.provider_governance"
       ],
       "entry_point": "t81::axion::PolicyEngine::evaluate(const SyscallContext&)",
       "contract": "Evaluates mandatory ethical principles Theta-1..9 and user policy bytecode against system calls.",
@@ -80,7 +87,7 @@
       "outputs": "t81::axion::Verdict (Allow, Deny, Warn, Defer)",
       "error_handling": "Fails closed returning VerdictKind::Deny with descriptive reason",
       "determinism_requirements": "Bit-exact decision replay across all platforms",
-      "test_evidence": "tests/cpp/test_axion_policy.cpp"
+      "test_evidence": "tests/cpp/axion_policy_conformance_matrix_test.cpp"
     },
     {
       "id": "iface.canonfs.write_object",
@@ -88,15 +95,79 @@
       "provider_node_id": "sub.layer.4_services.canonfs",
       "consumer_node_ids": [
         "mod.cli.weights_tool",
-        "sub.layer.2_exec.t81vm"
+        "sub.layer.2_exec.t81vm",
+        "sub.layer.1_lang.mcp_control_plane",
+        "sub.layer.4_services.provider_governance"
       ],
       "entry_point": "t81::canonfs::PersistentDriver::write_object(ObjectType, std::span<const std::byte>)",
-      "contract": "Stores payload under immutable SHA-256 digest with portable hex filename (objects/h1-<hash>.blk).",
+      "contract": "Stores payload under an immutable CanonHash81 digest with a portable hex filename (objects/h1-<hash>.blk).",
       "inputs": "ObjectType tag and raw byte span",
-      "outputs": "Result<CanonRef> containing 64-character hash",
+      "outputs": "Result<CanonRef> containing the content hash",
       "error_handling": "Returns Result error code on I/O failure or permission error",
       "determinism_requirements": "Bit-exact canonical hash generation and fail-closed integrity verification",
-      "test_evidence": "tests/cpp/test_canonfs.cpp"
+      "test_evidence": "tests/cpp/canonfs_persistent_driver_test.cpp"
+    },
+    {
+      "id": "iface.mcp.serve",
+      "name": "t81 mcp serve",
+      "provider_node_id": "sub.layer.1_lang.mcp_control_plane",
+      "consumer_node_ids": [
+        "sub.layer.1_lang.cli",
+        "sub.layer.1_lang.python_sdk"
+      ],
+      "entry_point": "t81::cli::run_mcp_serve(const std::vector<std::string>&, ...)",
+      "contract": "Serves the 17 native MCP tools over stdio JSON-RPC 2.0 with RFC-00D8 compact framing.",
+      "inputs": "JSON-RPC requests and tool arguments",
+      "outputs": "JSON-RPC responses with structured tool results",
+      "error_handling": "Returns JSON-RPC errors or fail-closed tool results with error codes",
+      "determinism_requirements": "Policy evaluation and receipt payloads use canonical encodings",
+      "test_evidence": "tests/python/test_mcp_client.py"
+    },
+    {
+      "id": "iface.crypto.sign_rfc00d4",
+      "name": "sign_rfc00d4_payload_b64",
+      "provider_node_id": "sub.layer.4_services.ed25519_receipts",
+      "consumer_node_ids": [
+        "sub.layer.1_lang.mcp_control_plane",
+        "sub.layer.4_services.provider_governance"
+      ],
+      "entry_point": "t81::crypto::sign_rfc00d4_payload_b64(seed, public_key, canonical_payload)",
+      "contract": "Signs a canonical RFC-00D4 payload with Ed25519.",
+      "inputs": "32-byte seed, 32-byte public key, canonical payload",
+      "outputs": "Base64 Ed25519 signature",
+      "error_handling": "Callers verify the signature and fail closed on mismatch",
+      "determinism_requirements": "Ed25519 signatures are deterministic for a fixed key and payload",
+      "test_evidence": "tests/cpp/ed25519_bundle_test.cpp"
+    },
+    {
+      "id": "iface.provider.execute",
+      "name": "ProviderGovernor::execute",
+      "provider_node_id": "sub.layer.4_services.provider_governance",
+      "consumer_node_ids": [
+        "sub.layer.1_lang.python_sdk"
+      ],
+      "entry_point": "t81::provider::ProviderGovernor::execute(IAiProvider&, const ProviderRequest&, const ExecutionContext&, ...)",
+      "contract": "Authorizes a provider request through Axion and records t81.provider.evidence.v1.",
+      "inputs": "Provider, request, and execution context",
+      "outputs": "GovernedExecutionOutcome",
+      "error_handling": "Denies execution when policy is missing or denies the request",
+      "determinism_requirements": "Deterministic providers must report zero Dual-Rail fallbacks",
+      "test_evidence": "tests/cpp/provider_contract_test.cpp"
+    },
+    {
+      "id": "iface.sdk.mcp_client",
+      "name": "McpClient.call",
+      "provider_node_id": "sub.layer.1_lang.python_sdk",
+      "consumer_node_ids": [
+        "sub.layer.1_lang.python_sdk"
+      ],
+      "entry_point": "t81.McpClient.call(name, arguments=None, ...)",
+      "contract": "Invokes one MCP tool on a t81 mcp serve subprocess.",
+      "inputs": "Tool name and argument mapping",
+      "outputs": "Decoded tool result",
+      "error_handling": "Raises McpRpcError on protocol or subprocess failure",
+      "determinism_requirements": "Inherits the determinism of the invoked MCP tool",
+      "test_evidence": "tests/python/test_mcp_client.py"
     }
   ]
 }

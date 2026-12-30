@@ -1,14 +1,38 @@
 {
   "schema_version": "1.0.0",
-  "baseline_commit": "9a3e307ad21135749d35a4f1a6a0d5820d0cc698",
-  "total_components": 35,
+  "baseline_commit": "24742f65f0d1086cea037337e4a5e4b6f55cd72b",
+  "release": "4.0.0",
+  "generated_at": "2026-12-29T21:41:25Z",
+  "derived_from": {
+    "snapshot": "docs/architecture/visualization/history/2026-11-30",
+    "synchronized_commit": "fc1c8800b7a78cbc88171f79f9f91ecad763e9f2"
+  },
+  "total_components": 46,
   "classification_summary": {
     "VERIFIED": 9,
-    "STATICALLY_SUPPORTED": 22,
+    "STATICALLY_SUPPORTED": 32,
     "UNVERIFIED": 3,
-    "NOT_MAPPED": 1
+    "NOT_MAPPED": 2
   },
   "components": [
+    {
+      "component_id": "mod.cli.receipt_commands",
+      "name": "Receipt CLI Commands",
+      "layer_id": "layer.1_lang",
+      "relationship_classification": "STATICALLY_SUPPORTED",
+      "test_files": [
+        "tests/ci/test_kev_and_receipt_bundle.py",
+        "tests/python/test_verify_packet_cli.py",
+        "tests/python/test_rfc00d9_capability_elevation.py"
+      ],
+      "cmake_test_targets": [
+        "t81_kev_and_receipt_bundle_test",
+        "t81_verify_packet_cli_test",
+        "t81_rfc00d9_capability_elevation_test"
+      ],
+      "receipt_files": [],
+      "evidence_notes": "Statically supported by receipt bundle, verify-packet, and capability elevation tests."
+    },
     {
       "component_id": "mod.cli.weights_tool",
       "name": "Weights & Model Interchange CLI",
@@ -19,7 +43,7 @@
         "tests/cpp/cli_canonize_tensor_test.cpp"
       ],
       "cmake_test_targets": [
-        "safetensors_import_test",
+        "t81_safetensors_import_test",
         "cli_canonize_tensor_test"
       ],
       "receipt_files": [],
@@ -31,12 +55,10 @@
       "layer_id": "layer.1_lang",
       "relationship_classification": "STATICALLY_SUPPORTED",
       "test_files": [
-        "tests/cpp/frontend_ir_generator_test.cpp",
-        "tests/cpp/frontend_ir_generator_relation_test.cpp"
+        "tests/cpp/frontend_ir_generator_test.cpp"
       ],
       "cmake_test_targets": [
-        "frontend_ir_generator_test",
-        "frontend_ir_generator_relation_test"
+        "t81_frontend_ir_generator_test"
       ],
       "receipt_files": [],
       "evidence_notes": "Statically supported by IR bytecode emitter test suites."
@@ -50,7 +72,7 @@
         "tests/cpp/frontend_lexer_test.cpp"
       ],
       "cmake_test_targets": [
-        "frontend_lexer_test"
+        "t81_frontend_lexer_test"
       ],
       "receipt_files": [],
       "evidence_notes": "Statically supported by frontend_lexer_test."
@@ -65,8 +87,8 @@
         "tests/cpp/frontend_parser_generics_test.cpp"
       ],
       "cmake_test_targets": [
-        "frontend_parser_test",
-        "frontend_parser_generics_test"
+        "t81_frontend_parser_test",
+        "t81_frontend_parser_generics_test"
       ],
       "receipt_files": [],
       "evidence_notes": "Statically supported by AST parser test suites."
@@ -80,7 +102,7 @@
         "tests/cpp/frontend_parser_appendix_coverage_test.cpp"
       ],
       "cmake_test_targets": [
-        "frontend_parser_appendix_coverage_test"
+        "t81_frontend_parser_appendix_coverage_test"
       ],
       "receipt_files": [],
       "evidence_notes": "Statically supported by semantic and type checker tests."
@@ -91,8 +113,8 @@
       "layer_id": "layer.5_os",
       "relationship_classification": "VERIFIED",
       "test_files": [
-        "ternaryos/tests/mmu_test.cpp",
-        "ternaryos/tests/ternary_page_alloc_test.cpp"
+        "research/ternaryos/tests/mmu_test.cpp",
+        "research/ternaryos/tests/ternary_page_alloc_test.cpp"
       ],
       "cmake_test_targets": [
         "t81_ternaryos_mmu_test",
@@ -109,8 +131,8 @@
       "layer_id": "layer.5_os",
       "relationship_classification": "VERIFIED",
       "test_files": [
-        "ternaryos/tests/scheduler_test.cpp",
-        "ternaryos/tests/context_switch_test.cpp"
+        "research/ternaryos/tests/scheduler_test.cpp",
+        "research/ternaryos/tests/context_switch_test.cpp"
       ],
       "cmake_test_targets": [
         "t81_ternaryos_scheduler_test",
@@ -122,6 +144,20 @@
       "evidence_notes": "Formally verified under CPA-004 bare-metal cooperative timer schedule tick."
     },
     {
+      "component_id": "mod.vm.dualrail",
+      "name": "Dual-Rail TMatMul & SBDR1T2D Cache",
+      "layer_id": "layer.2_exec",
+      "relationship_classification": "STATICALLY_SUPPORTED",
+      "test_files": [
+        "tests/cpp/dualrail_sbdr_vm_test.cpp"
+      ],
+      "cmake_test_targets": [
+        "t81_dualrail_sbdr_vm_test"
+      ],
+      "receipt_files": [],
+      "evidence_notes": "Statically supported by the Dual-Rail SBDR VM test."
+    },
+    {
       "component_id": "mod.vm.interpreter_core",
       "name": "T81VM Interpreter Dispatch Loop",
       "layer_id": "layer.2_exec",
@@ -131,8 +167,8 @@
         "tests/cpp/vm_state_transition_conformance_matrix_test.cpp"
       ],
       "cmake_test_targets": [
-        "vm_decoder_test",
-        "vm_state_transition_conformance_matrix_test"
+        "t81_vm_decoder_test",
+        "t81_vm_state_transition_conformance_matrix_test"
       ],
       "receipt_files": [],
       "evidence_notes": "Statically supported by interpreter execution loop test suites."
@@ -146,7 +182,7 @@
         "tests/cpp/vm_system_registers_deterministic_test.cpp"
       ],
       "cmake_test_targets": [
-        "vm_system_registers_deterministic_test"
+        "t81_vm_system_registers_deterministic_test"
       ],
       "receipt_files": [],
       "evidence_notes": "Statically supported by system registers R78..R80 test suite."
@@ -158,11 +194,11 @@
       "relationship_classification": "STATICALLY_SUPPORTED",
       "test_files": [
         "tests/cpp/cli_check_test.cpp",
-        "tests/cpp/cli_integration_test.cpp"
+        "tests/cpp/cli_contract_test.cpp"
       ],
       "cmake_test_targets": [
-        "cli_check_test",
-        "cli_integration_test"
+        "t81_cli_check_test",
+        "t81_cli_contract_test"
       ],
       "receipt_files": [],
       "evidence_notes": "Statically supported by CLI core test suites."
@@ -178,12 +214,54 @@
         "tests/cpp/frontend_ir_generator_test.cpp"
       ],
       "cmake_test_targets": [
-        "frontend_lexer_test",
-        "frontend_parser_test",
-        "frontend_ir_generator_test"
+        "t81_frontend_lexer_test",
+        "t81_frontend_parser_test",
+        "t81_frontend_ir_generator_test"
       ],
       "receipt_files": [],
       "evidence_notes": "Statically supported by dedicated lexer, parser, and IR generator unit test suites."
+    },
+    {
+      "component_id": "sub.layer.1_lang.mcp_control_plane",
+      "name": "Native C++ MCP Control Plane",
+      "layer_id": "layer.1_lang",
+      "relationship_classification": "STATICALLY_SUPPORTED",
+      "test_files": [
+        "tests/python/test_mcp_client.py",
+        "tests/cpp/mcp_jsonrpc_fuzz_smoke_test.cpp",
+        "tests/ci/test_mcp_tx_commit_prog_pin_and_sbdr_mount.py",
+        "tests/ci/test_mcp_airlock_hardening_and_inspector.py"
+      ],
+      "cmake_test_targets": [
+        "t81_mcp_client_test",
+        "t81_mcp_jsonrpc_fuzz_smoke_test",
+        "t81_mcp_tx_commit_prog_pin_and_sbdr_mount_test",
+        "t81_mcp_airlock_hardening_and_inspector_test"
+      ],
+      "receipt_files": [],
+      "evidence_notes": "Statically supported by MCP client, fuzz-smoke, transaction, and airlock tests."
+    },
+    {
+      "component_id": "sub.layer.1_lang.python_sdk",
+      "name": "Python SDK (t81==4.0.0)",
+      "layer_id": "layer.1_lang",
+      "relationship_classification": "STATICALLY_SUPPORTED",
+      "test_files": [
+        "tests/python/test_mcp_client.py",
+        "tests/python/test_advisory_proposer.py",
+        "tests/python/test_base81_resolver.py",
+        "tests/python/test_federated_handoff.py",
+        "tests/python/test_bindings.py",
+        "tests/python/test_installed_sdk.py"
+      ],
+      "cmake_test_targets": [
+        "t81_mcp_client_test",
+        "t81_advisory_proposer_test",
+        "t81_base81_resolver_test",
+        "t81_federated_handoff_test"
+      ],
+      "receipt_files": [],
+      "evidence_notes": "Statically supported by SDK module tests; binding and installed-wheel tests run in the python-wheels workflow."
     },
     {
       "component_id": "sub.layer.1_lang.toolchain_bridges",
@@ -195,8 +273,8 @@
         "tests/cpp/python_frontend_mlir_smoke_test.cpp"
       ],
       "cmake_test_targets": [
-        "c_frontend_mlir_smoke_test",
-        "python_frontend_mlir_smoke_test"
+        "t81_c_frontend_mlir_smoke_test",
+        "t81_python_frontend_mlir_smoke_test"
       ],
       "receipt_files": [],
       "evidence_notes": "Unverified bridge prototypes with smoke-only MLIR tests."
@@ -207,7 +285,7 @@
       "layer_id": "layer.2_exec",
       "relationship_classification": "VERIFIED",
       "test_files": [
-        "ternaryos/tests/hal_boot_test.cpp"
+        "research/ternaryos/tests/hal_boot_test.cpp"
       ],
       "cmake_test_targets": [
         "t81_ternaryos_hal_boot_test"
@@ -232,6 +310,20 @@
       "evidence_notes": "Unverified experimental JIT compiler prototype with basic policy tests."
     },
     {
+      "component_id": "sub.layer.2_exec.regime_dispatch",
+      "name": "Regime Dispatch Selector (R0–R4)",
+      "layer_id": "layer.2_exec",
+      "relationship_classification": "STATICALLY_SUPPORTED",
+      "test_files": [
+        "tests/vm/test_regime_dispatch.cpp"
+      ],
+      "cmake_test_targets": [
+        "test_regime_dispatch"
+      ],
+      "receipt_files": [],
+      "evidence_notes": "Statically supported by the regime dispatch unit test."
+    },
+    {
       "component_id": "sub.layer.2_exec.t81vm",
       "name": "T81 Deterministic Virtual Machine",
       "layer_id": "layer.2_exec",
@@ -241,8 +333,8 @@
         "tests/cpp/vm_determinism_property_test.cpp"
       ],
       "cmake_test_targets": [
-        "vm_decoder_test",
-        "vm_determinism_property_test"
+        "t81_vm_decoder_test",
+        "t81_vm_determinism_property_test"
       ],
       "receipt_files": [],
       "evidence_notes": "Statically supported by deterministic VM step and state tests."
@@ -253,10 +345,12 @@
       "layer_id": "layer.2_exec",
       "relationship_classification": "STATICALLY_SUPPORTED",
       "test_files": [
-        "tests/cpp/tisc_opcode_matrix_test.cpp"
+        "tests/cpp/tisc_opcode_matrix_test.cpp",
+        "tests/cpp/vm_state_transition_conformance_matrix_test.cpp"
       ],
       "cmake_test_targets": [
-        "tisc_opcode_matrix_test"
+        "tisc_opcode_matrix_test",
+        "t81_vm_state_transition_conformance_matrix_test"
       ],
       "receipt_files": [],
       "evidence_notes": "Statically supported by TISC opcode registry conformance tests."
@@ -296,7 +390,7 @@
         "tests/cpp/test_scg07_phase6_qualification.cpp"
       ],
       "cmake_test_targets": [
-        "t81int_test",
+        "t81_t81int_test",
         "t81_phase6_qualification_test"
       ],
       "receipt_files": [
@@ -367,8 +461,8 @@
         "tests/cpp/tensor_elementwise_test.cpp"
       ],
       "cmake_test_targets": [
-        "tensor_matmul_test",
-        "tensor_elementwise_test"
+        "t81_tensor_matmul_test",
+        "t81_tensor_elementwise_test"
       ],
       "receipt_files": [],
       "evidence_notes": "Statically supported by tensor linear algebra and elementwise test suites."
@@ -415,8 +509,8 @@
         "tests/cpp/codec_base243_test.cpp"
       ],
       "cmake_test_targets": [
-        "codec_base81_test",
-        "codec_base243_test"
+        "t81_codec_base81_test",
+        "t81_codec_base243_test"
       ],
       "receipt_files": [],
       "evidence_notes": "Statically supported by Base-81 and Base-243 codec round-trip suites."
@@ -436,6 +530,38 @@
       "evidence_notes": "Statically supported by deterministic lattice cryptography tests."
     },
     {
+      "component_id": "sub.layer.4_services.ed25519_receipts",
+      "name": "Ed25519 Receipt Sealing & DAG Verification",
+      "layer_id": "layer.4_services",
+      "relationship_classification": "STATICALLY_SUPPORTED",
+      "test_files": [
+        "tests/cpp/ed25519_bundle_test.cpp"
+      ],
+      "cmake_test_targets": [
+        "t81_ed25519_bundle_test"
+      ],
+      "receipt_files": [],
+      "evidence_notes": "Statically supported by the Ed25519 bundle test."
+    },
+    {
+      "component_id": "sub.layer.4_services.provider_governance",
+      "name": "Provider Governance (ProviderGovernor & DpeMcpCoordinator)",
+      "layer_id": "layer.4_services",
+      "relationship_classification": "STATICALLY_SUPPORTED",
+      "test_files": [
+        "tests/cpp/provider_contract_test.cpp",
+        "tests/cpp/dpe_mcp_unification_test.cpp",
+        "tests/ci/test_provider_schema_conformance.py"
+      ],
+      "cmake_test_targets": [
+        "t81_provider_contract_test",
+        "t81_dpe_mcp_unification_test",
+        "t81_provider_schema_conformance_test"
+      ],
+      "receipt_files": [],
+      "evidence_notes": "Statically supported by provider contract, schema conformance, and DPE coordinator tests."
+    },
+    {
       "component_id": "sub.layer.5_os.daios_proposal",
       "name": "DAIOS Architecture Contract (RFC-00D2)",
       "layer_id": "layer.5_os",
@@ -446,12 +572,22 @@
       "evidence_notes": "Unmapped design-only RFC (RFC-00D2) with no executable code or test implementation."
     },
     {
+      "component_id": "sub.layer.5_os.horizon_d_plane2",
+      "name": "DEC-004 Horizon D Plane 2 (Planned)",
+      "layer_id": "layer.5_os",
+      "relationship_classification": "NOT_MAPPED",
+      "test_files": [],
+      "cmake_test_targets": [],
+      "receipt_files": [],
+      "evidence_notes": "Planned DEC-004 design target with no implementation or tests."
+    },
+    {
       "component_id": "sub.layer.5_os.ternaryos_kernel",
       "name": "TernaryOS Research Microkernel & HAL",
       "layer_id": "layer.5_os",
       "relationship_classification": "VERIFIED",
       "test_files": [
-        "ternaryos/tests/hal_boot_test.cpp"
+        "research/ternaryos/tests/hal_boot_test.cpp"
       ],
       "cmake_test_targets": [
         "t81_ternaryos_hal_boot_test"
@@ -467,7 +603,7 @@
       "layer_id": "layer.6_hw",
       "relationship_classification": "VERIFIED",
       "test_files": [
-        "ternaryos/tests/hal_boot_test.cpp"
+        "research/ternaryos/tests/hal_boot_test.cpp"
       ],
       "cmake_test_targets": [
         "t81_ternaryos_hal_boot_test"
@@ -497,8 +633,8 @@
         "tests/cpp/test_t81_simd_add_helpers.cpp"
       ],
       "cmake_test_targets": [
-        "simd_api_test",
-        "test_t81_simd_add_helpers"
+        "t81_simd_api_test",
+        "t81_simd_add_helpers_test"
       ],
       "receipt_files": [],
       "evidence_notes": "Statically supported by host SIMD AVX2/NEON unit tests."
@@ -509,14 +645,17 @@
       "layer_id": "layer.7_assurance",
       "relationship_classification": "STATICALLY_SUPPORTED",
       "test_files": [
-        "tests/ci/test_architecture_visualization.py",
-        "tests/ci/test_current_state_contract.py"
+        "tests/ci/check_root_structure_test.py",
+        "tests/ci/check_architecture_coherence_test.py",
+        "tests/ci/test_status_anchor_sync.py"
       ],
       "cmake_test_targets": [
-        "pytest-ci"
+        "t81_root_structure_policy_test",
+        "t81_architecture_coherence_dispatch_test",
+        "t81_status_anchor_sync_test"
       ],
       "receipt_files": [],
-      "evidence_notes": "Statically supported by CI validation and architecture gate suites."
+      "evidence_notes": "Statically supported by root-structure, architecture-coherence, and status-anchor CI tests."
     },
     {
       "component_id": "sub.layer.7_assurance.cpp_test_suite",
@@ -524,29 +663,43 @@
       "layer_id": "layer.7_assurance",
       "relationship_classification": "STATICALLY_SUPPORTED",
       "test_files": [
-        "tests/ci/test_current_state_contract.py"
+        "tests/ci/test_stable_baseline_compliance.py"
       ],
       "cmake_test_targets": [
-        "pytest-ci"
+        "t81_stable_baseline_checker_test"
       ],
       "receipt_files": [],
-      "evidence_notes": "Statically supported by repository test framework runner."
+      "evidence_notes": "Statically supported by the stable-baseline compliance checker test."
     },
     {
       "component_id": "sub.layer.7_assurance.hypothesis_register",
-      "name": "Empirical Research Hypothesis Register (H01\u2013H08)",
+      "name": "Empirical Research Hypothesis Register (H01–H08)",
       "layer_id": "layer.7_assurance",
       "relationship_classification": "STATICALLY_SUPPORTED",
       "test_files": [
-        "tests/ci/test_current_state_contract.py"
+        "research/benchmarks/h07_wasmtime_opa/run_h07_benchmark.py",
+        "tests/ci/test_arch003_external_watch.py"
       ],
       "cmake_test_targets": [
-        "pytest-ci"
+        "t81_h07_wasmtime_opa_smoke_test",
+        "t81_arch003_external_watch_test"
       ],
       "receipt_files": [
         "docs/research/continuity/HYPOTHESIS_REGISTER_v1.json"
       ],
-      "evidence_notes": "Statically supported by CI contract governance test suite."
+      "evidence_notes": "Statically supported by the H07 smoke test and the ARCH-003 external-watch test."
+    },
+    {
+      "component_id": "sub.layer.7_assurance.research_commons",
+      "name": "Research Commons",
+      "layer_id": "layer.7_assurance",
+      "relationship_classification": "STATICALLY_SUPPORTED",
+      "test_files": [
+        "tests/research_commons/test_commons.py"
+      ],
+      "cmake_test_targets": [],
+      "receipt_files": [],
+      "evidence_notes": "Statically supported by the Research Commons tests in the research-commons workflow."
     },
     {
       "component_id": "sub.layer.7_assurance.scg_continuity",
@@ -554,15 +707,47 @@
       "layer_id": "layer.7_assurance",
       "relationship_classification": "STATICALLY_SUPPORTED",
       "test_files": [
-        "tests/ci/test_current_state_contract.py"
+        "research/experiments/scg08_arithmetic_work/test_exp_scg08_01.cpp",
+        "tests/ci/check_rfc_lifecycle_hygiene_test.py"
       ],
       "cmake_test_targets": [
-        "pytest-ci"
+        "t81_exp_scg08_01_test",
+        "t81_rfc_lifecycle_hygiene_test"
       ],
       "receipt_files": [
         "docs/research/continuity/SCG07_PHASE6_CONSOLIDATED_QUALIFICATION.md"
       ],
-      "evidence_notes": "Statically supported by CI governance validation suite."
+      "evidence_notes": "Statically supported by the SCG-08 Gate 1 harness and RFC lifecycle hygiene test."
+    },
+    {
+      "component_id": "sub.layer.7_assurance.substrate_contracts",
+      "name": "v4.0.0 Substrate Contracts & API Lock",
+      "layer_id": "layer.7_assurance",
+      "relationship_classification": "STATICALLY_SUPPORTED",
+      "test_files": [
+        "tests/python/test_substrate_contracts.py"
+      ],
+      "cmake_test_targets": [
+        "t81_substrate_contracts_test"
+      ],
+      "receipt_files": [],
+      "evidence_notes": "Statically supported by the substrate contracts test."
+    },
+    {
+      "component_id": "sub.layer.7_assurance.substrate_kit",
+      "name": "Ternary Substrate Conformance Kit (v0.1.0)",
+      "layer_id": "layer.7_assurance",
+      "relationship_classification": "STATICALLY_SUPPORTED",
+      "test_files": [
+        "research/experiments/ternary_substrate_kit/test_substrate_kit.py",
+        "research/experiments/ternary_substrate_kit/cpp/substrate_kit_runner.cpp"
+      ],
+      "cmake_test_targets": [
+        "t81_substrate_kit_python_test",
+        "t81_substrate_kit_runner"
+      ],
+      "receipt_files": [],
+      "evidence_notes": "Statically supported by the kit's drift, independence, schema, and mutation tests."
     }
   ]
 }

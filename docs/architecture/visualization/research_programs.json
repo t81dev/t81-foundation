@@ -1,7 +1,12 @@
 {
   "schema_version": "1.0.0",
-  "authoritative_baseline_commit": "6c9eaf1a2fc8368cd06f6dddbbdcd78e6606c0ce",
-  "generated_at": "2026-11-10T21:00:00Z",
+  "authoritative_baseline_commit": "24742f65f0d1086cea037337e4a5e4b6f55cd72b",
+  "release": "4.0.0",
+  "generated_at": "2026-12-29T21:41:25Z",
+  "derived_from": {
+    "snapshot": "docs/architecture/visualization/history/2026-11-30",
+    "synchronized_commit": "fc1c8800b7a78cbc88171f79f9f91ecad763e9f2"
+  },
   "description": "Evidence-linked active and historical research programs across the T81 Foundation platform",
   "programs": [
     {
@@ -15,7 +20,7 @@
         "sub.layer.3_num.rational_fractions",
         "sub.layer.7_assurance.scg_continuity"
       ],
-      "status": "ACTIVE_GOVERNED",
+      "status": "CLOSED_OPTION_A_OPTION_B_WITHHELD",
       "summary": "Formal defect identification, mathematical isolation, multi-phase repair, and qualification of balanced ternary arithmetic primitives.",
       "phases": [
         {
@@ -108,11 +113,27 @@
         },
         {
           "phase_id": "SCG-08_P1",
-          "title": "Phase 1: Contract Reconciliation (Signed-Domain & Cost Metric)",
-          "disposition": "PROPOSAL_STAGE_AUTHORIZATION_WITHHELD",
-          "receipt": "docs/research/continuity/SCG08_PHASE0_RESEARCH_CHARTER.md",
-          "pr": "Unmerged proposal",
-          "details": "Addenda 01-05 standardize on signed B-bit operand domain [-2^(B-1), 2^(B-1)-1]; Gate 1 implementation authorization and Gate 2 execution remain strictly withheld."
+          "title": "Gate 1: Signed-Domain Arithmetic Work Harness",
+          "disposition": "GATE1_ACCEPTED",
+          "receipt": "research/experiments/scg08_arithmetic_work/GATE1_IMPLEMENTATION_REPORT.md",
+          "pr": "Accepted by maintainer 2026-12-02",
+          "details": "Gate 1 implementation accepted following the t81_exp_scg08_01 harness checks; RFC-00E1 records the evaluation contract."
+        },
+        {
+          "phase_id": "SCG-08_G2A",
+          "title": "Gate 2 Option A: Arithmetic Work Campaign",
+          "disposition": "CLOSED",
+          "receipt": "archive/records/audits/2026-12-02-scg08-gate2-option-a/GATE2_OPTION_A_RESULTS.md",
+          "pr": "Completed 2026-12-02",
+          "details": "Tier 1 H02a supported; Tier 2 software-limb comparison falsified. Software limb counts do not falsify physical 3-state silicon."
+        },
+        {
+          "phase_id": "SCG-08_G2B",
+          "title": "Gate 2 Option B",
+          "disposition": "AUTHORIZATION_WITHHELD",
+          "receipt": "docs/BUILDABLE_NEXT_STEPS.md",
+          "pr": "None",
+          "details": "Campaign Option B remains unauthorized."
         }
       ]
     },
@@ -172,25 +193,27 @@
         "sub.layer.2_exec.t81vm",
         "mod.vm.interpreter_core",
         "mod.vm.system_registers",
-        "sub.layer.2_exec.freestanding_runtime"
+        "sub.layer.2_exec.freestanding_runtime",
+        "mod.vm.dualrail",
+        "sub.layer.2_exec.regime_dispatch"
       ],
       "status": "ACTIVE_STABILIZING",
       "summary": "TISC specification freeze integrity, hosted T81VM determinism, and freestanding bare-metal cross-profile execution.",
       "phases": [
         {
-          "phase_id": "TISC-1.1.0",
-          "title": "TISC v1.1.0 Capability Freeze Integrity",
+          "phase_id": "TISC-1.9.0",
+          "title": "TISC v1.9.0 Freeze Integrity",
           "disposition": "FROZEN_SPECIFICATION",
           "receipt": "scripts/ci/check_tisc_freeze_integrity.py",
           "pr": "Merged baseline",
-          "details": "Enforces 209 opcodes, reserved range cleanliness (174..255), and bitwise operation invariants."
+          "details": "Enforces the 209-opcode TISC v1.9.0 registry with 0–173 as the frozen core."
         },
         {
           "phase_id": "CPA-004",
           "title": "Freestanding AArch64 Cross-Profile Execution",
           "disposition": "QUALIFIED_WITH_LIMITATIONS",
           "receipt": "docs/research/continuity/MASTER_CONTINUITY_CHARTER_v1.0.md",
-          "pr": "#709 (branch origin/experiment/cpa004-freestanding)",
+          "pr": "#709 (closed unmerged)",
           "details": "Demonstrated bounded execution of canonical 351-byte program across hosted T81VM and freestanding AArch64 QEMU matching mathematical oracle across 25 observation boundaries."
         },
         {
@@ -204,10 +227,18 @@
         {
           "phase_id": "T81-ISA-002",
           "title": "Versioned TISC State Transition Contract (RFC-00D6)",
-          "disposition": "DRAFT_RFC_MAINTAINER_DECISION_PENDING",
+          "disposition": "ACCEPTED_RFC",
           "receipt": "spec/rfcs/RFC-00D6-versioned-tisc-state-transition-contract.md",
-          "pr": "Draft RFC",
-          "details": "Decision matrix addressing memory operands, branch semantics, TXor truth table, and atomic trap progression."
+          "pr": "Accepted RFC-00D6",
+          "details": "RFC-00D6 is accepted as Governed non-DCP and preserves the frozen TISC v1.9.0 core 0–173 and the historical tisc-cpa-v1.0 profile."
+        },
+        {
+          "phase_id": "DUALRAIL",
+          "title": "Dual-Rail TMatMul and SBDR1T2D Caching",
+          "disposition": "IMPLEMENTED_TESTED",
+          "receipt": "docs/architecture/layers/vm.md",
+          "pr": "Merged baseline",
+          "details": "Dual-Rail fast path with fallback telemetry, covered by t81_dualrail_sbdr_vm_test."
         }
       ]
     },
@@ -218,7 +249,8 @@
       "lead_subsystems": [
         "sub.layer.4_services.canonfs",
         "sub.layer.4_services.axion_kernel",
-        "sub.layer.4_services.crypto"
+        "sub.layer.4_services.crypto",
+        "sub.layer.4_services.ed25519_receipts"
       ],
       "status": "ACTIVE_PORTABILITY_AND_AUTHORIZATION",
       "summary": "Deterministic content-addressed storage, portable snapshot persistence, and Axion governance policy enforcement.",
@@ -228,16 +260,40 @@
           "title": "CanonFS System Integration Audit & Portability",
           "disposition": "AUDIT_PUBLISHED",
           "receipt": "docs/ai-context/CURRENT_STATE.json",
-          "pr": "#701 (merged) / #702 / #703 / #705 (open)",
+          "pr": "#701 and #705 merged; #702 and #703 closed unmerged",
           "details": "Snapshot directory portability, portable key formatting, and fail-closed legacy rejection."
         },
         {
           "phase_id": "PR-748",
           "title": "CanonFS Block Metadata Authorization",
-          "disposition": "OPEN_STACKED_PR",
-          "receipt": "docs/ai-context/T81_RESEARCH_STATUS_2026-11-10.md",
-          "pr": "#748 (stacked on #747)",
-          "details": "Explicit policy authorization boundary for CanonFS block metadata; awaiting #747 base integration."
+          "disposition": "CLOSED_UNMERGED",
+          "receipt": "docs/ai-context/history/T81_RESEARCH_STATUS_2026-11-10.md",
+          "pr": "#748 (closed unmerged)",
+          "details": "Stacked CanonFS block metadata authorization change was closed without merging."
+        },
+        {
+          "phase_id": "RFC-00D1",
+          "title": "CanonFS Foreign Filesystem Interchange",
+          "disposition": "ACCEPTED_RFC",
+          "receipt": "spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md",
+          "pr": "Accepted 2026-12-06",
+          "details": "v1 JSON interchange contract accepted; archive/bundle export, symlink interchange, and live-sync remain out of scope."
+        },
+        {
+          "phase_id": "RFC-00D4",
+          "title": "Accountable Decision Bundle",
+          "disposition": "ACCEPTED_RFC",
+          "receipt": "spec/rfcs/RFC-00D4-accountable-decision-bundle.md",
+          "pr": "Accepted RFC",
+          "details": "Ed25519-sealed receipts verified by t81_ed25519_bundle_test and t81_provider_contract_test."
+        },
+        {
+          "phase_id": "RFC-00D4-PQC",
+          "title": "Cryptographic Agility Addendum",
+          "disposition": "DRAFT_RFC",
+          "receipt": "docs/research/proposals/RFC-00D4-PQC-crypto-agility-addendum.md",
+          "pr": "Draft proposal",
+          "details": "Additive crypto-agility proposal; existing Ed25519 v1 bundles are preserved."
         }
       ]
     },
@@ -256,16 +312,16 @@
           "phase_id": "BASE-01",
           "title": "Physical Ternary Hardware Qualification Inquiry",
           "disposition": "PHYSICAL_HOST_UNAVAILABLE",
-          "receipt": "docs/ai-context/BASE01_2026-11-03.md",
-          "pr": "#698 / #699 (open)",
-          "details": "Exploratory physical hardware qualification. Physical host/silicon unavailable; remains simulated RTL and emulation."
+          "receipt": "docs/ai-context/history/BASE01_2026-11-03.md",
+          "pr": "#698 and #699 closed unmerged",
+          "details": "Reference performance baseline inquiry. Physical host qualification remains unavailable."
         },
         {
           "phase_id": "RTL-DOTPROD",
           "title": "Ternary RTL Dot-Product Feasibility Model",
           "disposition": "SIMULATION_SUPPORTED",
-          "receipt": "docs/architecture/visualization/ARCHITECTURE_VISUALIZATION_REPORT.md",
-          "pr": "Tracked in hardware/",
+          "receipt": "research/experiments/ternary_hardware_feasibility/design_c_ht1_ternary.v",
+          "pr": "Tracked in research/experiments/ternary_hardware_feasibility/",
           "details": "8 signed two-bit trit operations modeled in Verilog; comparative physical gate synthesis remains unperformed."
         }
       ]
@@ -290,6 +346,123 @@
           "details": "Weak references track only registered Python-owned objects (not C heap arenas or OS physical pages). Phase C performance measurement remains strictly frozen."
         }
       ]
+    },
+    {
+      "id": "program.v4_substrate",
+      "name": "v4.0.0 Substrate, MCP Airlock & Python SDK",
+      "domain": "Language and Development",
+      "lead_subsystems": [
+        "sub.layer.1_lang.mcp_control_plane",
+        "sub.layer.1_lang.python_sdk",
+        "mod.cli.receipt_commands",
+        "sub.layer.4_services.provider_governance",
+        "sub.layer.7_assurance.substrate_contracts"
+      ],
+      "status": "RELEASED_4_0_0",
+      "summary": "Substrate and ecosystem separation with locked contracts, the native MCP airlock, and the Python SDK.",
+      "phases": [
+        {
+          "phase_id": "RFC-00D8",
+          "title": "MCP Compact Envelope",
+          "disposition": "ACCEPTED_RFC",
+          "receipt": "spec/rfcs/RFC-00D8-mcp-compact-envelope.md",
+          "pr": "Accepted 2026-12-08",
+          "details": "Compact framing across the 17 native MCP tools."
+        },
+        {
+          "phase_id": "RFC-00D9",
+          "title": "Receipt-Backed Capability Elevation",
+          "disposition": "ACCEPTED_RFC",
+          "receipt": "spec/rfcs/RFC-00D9-receipt-backed-capability-elevation.md",
+          "pr": "Accepted 2026-12-08",
+          "details": "Capability elevation verified by t81_rfc00d9_capability_elevation_test."
+        },
+        {
+          "phase_id": "V4.0.0",
+          "title": "Substrate / Ecosystem Separation Release",
+          "disposition": "RELEASED",
+          "receipt": "docs/architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md",
+          "pr": "#980 (d9d27885)",
+          "details": "PUBLIC_API_LOCK.json and SUBSTRATE_CONTRACTS.json at 4.0.0; PyPI serves t81==4.0.0."
+        },
+        {
+          "phase_id": "SUBSTRATE-KIT",
+          "title": "Ternary Substrate Conformance Kit v0.1.0",
+          "disposition": "EXPERIMENTAL_CORRECTNESS_CORPUS",
+          "receipt": "research/experiments/ternary_substrate_kit/README.md",
+          "pr": "#993",
+          "details": "4388-vector correctness corpus. Surfaced the T81BigInt::str() sign-magnitude discrepancy. No performance or hardware-advantage claim."
+        }
+      ]
+    },
+    {
+      "id": "program.active_holds",
+      "name": "Active Research Holds",
+      "domain": "Research and Assurance",
+      "lead_subsystems": [
+        "sub.layer.7_assurance.hypothesis_register",
+        "sub.layer.5_os.horizon_d_plane2"
+      ],
+      "status": "HOLDS_INTACT",
+      "summary": "Research lanes that remain stopped, blocked, archived, or unauthorized.",
+      "phases": [
+        {
+          "phase_id": "F01-HOST-BOLQ-v1",
+          "title": "F01 BOLQ Migration",
+          "disposition": "STOP",
+          "receipt": "docs/research/proposals/RFC-00D7-F01-BOLQ-MIGRATION/REVIEW_PLAN.md",
+          "pr": "None",
+          "details": "Not adopted; M1–M6 remain STOP."
+        },
+        {
+          "phase_id": "H01-10A",
+          "title": "H01 / Investigation 10A Physical Storage",
+          "disposition": "BLOCKED",
+          "receipt": "docs/research/INVESTIGATION_10A_PHYSICAL_STORAGE_EVIDENCE_ASSESSMENT.md",
+          "pr": "None",
+          "details": "Physical evaluation is blocked pending external device evidence."
+        },
+        {
+          "phase_id": "AXION-AI-001",
+          "title": "AXION-AI-001",
+          "disposition": "ARCHIVED_INACTIVE",
+          "receipt": "docs/research/proposals/AXION-AI-001-HD01/MEMORANDUM.md",
+          "pr": "None",
+          "details": "Archived and inactive; authority model not adopted."
+        },
+        {
+          "phase_id": "T81-AIOPT-001-M2",
+          "title": "T81-AIOPT-001 M2",
+          "disposition": "EXECUTION_BLOCKED",
+          "receipt": "archive/records/audits/2026-11-29-hold-reevaluation/AIOPT_M2_DISPOSITION.md",
+          "pr": "None",
+          "details": "M2 execution remains blocked."
+        },
+        {
+          "phase_id": "DEC-004",
+          "title": "Horizon D Plane 2",
+          "disposition": "PLANNED_DESIGN_TARGET",
+          "receipt": "docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md",
+          "pr": "None",
+          "details": "Planned advisory neural helpers; not implemented."
+        },
+        {
+          "phase_id": "H05-R01",
+          "title": "H05 Abstention-Cost Protocol",
+          "disposition": "AUTHORIZATION_WITHHELD",
+          "receipt": "docs/research/proposals/H05_ABSTENTION_COST_PROTOCOL_v0.1.md",
+          "pr": "None",
+          "details": "Draft protocol; execution is not authorized."
+        },
+        {
+          "phase_id": "ARCH-003",
+          "title": "ARCH-003 Host Clock Enforcement",
+          "disposition": "HOST_CLOCK_ENFORCEMENT_BLOCKED",
+          "receipt": "docs/research/continuity/evidence/arch003_external_watch.json",
+          "pr": "None",
+          "details": "Observation-only external watch; no experiments authorized."
+        }
+      ]
     }
   ],
   "hypothesis_mappings": [
@@ -307,7 +480,7 @@
       "linked_studies": [
         {
           "study_id": "SCG-08",
-          "scope": "Phase 0 charter derived 3-state carry Markov chain; candidate experiment EXP-SCG08-01 preregistered; Gate 1/2 authorization withheld."
+          "scope": "Gate 1 accepted; Gate 2 Option A closed (Tier 1 H02a supported, Tier 2 software limbs falsified). Option B remains unauthorized."
         },
         {
           "study_id": "T81-SCALAR-ADD",
@@ -333,7 +506,11 @@
         },
         {
           "study_id": "SCG-08",
-          "scope": "Markov carry propagation analysis proves 1/4 stationary non-zero occurrence vs 1/2 in binary; Tier 2 multi-precision software work benchmark preregistered."
+          "scope": "Gate 1 accepted; Gate 2 Option A closed (Tier 1 H02a supported, Tier 2 software limbs falsified). Option B remains unauthorized."
+        },
+        {
+          "study_id": "SUBSTRATE-KIT",
+          "scope": "Self-authored 4388-vector correctness corpus; recorded the T81BigInt::str() sign-magnitude discrepancy."
         }
       ]
     },
@@ -394,6 +571,10 @@
         {
           "study_id": "EXP-T81-COMP3-01",
           "scope": "Candidate comparator benchmarking unapproved; blocked pending maintainer signature, protocol repairs R01-R11, and Ed25519 signing key custody."
+        },
+        {
+          "study_id": "H05-R01",
+          "scope": "Draft abstention-cost protocol; execution is not authorized."
         }
       ]
     },

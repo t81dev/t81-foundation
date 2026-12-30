@@ -3891,6 +3891,10 @@ int main(int argc, char* argv[]) {
           created = true;
         }
         const std::string root_str = resolved_root.generic_string();
+        // MCP clients may not share this shell's PATH, so name the running binary directly.
+        const auto exe_path = discover_exe_path_internal();
+        const std::string mcp_command =
+            json_escape(exe_path && !exe_path->empty() ? exe_path->generic_string() : "t81");
         if (as_json) {
           std::cout << "{\n"
                     << "  \"schema\": \"t81.mcp-init.v1\",\n"
@@ -3899,7 +3903,8 @@ int main(int argc, char* argv[]) {
                     << "  \"policy_path\": \"" << json_escape(policy_path.generic_string())
                     << "\",\n"
                     << "  \"policy_created\": " << (created ? "true" : "false") << ",\n"
-                    << "  \"mcp_config\": {\"mcpServers\":{\"t81\":{\"command\":\"t81\",\"args\":["
+                    << "  \"mcp_config\": {\"mcpServers\":{\"t81\":{\"command\":\"" << mcp_command
+                    << "\",\"args\":["
                        "\"mcp\",\"serve\",\"--root\",\""
                     << json_escape(root_str) << "\"]}}}\n"
                     << "}\n";
@@ -3911,7 +3916,7 @@ int main(int argc, char* argv[]) {
                     << "{\n"
                     << "  \"mcpServers\": {\n"
                     << "    \"t81\": {\n"
-                    << "      \"command\": \"t81\",\n"
+                    << "      \"command\": \"" << mcp_command << "\",\n"
                     << "      \"args\": [\"mcp\", \"serve\", \"--root\", \"" << root_str << "\"]\n"
                     << "    }\n"
                     << "  }\n"

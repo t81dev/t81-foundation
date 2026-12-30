@@ -5,8 +5,9 @@ Deterministic validation script ensuring referential integrity, source existence
 line bounds, semantic compatibility, trace provenance, and schema correctness
 for docs/architecture/visualization/ datasets.
 
-The datasets are a historical snapshot. Integrity checks resolve source paths and
-line numbers at SNAPSHOT_COMMIT when that commit is available locally.
+Integrity checks resolve source paths and line numbers at each dataset's own
+baseline commit. Datasets from the historical 2026-11-30 snapshot resolve at
+SNAPSHOT_COMMIT, where their anchors were last synchronized.
 """
 
 import json
@@ -115,16 +116,21 @@ def baseline_tree(commit):
     return frozenset(p for p in out.decode("utf-8").split("\0") if p)
 
 
-# The datasets describe a historical tree. Their source paths and line numbers were
-# last synchronized at this commit, before the v3.0.0 repository restructure.
+# The historical datasets describe a pre-restructure tree. Their source paths and
+# line numbers were last synchronized at this commit.
 SNAPSHOT_COMMIT = "fc1c8800b7a78cbc88171f79f9f91ecad763e9f2"
+HISTORICAL_BASELINES = {
+    "4f96cb24358bfd260e67387b2c4db2797b01236f",
+    "9a3e307ad21135749d35a4f1a6a0d5820d0cc698",
+    "6c9eaf1a2fc8368cd06f6dddbbdcd78e6606c0ce",
+}
 
 
 def dataset_baseline(data):
     commit = data.get("baseline_commit") or data.get("authoritative_baseline_commit") or data.get("pinned_baseline")
     if not commit:
         return None
-    if baseline_tree(SNAPSHOT_COMMIT) is not None:
+    if commit in HISTORICAL_BASELINES and baseline_tree(SNAPSHOT_COMMIT) is not None:
         return SNAPSHOT_COMMIT
     return commit if baseline_tree(commit) is not None else None
 
@@ -745,6 +751,8 @@ def collect_baseline_inventory(data_dir=DATA_DIR, comparison_ref="HEAD", repo_ro
             "Not recorded"
         )
         scope = DATASET_SCOPES.get(fname, data.get("description", "Not recorded"))
+        if data.get("release"):
+            scope = f"v{data['release']} {fname[:-5].replace('_', ' ')}"
 
         ancestry_status, commits_behind, resolved_sha = check_git_ancestry(
             baseline, comparison_ref=comparison_ref, repo_root=repo_root

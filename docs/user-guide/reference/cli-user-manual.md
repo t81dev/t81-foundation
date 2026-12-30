@@ -824,12 +824,12 @@ Requires `--payload` (CanonFS content ref) and a readable `.apl` `--policy` (fai
 ### 4.28 `hook`
 
 ```text
-t81 hook eval --policy <file.apl> [--root <dir>] [--json|--text]
+t81 hook eval --policy <file.apl> [--root <dir>] [--json|--text] [--trit-exit-codes]
 ```
 
 PreToolUse hook bridge for coding agents. It reads a PreToolUse JSON object on stdin (`file_path`/`path` or `command`/`cmd`), evaluates the Axion `.apl` path and command rules (`allow-path`, `defer-path`, `deny-path`, `allow-cmd`, `defer-cmd`, `deny-cmd`), and emits `t81.hook-eval.v1`.
 
-Exit code `0` means Allow. Exit code `2` means Defer or Deny, and the hook fails closed. Hosts must read the JSON `trit` (`+1` Allow, `0` Defer, `-1` Deny) and `decision` fields to tell a deferral from a denial.
+Exit code `0` means Allow. Exit code `2` means Defer or Deny, and the hook fails closed. Hosts must read the JSON `trit` (`+1` Allow, `0` Defer, `-1` Deny) and `decision` fields to tell a deferral from a denial. Scripts that need separate exit codes can pass `--trit-exit-codes`, which uses `0` for Allow, `2` for Defer, and `1` for Deny. Keep the default for Claude Code PreToolUse hooks, which block only on exit code `2`.
 
 ```bash
 echo '{"tool_input":{"command":"git push origin main"}}' | \

@@ -19,7 +19,7 @@ Expose T81's policy, storage, and execution surfaces to coding agents through a 
 - MCP server and `t81 hook eval`  
   [`cli/cli/core/mcp_server.cpp`](../../../cli/cli/core/mcp_server.cpp)
 - JSON parsing, path jail and atomic I/O, policy evaluation, and TISC subgraph verification  
-  [`cli/cli/core/mcp_internal/mcp_json.cpp`](../../../cli/cli/core/mcp_internal/mcp_json.cpp), [`mcp_io_jail.cpp`](../../../cli/cli/core/mcp_internal/mcp_io_jail.cpp), [`mcp_policy_eval.cpp`](../../../cli/cli/core/mcp_internal/mcp_policy_eval.cpp), [`mcp_tisc_subgraph.cpp`](../../../cli/cli/core/mcp_internal/mcp_tisc_subgraph.cpp)
+  [`cli/cli/core/mcp_internal/mcp_json.cpp`](../../../cli/cli/core/mcp_internal/mcp_json.cpp), [`mcp_io_jail.cpp`](../../../cli/cli/core/mcp_internal/mcp_io_jail.cpp), [`mcp_policy_eval.cpp`](../../../cli/cli/core/mcp_internal/mcp_policy_eval.cpp), [`mcp_tisc_subgraph.cpp`](../../../cli/cli/core/mcp_internal/mcp_tisc_subgraph.cpp), [`mcp_tool_docs.cpp`](../../../cli/cli/core/mcp_internal/mcp_tool_docs.cpp)
 - Receipt inspection, quarantine resolution, capability elevation, and offline verification  
   [`cli/cli/core/cmd_receipt.cpp`](../../../cli/cli/core/cmd_receipt.cpp), [`cli/cli/core/cmd_receipt_elevation.cpp`](../../../cli/cli/core/cmd_receipt_elevation.cpp)
 - Ed25519 receipt sealing  
@@ -60,7 +60,7 @@ Diagram source: [`../diagrams/mcp-transaction-flow.mmd`](../diagrams/mcp-transac
 2. `axion_root.apl` cannot be mutated by an agent transaction.
 3. `t81.tx_commit` and `t81.run_subgraph` require a policy file.
 4. Every `t81.tx_commit` verdict seals a signed RFC-00D4 receipt.
-5. `t81 hook eval` exits `0` on Allow and `2` on Defer or Deny. Hosts read the JSON `trit` to distinguish the two blocking outcomes.
+5. `t81 hook eval` exits `0` on Allow and `2` on Defer or Deny. Hosts read the JSON `trit` to distinguish the two blocking outcomes. The opt-in `--trit-exit-codes` flag exits `1` on Deny.
 6. The wire envelope and error codes follow accepted `RFC-00D8`. Capability elevation follows accepted `RFC-00D9`.
 
 ## Principal Failure Modes and Handling

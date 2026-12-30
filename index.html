@@ -342,7 +342,7 @@
     }
 
     /* =====================================================================
-       CSS 3D ARCHITECTURAL OVERVIEW (zero external JS)
+       EMBEDDED 3D ARCHITECTURE DASHBOARD
     ===================================================================== */
     .arch3d-wrap {
       background: #05060b;
@@ -363,228 +363,27 @@
       gap: 8px;
     }
 
-    .arch3d-toolbar .sim-btn.active {
-      background: var(--cyan);
-      color: #000;
-    }
+    .arch3d-toolbar a.sim-btn { text-decoration: none; }
 
-    .arch3d-layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1.55fr) minmax(220px, 0.85fr);
-      gap: 14px;
-      align-items: stretch;
-    }
-
-    .arch3d-stage {
-      position: relative;
-      height: 520px;
-      border-radius: 12px;
-      background:
-        radial-gradient(ellipse 70% 45% at 50% 78%, rgba(102, 204, 255, 0.08), transparent 70%),
-        linear-gradient(180deg, #0a0c14 0%, #05060b 100%);
-      border: 1px solid #1c2133;
-      overflow: hidden;
-      perspective: 1400px;
-      perspective-origin: 50% 38%;
-      touch-action: none;
-      cursor: grab;
-      user-select: none;
-    }
-
-    .arch3d-stage:active { cursor: grabbing; }
-
-    .arch3d-stage::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(102, 204, 255, 0.045) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(102, 204, 255, 0.045) 1px, transparent 1px);
-      background-size: 28px 28px;
-      mask-image: radial-gradient(ellipse 80% 70% at 50% 55%, #000 35%, transparent 85%);
-      pointer-events: none;
-      opacity: 0.7;
-    }
-
-    .arch3d-hint {
-      position: absolute;
-      left: 12px;
-      bottom: 10px;
-      z-index: 2;
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      color: var(--muted);
-      pointer-events: none;
-    }
-
-    .arch3d-orbit {
+    .arch3d-frame {
+      display: block;
       width: 100%;
-      height: 100%;
-      transform-style: preserve-3d;
-      display: grid;
-      place-items: center;
-      transition: transform 0.05s linear;
-    }
-
-    .arch3d-stack {
-      position: relative;
-      width: min(460px, 76%);
-      height: 260px;
-      transform-style: preserve-3d;
-      transform: rotateX(54deg) rotateZ(-24deg) translateY(-18px);
-      transition: transform 0.35s ease;
-    }
-
-    .arch3d-stack.is-flat {
-      transform: rotateX(8deg) rotateZ(0deg);
-    }
-
-    .arch3d-slab {
-      position: absolute;
-      left: 0;
-      right: 0;
-      height: 48px;
-      border: 0;
-      border-radius: 12px;
-      padding: 0 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-family: var(--font-lcars);
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      color: #000;
-      cursor: pointer;
-      transform-style: preserve-3d;
-      transform: translateY(calc(var(--y) * 1px)) translateZ(calc(var(--z) * 1px));
-      transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.15s ease, box-shadow 0.15s ease;
-      box-shadow:
-        0 1px 0 rgba(255, 255, 255, 0.25) inset,
-        0 14px 0 color-mix(in srgb, var(--slab) 72%, #000),
-        0 18px 28px rgba(0, 0, 0, 0.45);
-      background: var(--slab);
-    }
-
-    .arch3d-slab:hover,
-    .arch3d-slab:focus-visible {
-      filter: brightness(1.12);
-      outline: 2px solid #fff;
-      outline-offset: 2px;
-      z-index: 3;
-    }
-
-    .arch3d-slab.is-selected {
-      outline: 2px solid #fff;
-      outline-offset: 3px;
-      filter: brightness(1.16);
-    }
-
-    .arch3d-slab.is-ghost {
-      background: transparent;
-      color: var(--emerald);
-      border: 2px dashed color-mix(in srgb, var(--emerald) 70%, #000);
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
-      opacity: 0.78;
-    }
-
-    .arch3d-slab .slab-id {
-      font-size: 0.78rem;
-      opacity: 0.85;
-      white-space: nowrap;
-    }
-
-    .arch3d-slab .slab-title {
-      font-size: 1.05rem;
-      flex: 1;
-      text-align: left;
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .arch3d-slab .slab-deck {
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
-    .arch3d-stack.is-exploded .arch3d-slab {
-      transform: translateY(calc(var(--y) * 1.35px)) translateZ(calc(var(--z) * 1.55px));
-    }
-
-    .arch3d-stack.is-flat .arch3d-slab {
-      transform: translateY(calc(var(--y) * 0.92px)) translateZ(0);
-      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.2) inset, 0 2px 0 color-mix(in srgb, var(--slab) 55%, #000);
-    }
-
-    .arch3d-detail {
-      background: #0c0e16;
-      border: 1px solid #2a3148;
+      height: min(820px, 88vh);
+      min-height: 560px;
+      border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      min-height: 520px;
+      background: #12141a;
     }
 
-    .arch3d-detail h3 {
-      margin: 0;
-      font-family: var(--font-lcars);
-      letter-spacing: 0.06em;
-      color: var(--gold);
-      font-size: 1.15rem;
+    .arch3d-wrap:fullscreen {
+      padding: 10px;
+      border-radius: 0;
     }
 
-    .arch3d-detail .detail-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .arch3d-detail p {
-      margin: 0;
-      font-size: 0.9rem;
-    }
-
-    .arch3d-legend {
-      margin-top: auto;
-      padding-top: 10px;
-      border-top: 1px solid #24283c;
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      color: var(--muted);
-      display: grid;
-      gap: 4px;
-    }
-
-    .arch3d-legend span {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .arch3d-swatch {
-      width: 14px;
-      height: 10px;
-      border-radius: 3px;
-      flex-shrink: 0;
-    }
-
-    @media (max-width: 980px) {
-      .arch3d-layout { grid-template-columns: 1fr; }
-      .arch3d-stage { height: 400px; }
-      .arch3d-detail { min-height: 0; }
-      .arch3d-slab .slab-title { font-size: 0.92rem; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .arch3d-orbit { transition: none; }
-      .arch3d-slab { transition: none; }
-      .arch3d-stack { transition: none; }
+    .arch3d-wrap:fullscreen .arch3d-frame {
+      flex: 1;
+      height: auto;
+      min-height: 0;
     }
 
     .terminal-wrap {
@@ -1145,7 +944,7 @@
           <span class="code">81-02</span><span>Airlock Simulator</span>
         </button>
         <button class="rail-btn rail-c3" data-deck="planes" type="button">
-          <span class="code">81-03</span><span>Arch + 3D Stack</span>
+          <span class="code">81-03</span><span>Arch + 3D Map</span>
         </button>
         <button class="rail-btn rail-c4" data-deck="subsystems" type="button">
           <span class="code">81-04</span><span>12-Dir Repo Map</span>
@@ -1375,6 +1174,24 @@
             <div class="bar" style="background:var(--lilac);"></div>
           </div>
 
+          <div class="arch3d-wrap" id="arch3d">
+            <div class="arch3d-toolbar">
+              <strong style="font-family:var(--font-lcars);letter-spacing:0.07em;color:var(--gold);font-size:1.1rem;">3D ARCHITECTURE DASHBOARD // v4.0.0</strong>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="sim-btn" type="button" id="arch3d-fullscreen">Fullscreen</button>
+                <a class="sim-btn" id="arch3d-open" href="docs/architecture/visualization/index.html" target="_blank" rel="noopener">Open Full Page</a>
+              </div>
+            </div>
+            <p class="muted" style="margin:0;">
+              Interactive map of the v4.0.0 components across seven layers, with source references, tests,
+              execution pathways, and research status. Drag to orbit and click a component for details.
+              Source: <a href="https://github.com/t81dev/t81-foundation/tree/main/docs/architecture/visualization" target="_blank" rel="noopener"><code>docs/architecture/visualization</code></a>.
+            </p>
+            <iframe class="arch3d-frame" id="arch3d-frame" title="T81 v4.0.0 3D architecture dashboard"
+                    data-src="docs/architecture/visualization/index.html?embed=1" allowfullscreen></iframe>
+            <noscript><p class="muted">Enable JavaScript to load the architecture dashboard, or <a href="docs/architecture/visualization/index.html">open it directly</a>.</p></noscript>
+          </div>
+
           <div class="lcars-card lilac">
             <h3>Three-Plane Transition Invariant (Enforced by Runtime &amp; TLA+)</h3>
             <p>
@@ -1431,91 +1248,6 @@
               are explicitly designated <strong>Planned / Design Target — Horizon D</strong> (<code>DEC-004</code>).
               T81 is an OS-independent control-plane substrate and research platform — not a production operating system.
             </p>
-          </div>
-
-          <div class="arch3d-wrap" id="arch3d">
-            <div class="arch3d-toolbar">
-              <strong style="font-family:var(--font-lcars);letter-spacing:0.07em;color:var(--gold);font-size:1.1rem;">3D ARCHITECTURAL OVERVIEW // INTERACTIVE EXPLODED STACK</strong>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button class="sim-btn active" type="button" id="arch3d-explode" aria-pressed="true">Explode</button>
-                <button class="sim-btn" type="button" id="arch3d-flat" aria-pressed="false">Flatten</button>
-                <button class="sim-btn" type="button" id="arch3d-spin" aria-pressed="false">Auto-Orbit</button>
-                <button class="sim-btn" type="button" id="arch3d-reset">Reset View</button>
-              </div>
-            </div>
-            <p class="muted" style="margin:0;">
-              Pure CSS 3D + vanilla pointer orbit — <strong>no WebGL, no external libraries</strong>.
-              Drag to rotate. Click a slab to open its deck. Ghost slab = Horizon D (planned only).
-              Same maturity tags as the 2D schematic below; didactic overview, not a performance claim.
-            </p>
-            <div class="arch3d-layout">
-              <div class="arch3d-stage" id="arch3d-stage" aria-label="Interactive 3D T81 runtime architecture stack. Drag to rotate. Click a layer to open its deck.">
-                <div class="arch3d-orbit" id="arch3d-orbit">
-                  <div class="arch3d-stack is-exploded" id="arch3d-stack">
-                    <button type="button" class="arch3d-slab is-ghost" style="--slab:#66dd88;--y:-8;--z:96;" data-arch="horizon" aria-label="Horizon D Neural OS helpers — Planned only">
-                      <span class="slab-id">H-D</span>
-                      <span class="slab-title">NEURAL OS HELPERS</span>
-                      <span class="slab-deck">PLANNED</span>
-                    </button>
-                    <button type="button" class="arch3d-slab" style="--slab:#ff9900;--y:28;--z:72;" data-jump="mcp" data-arch="l5" aria-label="Layer 5 Interfaces — open Deck 81-05">
-                      <span class="slab-id">L5</span>
-                      <span class="slab-title">MCP · CLI · HOOK · SDK</span>
-                      <span class="slab-deck">81-05</span>
-                    </button>
-                    <button type="button" class="arch3d-slab" style="--slab:#cc99cc;--y:64;--z:48;" data-jump="subsystems" data-arch="l4" aria-label="Layer 4 CanonFS — open Deck 81-04">
-                      <span class="slab-id">L4</span>
-                      <span class="slab-title">CANONFS STORE</span>
-                      <span class="slab-deck">81-04</span>
-                    </button>
-                    <button type="button" class="arch3d-slab" style="--slab:#ff7733;--y:100;--z:24;" data-jump="airlock" data-arch="l3" aria-label="Layer 3 Axion policy — open Deck 81-02">
-                      <span class="slab-id">L3</span>
-                      <span class="slab-title">AXION {-1,0,+1} · ED25519</span>
-                      <span class="slab-deck">81-02</span>
-                    </button>
-                    <button type="button" class="arch3d-slab" style="--slab:#ffcc66;--y:136;--z:0;" data-jump="assurance" data-arch="l2" aria-label="Layer 2 T81VM and DPE — open Deck 81-09">
-                      <span class="slab-id">L2</span>
-                      <span class="slab-title">T81VM · DPE · TLA+</span>
-                      <span class="slab-deck">81-09</span>
-                    </button>
-                    <button type="button" class="arch3d-slab" style="--slab:#66dd88;--y:172;--z:-24;" data-jump="lang" data-arch="l1" aria-label="Layer 1 T81Lang and TISC — open Deck 81-08">
-                      <span class="slab-id">L1</span>
-                      <span class="slab-title">T81LANG · TISC v1.9.0</span>
-                      <span class="slab-deck">81-08</span>
-                    </button>
-                    <button type="button" class="arch3d-slab" style="--slab:#66ccff;--y:208;--z:-48;" data-jump="ternary" data-arch="l0" aria-label="Layer 0 Representation — open Deck 81-06">
-                      <span class="slab-id">L0</span>
-                      <span class="slab-title">BALANCED TERNARY · BASE-81</span>
-                      <span class="slab-deck">81-06</span>
-                    </button>
-                  </div>
-                </div>
-                <div class="arch3d-hint">DRAG TO ORBIT · CLICK SLAB → DECK · ESC RESETS FOCUS</div>
-              </div>
-              <aside class="arch3d-detail" id="arch3d-detail" aria-live="polite">
-                <h3 id="arch3d-detail-title">Layer 5 // Interfaces</h3>
-                <div class="detail-meta" id="arch3d-detail-meta">
-                  <span class="tag stable">17-TOOL + TLA+</span>
-                  <span class="tag stable">ZERO PYTHON RUNTIME</span>
-                </div>
-                <p id="arch3d-detail-body">
-                  Native <code>t81 mcp init/serve</code>, PreToolUse <code>t81 hook eval</code>, and PyPI <code>t81==4.0.0</code>.
-                  PathJail under <code>--root</code>; Axion gates before side effects.
-                </p>
-                <p class="muted" id="arch3d-detail-path">
-                  Canonical: <a href="https://github.com/t81dev/t81-foundation/blob/main/cli/cli/core/mcp_server.cpp" target="_blank" rel="noopener"><code>cli/cli/core/mcp_server.cpp</code></a>
-                  · <a href="https://github.com/t81dev/t81-foundation/blob/main/docs/architecture/OVERVIEW.md" target="_blank" rel="noopener">OVERVIEW.md</a>
-                </p>
-                <div class="arch3d-legend" aria-hidden="true">
-                  <span><i class="arch3d-swatch" style="background:#66ccff;"></i>L0 Representation (−1 cyan)</span>
-                  <span><i class="arch3d-swatch" style="background:#66dd88;"></i>L1 T81Lang / TISC</span>
-                  <span><i class="arch3d-swatch" style="background:#ffcc66;"></i>L2 T81VM / DPE</span>
-                  <span><i class="arch3d-swatch" style="background:#ff7733;"></i>L3 Axion / Ed25519</span>
-                  <span><i class="arch3d-swatch" style="background:#cc99cc;"></i>L4 CanonFS</span>
-                  <span><i class="arch3d-swatch" style="background:#ff9900;"></i>L5 MCP / CLI (+1 amber)</span>
-                  <span><i class="arch3d-swatch" style="background:transparent;border:1px dashed #66dd88;"></i>Horizon D planned only</span>
-                </div>
-              </aside>
-            </div>
           </div>
 
           <div class="schematic-wrap">
@@ -2051,8 +1783,18 @@ t81 determinism verify-run app.tisc --json</pre>
       const decks = document.querySelectorAll(".deck-panel");
       const validDecks = new Set(Array.from(decks).map((d) => d.id.replace("deck-", "")));
 
+      const ARCH3D_HOSTED = "https://t81dev.github.io/t81-foundation/docs/architecture/visualization/index.html";
+
+      function loadArch3d() {
+        const frame = document.getElementById("arch3d-frame");
+        if (!frame || frame.getAttribute("src")) return;
+        // The dashboard fetches JSON, so a page opened from disk uses the hosted copy.
+        frame.src = window.location.protocol === "file:" ? ARCH3D_HOSTED + "?embed=1" : frame.dataset.src;
+      }
+
       function openDeck(id, updateHash = true) {
         if (!validDecks.has(id)) return;
+        if (id === "planes") loadArch3d();
         railBtns.forEach((b) => b.classList.toggle("active", b.dataset.deck === id));
         decks.forEach((d) => d.classList.toggle("active", d.id === "deck-" + id));
         if (updateHash && window.location.hash !== "#" + id) {
@@ -2080,185 +1822,26 @@ t81 determinism verify-run app.tisc --json</pre>
       if (validDecks.has(initialHash)) openDeck(initialHash, false);
 
       // =====================================================================
-      // DECK 03: CSS 3D ARCHITECTURAL OVERVIEW (orbit + explode + detail)
+      // DECK 03: EMBEDDED 3D ARCHITECTURE DASHBOARD
       // =====================================================================
       (() => {
-        const stage = document.getElementById("arch3d-stage");
-        const orbit = document.getElementById("arch3d-orbit");
-        const stack = document.getElementById("arch3d-stack");
-        const explodeBtn = document.getElementById("arch3d-explode");
-        const flatBtn = document.getElementById("arch3d-flat");
-        const spinBtn = document.getElementById("arch3d-spin");
-        const resetBtn = document.getElementById("arch3d-reset");
-        if (!stage || !orbit || !stack) return;
-
-        const REPO = "https://github.com/t81dev/t81-foundation/blob/main/";
-        const ARCH_INFO = {
-          horizon: {
-            title: "Horizon D // Neural OS Helpers",
-            tags: [['planned', 'PLANNED / DESIGN TARGET'], ['hold', 'DEC-004']],
-            body: "Not implemented. Plane 2 neural OS helpers remain a design target (&lt;100 MB RSS on 8 GB M2 hosts per DEC-004). Does not authorize F01 lift, SCG-08 Option B, or Protocol 001.",
-            pathHtml: `Canonical: <a href="${REPO}docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md" target="_blank" rel="noopener"><code>AI_OS_STRATIFIED_BLUEPRINT.md</code></a>`
-          },
-          l5: {
-            title: "Layer 5 // Interfaces",
-            tags: [['stable', '17-TOOL + TLA+'], ['stable', 'ZERO PYTHON RUNTIME']],
-            body: "Native <code>t81 mcp init/serve</code>, PreToolUse <code>t81 hook eval</code>, and PyPI <code>t81==4.0.0</code>. PathJail under <code>--root</code>; Axion gates before side effects.",
-            pathHtml: `Canonical: <a href="${REPO}cli/cli/core/mcp_server.cpp" target="_blank" rel="noopener"><code>cli/cli/core/mcp_server.cpp</code></a> · <a href="${REPO}docs/architecture/OVERVIEW.md" target="_blank" rel="noopener">OVERVIEW.md</a>`
-          },
-          l4: {
-            title: "Layer 4 // CanonFS Store",
-            tags: [['stable', 'RFC-00D1 ACCEPTED'], ['frozen', 'SHA3-512 / CanonHash81']],
-            body: "Content-addressed artifacts and interchange. Hashes prove integrity / identity — not semantic truth or authenticity of provenance claims.",
-            pathHtml: `Canonical: <a href="${REPO}spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md" target="_blank" rel="noopener">RFC-00D1</a> · <a href="${REPO}runtime/fs/" target="_blank" rel="noopener"><code>runtime/fs/</code></a>`
-          },
-          l3: {
-            title: "Layer 3 // Axion Policy &amp; Crypto",
-            tags: [['stable', 'FAIL-CLOSED {-1,0,+1}'], ['stable', 'RFC-00D4 ED25519']],
-            body: "Authorization (Axion) ≠ cryptographic authenticity (Ed25519) ≠ provenance truth (CanonFS hashes). trit=0 quarantines for human receipt resolve.",
-            pathHtml: `Canonical: <a href="${REPO}runtime/kernel/" target="_blank" rel="noopener"><code>runtime/kernel/</code></a> · <a href="${REPO}spec/rfcs/RFC-00D4-accountable-decision-bundle.md" target="_blank" rel="noopener">RFC-00D4</a>`
-          },
-          l2: {
-            title: "Layer 2 // T81VM &amp; DPE",
-            tags: [['stable', 'BOUNDED VM'], ['stable', 'TLA+ DpeBatchCommit']],
-            body: "Deterministic execution, Dual-Rail kernels, and TLA+-verified transactional batch commit before workspace mutation.",
-            pathHtml: `Canonical: <a href="${REPO}runtime/vm/" target="_blank" rel="noopener"><code>runtime/vm/</code></a> · <a href="${REPO}spec/formal/" target="_blank" rel="noopener"><code>spec/formal/</code></a>`
-          },
-          l1: {
-            title: "Layer 1 // T81Lang &amp; TISC ISA",
-            tags: [['stable', 'STABLE FRONTEND'], ['frozen', 'TISC v1.9.0 · 209 OPS']],
-            body: "Lexer → parser → semantic → IR → frozen TISC bytecode. ISA core integrity verified in CI; do not casually expand opcode surface.",
-            pathHtml: `Canonical: <a href="${REPO}runtime/lang/" target="_blank" rel="noopener"><code>runtime/lang/</code></a> · <a href="${REPO}spec/rfcs/RFC-00D6-versioned-tisc-state-transition-contract.md" target="_blank" rel="noopener">RFC-00D6</a>`
-          },
-          l0: {
-            title: "Layer 0 // Representation &amp; Codec",
-            tags: [['research', 'BALANCED TERNARY'], ['stable', 'RFC-0030 / RFC-0049']],
-            body: "Software ternary on binary hardware. Encoder toys and packing helpers do not prove native ternary hardware superiority or general efficiency wins.",
-            pathHtml: `Canonical: <a href="${REPO}spec/rfcs/RFC-0049-canonical-ternary-arithmetic-semantics.md" target="_blank" rel="noopener">RFC-0049</a> · <a href="${REPO}runtime/codec/" target="_blank" rel="noopener"><code>runtime/codec/</code></a>`
-          }
-        };
-
-        const titleEl = document.getElementById("arch3d-detail-title");
-        const metaEl = document.getElementById("arch3d-detail-meta");
-        const bodyEl = document.getElementById("arch3d-detail-body");
-        const pathEl = document.getElementById("arch3d-detail-path");
-        const slabs = Array.from(stack.querySelectorAll(".arch3d-slab"));
-
-        function selectArch(id) {
-          const info = ARCH_INFO[id];
-          if (!info) return;
-          slabs.forEach((s) => s.classList.toggle("is-selected", s.dataset.arch === id));
-          titleEl.innerHTML = info.title;
-          metaEl.innerHTML = info.tags.map(([cls, label]) => `<span class="tag ${cls}">${label}</span>`).join("");
-          bodyEl.innerHTML = info.body;
-          pathEl.innerHTML = info.pathHtml;
+        const wrap = document.getElementById("arch3d");
+        const fullBtn = document.getElementById("arch3d-fullscreen");
+        const openLink = document.getElementById("arch3d-open");
+        if (window.location.protocol === "file:") {
+          openLink.href = ARCH3D_HOSTED;
         }
-
-        slabs.forEach((slab) => {
-          slab.addEventListener("mouseenter", () => selectArch(slab.dataset.arch));
-          slab.addEventListener("focus", () => selectArch(slab.dataset.arch));
-          slab.addEventListener("click", (e) => {
-            selectArch(slab.dataset.arch);
-            if (slab.dataset.arch === "horizon") {
-              e.preventDefault();
-              e.stopPropagation();
-              chirp(420, 0.05);
-            }
-          });
+        if (!wrap.requestFullscreen) {
+          fullBtn.hidden = true;
+          return;
+        }
+        fullBtn.addEventListener("click", () => {
+          if (document.fullscreenElement) document.exitFullscreen();
+          else wrap.requestFullscreen().catch(() => window.open(openLink.href, "_blank", "noopener"));
         });
-
-        let yaw = -18;
-        let pitch = 6;
-        let dragging = false;
-        let lastX = 0;
-        let lastY = 0;
-        let spinning = false;
-        let raf = 0;
-        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-        function applyOrbit() {
-          pitch = Math.max(-28, Math.min(32, pitch));
-          orbit.style.transform = `rotateX(${pitch}deg) rotateY(${yaw}deg)`;
-        }
-        applyOrbit();
-
-        function setMode(mode) {
-          stack.classList.toggle("is-exploded", mode === "explode");
-          stack.classList.toggle("is-flat", mode === "flat");
-          explodeBtn.classList.toggle("active", mode === "explode");
-          flatBtn.classList.toggle("active", mode === "flat");
-          explodeBtn.setAttribute("aria-pressed", mode === "explode" ? "true" : "false");
-          flatBtn.setAttribute("aria-pressed", mode === "flat" ? "true" : "false");
-        }
-
-        explodeBtn.addEventListener("click", () => { setMode("explode"); chirp(880, 0.04); });
-        flatBtn.addEventListener("click", () => { setMode("flat"); chirp(660, 0.04); });
-
-        function stopSpin() {
-          spinning = false;
-          spinBtn.classList.remove("active");
-          spinBtn.setAttribute("aria-pressed", "false");
-          if (raf) cancelAnimationFrame(raf);
-          raf = 0;
-        }
-
-        function startSpin() {
-          if (reduceMotion) return;
-          spinning = true;
-          spinBtn.classList.add("active");
-          spinBtn.setAttribute("aria-pressed", "true");
-          const tick = () => {
-            if (!spinning) return;
-            yaw += 0.18;
-            applyOrbit();
-            raf = requestAnimationFrame(tick);
-          };
-          raf = requestAnimationFrame(tick);
-        }
-
-        spinBtn.addEventListener("click", () => {
-          if (spinning) stopSpin();
-          else startSpin();
-          chirp(760, 0.04);
+        document.addEventListener("fullscreenchange", () => {
+          fullBtn.textContent = document.fullscreenElement ? "Exit Fullscreen" : "Fullscreen";
         });
-
-        resetBtn.addEventListener("click", () => {
-          stopSpin();
-          yaw = -18;
-          pitch = 6;
-          applyOrbit();
-          setMode("explode");
-          selectArch("l5");
-          chirp(520, 0.05);
-        });
-
-        function onPointerDown(e) {
-          if (e.target.closest(".arch3d-slab")) return;
-          dragging = true;
-          lastX = e.clientX;
-          lastY = e.clientY;
-          if (spinning) stopSpin();
-          stage.setPointerCapture?.(e.pointerId);
-        }
-        function onPointerMove(e) {
-          if (!dragging) return;
-          const dx = e.clientX - lastX;
-          const dy = e.clientY - lastY;
-          lastX = e.clientX;
-          lastY = e.clientY;
-          yaw += dx * 0.35;
-          pitch -= dy * 0.28;
-          applyOrbit();
-        }
-        function onPointerUp() { dragging = false; }
-
-        stage.addEventListener("pointerdown", onPointerDown);
-        stage.addEventListener("pointermove", onPointerMove);
-        stage.addEventListener("pointerup", onPointerUp);
-        stage.addEventListener("pointercancel", onPointerUp);
-        stage.addEventListener("lostpointercapture", onPointerUp);
-
-        selectArch("l5");
       })();
 
       // Copy-to-clipboard buttons for code terminals

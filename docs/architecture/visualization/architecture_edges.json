@@ -1,7 +1,13 @@
 {
   "schema_version": "1.1.0",
-  "baseline_commit": "4f96cb24358bfd260e67387b2c4db2797b01236f",
-  "total_edges": 32,
+  "baseline_commit": "24742f65f0d1086cea037337e4a5e4b6f55cd72b",
+  "release": "4.0.0",
+  "generated_at": "2026-12-29T21:41:25Z",
+  "derived_from": {
+    "snapshot": "docs/architecture/visualization/history/2026-11-30",
+    "synchronized_commit": "fc1c8800b7a78cbc88171f79f9f91ecad763e9f2"
+  },
+  "total_edges": 58,
   "edges": [
     {
       "id": "edge.contain.sub.frontend_to_mod.lexer",
@@ -11,7 +17,7 @@
       "direction": "source_to_dest",
       "verification_status": "VERIFIED_IMPLEMENTED",
       "evidence": {
-        "source_file": "lang/frontend/lexer.cpp",
+        "source_file": "runtime/lang/frontend/lexer.cpp",
         "line": 92,
         "notes": "Frontend subsystem physically contains and coordinates the Lexer module.",
         "reference_type": "FUNCTION_DEFINITION"
@@ -26,7 +32,7 @@
       "direction": "source_to_dest",
       "verification_status": "VERIFIED_IMPLEMENTED",
       "evidence": {
-        "source_file": "lang/frontend/parser.cpp",
+        "source_file": "runtime/lang/frontend/parser.cpp",
         "line": 341,
         "notes": "Frontend subsystem contains the Parser AST generator.",
         "reference_type": "FUNCTION_DEFINITION"
@@ -41,7 +47,7 @@
       "direction": "source_to_dest",
       "verification_status": "VERIFIED_IMPLEMENTED",
       "evidence": {
-        "source_file": "lang/frontend/semantic_analyzer.cpp",
+        "source_file": "runtime/lang/frontend/semantic_analyzer.cpp",
         "line": 394,
         "notes": "Frontend subsystem contains the Semantic Analyzer.",
         "reference_type": "FUNCTION_DEFINITION"
@@ -56,7 +62,7 @@
       "direction": "source_to_dest",
       "verification_status": "VERIFIED_IMPLEMENTED",
       "evidence": {
-        "source_file": "lang/frontend/ir_generator.cpp",
+        "source_file": "runtime/lang/frontend/ir_generator.cpp",
         "line": 8,
         "notes": "Frontend subsystem contains the IRGenerator.",
         "reference_type": "FUNCTION_DEFINITION"
@@ -71,8 +77,8 @@
       "direction": "source_to_dest",
       "verification_status": "VERIFIED_IMPLEMENTED",
       "evidence": {
-        "source_file": "tools/cli/core/cmd_weights_model.cpp",
-        "line": 1524,
+        "source_file": "cli/cli/core/cmd_weights_model.cpp",
+        "line": 1541,
         "notes": "CLI driver delegates 'weights' subcommands to run_weights() in cmd_weights_model.cpp.",
         "reference_type": "FUNCTION_DEFINITION"
       },
@@ -86,7 +92,7 @@
       "direction": "source_to_dest",
       "verification_status": "VERIFIED_IMPLEMENTED",
       "evidence": {
-        "source_file": "vm/vm.cpp",
+        "source_file": "runtime/vm/vm.cpp",
         "line": 435,
         "notes": "T81VM encapsulates the core instruction stepping interpreter.",
         "reference_type": "FUNCTION_DEFINITION"
@@ -101,7 +107,7 @@
       "direction": "source_to_dest",
       "verification_status": "VERIFIED_IMPLEMENTED",
       "evidence": {
-        "source_file": "vm/runtime_state_helpers.cpp",
+        "source_file": "runtime/vm/runtime_state_helpers.cpp",
         "line": 80,
         "notes": "T81VM encapsulates R75..R80 system register maintenance.",
         "reference_type": "FUNCTION_DEFINITION"
@@ -116,7 +122,7 @@
       "direction": "source_to_dest",
       "verification_status": "VERIFIED_IMPLEMENTED",
       "evidence": {
-        "source_file": "ternaryos/sched/scheduler.cpp",
+        "source_file": "research/ternaryos/sched/scheduler.cpp",
         "line": 1,
         "notes": "TernaryOS kernel encapsulates the cooperative scheduler.",
         "reference_type": "DESCRIPTIVE_FILE"
@@ -131,7 +137,7 @@
       "direction": "source_to_dest",
       "verification_status": "VERIFIED_IMPLEMENTED",
       "evidence": {
-        "source_file": "ternaryos/mmu/ternary_page_alloc.cpp",
+        "source_file": "research/ternaryos/mmu/ternary_page_alloc.cpp",
         "line": 1,
         "notes": "TernaryOS kernel encapsulates page allocator and TTBR0 MMU tables.",
         "reference_type": "DESCRIPTIVE_FILE"
@@ -146,7 +152,7 @@
       "direction": "source_to_dest",
       "verification_status": "VERIFIED_IMPLEMENTED",
       "evidence": {
-        "source_file": "lang/frontend/parser.cpp",
+        "source_file": "runtime/lang/frontend/parser.cpp",
         "line": 327,
         "notes": "Parser calls lexer.next_token() to consume balanced ternary tokens.",
         "reference_type": "CALL_SITE"
@@ -161,7 +167,7 @@
       "direction": "source_to_dest",
       "verification_status": "VERIFIED_IMPLEMENTED",
       "evidence": {
-        "source_file": "lang/frontend/ir_generator.cpp",
+        "source_file": "runtime/lang/frontend/ir_generator.cpp",
         "line": 5644,
         "notes": "IRGenerator emits t81::tisc::Instruction instances with target opcodes.",
         "reference_type": "FUNCTION_DEFINITION"
@@ -176,8 +182,8 @@
       "direction": "source_to_dest",
       "verification_status": "VERIFIED_IMPLEMENTED",
       "evidence": {
-        "source_file": "tools/cli/core/main.cpp",
-        "line": 3508,
+        "source_file": "cli/cli/core/main.cpp",
+        "line": 3630,
         "notes": "CLI 'compile' command invokes t81::cli::compile() driving frontend Lexer, Parser, and IRGenerator.",
         "reference_type": "CALL_SITE"
       },
@@ -191,8 +197,8 @@
       "direction": "source_to_dest",
       "verification_status": "VERIFIED_IMPLEMENTED",
       "evidence": {
-        "source_file": "tools/cli/core/main.cpp",
-        "line": 3552,
+        "source_file": "cli/cli/core/main.cpp",
+        "line": 3674,
         "notes": "CLI 'run' command invokes t81::cli::run_tisc() instantiating VirtualMachine and run_to_halt().",
         "reference_type": "CALL_SITE"
       },
@@ -206,9 +212,9 @@
       "direction": "source_to_dest",
       "verification_status": "VERIFIED_IMPLEMENTED",
       "evidence": {
-        "source_file": "vm/vm.cpp",
+        "source_file": "runtime/vm/vm.cpp",
         "line": 1461,
-        "notes": "Interpreter switch executes TISC opcodes across vm/vm.cpp and vm/internal/*.inc dispatch arms.",
+        "notes": "Interpreter switch executes TISC opcodes across runtime/vm/vm.cpp and runtime/vm/internal/*.inc dispatch arms.",
         "reference_type": "DISPATCH_SITE"
       },
       "derivation_method": "STATICALLY_EXTRACTED"
@@ -221,7 +227,7 @@
       "direction": "source_to_dest",
       "verification_status": "VERIFIED_IMPLEMENTED",
       "evidence": {
-        "source_file": "vm/vm.cpp",
+        "source_file": "runtime/vm/vm.cpp",
         "line": 2797,
         "notes": "eval_axion_call() routes syscall context to PolicyEngine::evaluate().",
         "reference_type": "CALL_SITE"
@@ -236,7 +242,7 @@
       "direction": "source_to_dest",
       "verification_status": "VERIFIED_IMPLEMENTED",
       "evidence": {
-        "source_file": "vm/vm.cpp",
+        "source_file": "runtime/vm/vm.cpp",
         "line": 369,
         "notes": "Interpreter step() invokes sync_system_registers() on each execution cycle.",
         "reference_type": "CALL_SITE"
@@ -251,7 +257,7 @@
       "direction": "source_to_dest",
       "verification_status": "VERIFIED_IMPLEMENTED",
       "evidence": {
-        "source_file": "vm/vm.cpp",
+        "source_file": "runtime/vm/vm.cpp",
         "line": 482,
         "notes": "step() checks compiled_traces_ cache before falling back to interpreter dispatch.",
         "reference_type": "CALL_SITE"
@@ -266,7 +272,7 @@
       "direction": "source_to_dest",
       "verification_status": "VERIFIED_IMPLEMENTED",
       "evidence": {
-        "source_file": "vm/vm.cpp",
+        "source_file": "runtime/vm/vm.cpp",
         "line": 1883,
         "notes": "VM loads model weights and artifacts directly from attached CanonFS driver.",
         "reference_type": "CALL_SITE"
@@ -281,8 +287,8 @@
       "direction": "source_to_dest",
       "verification_status": "VERIFIED_IMPLEMENTED",
       "evidence": {
-        "source_file": "tools/cli/core/cmd_weights_model.cpp",
-        "line": 1437,
+        "source_file": "cli/cli/core/cmd_weights_model.cpp",
+        "line": 1454,
         "notes": "weights export invokes t81::weights::load_t81w() to unpack NativeTensor.",
         "reference_type": "CALL_SITE"
       },
@@ -326,7 +332,7 @@
       "direction": "source_to_dest",
       "verification_status": "VERIFIED_IMPLEMENTED",
       "evidence": {
-        "source_file": "fs/persistent_driver.cpp",
+        "source_file": "runtime/fs/persistent_driver.cpp",
         "line": 194,
         "notes": "write_object calculates content hash via t81::hash::hash_bytes().",
         "reference_type": "CALL_SITE"
@@ -341,7 +347,7 @@
       "direction": "source_to_dest",
       "verification_status": "VERIFIED_IMPLEMENTED",
       "evidence": {
-        "source_file": "fs/persistent_driver.cpp",
+        "source_file": "runtime/fs/persistent_driver.cpp",
         "line": 384,
         "notes": "CanonFS queries Axion hook before admitting storage mutations.",
         "reference_type": "CALL_SITE"
@@ -356,7 +362,7 @@
       "direction": "source_to_dest",
       "verification_status": "VERIFIED_IMPLEMENTED",
       "evidence": {
-        "source_file": "ternaryos/CMakeLists.txt",
+        "source_file": "research/ternaryos/CMakeLists.txt",
         "line": 40,
         "notes": "t81_ternaryos_hal links PL011 UART, GICv3, and VirtIO MMU drivers.",
         "reference_type": "DECLARATION"
@@ -386,7 +392,7 @@
       "direction": "source_to_dest",
       "verification_status": "VERIFIED_IMPLEMENTED",
       "evidence": {
-        "source_file": "src/core/CMakeLists.txt",
+        "source_file": "runtime/src/core/CMakeLists.txt",
         "line": 46,
         "notes": "AVX2 SIMD routines compiled conditionally into t81_core on x86_64.",
         "reference_type": "DECLARATION"
@@ -478,7 +484,397 @@
       "evidence": {
         "source_file": "docs/research/continuity/HYPOTHESIS_REGISTER_v1.json",
         "line": 10,
-        "notes": "H01 and H06 cite experiments/ternary_hardware_feasibility for unpacked ternary comparison.",
+        "notes": "H01 and H06 cite research/experiments/ternary_hardware_feasibility for unpacked ternary comparison.",
+        "reference_type": "DESCRIPTIVE_FILE"
+      },
+      "derivation_method": "MANUALLY_CURATED"
+    },
+    {
+      "id": "edge.contain.sub.cli_to_mod.receipt_commands",
+      "source_id": "sub.layer.1_lang.cli",
+      "dest_id": "mod.cli.receipt_commands",
+      "relationship_type": "containment",
+      "direction": "source_to_dest",
+      "verification_status": "VERIFIED_IMPLEMENTED",
+      "evidence": {
+        "source_file": "cli/cli/core/main.cpp",
+        "line": 3930,
+        "notes": "CLI dispatches the receipt subcommand to run_receipt_command().",
+        "reference_type": "CALL_SITE"
+      },
+      "derivation_method": "MANUALLY_CURATED"
+    },
+    {
+      "id": "edge.contain.sub.t81vm_to_mod.dualrail",
+      "source_id": "sub.layer.2_exec.t81vm",
+      "dest_id": "mod.vm.dualrail",
+      "relationship_type": "containment",
+      "direction": "source_to_dest",
+      "verification_status": "VERIFIED_IMPLEMENTED",
+      "evidence": {
+        "source_file": "runtime/vm/tensor_helpers.cpp",
+        "line": 1615,
+        "notes": "T81VM contains the Dual-Rail matmul fast path.",
+        "reference_type": "FUNCTION_DEFINITION"
+      },
+      "derivation_method": "MANUALLY_CURATED"
+    },
+    {
+      "id": "edge.dep.cli_to_mcp_invoke",
+      "source_id": "sub.layer.1_lang.cli",
+      "dest_id": "sub.layer.1_lang.mcp_control_plane",
+      "relationship_type": "function_invocation",
+      "direction": "source_to_dest",
+      "verification_status": "VERIFIED_IMPLEMENTED",
+      "evidence": {
+        "source_file": "cli/cli/core/main.cpp",
+        "line": 3922,
+        "notes": "t81 mcp serve enters the native MCP server.",
+        "reference_type": "CALL_SITE"
+      },
+      "derivation_method": "MANUALLY_CURATED"
+    },
+    {
+      "id": "edge.dep.mcp_to_axion_invoke",
+      "source_id": "sub.layer.1_lang.mcp_control_plane",
+      "dest_id": "sub.layer.4_services.axion_kernel",
+      "relationship_type": "function_invocation",
+      "direction": "source_to_dest",
+      "verification_status": "VERIFIED_IMPLEMENTED",
+      "evidence": {
+        "source_file": "cli/cli/core/mcp_server.cpp",
+        "line": 633,
+        "notes": "MCP policy tools parse Axion .apl policy.",
+        "reference_type": "CALL_SITE"
+      },
+      "derivation_method": "MANUALLY_CURATED"
+    },
+    {
+      "id": "edge.dep.mcp_to_vm_invoke",
+      "source_id": "sub.layer.1_lang.mcp_control_plane",
+      "dest_id": "sub.layer.2_exec.t81vm",
+      "relationship_type": "function_invocation",
+      "direction": "source_to_dest",
+      "verification_status": "VERIFIED_IMPLEMENTED",
+      "evidence": {
+        "source_file": "cli/cli/core/mcp_server.cpp",
+        "line": 1735,
+        "notes": "MCP transaction and subgraph tools run TISC programs on T81VM.",
+        "reference_type": "CALL_SITE"
+      },
+      "derivation_method": "MANUALLY_CURATED"
+    },
+    {
+      "id": "edge.dep.mcp_to_dualrail_dataflow",
+      "source_id": "sub.layer.1_lang.mcp_control_plane",
+      "dest_id": "mod.vm.dualrail",
+      "relationship_type": "runtime_data_flow",
+      "direction": "source_to_dest",
+      "verification_status": "VERIFIED_IMPLEMENTED",
+      "evidence": {
+        "source_file": "cli/cli/core/mcp_server.cpp",
+        "line": 1743,
+        "notes": "MCP reads Dual-Rail telemetry after VM execution.",
+        "reference_type": "CALL_SITE"
+      },
+      "derivation_method": "MANUALLY_CURATED"
+    },
+    {
+      "id": "edge.dep.mcp_to_ed25519_invoke",
+      "source_id": "sub.layer.1_lang.mcp_control_plane",
+      "dest_id": "sub.layer.4_services.ed25519_receipts",
+      "relationship_type": "function_invocation",
+      "direction": "source_to_dest",
+      "verification_status": "VERIFIED_IMPLEMENTED",
+      "evidence": {
+        "source_file": "cli/cli/core/mcp_server.cpp",
+        "line": 378,
+        "notes": "MCP signs RFC-00D4 receipt payloads.",
+        "reference_type": "CALL_SITE"
+      },
+      "derivation_method": "MANUALLY_CURATED"
+    },
+    {
+      "id": "edge.dep.mcp_to_canonfs_dataflow",
+      "source_id": "sub.layer.1_lang.mcp_control_plane",
+      "dest_id": "sub.layer.4_services.canonfs",
+      "relationship_type": "runtime_data_flow",
+      "direction": "source_to_dest",
+      "verification_status": "VERIFIED_IMPLEMENTED",
+      "evidence": {
+        "source_file": "cli/cli/core/mcp_server.cpp",
+        "line": 396,
+        "notes": "MCP persists receipts as CanonFS objects.",
+        "reference_type": "CALL_SITE"
+      },
+      "derivation_method": "MANUALLY_CURATED"
+    },
+    {
+      "id": "edge.dep.receipt_cli_to_ed25519_invoke",
+      "source_id": "mod.cli.receipt_commands",
+      "dest_id": "sub.layer.4_services.ed25519_receipts",
+      "relationship_type": "function_invocation",
+      "direction": "source_to_dest",
+      "verification_status": "VERIFIED_IMPLEMENTED",
+      "evidence": {
+        "source_file": "cli/cli/core/cmd_receipt.cpp",
+        "line": 443,
+        "notes": "Receipt inspection verifies Ed25519 signatures.",
+        "reference_type": "CALL_SITE"
+      },
+      "derivation_method": "MANUALLY_CURATED"
+    },
+    {
+      "id": "edge.dep.sdk_to_mcp_dataflow",
+      "source_id": "sub.layer.1_lang.python_sdk",
+      "dest_id": "sub.layer.1_lang.mcp_control_plane",
+      "relationship_type": "runtime_data_flow",
+      "direction": "source_to_dest",
+      "verification_status": "VERIFIED_IMPLEMENTED",
+      "evidence": {
+        "source_file": "sdk/python/t81/mcp_client.py",
+        "line": 48,
+        "notes": "McpClient launches t81 mcp serve and exchanges JSON-RPC over stdio.",
+        "reference_type": "CALL_SITE"
+      },
+      "derivation_method": "MANUALLY_CURATED"
+    },
+    {
+      "id": "edge.dep.sdk_to_vm_invoke",
+      "source_id": "sub.layer.1_lang.python_sdk",
+      "dest_id": "sub.layer.2_exec.t81vm",
+      "relationship_type": "function_invocation",
+      "direction": "source_to_dest",
+      "verification_status": "VERIFIED_IMPLEMENTED",
+      "evidence": {
+        "source_file": "runtime/lang/python/t81_python.cpp",
+        "line": 414,
+        "notes": "The _t81 bindings expose T81VM construction to Python.",
+        "reference_type": "CALL_SITE"
+      },
+      "derivation_method": "MANUALLY_CURATED"
+    },
+    {
+      "id": "edge.dep.sdk_to_provider_invoke",
+      "source_id": "sub.layer.1_lang.python_sdk",
+      "dest_id": "sub.layer.4_services.provider_governance",
+      "relationship_type": "function_invocation",
+      "direction": "source_to_dest",
+      "verification_status": "VERIFIED_IMPLEMENTED",
+      "evidence": {
+        "source_file": "runtime/lang/python/t81_python.cpp",
+        "line": 827,
+        "notes": "The _t81 bindings forward ProviderGovernor execution.",
+        "reference_type": "CALL_SITE"
+      },
+      "derivation_method": "MANUALLY_CURATED"
+    },
+    {
+      "id": "edge.dep.sdk_to_ed25519_link",
+      "source_id": "sub.layer.1_lang.python_sdk",
+      "dest_id": "sub.layer.4_services.ed25519_receipts",
+      "relationship_type": "link_dependency",
+      "direction": "source_to_dest",
+      "verification_status": "VERIFIED_IMPLEMENTED",
+      "evidence": {
+        "source_file": "CMakeLists.txt",
+        "line": 155,
+        "notes": "_t81 links t81_crypto.",
+        "reference_type": "DECLARATION"
+      },
+      "derivation_method": "MANUALLY_CURATED"
+    },
+    {
+      "id": "edge.dep.provider_to_axion_invoke",
+      "source_id": "sub.layer.4_services.provider_governance",
+      "dest_id": "sub.layer.4_services.axion_kernel",
+      "relationship_type": "function_invocation",
+      "direction": "source_to_dest",
+      "verification_status": "VERIFIED_IMPLEMENTED",
+      "evidence": {
+        "source_file": "runtime/src/provider/provider_governor.cpp",
+        "line": 560,
+        "notes": "ProviderGovernor evaluates Axion policy before provider execution.",
+        "reference_type": "CALL_SITE"
+      },
+      "derivation_method": "MANUALLY_CURATED"
+    },
+    {
+      "id": "edge.dep.provider_to_canonfs_dataflow",
+      "source_id": "sub.layer.4_services.provider_governance",
+      "dest_id": "sub.layer.4_services.canonfs",
+      "relationship_type": "runtime_data_flow",
+      "direction": "source_to_dest",
+      "verification_status": "VERIFIED_IMPLEMENTED",
+      "evidence": {
+        "source_file": "runtime/src/provider/provider_governor.cpp",
+        "line": 353,
+        "notes": "ProviderGovernor writes evidence to CanonFS.",
+        "reference_type": "CALL_SITE"
+      },
+      "derivation_method": "MANUALLY_CURATED"
+    },
+    {
+      "id": "edge.dep.provider_to_vm_invoke",
+      "source_id": "sub.layer.4_services.provider_governance",
+      "dest_id": "sub.layer.2_exec.t81vm",
+      "relationship_type": "function_invocation",
+      "direction": "source_to_dest",
+      "verification_status": "VERIFIED_IMPLEMENTED",
+      "evidence": {
+        "source_file": "runtime/src/provider/t81_vm_provider.cpp",
+        "line": 52,
+        "notes": "The T81VM provider adapter executes requests on the interpreter.",
+        "reference_type": "CALL_SITE"
+      },
+      "derivation_method": "MANUALLY_CURATED"
+    },
+    {
+      "id": "edge.dep.provider_to_ed25519_invoke",
+      "source_id": "sub.layer.4_services.provider_governance",
+      "dest_id": "sub.layer.4_services.ed25519_receipts",
+      "relationship_type": "function_invocation",
+      "direction": "source_to_dest",
+      "verification_status": "VERIFIED_IMPLEMENTED",
+      "evidence": {
+        "source_file": "runtime/src/provider/dpe_mcp_coordinator.cpp",
+        "line": 210,
+        "notes": "DpeMcpCoordinator signs RFC-00D4 payloads.",
+        "reference_type": "CALL_SITE"
+      },
+      "derivation_method": "MANUALLY_CURATED"
+    },
+    {
+      "id": "edge.dep.interpreter_to_dualrail_invoke",
+      "source_id": "mod.vm.interpreter_core",
+      "dest_id": "mod.vm.dualrail",
+      "relationship_type": "function_invocation",
+      "direction": "source_to_dest",
+      "verification_status": "VERIFIED_IMPLEMENTED",
+      "evidence": {
+        "source_file": "runtime/vm/internal/vm_tensor_adt_opcodes.inc",
+        "line": 782,
+        "notes": "The TMatMul opcode calls the cached matmul entry that tries the Dual-Rail fast path.",
+        "reference_type": "CALL_SITE"
+      },
+      "derivation_method": "MANUALLY_CURATED"
+    },
+    {
+      "id": "edge.dep.dualrail_to_tensors_invoke",
+      "source_id": "mod.vm.dualrail",
+      "dest_id": "sub.layer.3_num.ternary_tensors",
+      "relationship_type": "function_invocation",
+      "direction": "source_to_dest",
+      "verification_status": "VERIFIED_IMPLEMENTED",
+      "evidence": {
+        "source_file": "runtime/vm/tensor_helpers.cpp",
+        "line": 2264,
+        "notes": "Dual-Rail falls back to the reference tensor matmul.",
+        "reference_type": "CALL_SITE"
+      },
+      "derivation_method": "MANUALLY_CURATED"
+    },
+    {
+      "id": "edge.dep.regime_to_hypotheses_evidence",
+      "source_id": "sub.layer.2_exec.regime_dispatch",
+      "dest_id": "sub.layer.7_assurance.hypothesis_register",
+      "relationship_type": "research_or_evidence_relationship",
+      "direction": "source_to_dest",
+      "verification_status": "VERIFIED_IMPLEMENTED",
+      "evidence": {
+        "source_file": "runtime/src/vm/regime_dispatch.hpp",
+        "line": 5,
+        "notes": "RegimeSelector originates from the H06-MEM-04 regime dispatch work.",
+        "reference_type": "COMMENT"
+      },
+      "derivation_method": "MANUALLY_CURATED"
+    },
+    {
+      "id": "edge.dep.horizon_d_to_mcp_intent",
+      "source_id": "sub.layer.5_os.horizon_d_plane2",
+      "dest_id": "sub.layer.1_lang.mcp_control_plane",
+      "relationship_type": "architectural_design_relationship",
+      "direction": "source_to_dest",
+      "verification_status": "PROPOSED_INTEGRATION",
+      "evidence": {
+        "source_file": "docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md",
+        "line": 35,
+        "notes": "Planned Plane 2 helpers are advisory and have no direct commit authority.",
+        "reference_type": "DESCRIPTIVE_FILE"
+      },
+      "derivation_method": "MANUALLY_CURATED"
+    },
+    {
+      "id": "edge.dep.kit_to_bigint_test",
+      "source_id": "sub.layer.7_assurance.substrate_kit",
+      "dest_id": "sub.layer.3_num.multi_precision_bigint",
+      "relationship_type": "test_coverage",
+      "direction": "source_to_dest",
+      "verification_status": "VERIFIED_IMPLEMENTED",
+      "evidence": {
+        "source_file": "research/experiments/ternary_substrate_kit/cpp/substrate_kit_runner.cpp",
+        "line": 169,
+        "notes": "The substrate kit runner checks T81BigInt against the corpus.",
+        "reference_type": "CALL_SITE"
+      },
+      "derivation_method": "MANUALLY_CURATED"
+    },
+    {
+      "id": "edge.dep.kit_to_int_test",
+      "source_id": "sub.layer.7_assurance.substrate_kit",
+      "dest_id": "sub.layer.3_num.fixed_width_integers",
+      "relationship_type": "test_coverage",
+      "direction": "source_to_dest",
+      "verification_status": "VERIFIED_IMPLEMENTED",
+      "evidence": {
+        "source_file": "research/experiments/ternary_substrate_kit/cpp/substrate_kit_runner.cpp",
+        "line": 99,
+        "notes": "The substrate kit runner checks T81Int fixed-width arithmetic.",
+        "reference_type": "CALL_SITE"
+      },
+      "derivation_method": "MANUALLY_CURATED"
+    },
+    {
+      "id": "edge.dep.commons_to_hypotheses_evidence",
+      "source_id": "sub.layer.7_assurance.research_commons",
+      "dest_id": "sub.layer.7_assurance.hypothesis_register",
+      "relationship_type": "research_or_evidence_relationship",
+      "direction": "source_to_dest",
+      "verification_status": "VERIFIED_IMPLEMENTED",
+      "evidence": {
+        "source_file": "docs/research/commons/manifest.v1.json",
+        "line": 19,
+        "notes": "The Research Commons manifest pins the hypothesis register.",
+        "reference_type": "DESCRIPTIVE_FILE"
+      },
+      "derivation_method": "MANUALLY_CURATED"
+    },
+    {
+      "id": "edge.dep.contracts_to_sdk_evidence",
+      "source_id": "sub.layer.7_assurance.substrate_contracts",
+      "dest_id": "sub.layer.1_lang.python_sdk",
+      "relationship_type": "research_or_evidence_relationship",
+      "direction": "source_to_dest",
+      "verification_status": "VERIFIED_IMPLEMENTED",
+      "evidence": {
+        "source_file": "docs/architecture/OVERVIEW.md",
+        "line": 56,
+        "notes": "SUBSTRATE_CONTRACTS.json is the primary contract for the Python SDK.",
+        "reference_type": "DESCRIPTIVE_FILE"
+      },
+      "derivation_method": "MANUALLY_CURATED"
+    },
+    {
+      "id": "edge.dep.contracts_to_isa_evidence",
+      "source_id": "sub.layer.7_assurance.substrate_contracts",
+      "dest_id": "sub.layer.2_exec.tisc_isa",
+      "relationship_type": "research_or_evidence_relationship",
+      "direction": "source_to_dest",
+      "verification_status": "VERIFIED_IMPLEMENTED",
+      "evidence": {
+        "source_file": "docs/architecture/OVERVIEW.md",
+        "line": 50,
+        "notes": "TISC v1.9.0 is recorded as the frozen ISA contract.",
         "reference_type": "DESCRIPTIVE_FILE"
       },
       "derivation_method": "MANUALLY_CURATED"

@@ -1,7 +1,13 @@
 {
   "schema_version": "1.0.0",
-  "baseline_commit": "4f96cb24358bfd260e67387b2c4db2797b01236f",
-  "total_gaps": 4,
+  "baseline_commit": "24742f65f0d1086cea037337e4a5e4b6f55cd72b",
+  "release": "4.0.0",
+  "generated_at": "2026-12-29T21:41:25Z",
+  "derived_from": {
+    "snapshot": "docs/architecture/visualization/history/2026-11-30",
+    "synchronized_commit": "fc1c8800b7a78cbc88171f79f9f91ecad763e9f2"
+  },
+  "total_gaps": 8,
   "gaps": [
     {
       "id": "gap.daios_full_kernel",
@@ -34,9 +40,9 @@
       "name": "TISC to LLVM / MLIR Production Compiler Backend",
       "gap_classification": "PARTIAL_INTEGRATION",
       "affected_layer": "layer.1_lang",
-      "description": "LLVM and MLIR translation bridges exist in lang/llvm and lang/mlir but are not integrated into the standard CLI release build.",
+      "description": "LLVM and MLIR translation bridges exist in runtime/lang/llvm and runtime/lang/mlir but are not integrated into the standard CLI release build.",
       "evidence": {
-        "source_file": "lang/llvm/tisc_to_llvm.cpp",
+        "source_file": "runtime/lang/llvm/tisc_to_llvm.cpp",
         "line": 31,
         "notes": "Code compiles under optional CMake flags but lacks comprehensive end-to-end JIT execution tests."
       },
@@ -51,9 +57,61 @@
       "evidence": {
         "source_file": "docs/research/continuity/SCG07_PHASE5_EVIDENCE_RECEIPT.md",
         "line": 18,
-        "notes": "Receipt explicitly dispositioned as 'F3 CORRECT ON CURRENT BASELINE \u2014 historical causal attribution incomplete'."
+        "notes": "Receipt explicitly dispositioned as 'F3 CORRECT ON CURRENT BASELINE — historical causal attribution incomplete'."
       },
       "unresolved_questions": "Did F1 Booth table scaling fully account for intermediate Karatsuba carry failures on historical baselines?"
+    },
+    {
+      "id": "gap.horizon_d_plane2",
+      "name": "DEC-004 Horizon D Plane 2 Neural Helpers",
+      "gap_classification": "PROPOSED_INTEGRATION",
+      "affected_layer": "layer.5_os",
+      "description": "Plane 2 stochastic and neural subsystems are a Planned / Design Target and are not implemented.",
+      "evidence": {
+        "source_file": "docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md",
+        "line": 35,
+        "notes": "Plane 2 is marked Planned / Design Target with zero direct commit authority."
+      },
+      "unresolved_questions": "Which advisory helpers can meet the < 100 MB RSS cap and the promotion gate?"
+    },
+    {
+      "id": "gap.dpe_coordinator_integration",
+      "name": "DpeMcpCoordinator on the MCP Call Path",
+      "gap_classification": "PARTIAL_INTEGRATION",
+      "affected_layer": "layer.4_services",
+      "description": "DpeMcpCoordinator is unit-tested but is not called by the native MCP server.",
+      "evidence": {
+        "source_file": "docs/architecture/layers/mcp-control-plane.md",
+        "line": 79,
+        "notes": "The MCP control-plane layer document records that the coordinator is off the server call path."
+      },
+      "unresolved_questions": "Should the MCP transaction tools be routed through DpeMcpCoordinator?"
+    },
+    {
+      "id": "gap.bigint_str_sign_magnitude",
+      "name": "T81BigInt::str() Sign-Magnitude Rendering",
+      "gap_classification": "VERIFIED_GAP",
+      "affected_layer": "layer.3_num",
+      "description": "Frozen T81BigInt::str() renders some negative results in sign-magnitude form. runtime/src/core/canonical_bigint_str.hpp provides canonical rendering.",
+      "evidence": {
+        "source_file": "research/experiments/ternary_substrate_kit/discrepancies/bigint_str_sign_magnitude.json",
+        "line": 3,
+        "notes": "Research Commons discrepancy record surfaced by the substrate conformance kit."
+      },
+      "unresolved_questions": "Changing T81BigInt::str() waits for a governed major API version bump."
+    },
+    {
+      "id": "gap.ci04_portability",
+      "name": "CI-04 Windows and ARM64 Portability Lanes",
+      "gap_classification": "PARTIAL_INTEGRATION",
+      "affected_layer": "layer.7_assurance",
+      "description": "CI-04 remains open until Windows and Linux/ARM64 CI run clean on main.",
+      "evidence": {
+        "source_file": "docs/status/HARDENING_BACKLOG.md",
+        "line": 20,
+        "notes": "CI-04 is re-targeted to 2027-01-31."
+      },
+      "unresolved_questions": "How many consecutive clean nightly runs are needed to close CI-04?"
     }
   ]
 }

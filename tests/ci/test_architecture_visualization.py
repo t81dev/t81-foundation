@@ -13,13 +13,29 @@ import tempfile
 import pytest
 
 SCRIPT_PATH = os.path.join("scripts", "ci", "validate_architecture_visualization.py")
-DATA_DIR = os.path.join("docs", "architecture", "visualization")
+DATA_DIR = os.path.join("docs", "architecture", "visualization", "history", "2026-11-30")
 
 def test_architecture_visualization_integrity():
     """Positive test: existing datasets pass all validation invariants."""
     res = subprocess.run([sys.executable, SCRIPT_PATH], capture_output=True, text=True)
     assert res.returncode == 0, f"Validation script failed:\n{res.stdout}\n{res.stderr}"
     assert "All Visualization Data Invariants Verified Successfully!" in res.stdout
+
+def test_current_visualization_matches_v4_baseline():
+    """The live datasets describe v4.0.0 and resolve against their own baseline."""
+    current = os.path.join("docs", "architecture", "visualization")
+    with open(os.path.join(current, "architecture_nodes.json"), encoding="utf-8") as f:
+        nodes = json.load(f)
+    assert nodes["release"] == "4.0.0"
+    ids = {n["id"] for n in nodes["nodes"]}
+    assert {"sub.layer.1_lang.mcp_control_plane", "sub.layer.1_lang.python_sdk",
+            "sub.layer.4_services.ed25519_receipts"} <= ids
+    res = subprocess.run([sys.executable, SCRIPT_PATH, "--drift-check", "--drift-baseline",
+                          nodes["baseline_commit"]], capture_output=True, text=True)
+    assert res.returncode == 0, f"Validation script failed:\n{res.stdout}\n{res.stderr}"
+    refresh = os.path.join("scripts", "architecture", "refresh_architecture_visualization.py")
+    res = subprocess.run([sys.executable, refresh, "--check"], capture_output=True, text=True)
+    assert res.returncode == 0, f"Refresh check failed:\n{res.stdout}\n{res.stderr}"
 
 def run_validation_in_dir(tmpdir):
     """Helper to run validator against a copy of the dataset."""

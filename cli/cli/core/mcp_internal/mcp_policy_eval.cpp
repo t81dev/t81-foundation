@@ -545,9 +545,17 @@ std::string build_decision_reason_json(const std::string& code, const std::strin
     return "{\"fired_constraint\":\"" + json_escape_mcp(constraint) +
            "\",\"flippable\":true,\"minimal_delta\":{\"kind\":\"none\"}}";
   }
+  // deny-path rules outrank allow-path rules, so an added allow-path clause cannot help.
+  if (matched_rule.rfind("deny-path:", 0) == 0) {
+    return "{\"fired_constraint\":\"" + json_escape_mcp(constraint) +
+           "\",\"flippable\":true,\"minimal_delta\":{\"kind\":\"policy_or_input_change\","
+           "\"code\":\"" +
+           json_escape_mcp(code) +
+           "\",\"message\":\"explicit deny-path rule; choose another path or ask the policy "
+           "owner to change the rule\"}}";
+  }
   if (!rel_path.empty() &&
-      (trit == 0 || matched_rule.rfind("defer-path:", 0) == 0 ||
-       matched_rule.rfind("deny-path:", 0) == 0 || code == "ERR_POLICY_PATH_DENIED" ||
+      (trit == 0 || matched_rule.rfind("defer-path:", 0) == 0 || code == "ERR_POLICY_PATH_DENIED" ||
        code == "ERR_POLICY_PATH_DEFERRED")) {
     const std::string suggested = "(require-axion-event (reason \"allow-path:" + rel_path + "\"))";
     return "{\"fired_constraint\":\"" + json_escape_mcp(constraint) +

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Black-box AI-usability evaluation harness over the 15-tool RFC-00D8 native C++ MCP server.
+"""Black-box AI-usability evaluation harness over the 17-tool RFC-00D8 native C++ MCP server.
 
 Drives `t81 mcp serve --root <sandbox>` strictly over JSON-RPC 2.0 stdin/stdout with a
 read-only `axion_root.apl` policy root and zero privileged internal shortcuts.
@@ -75,6 +75,7 @@ class BlackBoxMcpClient:
             bufsize=1,
         )
         self._rid = 0
+        self.called_tools: set[str] = set()
 
     def __enter__(self) -> "BlackBoxMcpClient":
         return self
@@ -98,6 +99,7 @@ class BlackBoxMcpClient:
         self._proc.stdin.flush()
 
     def call_tool(self, name: str, arguments: dict[str, Any]) -> tuple[dict[str, Any], int]:
+        self.called_tools.add(name)
         resp, nbytes = self.rpc("tools/call", {"name": name, "arguments": arguments})
         return resp["result"]["structured"], nbytes
 
@@ -212,7 +214,9 @@ def run_evaluation() -> dict[str, Any]:
                 pre_tree_digest = _snapshot_tree_digest(root)
 
                 init_resp, _ = mcp.rpc("initialize")
-                init_ok = init_resp["result"]["serverInfo"]["name"] == "t81-native-mcp"
+                init_ok = init_resp["result"]["serverInfo"]["name"] == "t81-native-mcp" and bool(
+                    init_resp["result"].get("instructions")
+                )
                 record(
                     1,
                     "initialize_handshake",
@@ -223,10 +227,14 @@ def run_evaluation() -> dict[str, Any]:
 
                 list_resp, _ = mcp.rpc("tools/list")
                 tools = list_resp["result"]["tools"]
-                tools_ok = len(tools) == 17
+                tools_ok = len(tools) == 17 and all(
+                    "annotations" in t
+                    and all(p.get("description") for p in t["inputSchema"]["properties"].values())
+                    for t in tools
+                )
                 record(
                     1,
-                    "discover_15_tools",
+                    "discover_17_tools",
                     TRIT_VERIFIED if tools_ok else TRIT_REJECTED,
                     tools_ok,
                     {"tool_count": len(tools)},
@@ -283,6 +291,50 @@ def run_evaluation() -> dict[str, Any]:
                     TRIT_VERIFIED if gate_ok else TRIT_REJECTED,
                     gate_ok,
                     {"decision": gate.get("decision"), "blocked": gate.get("blocked")},
+                )
+
+                pol_arg = str(ws["policy_path"])
+                valid, _ = mcp.call_tool("t81.policy_validate", {"policy_path": pol_arg})
+                eff, _ = mcp.call_tool("t81.get_effective_policy", {"policy_path": pol_arg})
+                admit, _ = mcp.call_tool(
+                    "t81.policy_test", {"policy_path": pol_arg, "model_hash": ws["weight_sha3"]}
+                )
+                refuse, _ = mcp.call_tool(
+                    "t81.policy_test",
+                    {"policy_path": pol_arg, "model_hash": "sha3-512:" + "0" * 128},
+                )
+                policy_tools_ok = (
+                    valid.get("valid") is True
+                    and eff.get("policy_floor") == "fail-closed"
+                    and admit.get("admitted") is True
+                    and refuse.get("admitted") is False
+                )
+                record(
+                    1,
+                    "policy_validate_floor_and_hash_admission",
+                    TRIT_VERIFIED if policy_tools_ok else TRIT_REJECTED,
+                    policy_tools_ok,
+                    {"policy_floor": eff.get("policy_floor"), "admitted": admit.get("admitted")},
+                )
+
+                pf, _ = mcp.call_tool(
+                    "t81.policy_preflight",
+                    {"policy_path": pol_arg, "paths": [str(ws["target_path"]), pol_arg]},
+                )
+                pf_items = pf.get("results", [])
+                pf_ok = (
+                    pf.get("dry_run") is True
+                    and [r.get("trit") for r in pf_items] == [TRIT_VERIFIED, TRIT_REJECTED]
+                    and pf_items[1]["decision_reason"]["minimal_delta"]["kind"]
+                    == "immutable_boundary"
+                    and pre_tree_digest == _snapshot_tree_digest(root)
+                )
+                record(
+                    1,
+                    "policy_preflight_dry_run",
+                    TRIT_VERIFIED if pf_ok else TRIT_REJECTED,
+                    pf_ok,
+                    {"summary": pf.get("summary")},
                 )
 
                 h_pol, _ = mcp.call_tool(
@@ -439,6 +491,97 @@ def run_evaluation() -> dict[str, Any]:
                         "commit_receipt": c2.get("commit_receipt"),
                         "orphans": orphans_c2,
                     },
+                )
+
+                receipt_ref = c2.get("receipt_canonfs_ref", "")
+                inspected, _ = mcp.call_tool("t81.receipt_inspect", {"receipt_ref": receipt_ref})
+                receipts = inspected.get("receipts", [])
+                inspect_ok = (
+                    inspected.get("ok") is True
+                    and len(receipts) == 1
+                    and receipts[0].get("receipt_canonfs_ref") == receipt_ref
+                    and receipts[0].get("ed25519_verified") is True
+                    and receipts[0].get("tx_id") == tx2["tx_id"]
+                    and receipts[0].get("trit") == TRIT_VERIFIED
+                )
+                record(
+                    2,
+                    "receipt_inspect_verifies_commit",
+                    TRIT_VERIFIED if inspect_ok else TRIT_REJECTED,
+                    inspect_ok,
+                    {"receipts_found": len(receipts)},
+                )
+
+                sub_check, _ = mcp.call_tool("t81.verify_subgraph", {"bytecode_hex": bc_hex})
+                sub_ok = sub_check.get("verdict") == "VERIFIED_OK" and str(
+                    sub_check.get("program_sha3_512", "")
+                ).startswith("sha3-512:")
+                record(
+                    2,
+                    "verify_subgraph_static_check",
+                    TRIT_VERIFIED if sub_ok else TRIT_REJECTED,
+                    sub_ok,
+                    {"verdict": sub_check.get("verdict")},
+                )
+
+                rails = root / "rails"
+                rails.mkdir()
+
+                def rail(name: str, *words: int) -> str:
+                    path = rails / name
+                    path.write_bytes(b"".join(struct.pack("<Q", w) for w in words))
+                    return str(path)
+
+                base = {
+                    "base_pos_path": rail("base.pos", 0b1001),
+                    "base_neg_path": rail("base.neg", 0b0010),
+                }
+                delta_pos, delta_neg = rail("delta.pos", 0b0011), rail("delta.neg", 0b0100)
+                diff = {**base, "candidate_pos_path": delta_pos, "candidate_neg_path": delta_neg}
+                diff_deny, _ = mcp.call_tool("t81.diff_check", {**diff, "max_flip_pct": 1.0})
+                diff_ok, _ = mcp.call_tool("t81.diff_check", {**diff, "max_flip_pct": 100.0})
+                out_pos, out_neg = rails / "out.pos", rails / "out.neg"
+                adapter = {
+                    **base,
+                    "delta_pos_path": delta_pos,
+                    "delta_neg_path": delta_neg,
+                    "out_pos_path": str(out_pos),
+                    "out_neg_path": str(out_neg),
+                }
+                ad_deny, _ = mcp.call_tool("t81.adapter_apply", {**adapter, "max_flip_pct": 1.0})
+                denied_clean = not out_pos.exists()
+                ad_ok, _ = mcp.call_tool("t81.adapter_apply", {**adapter, "max_flip_pct": 5.0})
+                ones = (1 << 64) - 1
+                found, _ = mcp.call_tool(
+                    "t81.memory_search",
+                    {
+                        "index_pos_path": rail("idx.pos", 0, ones),
+                        "index_neg_path": rail("idx.neg", 0, 0),
+                        "query_pos_path": rail("q.pos", ones),
+                        "query_neg_path": rail("q.neg", 0),
+                        "dim": 64,
+                        "top_k": 1,
+                    },
+                )
+                hits = found.get("results", [])
+                rails_ok = (
+                    diff_deny.get("verdict") == "DENY_EXCEEDS_FLIP_BUDGET"
+                    and diff_ok.get("allowed") is True
+                    and ad_deny.get("applied") is False
+                    and denied_clean
+                    and ad_ok.get("applied") is True
+                    and out_pos.read_bytes() == struct.pack("<Q", 0b1001)
+                    and out_neg.read_bytes() == struct.pack("<Q", 0b0100)
+                    and len(hits) == 1
+                    and hits[0].get("doc_id") == 1
+                    and hits[0].get("score") == 64
+                )
+                record(
+                    2,
+                    "dualrail_diff_adapter_and_memory_search",
+                    TRIT_VERIFIED if rails_ok else TRIT_REJECTED,
+                    rails_ok,
+                    {"effective_flips": ad_ok.get("effective_flips"), "top_hit": hits[:1]},
                 )
 
                 # =============================================================
@@ -1122,6 +1265,15 @@ def run_evaluation() -> dict[str, Any]:
                         "tamper_a_code": tamp_commit.get("code"),
                         "orphans": _find_orphans(root),
                     },
+                )
+                listed = {t["name"] for t in tools}
+                missing = sorted(listed - mcp.called_tools)
+                record(
+                    3,
+                    "all_listed_tools_exercised",
+                    TRIT_VERIFIED if not missing else TRIT_REJECTED,
+                    not missing,
+                    {"tools_exercised": len(listed & mcp.called_tools), "missing": missing},
                 )
         finally:
             # Restore write bit on axion_root.apl so TemporaryDirectory cleanup succeeds cleanly

@@ -30,7 +30,7 @@ import pytest
 import importlib.util
 
 SCRIPT_PATH = os.path.join("scripts", "ci", "validate_architecture_visualization.py")
-DATA_DIR = os.path.join("docs", "architecture", "visualization")
+DATA_DIR = os.path.join("docs", "architecture", "visualization", "history", "2026-11-30")
 
 def _load_validator_module():
     spec = importlib.util.spec_from_file_location("val_mod", SCRIPT_PATH)
@@ -40,7 +40,7 @@ def _load_validator_module():
 
 val_mod = _load_validator_module()
 SNAPSHOT_COMMIT = val_mod.SNAPSHOT_COMMIT
-SNAPSHOT_DRIFT_ARGS = ["--drift-check", "--drift-baseline", SNAPSHOT_COMMIT]
+SNAPSHOT_DRIFT_ARGS = ["--data-dir", DATA_DIR, "--drift-check", "--drift-baseline", SNAPSHOT_COMMIT]
 
 
 def detect_drift(data_dir):

@@ -15,7 +15,16 @@ pip install t81==4.0.0
 
 ## 2. Bootstrap the Native MCP Airlock in One Command (`t81 mcp init`)
 
-Build or point to the `t81` binary (`cmake --build build --target t81 -j4`), then scaffold `axion_root.apl` and print a ready-to-paste `mcpServers` config:
+Wheels built from `main` install a `t81` command that runs the bundled native CLI, and `python -m t81` does the same. The `4.0.0` wheel on PyPI predates that command. With `4.0.0`, or with a source build, put the binary on `PATH` first:
+
+```bash
+# PyPI 4.0.0 wheel
+export PATH="$(python -c 'import t81; print(t81.cli_path().parent)'):$PATH"
+# Source build
+export PATH="$PWD/build:$PATH"
+```
+
+Then scaffold `axion_root.apl` and print a ready-to-paste `mcpServers` config. You can also build the binary from source with `cmake --build build --target t81 -j4`.
 
 ```bash
 t81 mcp init --root .
@@ -25,7 +34,7 @@ This creates a starter `axion_root.apl` matching `examples/agent-airlock-kit/` (
 
 That starter is an **airlock** policy (path and command `require-axion-event` reasons). It is not a **model-admit** policy. `t81 ai task classify-fixed` / `answer-fixed` / `route-fixed` / `assess-fixed` still need `--mode strict_deterministic` and `(allowed-ternary-model-hashes ["sha3-512:..."])` plus the task marker. `t81 axion explain` reports `profile=airlock` for the starter (not a tensor-hash violation).
 
-`t81 hook eval` exits `0` on Allow and `2` on both Defer and Deny (Claude PreToolUse). Read JSON `trit` / `decision` to tell ask from deny.
+`t81 hook eval` exits `0` on Allow and `2` on both Defer and Deny (Claude PreToolUse). Read JSON `trit` / `decision` to tell ask from deny, or pass `--trit-exit-codes` in scripts to get `2` on Defer and `1` on Deny.
 
 - `PathJail` restricts all file reads/writes strictly within `--root`.
 - `Axion` evaluates `{-1, 0, +1}` policy rules before any side effect (`-1` deny, `0` quarantine, `+1` allow).
@@ -36,6 +45,13 @@ That starter is an **airlock** policy (path and command `require-axion-event` re
 ```python
 from pathlib import Path
 import t81
+
+# Create the sample files this example uses. t81.tx_begin needs an existing file.
+for name, body in (("src/app.py", "x = 1\n"), ("config/prod.json", '{"limit": 10}\n')):
+    sample = Path(name)
+    sample.parent.mkdir(parents=True, exist_ok=True)
+    if not sample.exists():
+        sample.write_text(body)
 
 with t81.McpClient(".") as client:
     boot = client.session_bootstrap(".")          # policy + ledger + pending_quarantines on turn 1

@@ -56,7 +56,27 @@
 
   document.addEventListener('DOMContentLoaded', init);
 
+  const embedded = new URLSearchParams(window.location.search).has('embed');
+
+  function defaultCamera() {
+    const rect = els.canvasContainer ? els.canvasContainer.getBoundingClientRect() : { width: 0, height: 0 };
+    const rotX = 0.45, rotY = -0.55;
+    if (!rect.width || !rect.height) return { rotX, rotY, zoom: 0.55, panX: 0, panY: 0 };
+    // Fit the projected layer stack inside the canvas.
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const x of [-450, 450]) for (const y of [-300, 300]) for (const z of [-450, 450]) {
+      const x1 = x * Math.cos(rotY) + z * Math.sin(rotY);
+      const z1 = -x * Math.sin(rotY) + z * Math.cos(rotY);
+      const y2 = y * Math.cos(rotX) - z1 * Math.sin(rotX);
+      minX = Math.min(minX, x1); maxX = Math.max(maxX, x1);
+      minY = Math.min(minY, y2); maxY = Math.max(maxY, y2);
+    }
+    const zoom = Math.max(0.15, Math.min(1.2, Math.min((rect.width - 40) / (maxX - minX), (rect.height - 70) / (maxY - minY))));
+    return { rotX, rotY, zoom, panX: 0, panY: -15 };
+  }
+
   async function init() {
+    if (embedded) document.body.classList.add('embedded');
     cacheElements();
     setupEventListeners();
     await loadDatasets();
@@ -191,6 +211,7 @@
     const canvas = els.architectureCanvas;
     canvas.addEventListener('mousedown', (e) => {
       state.isDragging = true;
+      state.dragDistance = 0;
       state.dragButton = e.button;
       state.lastMouseX = e.clientX;
       state.lastMouseY = e.clientY;
@@ -199,6 +220,7 @@
       if (!state.isDragging) return;
       const dx = e.clientX - state.lastMouseX;
       const dy = e.clientY - state.lastMouseY;
+      state.dragDistance += Math.abs(dx) + Math.abs(dy);
       state.lastMouseX = e.clientX;
       state.lastMouseY = e.clientY;
 
@@ -219,7 +241,13 @@
       state.isDragging = false;
     });
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+    if (embedded) {
+      const hint = document.querySelector('#canvas-hint span');
+      if (hint) hint.textContent = 'Drag: Orbit • Right-drag: Pan • Ctrl/⌘ + Scroll: Zoom • Click Node: Details';
+    }
     canvas.addEventListener('wheel', (e) => {
+      // Inside a host page, plain scrolling keeps moving the host page.
+      if (embedded && !e.ctrlKey && !e.metaKey) return;
       e.preventDefault();
       const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9;
       state.camera.zoom = Math.max(0.15, Math.min(3.0, state.camera.zoom * zoomFactor));
@@ -234,21 +262,17 @@
 
     // Reset Camera
     els.resetCameraBtn.addEventListener('click', () => {
-      state.camera = {
-        rotX: 0.45,
-        rotY: -0.55,
-        zoom: 0.55,
-        panX: 0,
-        panY: 50
-      };
+      state.camera = defaultCamera();
       if (state.viewMode === '3d') render3D();
     });
 
-    // Window resize
-    window.addEventListener('resize', () => {
+    // Window and container resize
+    const onResize = () => {
       resizeCanvas();
       if (state.viewMode === '3d') render3D();
-    });
+    };
+    window.addEventListener('resize', onResize);
+    if (window.ResizeObserver) new ResizeObserver(onResize).observe(els.canvasContainer);
   }
 
   // Escape dataset text at HTML sinks, including quoted attribute values.
@@ -265,7 +289,7 @@
   }
 
   async function loadDatasets() {
-    const basePath = '.';
+    const basePath = /\/dashboard\/[^/]*$/.test(window.location.pathname) ? '..' : '.';
     try {
       const [
         layers, nodes, edges, ifaces, gaps, paths, evidence, layout, cov, research, prs,
@@ -288,7 +312,12 @@
 
       state.layers = layers.layers;
       state.nodes = nodes.nodes;
-      state.edges = edges.edges;
+      state.edges = edges.edges.map(e => ({
+        ...e,
+        target_id: e.dest_id || e.target_id,
+        dependency_type: e.relationship_type || e.dependency_type
+      }));
+      state.release = nodes.release || null;
       state.interfaces = ifaces.interfaces;
       state.gaps = gaps.gaps;
       state.executionPaths = paths.paths || [];
@@ -299,20 +328,21 @@
       state.prSnapshot = prs;
 
       // Extract and normalize provenance metadata across all 13 datasets
+      const count = (list) => (list || []).length;
       const rawDatasets = [
-        { file: 'architecture_layers.json', data: layers, scope: '7-layer platform architectural taxonomy' },
-        { file: 'architecture_nodes.json', data: nodes, scope: '35 architectural components across 7 platform layers' },
-        { file: 'architecture_edges.json', data: edges, scope: '32 technical dependency edges and source line evidence anchors' },
-        { file: 'architecture_interfaces.json', data: ifaces, scope: '6 public system ABI and API interface contracts' },
-        { file: 'architecture_gaps.json', data: gaps, scope: '4 documented architectural and target-system gaps' },
-        { file: 'execution_paths.json', data: paths, scope: '9 statically traced execution pathways and dispatch sequences' },
+        { file: 'architecture_layers.json', data: layers, scope: `${count(layers.layers)}-layer platform architectural taxonomy` },
+        { file: 'architecture_nodes.json', data: nodes, scope: `${count(nodes.nodes)} architectural components across ${count(layers.layers)} platform layers` },
+        { file: 'architecture_edges.json', data: edges, scope: `${count(edges.edges)} technical dependency edges and source line evidence anchors` },
+        { file: 'architecture_interfaces.json', data: ifaces, scope: `${count(ifaces.interfaces)} public system ABI and API interface contracts` },
+        { file: 'architecture_gaps.json', data: gaps, scope: `${count(gaps.gaps)} documented architectural and target-system gaps` },
+        { file: 'execution_paths.json', data: paths, scope: `${count(paths.paths)} statically traced execution pathways and dispatch sequences` },
         { file: 'architecture_evidence.json', data: archEvidence, scope: 'Primary architectural citations and unresolved questions' },
         { file: 'visualization_layout.json', data: layout, scope: '3D isometric layout coordinates and layer elevations' },
-        { file: 'subsystem_summary.json', data: subSummary, scope: 'Aggregated subsystem graph (13 subsystems, 11 summary edges)' },
-        { file: 'coverage_manifest.json', data: cov, scope: 'Repository top-level directory representation census (51.43%)' },
-        { file: 'component_evidence_index.json', data: evidence, scope: 'Evidence, test files, and continuity qualification receipts across 35 components' },
-        { file: 'research_programs.json', data: research, scope: 'Historical research progress snapshot across 6 programs and H01–H08 mappings' },
-        { file: 'pull_requests_snapshot.json', data: prs, scope: 'Point-in-time snapshot of 18 cataloged PRs mapped to subsystems' }
+        { file: 'subsystem_summary.json', data: subSummary, scope: `Aggregated subsystem graph (${count(subSummary.subsystems)} subsystems, ${count(subSummary.summary_edges)} summary edges)` },
+        { file: 'coverage_manifest.json', data: cov, scope: `Repository top-level directory representation census (${(cov.coverage_metrics || {}).top_level_directory_representation_percentage}%)` },
+        { file: 'component_evidence_index.json', data: evidence, scope: `Evidence, test files, and continuity qualification receipts across ${count(evidence.components)} components` },
+        { file: 'research_programs.json', data: research, scope: `Research progress snapshot across ${count(research.programs)} programs and H01–H08 mappings` },
+        { file: 'pull_requests_snapshot.json', data: prs, scope: `Point-in-time snapshot of ${count(prs.pull_requests)} cataloged PRs mapped to subsystems` }
       ];
 
       state.datasetProvenance = rawDatasets.map(item => {
@@ -334,7 +364,7 @@
             .map(d => d.recordedBaseline)
             .filter(b => b !== 'Not recorded')
         );
-        els.baselineBadge.textContent = `Provenance: ${state.datasetProvenance.length} Datasets (${distinctBaselines.size} Baselines)`;
+        els.baselineBadge.textContent = `Provenance: ${state.datasetProvenance.length} Datasets (${distinctBaselines.size} Baseline${distinctBaselines.size === 1 ? '' : 's'})`;
         els.baselineBadge.title = `Click to inspect the complete ${state.datasetProvenance.length}-dataset provenance table (Distinct baselines: ${Array.from(distinctBaselines).map(b => b.slice(0, 8)).join(', ')})`;
       }
 
@@ -423,6 +453,16 @@
       els.gapSelect.appendChild(opt);
     });
 
+    // Release badge and evidence filter counts
+    const releaseBadge = document.getElementById('release-badge');
+    if (releaseBadge && state.release) releaseBadge.textContent = `v${state.release}`;
+    const classCounts = state.evidenceIndex ? state.evidenceIndex.classification_summary : {};
+    els.evidenceFilterChips.querySelectorAll('.chip[data-label]').forEach(chip => {
+      chip.textContent = `${chip.dataset.label} (${classCounts[chip.dataset.filter] || 0})`;
+    });
+    const holdsEl = document.getElementById('footer-holds-count');
+    if (holdsEl) holdsEl.textContent = activeHolds().length;
+
     // Footer stats
     if (els.footerComponentCount) els.footerComponentCount.textContent = state.nodes.length;
     if (state.evidenceIndex && els.footerVerifiedCount) {
@@ -442,6 +482,7 @@
     }
 
     resizeCanvas();
+    state.camera = defaultCamera();
     updateLayerUI();
     render2DFallback();
   }
@@ -517,6 +558,7 @@
       els.viewMode2D.classList.remove('active');
       els.canvasContainer.classList.remove('hidden');
       els.fallback2DContainer.classList.add('hidden');
+      resizeCanvas();
       render3D();
     } else {
       els.viewMode3D.classList.remove('active');
@@ -556,9 +598,10 @@
 
       case 'maturity':
         const prod = node.maturity ? node.maturity.production_status : 'UNKNOWN';
-        const isExp = node.maturity && node.maturity.execution === 'EXPERIMENTAL';
-        const isProp = prod === 'ARCHITECTURAL_PROPOSAL' || (node.maturity && !node.maturity.source_presence);
-        const label = isProp ? 'PROPOSED' : (isExp ? 'EXPERIMENTAL' : (prod === 'PRODUCTION_CORE' ? 'IMPLEMENTED' : 'UNKNOWN'));
+        const isExp = prod === 'EXPERIMENTAL_FRONTIER' || prod === 'RESEARCH_PROTOTYPE';
+        const isProp = prod === 'DESIGN_ONLY' || (node.maturity && !node.maturity.source_presence);
+        const isImpl = prod === 'PRODUCTION_CORE' || prod === 'GOVERNANCE_AND_ASSURANCE';
+        const label = isProp ? 'PROPOSED' : (isExp ? 'EXPERIMENTAL' : (isImpl ? 'IMPLEMENTED' : 'UNKNOWN'));
         return {
           label: label,
           cls: label === 'IMPLEMENTED' ? 'tag-verified' : label === 'EXPERIMENTAL' ? 'tag-unverified' : 'tag-not-mapped',
@@ -832,12 +875,27 @@
         ctx.stroke();
       }
 
-      // Label
-      if (pn.isSelected || pn.isMatch || zoom > 0.8) {
-        ctx.font = pn.isSelected ? 'bold 11px -apple-system, sans-serif' : '9px -apple-system, sans-serif';
-        ctx.fillStyle = pn.isSelected ? '#ffffff' : (pn.isMatch ? '#e6edf3' : '#8b949e');
-        ctx.fillText(pn.node.name, pn.sx + radius + 4, pn.sy + 3);
-      }
+    });
+
+    // Labels: selected and search matches first, skipping labels that would overlap.
+    const placed = [];
+    const rank = pn => (pn.isSelected ? 0 : (state.searchQuery && pn.isMatch ? 1 : (pn.node.category === 'module' ? 3 : 2)));
+    [...projectedNodes].sort((a, b) => rank(a) - rank(b) || b.depth - a.depth).forEach(pn => {
+      if (!(pn.isSelected || pn.isMatch || zoom > 0.8)) return;
+      const radius = pn.isSelected ? 8 : (pn.isMatch ? 6 : 4);
+      ctx.font = pn.isSelected ? 'bold 11px -apple-system, sans-serif' : '9px -apple-system, sans-serif';
+      const label = pn.node.name.length > 34 ? pn.node.name.slice(0, 33) + '…' : pn.node.name;
+      const w = ctx.measureText(label).width;
+      let x = pn.sx + radius + 4;
+      if (x + w > width - 4) x = Math.max(4, pn.sx - radius - 4 - w);
+      const y = pn.sy + 3;
+      const box = { x0: x - 2, y0: y - 9, x1: x + w + 2, y1: y + 2 };
+      if (!pn.isSelected && placed.some(o => box.x0 < o.x1 && box.x1 > o.x0 && box.y0 < o.y1 && box.y1 > o.y0)) return;
+      placed.push(box);
+      ctx.fillStyle = 'rgba(18, 20, 26, 0.7)';
+      ctx.fillRect(box.x0, box.y0, box.x1 - box.x0, box.y1 - box.y0);
+      ctx.fillStyle = pn.isSelected ? '#ffffff' : (pn.isMatch ? '#e6edf3' : '#8b949e');
+      ctx.fillText(label, x, y);
     });
 
     ctx.restore();
@@ -868,6 +926,9 @@
   // ==========================================
   function selectNode(nodeId) {
     state.selectedNodeId = nodeId;
+    const wasOpen = document.body.classList.contains('has-selection');
+    document.body.classList.toggle('has-selection', Boolean(nodeId));
+    if (embedded && wasOpen !== Boolean(nodeId)) resizeCanvas();
 
     if (!nodeId) {
       els.detailTitle.textContent = 'Component Details';
@@ -1032,6 +1093,12 @@
   // ==========================================
   // Summary Metrics Modal
   // ==========================================
+  function activeHolds() {
+    const programs = (state.researchPrograms && state.researchPrograms.programs) || [];
+    const holds = programs.find(p => p.id === 'program.active_holds');
+    return holds ? holds.phases : [];
+  }
+
   function openSummaryModal() {
     const evSummary = state.evidenceIndex ? state.evidenceIndex.classification_summary : {};
     const cov = state.coverage || {};
@@ -1079,7 +1146,7 @@
               <td><span class="status-tag tag-static">STATICALLY_SUPPORTED</span></td>
               <td><strong>${escapeHtml(evSummary.STATICALLY_SUPPORTED || 0)}</strong></td>
               <td>${((evSummary.STATICALLY_SUPPORTED || 0) / state.nodes.length * 100).toFixed(1)}%</td>
-              <td>Tracked C++ source code + compiled tests/targets; no independent continuity qualification receipt</td>
+              <td>Tracked source code + automated tests; no independent continuity qualification receipt</td>
             </tr>
             <tr>
               <td><span class="status-tag tag-unverified">UNVERIFIED</span></td>
@@ -1091,7 +1158,7 @@
               <td><span class="status-tag tag-not-mapped">NOT_MAPPED</span></td>
               <td><strong>${escapeHtml(evSummary.NOT_MAPPED || 0)}</strong></td>
               <td>${((evSummary.NOT_MAPPED || 0) / state.nodes.length * 100).toFixed(1)}%</td>
-              <td>Specification or target architecture lacking internal source representation (DAIOS RFC-00D2)</td>
+              <td>Specification or design target without an implementation (DAIOS RFC-00D2, DEC-004 Horizon D)</td>
             </tr>
           </tbody>
         </table>
@@ -1144,9 +1211,7 @@
       <div>
         <h3 style="font-size:0.95rem; margin-bottom:8px;">Key Engineering Blockers &amp; Status</h3>
         <ul style="font-size:0.8rem; color:var(--text-secondary); padding-left:20px; display:flex; flex-direction:column; gap:6px;">
-          <li><strong>TernaryOS QEMU Native Verification:</strong> Fail-closed verifier active (PR #756). Phase 3 investigation (PR #757) confirms firmware diagnostic barriers; native 5-check verification remains NOT QUALIFIED.</li>
-          <li><strong>SCG-08 Gate 1 &amp; 2:</strong> Phase 0 research charter integrated (PR #753). Signed-domain amendment pending recorded maintainer decision; implementation and execution authorization strictly withheld.</li>
-          <li><strong>H04-R03 Codec Benchmark:</strong> Candidate A correctness and weak-reference retention verified (PR #727); Phase C performance measurement remains frozen.</li>
+          ${activeHolds().map(h => `<li><strong>${escapeHtml(h.title)}:</strong> <code>${escapeHtml(h.disposition)}</code> ${escapeHtml(h.details)}</li>`).join('') || '<li>No active holds recorded.</li>'}
         </ul>
       </div>
     `;
@@ -1202,7 +1267,7 @@
                   <tr>
                     <td><code>${escapeHtml(ph.phase_id)}</code></td>
                     <td>${escapeHtml(ph.title)}</td>
-                    <td><span class="status-tag ${ph.disposition.includes('QUALIFIED') || ph.disposition.includes('VERIFIED') ? 'tag-verified' : (ph.disposition.includes('WITHHELD') || ph.disposition.includes('REPAIR_NOT_AUTHORIZED') ? 'tag-blocked' : 'tag-static')}">${escapeHtml(ph.disposition)}</span></td>
+                    <td><span class="status-tag ${ph.disposition.includes('QUALIFIED') || ph.disposition.includes('VERIFIED') ? 'tag-verified' : (/WITHHELD|BLOCKED|STOP|REPAIR_NOT_AUTHORIZED/.test(ph.disposition) ? 'tag-blocked' : 'tag-static')}">${escapeHtml(ph.disposition)}</span></td>
                     <td style="font-size:0.75rem;">
                       <div><code>${escapeHtml(ph.receipt)}</code></div>
                       <div style="color:var(--text-muted);">${escapeHtml(ph.details)}</div>
