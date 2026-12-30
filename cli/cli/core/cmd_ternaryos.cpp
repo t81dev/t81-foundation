@@ -459,10 +459,11 @@ int cmd_guest(const Args& args, const fs::path& build_dir, const fs::path& canon
   if (!guest_programs(o, gov, canon_root, programs, f, inputs) || !resolve_guest_config(cfg, f)) {
     return em.fail(f);
   }
-  for (const auto& [name, args] : inputs) {
+  for (const auto& kv : inputs) {
     if (std::none_of(programs.begin(), programs.end(),
-                     [&](const GuestProgram& p) { return p.name == name; })) {
-      return em.fail({"ERR_INPUT", "no --program named " + name + " for these inputs", ""});
+                     [&](const GuestProgram& p) { return p.name == kv.first; })) {
+      return em.fail(
+          {"ERR_INPUT", "no --program named " + kv.first + " for these inputs", ""});
     }
   }
   GuestRun g;
