@@ -444,6 +444,15 @@ sibling `config.json` / `tokenizer.json` when present, and emits
 `t81.model-resolve-hf.v1` JSON with resolved paths, the weight SHA3-512, companion
 presence, and the next import commands. Missing directories, snapshots, or
 weight files fail closed.
+Download from huggingface.co stays an operator-side `hf download` step.
+The tiny example `examples/ai-and-inference/model-load-canonfs/run_real_hf_tiny_model.sh`
+calls `resolve-hf` against a local directory. Default CI uses the checked-in
+`tests/fixtures/hf-local-intake` directory and does not fetch Hub artifacts.
+That fixture is a resolve/import test artifact, not a runnable
+`t81_reference_vm` llama model. After resolve, import into a directory that
+also holds sibling `config.json` / `tokenizer.json`. The emitted
+`next_commands.weights_import` writes `-o model.t81w` in the current working
+directory, which leaves those companions in the Hugging Face directory.
 For `.gguf` inputs, the current import path also surfaces container-level
 provenance such as the GGUF version and any embedded source checksum when
 present.
