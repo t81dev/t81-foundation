@@ -427,9 +427,15 @@ BackendSelection select_backend(std::string format, std::string mode) {
   if (sel.requested_format == "onnx" && sel.requested_mode == "statistical_deterministic") {
     sel.supported = true;
     sel.selected_backend = "onnx_runtime";
+#if defined(T81_HAS_ONNX_RUNTIME)
+    sel.decision_reason = "onnx_statistical_lane";
+    sel.support_state = "supported";
+    sel.backend_available = true;
+#else
     sel.decision_reason = "onnx_statistical_lane_unavailable_in_this_build";
     sel.support_state = "unavailable";
     sel.backend_available = false;
+#endif
     sel.strict_core_eligible = false;
     sel.numeric_kernel_class = "host_float";
     sel.effective_determinism_class = "statistical_deterministic";
@@ -1530,7 +1536,11 @@ int cmd_backend_capabilities() {
 #else
   constexpr bool kLlamaCppAvailable = false;
 #endif
+#if defined(T81_HAS_ONNX_RUNTIME)
+  constexpr bool kOnnxRuntimeAvailable = true;
+#else
   constexpr bool kOnnxRuntimeAvailable = false;
+#endif
   std::cout << "{\n"
             << "  \"schema\": \"t81.ai.backend-capabilities.v1\",\n"
             << "  \"default_backend\": \"llama.cpp\",\n"

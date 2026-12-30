@@ -49,6 +49,7 @@ Support boundary:
 - `llama-run` is explicitly experimental and non-DCP (`-DT81_ENABLE_LLAMA_CPP=ON`).
   Default builds keep that flag OFF. See the opt-in llama.cpp section in
   [`INSTALL.md`](../quickstart/INSTALL.md).
+- `onnx-run` is governed non-DCP / statistical (`-DT81_ENABLE_ONNX_RUNTIME=ON`).
 
 Determinism scope:
 
@@ -128,7 +129,7 @@ Additional curated help topics are available via:
 - `t81 help labs`
 
 Current Labs commands include `pkg`, `benchmark`, `repro-hash`,
-`canonize-tensor`, `canonize-file`, `memory-stats`, and `llama-run`.
+`canonize-tensor`, `canonize-file`, `memory-stats`, `llama-run`, and `onnx-run`.
 `code` is the preferred general workflow surface. `lang` exposes the same
 frontend workflow plus direct IR-oriented helpers, and `tensor` is a narrow
 artifact utility family for canonicalization and inspection.
@@ -296,6 +297,7 @@ t81 internal canonize-tensor <file>
 t81 internal canonize-file <file> [--canonfs-root <path>]
 t81 internal memory-stats [file]
 t81 internal llama-run <model.gguf|sha3-256:hash> <prompt> --policy <policy.apl> [options]
+t81 internal onnx-run <model.onnx> --policy <policy.apl> [options]
 t81 completion bash|zsh|fish
 t81 man [--install-dir <dir>]
 t81 feedback submit --rating <1-5> [--note <text>] [--path <file>]
@@ -732,7 +734,25 @@ adapter is absent, inference fails closed with
 `preferred_gguf_runtime_unavailable_in_this_build`. Admitted
 `t81 ai task *-fixed` commands stay on `t81_reference_vm`.
 
-### 4.20 `completion`
+### 4.20 `onnx-run` (experimental)
+
+```text
+t81 internal onnx-run <model.onnx> --policy <policy.apl> [options]
+```
+
+Options:
+
+- `--expected-model-hash <h>`
+
+This command requires `--policy`, hashes the local ONNX model, and emits
+receipt-shaped JSON. It is governed non-DCP / statistical and is absent from
+default builds unless configured with `-DT81_ENABLE_ONNX_RUNTIME=ON`.
+The first slice is a zero-input smoke test: declared inputs are zero-filled,
+and the receipt records `execution_kind: zero_input_smoke`. Caller tensor
+binding is not implemented. `t81 model import` v1 formats remain
+`safetensors` / `bitnet` / `gguf`.
+
+### 4.21 `completion`
 
 ```text
 t81 completion <bash|zsh|fish>

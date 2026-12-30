@@ -1,6 +1,7 @@
 # ── Build artifacts ─────────────────────────────────────────
 build/
 build-llama/
+build-onnx/
 build-warn-strict/
 cmake-build/
 out/

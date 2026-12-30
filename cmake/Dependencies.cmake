@@ -18,6 +18,51 @@ if(T81_ENABLE_LLAMA_CPP)
   message(STATUS "T81_ENABLE_LLAMA_CPP=ON (using ${T81_LLAMA_CPP_DIR})")
 endif()
 
+# System ONNX Runtime -- opt-in governed non-DCP adapter. Default remains OFF.
+# Do not vendor or FetchContent the library; locate a host install and fail
+# configure when the option is ON and headers/libs are missing.
+if(T81_ENABLE_ONNX_RUNTIME)
+  set(T81_ONNXRUNTIME_ROOT "" CACHE PATH "Prefix of a system ONNX Runtime install")
+  set(_t81_ort_hints)
+  if(T81_ONNXRUNTIME_ROOT)
+    list(APPEND _t81_ort_hints "${T81_ONNXRUNTIME_ROOT}")
+  endif()
+  if(DEFINED ENV{ONNXRUNTIME_ROOT} AND NOT "$ENV{ONNXRUNTIME_ROOT}" STREQUAL "")
+    list(APPEND _t81_ort_hints "$ENV{ONNXRUNTIME_ROOT}")
+  endif()
+
+  find_path(T81_ONNXRUNTIME_INCLUDE_DIR
+    NAMES onnxruntime_cxx_api.h
+    HINTS ${_t81_ort_hints}
+    PATH_SUFFIXES include include/onnxruntime include/onnxruntime/core/session)
+  find_library(T81_ONNXRUNTIME_LIBRARY
+    NAMES onnxruntime
+    HINTS ${_t81_ort_hints}
+    PATH_SUFFIXES lib lib64)
+  if(NOT T81_ONNXRUNTIME_INCLUDE_DIR OR NOT T81_ONNXRUNTIME_LIBRARY)
+    find_package(onnxruntime CONFIG QUIET HINTS ${_t81_ort_hints})
+  endif()
+  if(T81_ONNXRUNTIME_INCLUDE_DIR AND T81_ONNXRUNTIME_LIBRARY)
+    get_filename_component(T81_ONNXRUNTIME_LIBRARY_DIR "${T81_ONNXRUNTIME_LIBRARY}" DIRECTORY)
+    add_library(t81_onnxruntime UNKNOWN IMPORTED)
+    set_target_properties(t81_onnxruntime PROPERTIES
+      IMPORTED_LOCATION "${T81_ONNXRUNTIME_LIBRARY}"
+      INTERFACE_INCLUDE_DIRECTORIES "${T81_ONNXRUNTIME_INCLUDE_DIR}")
+    set(T81_ONNXRUNTIME_TARGET t81_onnxruntime)
+    message(STATUS
+      "T81_ENABLE_ONNX_RUNTIME=ON (using ${T81_ONNXRUNTIME_LIBRARY})")
+  elseif(onnxruntime_FOUND AND TARGET onnxruntime::onnxruntime)
+    set(T81_ONNXRUNTIME_TARGET onnxruntime::onnxruntime)
+    message(STATUS "T81_ENABLE_ONNX_RUNTIME=ON (CMake package onnxruntime)")
+  else()
+    message(FATAL_ERROR
+      "T81_ENABLE_ONNX_RUNTIME=ON but system ONNX Runtime was not found. "
+      "Install ONNX Runtime and set T81_ONNXRUNTIME_ROOT or ONNXRUNTIME_ROOT "
+      "to the prefix that contains include/onnxruntime_cxx_api.h and the "
+      "onnxruntime library.")
+  endif()
+endif()
+
 # FTXUI -- TUI frontends (RFC-0033)
 if(T81_BUILD_TUI)
   include(FetchContent)

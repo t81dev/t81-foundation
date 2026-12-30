@@ -285,7 +285,7 @@ class TestEvalCorrectness(unittest.TestCase):
         backends = {item["backend_name"]: item for item in payload["backends"]}
         self.assertTrue(backends["t81_reference_vm"]["available"])
         self.assertIsInstance(backends["llama.cpp"]["available"], bool)
-        self.assertFalse(backends["onnx_runtime"]["available"])
+        self.assertIsInstance(backends["onnx_runtime"]["available"], bool)
         self.assertIn("available", payload["note"])
 
     def test_ai_workflow_run_does_not_emit_canned_pass_steps(self) -> None:
