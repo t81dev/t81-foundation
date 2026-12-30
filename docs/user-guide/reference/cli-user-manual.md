@@ -47,6 +47,7 @@ Support boundary:
 - `internal ...` commands are operations-focused or experimental and should
   not be treated as beginner or long-term product UX.
 - `llama-run` is explicitly experimental and non-DCP (`-DT81_ENABLE_LLAMA_CPP=ON`).
+- `onnx-run` is governed non-DCP / statistical (`-DT81_ENABLE_ONNX_RUNTIME=ON`).
 
 Determinism scope:
 
@@ -126,7 +127,7 @@ Additional curated help topics are available via:
 - `t81 help labs`
 
 Current Labs commands include `pkg`, `benchmark`, `repro-hash`,
-`canonize-tensor`, `canonize-file`, `memory-stats`, and `llama-run`.
+`canonize-tensor`, `canonize-file`, `memory-stats`, `llama-run`, and `onnx-run`.
 `code` is the preferred general workflow surface. `lang` exposes the same
 frontend workflow plus direct IR-oriented helpers, and `tensor` is a narrow
 artifact utility family for canonicalization and inspection.
@@ -294,6 +295,7 @@ t81 internal canonize-tensor <file>
 t81 internal canonize-file <file> [--canonfs-root <path>]
 t81 internal memory-stats [file]
 t81 internal llama-run <model.gguf|sha3-256:hash> <prompt> --policy <policy.apl> [options]
+t81 internal onnx-run <model.onnx> --policy <policy.apl> [options]
 t81 completion bash|zsh|fish
 t81 man [--install-dir <dir>]
 t81 feedback submit --rating <1-5> [--note <text>] [--path <file>]
@@ -699,7 +701,22 @@ Options:
 - `--expected-model-hash <h>`
 - `--canonfs-root <path>`
 
-### 4.20 `completion`
+### 4.20 `onnx-run` (experimental)
+
+```text
+t81 internal onnx-run <model.onnx> --policy <policy.apl> [options]
+```
+
+Options:
+
+- `--expected-model-hash <h>`
+
+This command requires `--policy`, hashes the local ONNX model, and emits
+receipt-shaped JSON. It is governed non-DCP / statistical and is absent from
+default builds unless configured with `-DT81_ENABLE_ONNX_RUNTIME=ON`.
+`t81 model import` v1 formats remain `safetensors` / `bitnet` / `gguf`.
+
+### 4.21 `completion`
 
 ```text
 t81 completion <bash|zsh|fish>

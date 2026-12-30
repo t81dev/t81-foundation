@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Opt-in ONNX Runtime runner.** Default builds keep `T81_ENABLE_ONNX_RUNTIME=OFF`. An ONNX-enabled build locates a system ONNX Runtime, exposes `t81 internal onnx-run <model.onnx> --policy <policy.apl>`, hashes the model, and reports `onnx_runtime.available` only in that build. The lane is governed non-DCP / statistical.
 - **3D architecture dashboard.** `docs/architecture/visualization/` now describes v4.0.0 and is embedded in deck 81-03 of `index.html`. The November snapshot is kept under `history/2026-11-30/`.
 - **`t81` console script.** The Python package installs a `t81` command, and `python -m t81` runs the bundled native CLI.
 - **MCP tool metadata.** Every MCP input parameter has a description, every tool declares behavior annotations, and initialize returns `instructions`.

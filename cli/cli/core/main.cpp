@@ -105,6 +105,9 @@
 #if defined(T81_HAS_LLAMA_CPP)
 #include "t81/experimental/llama_cpp_adapter.hpp"
 #endif
+#if defined(T81_HAS_ONNX_RUNTIME)
+#include "cli/model/onnx_runtime_adapter.hpp"
+#endif
 #if defined(T81_HAS_TUI)
 #include <ftxui/component/component.hpp>
 #include <ftxui/component/event.hpp>
@@ -451,7 +454,8 @@ Args parse_args(int argc, char* argv[]) {
                  a.command == "pkg" || a.command == "repro-hash" || a.command == "policy" ||
                  a.command == "axion" || a.command == "canonfs" || a.command == "determinism" ||
                  a.command == "trace" || a.command == "vm" || a.command == "tisc" ||
-                 a.command == "ir" || a.command == "llama-run" || a.command == "test" ||
+                 a.command == "ir" || a.command == "llama-run" || a.command == "onnx-run" ||
+                 a.command == "test" ||
                  a.command == "doctor" || a.command == "fmt" || a.command == "code" ||
                  a.command == "lang" || a.command == "model" || a.command == "tensor" ||
                  a.command == "ai" || a.command == "artifact" || a.command == "project" ||
@@ -473,7 +477,8 @@ Args parse_args(int argc, char* argv[]) {
                  a.command == "pkg" || a.command == "repro-hash" || a.command == "policy" ||
                  a.command == "axion" || a.command == "canonfs" || a.command == "determinism" ||
                  a.command == "trace" || a.command == "vm" || a.command == "tisc" ||
-                 a.command == "ir" || a.command == "llama-run" || a.command == "test" ||
+                 a.command == "ir" || a.command == "llama-run" || a.command == "onnx-run" ||
+                 a.command == "test" ||
                  a.command == "doctor" || a.command == "fmt" || a.command == "code" ||
                  a.command == "lang" || a.command == "model" || a.command == "tensor" ||
                  a.command == "ai" || a.command == "artifact" || a.command == "project" ||
@@ -3214,6 +3219,118 @@ int run_llama_run(const Args& args) {
 #endif
 }
 
+int run_onnx_run(const Args& args) {
+  for (const auto& tok : args.command_args) {
+    if (tok == "-h" || tok == "--help") {
+      return emit_help([&] { print_help_onnx_run(); });
+    }
+  }
+  if (!args.policy) {
+    error("onnx-run requires --policy <policy.apl>");
+    return 1;
+  }
+#if defined(T81_HAS_ONNX_RUNTIME)
+  std::vector<std::string> positional;
+  std::string expected_model_hash;
+  for (size_t i = 0; i < args.command_args.size(); ++i) {
+    const std::string& token = args.command_args[i];
+    if (token == "--expected-model-hash") {
+      if (++i >= args.command_args.size()) {
+        error("onnx-run: missing value for --expected-model-hash");
+        return 1;
+      }
+      expected_model_hash = args.command_args[i];
+    } else if (!token.empty() && token.front() == '-') {
+      error("onnx-run: unknown option '" + token + "'. Run 't81 help onnx-run'.");
+      return 1;
+    } else {
+      positional.push_back(token);
+    }
+  }
+  if (positional.size() != 1) {
+    error("onnx-run requires exactly: <model.onnx>");
+    return 1;
+  }
+
+  std::ifstream policy_stream(*args.policy);
+  if (!policy_stream) {
+    error("Could not open policy file: " + args.policy->string());
+    return 1;
+  }
+  std::string policy_text((std::istreambuf_iterator<char>(policy_stream)),
+                          std::istreambuf_iterator<char>());
+
+  fs::path model_path = positional[0];
+  if (!fs::exists(model_path)) {
+    error("onnx-run: model file not found: " + model_path.string());
+    return 1;
+  }
+
+  auto receipt = t81::experimental::OnnxRuntimeAdapter::run(model_path, policy_text,
+                                                           expected_model_hash);
+  if (!receipt.has_value()) {
+    error("onnx-run: " + receipt.error());
+    return 1;
+  }
+
+  auto emit_tensor = [](const t81::experimental::OnnxRuntimeTensorView& tensor) {
+    std::ostringstream out;
+    out << "      {\n"
+        << "        \"name\": \"" << json_escape(tensor.name) << "\",\n"
+        << "        \"elem_type\": \"" << json_escape(tensor.elem_type) << "\",\n"
+        << "        \"shape\": [";
+    for (size_t i = 0; i < tensor.shape.size(); ++i) {
+      if (i != 0) out << ", ";
+      out << tensor.shape[i];
+    }
+    out << "],\n"
+        << "        \"preview\": [";
+    for (size_t i = 0; i < tensor.preview.size(); ++i) {
+      if (i != 0) out << ", ";
+      out << tensor.preview[i];
+    }
+    out << "],\n"
+        << "        \"values_hash\": \"" << json_escape(tensor.values_hash) << "\"\n"
+        << "      }";
+    return out.str();
+  };
+
+  std::cout << "{\n"
+            << "  \"schema\": \"" << json_escape(receipt->schema) << "\",\n"
+            << "  \"backend_name\": \"" << json_escape(receipt->backend_name) << "\",\n"
+            << "  \"reproducibility_class\": \"" << json_escape(receipt->reproducibility_class)
+            << "\",\n"
+            << "  \"governance\": \"" << json_escape(receipt->governance) << "\",\n"
+            << "  \"dcp\": " << (receipt->dcp ? "true" : "false") << ",\n"
+            << "  \"model_path\": \"" << json_escape(receipt->model_path) << "\",\n"
+            << "  \"model_hash\": \"" << json_escape(receipt->model_hash) << "\",\n"
+            << "  \"policy_hash\": \"" << json_escape(receipt->policy_hash) << "\",\n"
+            << "  \"policy_reason\": \"" << json_escape(receipt->policy_reason) << "\",\n"
+            << "  \"policy_result\": \"" << (receipt->policy_allowed ? "allowed" : "denied")
+            << "\",\n"
+            << "  \"inputs\": [\n";
+  for (size_t i = 0; i < receipt->inputs.size(); ++i) {
+    if (i != 0) std::cout << ",\n";
+    std::cout << emit_tensor(receipt->inputs[i]);
+  }
+  std::cout << "\n  ],\n"
+            << "  \"outputs\": [\n";
+  for (size_t i = 0; i < receipt->outputs.size(); ++i) {
+    if (i != 0) std::cout << ",\n";
+    std::cout << emit_tensor(receipt->outputs[i]);
+  }
+  std::cout << "\n  ],\n"
+            << "  \"status\": \"" << json_escape(receipt->status) << "\"\n"
+            << "}\n";
+  return 0;
+#else
+  (void)args;
+  error("onnx-run is unavailable in this build (reconfigure with -DT81_ENABLE_ONNX_RUNTIME=ON). "
+        "See `t81 help onnx-run`.");
+  return 1;
+#endif
+}
+
 int normalize_domain_command(Args& args) {
   auto remap_to_input_command = [&](const std::string& mapped, size_t first_tail) -> int {
     args.command = mapped;
@@ -3409,7 +3526,8 @@ int normalize_domain_command(Args& args) {
       return -1;
     }
     if (action == "pkg" || action == "repro-hash" || action == "canonize-tensor" ||
-        action == "canonize-file" || action == "llama-run" || action == "memory-stats") {
+        action == "canonize-file" || action == "llama-run" || action == "onnx-run" ||
+        action == "memory-stats") {
       args.command = action;
       args.command_args.erase(args.command_args.begin());
       return -1;
@@ -3440,6 +3558,7 @@ std::optional<std::string> removed_alias_recommendation(std::string_view command
   if (command == "canonize-file") return "t81 internal canonize-file";
   if (command == "memory-stats") return "t81 internal memory-stats";
   if (command == "llama-run") return "t81 internal llama-run";
+  if (command == "onnx-run") return "t81 internal onnx-run";
   if (command == "bench") return "t81 internal benchmark";
   return std::nullopt;
 }
@@ -4146,6 +4265,9 @@ int main(int argc, char* argv[]) {
 
     } else if (args.command == "llama-run") {
       return run_llama_run(args);
+
+    } else if (args.command == "onnx-run") {
+      return run_onnx_run(args);
 
     } else if (args.command == "llvm") {
       t81::cli::LLVMArgs la;
