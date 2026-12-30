@@ -769,6 +769,11 @@ add_test(NAME t81lang_surface_gate_test COMMAND t81lang_surface_gate_test)
   add_executable(t81_cli_model_resolution_test ${CMAKE_SOURCE_DIR}/tests/cpp/cli_model_resolution_test.cpp)
   target_link_libraries(t81_cli_model_resolution_test PRIVATE t81_tool_cli)
 
+  add_executable(t81_cli_model_resolve_hf_test ${CMAKE_SOURCE_DIR}/tests/cpp/cli_model_resolve_hf_test.cpp)
+  target_compile_features(t81_cli_model_resolve_hf_test PRIVATE ${T81_CXX_STD_FEATURE})
+  target_include_directories(t81_cli_model_resolve_hf_test PRIVATE ${CMAKE_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/tests/cpp)
+  target_link_libraries(t81_cli_model_resolve_hf_test PRIVATE t81_tool_cli t81_core)
+
   add_executable(t81_cli_contract_test ${CMAKE_SOURCE_DIR}/tests/cpp/cli_contract_test.cpp)
   target_compile_features(t81_cli_contract_test PRIVATE ${T81_CXX_STD_FEATURE})
   target_include_directories(t81_cli_contract_test PRIVATE ${CMAKE_SOURCE_DIR})
@@ -1607,6 +1612,7 @@ target_link_libraries(axion_policy_segment_event_test PRIVATE t81_isa t81_vm)
     t81_distributed_tensor_test
     tensor_backend_parity_test
     t81_cli_model_resolution_test
+    t81_cli_model_resolve_hf_test
     t81_vm_rfc0034_ternary_native_test
     t81_vm_rfc0040_swar_test
     t81_simd_api_test
@@ -1662,6 +1668,8 @@ target_link_libraries(axion_policy_segment_event_test PRIVATE t81_isa t81_vm)
       --cli $<TARGET_FILE:t81>)
   set_tests_properties(canonfs_cli_portable_storage_test PROPERTIES TIMEOUT 120)
   add_test(NAME t81_cli_contract_test_runner COMMAND $<TARGET_FILE:t81_cli_contract_test> $<TARGET_FILE:t81>)
+  add_test(NAME t81_cli_model_resolve_hf_test_runner COMMAND $<TARGET_FILE:t81_cli_model_resolve_hf_test> $<TARGET_FILE:t81>)
+  set_tests_properties(t81_cli_model_resolve_hf_test_runner PROPERTIES WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
   add_test(NAME t81_ai_task_answer_fixed_test_runner COMMAND $<TARGET_FILE:t81_ai_task_answer_fixed_test> $<TARGET_FILE:t81>)
   add_test(NAME t81_ai_task_classify_fixed_test_runner COMMAND $<TARGET_FILE:t81_ai_task_classify_fixed_test> $<TARGET_FILE:t81>)
   add_test(NAME t81_ai_task_route_fixed_test_runner COMMAND $<TARGET_FILE:t81_ai_task_route_fixed_test> $<TARGET_FILE:t81>)

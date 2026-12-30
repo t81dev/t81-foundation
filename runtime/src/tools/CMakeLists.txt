@@ -129,6 +129,7 @@ add_executable(t81
   ${PROJECT_SOURCE_DIR}/cli/cli/core/cmd_policy.cpp
   ${PROJECT_SOURCE_DIR}/cli/cli/core/cmd_vm_tisc_ir.cpp
   ${PROJECT_SOURCE_DIR}/cli/cli/core/cmd_weights_model.cpp
+  ${PROJECT_SOURCE_DIR}/cli/cli/core/cmd_model_resolve_hf.cpp
   ${PROJECT_SOURCE_DIR}/cli/cli/ai/ai_cli_shared.cpp
 )
 t81_preserve_root_output(t81)

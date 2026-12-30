@@ -1,4 +1,5 @@
 #include "cli/cli/core/cmd_weights_model.hpp"
+#include "cli/cli/core/cmd_model_resolve_hf.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -41,6 +42,9 @@ struct ModelInspectOptions {
   bool as_json = false;
   std::optional<fs::path> output;
   std::optional<fs::path> manifest_output;
+  std::optional<std::string> hf_repo;
+  std::optional<std::string> hf_revision;
+  std::optional<std::string> hf_local_dir;
 };
 
 bool has_extension_ci(const fs::path& path, std::string_view expected_ext) {
@@ -1026,6 +1030,19 @@ int run_model_import(const Args& args) {
       opts.as_json = true;
     } else if (token == "--report") {
       opts.as_json = false;
+    } else if (token == "--hf-repo" || token == "--hf-revision" || token == "--hf-local-dir") {
+      if (idx >= args.command_args.size()) {
+        error("model import: missing argument for " + token + ". Run 't81 help model import'.");
+        return 1;
+      }
+      const std::string value = args.command_args[idx++];
+      if (token == "--hf-repo") {
+        opts.hf_repo = value;
+      } else if (token == "--hf-revision") {
+        opts.hf_revision = value;
+      } else {
+        opts.hf_local_dir = value;
+      }
     } else if (opts.input.empty()) {
       opts.input = fs::path(token);
     } else {
@@ -1077,8 +1094,16 @@ int run_model_import(const Args& args) {
   }
 
   try {
-    const auto mf =
-        load_model_artifact(opts.input, opts.format, "model import", "help model import");
+    auto mf = load_model_artifact(opts.input, opts.format, "model import", "help model import");
+    if (opts.hf_repo) {
+      mf.provenance["hf_repo"] = *opts.hf_repo;
+    }
+    if (opts.hf_revision) {
+      mf.provenance["hf_revision"] = *opts.hf_revision;
+    }
+    if (opts.hf_local_dir) {
+      mf.provenance["hf_local_dir"] = *opts.hf_local_dir;
+    }
     std::ostringstream rendered;
     {
       ScopedStreamRedirect redirect(std::cout, rendered);
@@ -1602,6 +1627,10 @@ int run_model(const Args& args) {
       print_help_model_diff();
       return 0;
     }
+    if (sub == "resolve-hf") {
+      print_help_model_resolve_hf();
+      return 0;
+    }
     error("model: unknown subcommand '" + sub + "'. Run 't81 help model'.");
     return 1;
   }
@@ -1612,6 +1641,9 @@ int run_model(const Args& args) {
   }
   if (sub == "diff") {
     return run_model_diff(args);
+  }
+  if (sub == "resolve-hf") {
+    return run_model_resolve_hf(args);
   }
 
   error("model: unknown subcommand '" + sub + "'. Run 't81 help model'.");

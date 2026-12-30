@@ -420,8 +420,9 @@ an `error` field on load failures.
 
 ```text
 t81 model <subcommand> [options]
-t81 model import <file> [--json] [--report] [--format <fmt>] [-o <out>] [--manifest <file>]
+t81 model import <file> [--json] [--report] [--format <fmt>] [-o <out>] [--manifest <file>] [--hf-repo <id>] [--hf-revision <rev>] [--hf-local-dir <dir>]
 t81 model diff <lhs> <rhs> [--json] [--mode <raw|normalized>]
+t81 model resolve-hf [--local-dir <path>] [--repo <org/name>] [--revision <rev>] [--file <name>] [--json]
 ```
 
 Review-oriented model-artifact intake helper built on top of the current
@@ -430,6 +431,18 @@ weights loaders.
 `model import --json` uses schema `t81.model-import.v1`.
 On success it emits basic artifact identity, provenance, and tensor inventory.
 On failure it returns `ok: false` with an `error` field.
+Optional `--hf-repo`, `--hf-revision`, and `--hf-local-dir` add provenance keys
+`hf_repo`, `hf_revision`, and `hf_local_dir` without renaming existing keys.
+
+`model resolve-hf` is local-only: it never opens a network socket and never
+downloads from huggingface.co. `--local-dir` reads an `hf download --local-dir`
+tree. `--repo` / `--revision` locate an existing Hub cache snapshot under
+`HF_HOME/hub` or `~/.cache/huggingface/hub`. The command prefers
+`model.safetensors`, then a single `.gguf`, then a single `.onnx`, records
+sibling `config.json` / `tokenizer.json` when present, and emits
+`t81.model-resolve-hf.v1` JSON with resolved paths, the weight SHA3-512, companion
+presence, and the next import commands. Missing directories, snapshots, or
+weight files fail closed.
 For `.gguf` inputs, the current import path also surfaces container-level
 provenance such as the GGUF version and any embedded source checksum when
 present.
