@@ -300,6 +300,24 @@ Notes:
 )";
 }
 
+void print_help_onnx_run() {
+  std::cerr << R"(
+Usage: t81 internal onnx-run <model.onnx> --policy <policy.apl> [options]
+
+Options:
+  --expected-model-hash <h> Enforce exact sha3-512 model hash before inference
+
+Notes:
+  - This surface is governed non-DCP / statistical, matching the llama.cpp posture.
+  - Default builds omit it unless configured with -DT81_ENABLE_ONNX_RUNTIME=ON.
+  - --policy is required and must include allowed-tensor-hashes for model authorization.
+  - The runner hashes the model, evaluates policy before inference, and emits receipt-shaped JSON.
+  - This first slice is a zero-input smoke test: declared inputs are zero-filled.
+  - Caller tensor binding is not implemented; the receipt labels execution_kind=zero_input_smoke.
+  - model import v1 formats stay safetensors / bitnet / gguf; ONNX is not an import format.
+)";
+}
+
 void print_help_enclave() {
   std::cerr << R"(
 Usage: t81 enclave run --payload <ref|file> --policy <apl> [--efi <BOOTAA64.EFI>] [--timeout <s>] [--dry-run] [--json]
@@ -643,6 +661,8 @@ Actions:
   canonize-file <file>                CanonFS raw-file canonicalization
   llama-run ...                       Experimental governed llama.cpp path
                                       (off unless -DT81_ENABLE_LLAMA_CPP=ON)
+  onnx-run ...                        Experimental governed ONNX Runtime path
+                                      (off unless -DT81_ENABLE_ONNX_RUNTIME=ON)
   memory-stats [file]                 Memory pool statistics and profiling
 
 These commands are non-default and intended for internal/expert workflows.
@@ -1140,6 +1160,7 @@ Labs/internal commands (experimental or operations-focused):
   canonize-file <file>                 CanonFS raw-file canonicalization utility
   memory-stats [file]                  Runtime-backed memory pool profiling
   llama-run ...                        Experimental governed llama.cpp path (needs -DT81_ENABLE_LLAMA_CPP=ON)
+  onnx-run ...                         Experimental governed ONNX Runtime path (needs -DT81_ENABLE_ONNX_RUNTIME=ON)
 
 These commands are not part of the core beginner workflow.
 )";
@@ -1539,7 +1560,7 @@ Experimental Frontends, Backends & Utilities:
   python <subcommand> [args]            Python→MLIR (needs PYTHON_FRONTEND + C + MLIR + LLVM)
   llvm  <subcommand> [args]             TISC→LLVM IR/bitcode (needs LLVM)
   mlir  <subcommand> [args]             TISC→MLIR / LLVM IR (needs MLIR + LLVM)
-  internal <action> [args]              Internal/labs group (incl. llama-run if enabled)
+  internal <action> [args]              Internal/labs group (incl. llama-run / onnx-run if enabled)
   completion <shell>                    Print shell completion script
   man [--install-dir <dir>]             Show or install CLI manpage
   feedback <subcommand> [args]          Local CLI UX feedback loop
@@ -1589,6 +1610,7 @@ More command groups:
   t81 help enclave
   t81 help ternaryos
   t81 help llama-run
+  t81 help onnx-run
 
 )";
 }
@@ -1649,6 +1671,10 @@ bool print_help_topic(std::string_view topic, const char* prog) {
   }
   if (topic == "llama-run") {
     print_help_llama_run();
+    return true;
+  }
+  if (topic == "onnx-run") {
+    print_help_onnx_run();
     return true;
   }
   if (topic == "policy") {
@@ -1911,6 +1937,10 @@ bool print_family_subcommand_help(std::string_view family, std::string_view sub)
   }
   if (family == "internal" && sub == "llama-run") {
     print_help_llama_run();
+    return true;
+  }
+  if (family == "internal" && sub == "onnx-run") {
+    print_help_onnx_run();
     return true;
   }
   if (family == "trace") {

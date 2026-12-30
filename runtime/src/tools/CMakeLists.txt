@@ -28,6 +28,25 @@ if(T81_ENABLE_LLAMA_CPP)
   target_compile_definitions(t81_llama_adapter PUBLIC T81_HAS_LLAMA_CPP=1)
 endif()
 
+if(T81_ENABLE_ONNX_RUNTIME)
+  add_library(t81_onnx_adapter STATIC
+    ${PROJECT_SOURCE_DIR}/cli/model/onnx_runtime_adapter.cpp
+  )
+  t81_preserve_root_output(t81_onnx_adapter)
+  target_compile_features(t81_onnx_adapter PUBLIC ${T81_CXX_STD_FEATURE})
+  target_include_directories(t81_onnx_adapter PUBLIC
+    $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}>
+    $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
+  )
+  target_link_libraries(t81_onnx_adapter PUBLIC t81_core t81_axion ${T81_ONNXRUNTIME_TARGET})
+  target_compile_definitions(t81_onnx_adapter PUBLIC T81_HAS_ONNX_RUNTIME=1)
+  if(T81_ONNXRUNTIME_LIBRARY_DIR)
+    set_property(TARGET t81_onnx_adapter APPEND PROPERTY
+      BUILD_RPATH "${T81_ONNXRUNTIME_LIBRARY_DIR}")
+  endif()
+endif()
+
 add_library(t81_tool_cli STATIC
   ${PROJECT_SOURCE_DIR}/cli/cli/ai/ai_cli_shared.cpp
   # ${PROJECT_SOURCE_DIR}/cli/cli/ai/t81_ai_controlled.cpp  # Skip problematic file
@@ -71,6 +90,9 @@ target_link_libraries(canonfs_performance_standalone PRIVATE t81_core)
 
 t81_preserve_root_output(t81_tool_cli)
 target_link_libraries(t81_tool_cli PUBLIC t81_lang_frontend t81_isa t81_vm t81_tool_model t81_provider t81_crypto)
+if(T81_ENABLE_ONNX_RUNTIME)
+  target_compile_definitions(t81_tool_cli PRIVATE T81_HAS_ONNX_RUNTIME=1)
+endif()
 target_link_libraries(t81_tool_cli PRIVATE t81_math_quantization t81_decode)
 target_link_libraries(t81_tool_cli PUBLIC t81_llvm t81_mlir t81_c_frontend t81_rust_frontend t81_python_frontend)
 if(WIN32)
@@ -148,6 +170,13 @@ if(T81_ENABLE_LLAMA_CPP)
   target_link_libraries(t81 PRIVATE t81_llama_adapter)
   target_compile_definitions(t81 PRIVATE T81_HAS_LLAMA_CPP=1)
 endif()
+if(T81_ENABLE_ONNX_RUNTIME)
+  target_link_libraries(t81 PRIVATE t81_onnx_adapter)
+  target_compile_definitions(t81 PRIVATE T81_HAS_ONNX_RUNTIME=1)
+  if(T81_ONNXRUNTIME_LIBRARY_DIR)
+    set_property(TARGET t81 APPEND PROPERTY BUILD_RPATH "${T81_ONNXRUNTIME_LIBRARY_DIR}")
+  endif()
+endif()
 if(T81_BUILD_TUI)
   target_link_libraries(t81 PRIVATE t81_tui)
   target_compile_definitions(t81 PRIVATE T81_HAS_TUI=1)
@@ -160,5 +189,8 @@ add_executable(t81_ai_cli
 )
 t81_preserve_root_output(t81_ai_cli)
 target_link_libraries(t81_ai_cli PRIVATE t81_decode t81_tool_cli t81_vm t81_axion t81_math_quantization t81_core)
+if(T81_ENABLE_ONNX_RUNTIME)
+  target_compile_definitions(t81_ai_cli PRIVATE T81_HAS_ONNX_RUNTIME=1)
+endif()
 
 t81_add_experimental_tool_targets()

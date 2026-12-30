@@ -66,7 +66,7 @@ Authorization (Axion) ≠ cryptographic authenticity (Ed25519) ≠ provenance tr
 | **macOS (x86_64)** | macOS 13+ | GCC / Clang | Supported |
 | **Windows (x86_64)** | Windows Server 2022 | MSVC / clang-cl | Supported (best effort) |
 
-Default builds leave experimental C/Rust/Python→MLIR/LLVM frontends and `llama-run` **OFF** unless configured with the matching `-DT81_ENABLE_*=ON` flags. Prefer airlock / CanonFS / CI lanes over expanding those frontends.
+Default builds leave experimental C/Rust/Python→MLIR/LLVM frontends, `llama-run`, and `onnx-run` **OFF** unless configured with the matching `-DT81_ENABLE_*=ON` flags. Prefer airlock / CanonFS / CI lanes over expanding those frontends.
 
 ## 5. Validation Ritual
 

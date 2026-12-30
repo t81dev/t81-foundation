@@ -25,7 +25,7 @@ std::string build_bash_completion() {
       COMPREPLY=( $(compgen -W "check doctor paths diag toolchain clean feedback" -- "${cur}") )
       ;;
     internal)
-      COMPREPLY=( $(compgen -W "pkg benchmark repro-hash canonize-tensor canonize-file memory-stats llama-run" -- "${cur}") )
+      COMPREPLY=( $(compgen -W "pkg benchmark repro-hash canonize-tensor canonize-file memory-stats llama-run onnx-run" -- "${cur}") )
       ;;
     canonfs)
       COMPREPLY=( $(compgen -W "put-file put-tensor ls get stat verify snapshot snapshot-diff rollback gc fsck repair import export" -- "${cur}") )
@@ -180,7 +180,7 @@ case $state in
         _values 'env action' check doctor paths diag toolchain clean feedback
         ;;
       internal)
-        _values 'internal action' pkg benchmark repro-hash canonize-tensor canonize-file memory-stats llama-run
+        _values 'internal action' pkg benchmark repro-hash canonize-tensor canonize-file memory-stats llama-run onnx-run
         ;;
       canonfs)
         _values 'canonfs action' put-file put-tensor ls get stat verify snapshot snapshot-diff rollback gc fsck repair import export
@@ -273,7 +273,7 @@ complete -c t81 -f -n '__fish_seen_subcommand_from lang' -a 'check lint fmt buil
 complete -c t81 -f -n '__fish_seen_subcommand_from code' -a 'check lint fmt build run test disasm debug repl profile'
 complete -c t81 -f -n '__fish_seen_subcommand_from project' -a 'init build run test'
 complete -c t81 -f -n '__fish_seen_subcommand_from env' -a 'check doctor paths diag toolchain clean feedback'
-complete -c t81 -f -n '__fish_seen_subcommand_from internal' -a 'pkg benchmark repro-hash canonize-tensor canonize-file memory-stats llama-run'
+complete -c t81 -f -n '__fish_seen_subcommand_from internal' -a 'pkg benchmark repro-hash canonize-tensor canonize-file memory-stats llama-run onnx-run'
 complete -c t81 -f -n '__fish_seen_subcommand_from canonfs' -a 'put-file put-tensor ls get stat verify snapshot snapshot-diff rollback gc fsck repair import export'
 complete -c t81 -f -n '__fish_seen_subcommand_from determinism' -a 'verify verify-run compare-run certify explain hash trace-hash diff diff-trace baseline bisect multi-run'
 complete -c t81 -f -n '__fish_seen_subcommand_from vm' -a 'run debug trace until step regs stack mem state profile explain-trap'
