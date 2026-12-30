@@ -9,7 +9,8 @@ It shows how to:
 - create a tiny SafeTensors source artifact
 - convert that source artifact with `t81 weights import`
 - create a tiny float SafeTensors source artifact for T3_K GGUF
-- download and import a real tiny Hugging Face model
+- resolve an already-local Hugging Face directory with `t81 model resolve-hf`
+- import a real tiny Hugging Face model after an optional operator `hf download`
 - store it in CanonFS
 - run a program that loads model tensors by name
 - verify the allow and deny policy paths
@@ -461,7 +462,9 @@ Expected result:
 
 ## Real Hugging Face Tiny Model Path
 
-This is the smallest real external model flow currently validated in the repo.
+This is the smallest external-model flow in the example. T81 does not download
+from huggingface.co. `t81 model resolve-hf` reads a local directory, then the
+existing import and CanonFS path continue.
 
 One-command runner:
 
@@ -469,41 +472,72 @@ One-command runner:
 examples/ai-and-inference/model-load-canonfs/run_real_hf_tiny_model.sh
 ```
 
-The script reuses the existing tiny model under `models/tiny-random-llama/` if
-present and only falls back to `hf download` when the files are missing.
+Default behavior, including CI:
 
-Prerequisite:
+- if `models/tiny-random-llama/` already contains a local weight file, resolve
+  that directory
+- otherwise resolve the checked-in offline fixture
+  `tests/fixtures/hf-local-intake`
+- never call `hf download` unless the operator sets `T81_HF_DOWNLOAD=1`
+- import into a work directory and copy sibling `config.json` /
+  `tokenizer.json` beside the `.t81w` so later inference can discover them
+- the resolver fixture is importable, but it is not a runnable
+  `t81_reference_vm` llama model; the CanonFS llama probe runs only when those
+  tensors are present
 
-- Hugging Face CLI installed as `hf`
-  If it is not on `PATH`, use:
-  `/Users/t81dev/Library/Python/3.14/bin/hf`
-
-Download the model:
+Operator-side download, optional and outside default CI:
 
 ```bash
 mkdir -p models
 
-/Users/t81dev/Library/Python/3.14/bin/hf download \
+hf download \
   hf-internal-testing/tiny-random-LlamaForCausalLM \
   config.json tokenizer.json model.safetensors \
   --local-dir models/tiny-random-llama
 ```
 
-Import it into `.t81w`:
+If `hf` is not on `PATH`, set `HF_BIN` to the local CLI. After the files exist:
 
 ```bash
-build/t81 weights import \
-  models/tiny-random-llama/model.safetensors \
-  -o /tmp/tiny-random-llama.t81w
+MODEL_DIR=models/tiny-random-llama \
+  examples/ai-and-inference/model-load-canonfs/run_real_hf_tiny_model.sh
 ```
 
-Expected result:
+Resolve and import a local directory. Keep companions beside the imported
+file. Do not follow `next_commands.weights_import` as `-o model.t81w` in the
+current working directory: that leaves `config.json` and `tokenizer.json` in
+the Hugging Face directory, and later inference can report
+`has_tokenizer_json: false`.
 
+```bash
+build/t81 model resolve-hf --local-dir models/tiny-random-llama --json
+import_dir="$(mktemp -d)"
+cp models/tiny-random-llama/config.json models/tiny-random-llama/tokenizer.json \
+  "$import_dir/"
+build/t81 weights import \
+  models/tiny-random-llama/model.safetensors \
+  -o "$import_dir/model.t81w"
+```
+
+Expected result for the operator-downloaded tiny Llama snapshot:
+
+- `resolve-hf` reports `"network": false` and the local `model.safetensors` path
 - the import succeeds
+- `config.json` and `tokenizer.json` sit beside `$import_dir/model.t81w`
 - output reports `Model contains 21 tensors`
 - output format is `SafeTensors(float-quantized; profile=native-dense-v1)`
 
-Register it in CanonFS and run a real tensor operation under policy:
+Expected result for the offline fixture path:
+
+- `resolve-hf` selects `tests/fixtures/hf-local-intake/model.safetensors`
+- import succeeds and copies the fixture companions beside the `.t81w`
+- the script skips the llama CanonFS probe; the fixture is not a runnable
+  `t81_reference_vm` model
+
+For an operator-downloaded tiny Llama snapshot, register the imported artifact
+in CanonFS and run a real tensor operation under policy. Keep
+`config.json` / `tokenizer.json` beside `$import_dir/model.t81w` if a later
+`ai inference run --model-file` step will use that imported file:
 
 ```bash
 tmp_root="$(mktemp -d)"
@@ -514,9 +548,9 @@ deny_policy="$tmp_root/deny.apl"
 
 mkdir -p "$canon_root"
 
-model_hash="$(build/t81 canonfs put-file /tmp/tiny-random-llama.t81w --canonfs-root "$canon_root")"
+model_hash="$(build/t81 canonfs put-file "$import_dir/model.t81w" --canonfs-root "$canon_root")"
 model_hash="${model_hash//$'\n'/}"
-model_checksum="$(build/t81 weights info /tmp/tiny-random-llama.t81w --json | python3 -c 'import sys,json; print(json.load(sys.stdin)[\"checksum_sha3_512\"])')"
+model_checksum="$(build/t81 weights info "$import_dir/model.t81w" --json | python3 -c 'import sys,json; print(json.load(sys.stdin)[\"checksum_sha3_512\"])')"
 
 cat > "$program_path" <<'EOF'
 fn main() -> i32 {
@@ -581,8 +615,13 @@ Expected result:
   generated SafeTensors source file.
 - It also covers a native `T3_K` GGUF path via
   `weights quantize ... --to-gguf` followed by `weights import --format gguf`.
-- It now also covers a real downloaded Hugging Face SafeTensors model through
-  CanonFS registration and governed execution.
+- It now also covers a local Hugging Face SafeTensors directory through
+  `t81 model resolve-hf`, import beside copied companions, CanonFS
+  registration, and governed execution when llama tensors are present.
+  Hub download remains an optional operator step.
+- The checked-in `tests/fixtures/hf-local-intake` directory is enough for
+  offline resolve/import tests. It is not a runnable `t81_reference_vm`
+  llama model.
 - The next larger step after this example is:
   importing a real GGUF or larger SafeTensors artifact, followed by the same
   `canonfs put-file` and `code run --weights-model <sha3-256:...>` path.

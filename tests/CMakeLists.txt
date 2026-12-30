@@ -1670,6 +1670,18 @@ target_link_libraries(axion_policy_segment_event_test PRIVATE t81_isa t81_vm)
   add_test(NAME t81_cli_contract_test_runner COMMAND $<TARGET_FILE:t81_cli_contract_test> $<TARGET_FILE:t81>)
   add_test(NAME t81_cli_model_resolve_hf_test_runner COMMAND $<TARGET_FILE:t81_cli_model_resolve_hf_test> $<TARGET_FILE:t81>)
   set_tests_properties(t81_cli_model_resolve_hf_test_runner PROPERTIES WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
+  if(UNIX)
+    find_package(Python3 COMPONENTS Interpreter QUIET)
+    find_program(T81_HF_EXAMPLE_TEST_BASH NAMES bash)
+    if(Python3_Interpreter_FOUND AND T81_HF_EXAMPLE_TEST_BASH)
+      add_test(NAME t81_hf_local_example_test
+        COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tests/python/test_hf_local_example.py
+          --t81-bin $<TARGET_FILE:t81> --bash ${T81_HF_EXAMPLE_TEST_BASH})
+      set_tests_properties(t81_hf_local_example_test PROPERTIES
+        WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
+        TIMEOUT 90)
+    endif()
+  endif()
   add_test(NAME t81_ai_task_answer_fixed_test_runner COMMAND $<TARGET_FILE:t81_ai_task_answer_fixed_test> $<TARGET_FILE:t81>)
   add_test(NAME t81_ai_task_classify_fixed_test_runner COMMAND $<TARGET_FILE:t81_ai_task_classify_fixed_test> $<TARGET_FILE:t81>)
   add_test(NAME t81_ai_task_route_fixed_test_runner COMMAND $<TARGET_FILE:t81_ai_task_route_fixed_test> $<TARGET_FILE:t81>)
