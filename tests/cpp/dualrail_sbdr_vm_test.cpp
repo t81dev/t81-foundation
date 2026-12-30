@@ -326,6 +326,76 @@ void test_sbdr1t2d_regime_aware_sparse128_routing() {
   check(c.data() == expected, "sparse128 TMatMul output mismatch vs exact oracle");
 }
 
+void test_dense_k576_tmatmul_matches_oracle() {
+  // W64 = 9 exercises one AVX-512 8-word chunk plus a 1-word tail when that
+  // kernel is selected at runtime. Falls back to the existing AVX2/NEON/scalar
+  // Dual-Rail path otherwise.
+  constexpr size_t M = 8, K = 576, N = 8;
+  std::mt19937 rng(576);
+  std::uniform_int_distribution<int> dist(-1, 1);
+
+  std::vector<int8_t> A(M * K, 0), B(K * N, 0);
+  for (auto& v : A) v = static_cast<int8_t>(dist(rng));
+  for (auto& v : B) v = static_cast<int8_t>(dist(rng));
+  // Keep a zero activation block so the 8-word skip path is live.
+  for (size_t k = 64; k < 128; ++k) A[k] = 0;
+
+  std::vector<float> expected(M * N, 0.0f);
+  for (size_t m = 0; m < M; ++m) {
+    for (size_t n = 0; n < N; ++n) {
+      int32_t acc = 0;
+      for (size_t k = 0; k < K; ++k) {
+        acc += static_cast<int32_t>(A[m * K + k]) * static_cast<int32_t>(B[k * N + n]);
+      }
+      expected[m * N + n] = static_cast<float>(acc);
+    }
+  }
+
+  auto driver =
+      std::shared_ptr<t81::canonfs::Driver>(t81::canonfs::make_in_memory_driver().release());
+  auto ref_a = driver->write_object(t81::canonfs::ObjectType::CanonTensor,
+                                    serialize_canon_tensor(pack_canonical_fixed(A, {M, K})));
+  auto ref_b = driver->write_object(t81::canonfs::ObjectType::CanonTensor,
+                                    serialize_canon_tensor(pack_canonical_fixed(B, {K, N})));
+  check(ref_a.has_value() && ref_b.has_value(), "CanonFS write_object failed (K=576 dense test)");
+  if (!ref_a.has_value() || !ref_b.has_value()) return;
+
+  t81::tisc::Program prog;
+  prog.symbol_pool.push_back("sha3-256:" + ref_a->hash.h.to_string());
+  prog.symbol_pool.push_back("sha3-256:" + ref_b->hash.h.to_string());
+  t81::tisc::Insn ld_a{t81::tisc::Opcode::LoadImm, 1, 1, 0};
+  ld_a.literal_kind = t81::tisc::LiteralKind::SymbolHandle;
+  t81::tisc::Insn ld_b{t81::tisc::Opcode::LoadImm, 3, 2, 0};
+  ld_b.literal_kind = t81::tisc::LiteralKind::SymbolHandle;
+  prog.insns.push_back(ld_a);
+  prog.insns.push_back({t81::tisc::Opcode::TLoadHash, 2, 1, 0});
+  prog.insns.push_back(ld_b);
+  prog.insns.push_back({t81::tisc::Opcode::TLoadHash, 4, 3, 0});
+  prog.insns.push_back({t81::tisc::Opcode::TMatMul, 5, 2, 4});
+  prog.insns.push_back({t81::tisc::Opcode::Halt, 0, 0, 0});
+
+  t81::axion::Policy pol;
+  pol.tier = 2;
+  pol.allowed_tensor_hashes.push_back(prog.symbol_pool[0]);
+  pol.allowed_tensor_hashes.push_back(prog.symbol_pool[1]);
+
+  t81::vm::internal::reset_dualrail_telemetry();
+  auto vm = t81::vm::make_interpreter_vm(
+      std::make_unique<t81::axion::AIHookEngine>(std::make_unique<t81::axion::PolicyEngine>(pol)));
+  vm->set_canonfs_driver(driver);
+  vm->load_program(prog);
+  auto res = vm->run_to_halt();
+  check(res.has_value(), "VM failed to halt on K=576 dense Dual-Rail TMatMul");
+  if (!res.has_value()) return;
+
+  const auto tel = t81::vm::internal::dualrail_telemetry();
+  check(tel.fastpath_hits == 1 && tel.dense_hits == 1 && tel.fallback_count == 0,
+        "Expected 1 dense Dual-Rail fastpath hit on K=576 ternary TMatMul");
+  const auto& ctx = vm->state().contexts[0];
+  const auto& c = vm->state().tensors[static_cast<size_t>(ctx.registers[5] - 1)].value();
+  check(c.data() == expected, "K=576 dense Dual-Rail TMatMul mismatch vs oracle");
+}
+
 void test_mixed_dense_and_sparse128_regime_routing_and_repeat_sha3() {
   constexpr size_t M = 8, K = 256, N = 16;
   std::mt19937 rng(20261123);
@@ -426,6 +496,7 @@ int main() {
   test_sbdr1t2d_rejects_malformed_planes();
   test_sbdr1t2d_regime_aware_sparse128_routing();
   test_mixed_dense_and_sparse128_regime_routing_and_repeat_sha3();
+  test_dense_k576_tmatmul_matches_oracle();
   if (g_failures != 0) {
     std::cerr << "t81_dualrail_sbdr_vm_test: " << g_failures << " failure(s)\n";
     return 1;
