@@ -42,6 +42,9 @@ Subcommands:
   diff <lhs> <rhs> [--json]
                                  Compare two model artifacts by imported format,
                                  tensor inventory, and tensor metadata
+  resolve-hf [--local-dir <path>] [--repo <org/name>]
+                                 Resolve a local Hugging Face directory or Hub
+                                 cache snapshot without opening a network socket
 
 Options:
   --format <fmt>       Input format (safetensors, bitnet, gguf). Default: infer from extension
@@ -49,6 +52,9 @@ Options:
   --report             Human-readable report output (default)
   -o, --output <file>  Also write the emitted report/JSON to a file
   --manifest <file>    Also write a narrower persisted model manifest JSON
+  --hf-repo <id>       Optional import provenance key hf_repo
+  --hf-revision <rev>  Optional import provenance key hf_revision
+  --hf-local-dir <dir> Optional import provenance key hf_local_dir
 
 Examples:
   t81 model import model.safetensors --json
@@ -56,6 +62,7 @@ Examples:
   t81 model import model.safetensors --json -o model-import.json
   t81 model import model.safetensors --json --manifest model-manifest.json
   t81 model diff model-a.safetensors model-b.safetensors --json
+  t81 model resolve-hf --local-dir ./models/tiny-local --json
 )";
 }
 
@@ -1151,13 +1158,17 @@ directory when possible.
 
 void print_help_model_import() {
   std::cerr << R"(
-Usage: t81 model import <file> [--json] [--report] [--format <safetensors|bitnet|gguf>] [-o <out>] [--manifest <file>]
+Usage: t81 model import <file> [--json] [--report] [--format <safetensors|bitnet|gguf>] [-o <out>] [--manifest <file>] [--hf-repo <id>] [--hf-revision <rev>] [--hf-local-dir <dir>]
 
 Loads a model artifact through the existing import path and emits a
 review-oriented report instead of writing `.t81w`.
 
 Bare model names are resolved from the nearest `./model/` or `./models/`
 directory when possible.
+
+Optional `--hf-repo`, `--hf-revision`, and `--hf-local-dir` add provenance
+keys `hf_repo`, `hf_revision`, and `hf_local_dir` without renaming the
+existing `source_path` / `source_sha3_512` keys.
 )";
 }
 
@@ -1167,6 +1178,30 @@ Usage: t81 model diff <lhs> <rhs> [--json] [--mode <raw|normalized>]
 
 Loads model artifacts or `t81.model-manifest.v1` files and compares
 artifact format, aggregate counts, tensor membership, and tensor metadata.
+)";
+}
+
+void print_help_model_resolve_hf() {
+  std::cerr << R"(
+Usage: t81 model resolve-hf [--local-dir <path>] [--repo <org/name>] [--revision <rev>] [--file <name>] [--json]
+
+Resolves an already-downloaded Hugging Face artifact from a local directory
+or an existing Hub cache snapshot. This command never opens a network socket
+and never downloads from huggingface.co.
+
+Inputs:
+  --local-dir <path>   Directory produced by `hf download --local-dir`
+  --repo <org/name>    Locate an existing snapshot under HF_HUB_CACHE,
+                       HF_HOME/hub, $XDG_CACHE_HOME/huggingface/hub, or
+                       ~/.cache/huggingface/hub
+  --revision <rev>     Snapshot commit SHA or cache ref name such as main
+  --file <name>        Select one weight file when the directory has several
+  --json               Machine-readable output (always emitted)
+
+Selection prefers model.safetensors, then a single .gguf, then a single .onnx.
+Sibling config.json and tokenizer.json are recorded when present.
+JSON schema: t81.model-resolve-hf.v1
+After resolve, import with `t81 model import` or `t81 weights import`.
 )";
 }
 
@@ -1841,6 +1876,10 @@ bool print_family_subcommand_help(std::string_view family, std::string_view sub)
     }
     if (sub == "diff") {
       print_help_model_diff();
+      return true;
+    }
+    if (sub == "resolve-hf") {
+      print_help_model_resolve_hf();
       return true;
     }
   }
