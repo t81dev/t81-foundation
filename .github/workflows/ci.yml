@@ -659,6 +659,7 @@ jobs:
             /docs/research/commons/evidence-discrepancy.schema.json
             /docs/research/continuity/ARCH003_EXTERNAL_EVIDENCE_WATCH.md
             /docs/research/continuity/evidence/arch003_external_watch.json
+            /docs/reference/contracts/ternaryos/**
             /docs/reference/STABLE_BASELINE_CONTRACT.md
             /docs/reference/AI_OS_OBJECT_BUNDLE_CONSUMPTION_CONTRACT.md
             /docs/reference/AI_OS_OBJECT_BUNDLE_VERSIONING_BOUNDARY.md
