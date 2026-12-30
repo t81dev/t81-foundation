@@ -12,6 +12,12 @@ export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:${PA
 # Usage:
 #   verify_qemu_slice6_shell.sh <build-dir> [output-dir] [canon-store-img]
 
+if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
+  echo "usage: verify_qemu_slice6_shell.sh <build-dir> [output-dir] [canon-store-img]"
+  echo "Boots the slice6 guest, sends a fixed command batch, and checks the serial log."
+  echo "For custom commands use run_qemu_slice6_shell.sh --exec or t81 ternaryos guest."
+  exit 0
+fi
 if [[ $# -lt 1 || $# -gt 3 ]]; then
   echo "usage: $0 <build-dir> [output-dir] [canon-store-img]" >&2
   exit 2
@@ -139,8 +145,8 @@ if [[ -n "$canon_store_img" ]]; then
   check "tier ok 2"
   check "[axion@T81 tier=2]$"
   check "compile main.t81"
-  check "emit tisc"
-  check "code_hash"
+  check "compile unavailable"
+  check "help operator"
   check "launch        : proc-stub"
   check "run ok proc-stub"
 fi

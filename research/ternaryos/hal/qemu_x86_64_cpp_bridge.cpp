@@ -693,11 +693,12 @@ static void cmd_sched() noexcept {
 
 static void cmd_policy() noexcept {
   com1_puts("  [axion policy]\r\n");
-  com1_puts("    governance  : active\r\n");
+  com1_puts("    governance  : fixed builtin command table\r\n");
+  com1_puts("    audit trail : none (no session policy attached)\r\n");
   if (s_has_blk) {
-    com1_puts("    audit trail : canonfs (persistent, virtio-blk)\r\n");
+    com1_puts("    storage     : canonfs (persistent, virtio-blk)\r\n");
   } else {
-    com1_puts("    audit trail : canonfs (in-memory)\r\n");
+    com1_puts("    storage     : canonfs (in-memory)\r\n");
   }
   com1_puts("    constraints : RFC-00B0 ethics-first boot\r\n");
 }

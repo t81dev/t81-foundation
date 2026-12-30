@@ -3,7 +3,7 @@
 
 Exercises the 4-stage deterministic boot-to-receipt contract without overlapping PR #856's
 `tests/qemu/test_boot_demo.py` or `.github/workflows/qemu-verification.yml`:
-  1. Deterministic headless AArch64 guest boot (`drivers/qemu/scripts/boot_demo.sh` + CST1 store)
+  1. Deterministic headless AArch64 guest boot (`runtime/drivers/qemu/scripts/boot_demo.sh` + CST1 store)
      with immutable human-governed Axion policy root (rejecting agent/guest policy mutation).
   2. Content-addressed CanonFS SBDR1T2D weight verification (`t81 canonfs import`,
      `t81.canonfs_fsck`, `t81.determinism_hash`, `t81.policy_test`) and T81VM execution
@@ -31,8 +31,11 @@ from pathlib import Path
 from typing import Any
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
-BOOT_DEMO_SCRIPT = ROOT_DIR / "drivers" / "qemu" / "scripts" / "boot_demo.sh"
+BOOT_DEMO_SCRIPT = ROOT_DIR / "runtime" / "drivers" / "qemu" / "scripts" / "boot_demo.sh"
 T81_BIN = os.environ.get("T81_BIN", str(ROOT_DIR / "build" / "t81"))
+sys.path.insert(0, str(ROOT_DIR / "tests" / "python"))
+
+import ternaryos_schema  # noqa: E402
 
 
 def _enc_insn(op: int, a: int, b: int, c: int) -> bytes:
@@ -671,6 +674,97 @@ exit 0
                 )
 
         self.assertEqual(receipts[0], receipts[1])
+
+
+    def test_05_real_ternaryos_guest_boot_to_receipt(self) -> None:
+        efi = Path(os.environ.get(
+            "T81_TERNARYOS_EFI",
+            str(Path(T81_BIN).resolve().parent / "ternaryos/qemu_slice6/BOOTAA64.EFI")))
+        if not efi.is_file() or shutil.which("qemu-system-aarch64") is None:
+            self.skipTest("slice6 BOOTAA64.EFI and qemu-system-aarch64 are required")
+        with tempfile.TemporaryDirectory(prefix="t81-guest-receipt-") as tmp:
+            root = Path(tmp)
+            (root / "work.t81").write_text(
+                "fn main() -> i32 {\n  let x: i32 = 40;\n  print(\"answer\");\n  print(x + 2);\n"
+                "  return x + 2;\n}\n",
+                encoding="utf-8")
+            (root / "p.apl").write_text("(policy (tier 1) (max-instructions 10000))",
+                                        encoding="utf-8")
+
+            def t81(*args: str) -> subprocess.CompletedProcess[str]:
+                return subprocess.run([T81_BIN, *args, "--json"], cwd=root, capture_output=True,
+                                      text=True, timeout=120)
+
+            receipts = []
+            for _ in range(2):
+                res = t81("enclave", "run", "--payload", "work.t81", "--policy", "p.apl",
+                          "--efi", str(efi))
+                self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+                body = json.loads(res.stdout)
+                ternaryos_schema.validate(body)
+                self.assertEqual(body["plane"], "qemu-guest")
+                receipt = body["receipt"]
+                self.assertTrue(receipt["body"]["guest_powered_off"])
+                self.assertEqual(receipt["body"]["guest_execution"]["register_2"], 42)
+                self.assertEqual(receipt["body"]["guest_execution"]["output"], ["answer", "42"])
+                receipts.append(receipt["receipt_sha3_512"])
+            self.assertEqual(receipts[0], receipts[1])
+
+            res = t81("ternaryos", "guest", "--efi", str(efi), "--policy", "p.apl",
+                      "--program", "work=work.t81", "--exec", "run work",
+                      "--exec", "policy set x")
+            self.assertNotEqual(res.returncode, 0)
+            guest = json.loads(res.stdout)
+            ternaryos_schema.validate(guest)
+            self.assertEqual([r["status"] for r in guest["results"]], ["ok", "denied"])
+            self.assertTrue(guest["executions"][0]["matches_host"])
+            self.assertEqual(guest["executions"][0]["budget"], 10000)
+
+            # Tier 1 of 5 leaves too few instructions for this program.
+            steps = guest["executions"][0]["execution"]["steps"]
+            (root / "t.apl").write_text(f"(policy (tier 1) (max-instructions {steps * 2}))",
+                                        encoding="utf-8")
+            res = t81("ternaryos", "guest", "--efi", str(efi), "--policy", "t.apl",
+                      "--program", "work=work.t81", "--exec", "run work", "--exec", "tier 1",
+                      "--exec", "run work", "--exec", "tier 5", "--exec", "run work")
+            guest = json.loads(res.stdout)
+            ternaryos_schema.validate(guest)
+            self.assertIn(f"tier ok 1 budget={steps * 2 // 5}", guest["results"][1]["output"])
+            runs = guest["executions"]
+            self.assertEqual([r["budget"] for r in runs],
+                             [steps * 2, steps * 2 // 5, steps * 2])
+            self.assertEqual([r["execution"]["status"] for r in runs],
+                             ["None", "StepLimit", "None"])
+            self.assertTrue(all(r["matches_host"] for r in runs), runs)
+
+            (root / "add.t81").write_text(
+                "fn main(a: i32, s: T81String) -> i32 {\n  print(s);\n  return a + 1;\n}\n",
+                encoding="utf-8")
+            res = t81("ternaryos", "shell", "--session", "sess", "--policy", "p.apl",
+                      "--exec", "import add.t81", "--exec", "compile add.t81")
+            self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+            res = t81("ternaryos", "guest", "--efi", str(efi), "--session", "sess",
+                      "--program", "add=add.tisc", "--exec", "ls", "--exec", "run add 41 hi",
+                      "--exec", "run proc-stub", "--log", "guest.log")
+            guest = json.loads(res.stdout)
+            ternaryos_schema.validate(guest)
+            self.assertEqual([r["status"] for r in guest["results"]], ["ok", "ok", "missing"])
+            self.assertNotIn("proc-stub", guest["results"][0]["output"])
+            (run,) = guest["executions"]
+            self.assertTrue(run["matches_host"], run)
+            self.assertEqual(run["execution"]["register_2"], 42)
+            self.assertEqual(run["execution"]["output"], ["hi"])
+            self.assertEqual([i["value"] for i in run["inputs"]], [41, "hi"])
+            self.assertIn("boot probes skipped", (root / "guest.log").read_text(
+                encoding="utf-8", errors="replace"))
+
+            res = t81("enclave", "run", "--payload", "add.t81", "--policy", "p.apl",
+                      "--efi", str(efi), "--input", "9", "--input", "go")
+            self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+            body = json.loads(res.stdout)
+            ternaryos_schema.validate(body)
+            self.assertEqual(body["receipt"]["body"]["guest_execution"]["register_2"], 10)
+            self.assertEqual(body["receipt"]["body"]["inputs"][0]["value"], 9)
 
 
 if __name__ == "__main__":

@@ -5,15 +5,26 @@ Run either entry point from any working directory:
 ```sh
 QEMU_IMG=/absolute/path/qemu_slice6_guest.img \
   OUTPUT_DIR=/absolute/path/results \
-  bash /path/to/t81-foundation/ternaryos/automated_verification.sh
+  bash /path/to/t81-foundation/research/ternaryos/automated_verification.sh
 ```
 
-`drivers/qemu/scripts/verify_production.sh` defaults to the image under
-`drivers/qemu/production_image/`. The automated entry points default to
+`runtime/drivers/qemu/scripts/verify_production.sh` defaults to the image under
+`runtime/drivers/qemu/production_image/`. The automated entry points default to
 `build/qemu_test_debug/qemu_slice6_guest.img` relative to the repository, preserving
 the previous development-image choice. Set `QEMU_IMG` to select a newly built
 image. Explicit relative input/output paths resolve against the invoking working
 directory. Missing or empty images and missing executables fail.
+
+The same settings are available as flags, which override the environment:
+
+```sh
+bash runtime/drivers/qemu/scripts/automated_verification.sh \
+  --image /absolute/path/qemu_slice6_guest.img --output-dir /absolute/path/results \
+  --timeout 60 --json
+```
+
+`--qemu` sets `QEMU_BIN` and `--bios` sets `BIOS`. `--json` prints one JSON object
+with the completed checks, exit code and attempt directory.
 
 Requirements: POSIX host, Bash, Python 3.9+, QEMU AArch64 with QMP, and AArch64 EDK2
 firmware. `QEMU_BIN` selects the executable; `BIOS` selects firmware instead of
@@ -37,7 +48,9 @@ QEMU exit, nonempty QMP/serial evidence, and no explicit failure markers in the
 captured streams. This is deliberately conservative: `error`, `fail`, `failed`,
 `failure`, `fatal`, `panic`, `assertion`, and the cross mark reject a run. A benign
 message containing those words may therefore require separate investigation;
-these messages are never silently ignored to obtain a pass. The diagnostic QEMU
+these messages are never silently ignored to obtain a pass. The one exception is
+the EDK2 firmware preamble: when the serial log opens with `UEFI firmware (version `,
+only output from the `Axion QEMU AArch64 EDK2 slice6` entry line onward is scanned. The diagnostic QEMU
 stderr/stdout log may legitimately be empty.
 
 `OUTPUT_DIR` is a **parent directory**. Each attempt creates a private, fresh

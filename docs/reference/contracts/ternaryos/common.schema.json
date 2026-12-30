@@ -1,0 +1,259 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://t81foundation.org/schemas/experimental/ternaryos/common.schema.json",
+  "title": "TernaryOsCommon",
+  "description": "Shared definitions for the experimental TernaryOS output schemas.",
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^sha3-512:[0-9a-f]{128}$"
+    },
+    "capability": {
+      "enum": [
+        "read",
+        "write",
+        "run",
+        "export",
+        "remove",
+        "service",
+        "elevate"
+      ]
+    },
+    "role": {
+      "enum": [
+        "agent",
+        "operator"
+      ]
+    },
+    "principal": {
+      "type": "object",
+      "required": [
+        "role",
+        "id",
+        "identity",
+        "capabilities"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "$ref": "common.schema.json#/$defs/role"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "identity": {
+          "const": "declared_by_launcher"
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/capability"
+          }
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "required": [
+        "ok",
+        "status",
+        "steps",
+        "register_2",
+        "output"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1
+        },
+        "steps": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "register_2": {
+          "type": "integer"
+        },
+        "output": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "execution_sha3_512": {
+          "$ref": "common.schema.json#/$defs/digest"
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "guest_result": {
+      "type": "object",
+      "required": [
+        "command",
+        "ok",
+        "status",
+        "output"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "command": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ok": {
+          "type": "boolean"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "unknown_command",
+            "error",
+            "unavailable",
+            "handoff_only",
+            "missing",
+            "invalid",
+            "failed",
+            "denied"
+          ]
+        },
+        "output": {
+          "type": "string"
+        }
+      }
+    },
+    "guest_execution": {
+      "type": "object",
+      "required": [
+        "name",
+        "budget",
+        "matches_host",
+        "execution"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "budget": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "matches_host": {
+          "type": "boolean"
+        },
+        "execution": {
+          "$ref": "common.schema.json#/$defs/execution"
+        },
+        "inputs": {
+          "$ref": "common.schema.json#/$defs/inputs"
+        }
+      }
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "name",
+              "type",
+              "value"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "const": "i32"
+              },
+              "value": {
+                "type": "integer",
+                "minimum": -2147483648,
+                "maximum": 2147483647
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "name",
+              "type",
+              "value"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "const": "bool"
+              },
+              "value": {
+                "type": "boolean"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "name",
+              "type",
+              "value"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "const": "T81String"
+              },
+              "value": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "file",
+          "line",
+          "column",
+          "message"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "column": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

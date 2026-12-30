@@ -1,5 +1,6 @@
 """Exercise the AArch64 demo entrypoint with stubbed firmware and QEMU."""
 
+import json
 import os
 from pathlib import Path
 import shutil
@@ -130,6 +131,38 @@ exit 0
         self.assertIn("T81 TernaryOS 1.0 AArch64 axion-kernel (bare-metal EFI)", log)
         self.assertIn("[el0]", log)
         self.assertIn("[governance]", log)
+
+    def test_flags_store_and_json(self):
+        store = self.root / "store.img"
+        store.write_bytes(b"CST1" + bytes(508))
+        self.stub("qemu-system-aarch64", "printf '[axion] power off\\r\\n'")
+        result = subprocess.run(
+            [self.bash, str(SCRIPT), "--build-dir", str(self.build), "--timeout", "5",
+             "--store", str(store), "--json"],
+            env=self.env, cwd=self.root, capture_output=True, text=True, timeout=15)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(json.loads(result.stdout)["ok"])
+        self.assertEqual((self.build / "canon_store.img").read_bytes(), store.read_bytes())
+        bad = subprocess.run([self.bash, str(SCRIPT), "--bogus"], env=self.env,
+                             capture_output=True, text=True, timeout=15)
+        self.assertEqual(bad.returncode, 2)
+
+    def test_fallbacks_without_parted_or_timeout(self):
+        (self.bin / "parted").unlink()
+        (self.bin / "timeout").unlink()
+        result = self.run_demo()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        with (self.build / "demo_boot.img").open("rb") as image:
+            head = image.read(3 * 512)
+            image.seek(-512, os.SEEK_END)
+            tail = image.read(512)
+        self.assertEqual(head[450], 0xEE)
+        self.assertEqual(head[512:520], b"EFI PART")
+        self.assertEqual(tail[:8], b"EFI PART")
+        self.assertEqual(int.from_bytes(head[1024 + 32:1024 + 40], "little"), 2048)
+        self.stub("qemu-system-aarch64", f'exec "{shutil.which("sleep")}" 30')
+        result = self.run_demo(TIMEOUT="1")
+        self.assertEqual(result.returncode, 124, result.stderr)
 
 
 if __name__ == "__main__":

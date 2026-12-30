@@ -801,6 +801,7 @@ Report emits schema `t81.feedback-report.v1`.
 ```text
 t81 mcp <action> [options]
 t81 mcp init [--root PATH] [--force] [--json]
+t81 mcp init --ternaryos [--ternaryos-policy PATH] [--ternaryos-agent ID]
 t81 mcp serve [--root PATH]...
 t81 mcp help
 ```
@@ -811,15 +812,21 @@ Starts the zero-dependency native C++ JSON-RPC 2.0 stdio MCP server exposing 17 
 
 To inspect the evidence offline, run `t81 receipt inspect --ledger <dir>` or `t81 receipt inspect --bundle <dir>`. Add `--json` for the `t81.receipt-inspect.v1` schema. Add `--dump-out <dir>` to extract quarantined blobs, which are checked against their recorded SHA3-512 values. The Python entry point `t81-inspect` renders the same data as HTML.
 
+`t81 mcp serve --ternaryos-policy <apl> [--ternaryos-agent <id>]` adds two opt-in tools, `t81.ternaryos_commands` and `t81.ternaryos_shell`. The shell tool runs as an agent under that policy, and named sessions are stored in `.t81_ternaryos/` under the first root. The server reads that policy once at startup, and the other MCP tools cannot write to the policy file or to `.t81_ternaryos/`. `t81.tx_begin` refuses those paths as targets. At most 32 named sessions can be created.
+
+`t81 mcp init --ternaryos` creates a starter `ternaryos.apl` and adds `--ternaryos-policy` to the printed client config. This policy is separate because `axion_root.apl` allows only host commands. Pass `--ternaryos-policy` to use an existing policy inside `--root`, and `--ternaryos-agent` to set the agent id. With `--json`, the output also includes `ternaryos_policy` and `ternaryos_policy_created`.
+
 ### 4.27 `enclave`
 
 ```text
-t81 enclave run --payload <canon_ref> --policy <apl> [--efi <BOOTAA64.EFI>] [--dry-run] [--json]
+t81 enclave run --payload <ref|file> --policy <apl> [--efi <BOOTAA64.EFI>] [--timeout <s>] [--dry-run] [--json]
 ```
 
-Experimental headless AArch64 TernaryOS security enclave runner (Governed non-DCP; TTBR0 per-thread L3 isolation per RFC-00C6). It is **not** a general-purpose OS and is **not** covered by `t81 env doctor`.
+Experimental headless AArch64 TernaryOS enclave runner (Governed non-DCP). It is **not** a general-purpose OS and is **not** covered by `t81 env doctor`.
 
-Requires `--payload` (CanonFS content ref) and a readable `.apl` `--policy` (fail-closed on missing/invalid policy). `--dry-run` prints the planned QEMU command and policy SHA3-512 digest without launching the guest; omit `--dry-run` only when a bootable EFI image is available at `--efi` (default `build/ternaryos/BOOTAA64.EFI`). See `t81 help enclave`.
+Requires `--payload` (a T81Lang or TISC file, or a `sha3-256:` CanonFS ref) and a valid `.apl` `--policy`. The runner checks the policy's command, path, and program-pin rules, runs the payload twice in T81VM, and then boots the slice6 guest under QEMU with EDK2 firmware. The guest runs a bounded subset of TISC in EL1, and its result must match T81VM. The output is `t81.enclave-run.v1` with an unsigned SHA3-512 receipt.
+
+`--dry-run` reports the payload status, the planned QEMU command, and the policy digest without launching the guest. For a resolved payload it also runs T81VM and reports `guest_supported`, with `guest_unsupported_reason` when the guest cannot run it. Repeat `--input <value>` to pass values to a `main` with parameters. `--efi` defaults to `T81_TERNARYOS_EFI` or `<build>/ternaryos/qemu_slice6/BOOTAA64.EFI`. `--timeout` bounds the guest (default 60 seconds). `--allow-host-exec` falls back to host T81VM when the guest subset cannot run the payload. See `t81 help enclave`.
 
 ### 4.28 `hook`
 
@@ -859,6 +866,35 @@ Inspects, verifies, resolves, and exports RFC-00D4 Ed25519 receipt ledgers and C
 | `verify-packet` | `--packet <dir>` | Verify a SHA3-512 `t81.eval-packet-manifest.v1` evidence packet offline. |
 
 Every action accepts `--json`. Signing actions accept `--key <priv.pem>` and `--approver <id>`, and `approve`, `reject`, and `grant-elevation` also accept `--require-distinct-approver`. Run `t81 help receipt` for the full option list. Locked output schemas are listed in [`docs/governance/SUBSTRATE_CONTRACTS.json`](../../governance/SUBSTRATE_CONTRACTS.json). Quarantine resolution is specified in [`TRIT0_QUARANTINE_RESOLUTION_V1_CONTRACT.md`](../../reference/contracts/TRIT0_QUARANTINE_RESOLUTION_V1_CONTRACT.md).
+
+### 4.30 `ternaryos`
+
+```text
+t81 ternaryos <action> [options]
+```
+
+Experimental non-interactive TernaryOS shell and guest tools. Every action accepts `--json`.
+
+| Action | Arguments | Purpose |
+| :--- | :--- | :--- |
+| `commands` | none | List shell commands and the capability each one needs. |
+| `shell` | `--exec <cmd>` or `--script <file\|->` | Run governed shell commands on the host. Optional `--session <dir>`, `--policy <apl>`, `--root <dir>`, `--principal agent\|operator`, `--agent-id <id>`, `--keep-going`, and `--out <file>`. |
+| `guest` | `--exec <cmd>` or `--script <file\|->` | Boot the slice6 guest, run the commands, and power off. Optional `--program [name=]<file\|ref>`, `--session <dir>`, `--policy`, `--efi`, `--qemu`, `--firmware`, `--firmware-vars`, `--timeout <s>`, `--base-store <img>`, `--log <file>`, and `--out <file>`. |
+| `store` | `--program [name=]<file\|ref> --out <img>` | Build a guest store image with up to four programs. `--autorun` runs them at boot. Optional `--session <dir>`, `--input <name>=<value>`, `--policy`, and `--base-store <img>`. |
+| `image` | `--out <img>` | Build a bootable guest disk image from `--efi`. |
+| `verify` | `<receipt.json>` | Check the digest of an unsigned TernaryOS receipt. |
+
+The host shell stores objects in CanonFS and runs programs in T81VM under the session policy. Agents get the `read`, `write`, and `run` capabilities. Operators also get `export`, `remove`, `service`, and `elevate`. The principal is declared by whoever launches the command. Policy files can adjust this with `ternaryos-grant:<cap>`, `ternaryos-deny:<cap>`, `ternaryos-max-tier:<1-5>`, and `ternaryos-agent:<id>` reasons. A `--session` directory keeps state between runs and stays bound to its policy and principal. `guest`, `store`, and `t81 enclave run` also honor `ternaryos-deny:run`.
+
+When `--root` is set, a relative `--session` path is resolved inside that root. A session keeps its newest 64 receipts and 16 checkpoints. With `--session <dir>`, `guest` and `store` take their programs from that host session and use its policy.
+
+A `main` with `i32`, `bool`, or `T81String` parameters takes its values after the program name, as in `run add.tisc 2 3`. The receipt records those values.
+ Guest programs use a subset of TISC covering integers, booleans, string literals, `Option`, and `Result`. Each one is checked against T81VM before it is stored, and guest results are compared with T81VM again. Receipts are unsigned SHA3-512 digests. The Python module `t81.ternaryos` wraps these commands. Output schemas, policy directives, and the tier budget are specified in the [TernaryOS contract](../../reference/contracts/ternaryos/README.md).
+
+```bash
+./build/t81 ternaryos shell --session ./session --exec "import main.t81" \
+  --exec "compile main.t81" --exec "run main.tisc" --json
+```
 
 ## 5. Help Contract
 

@@ -1,4 +1,5 @@
 #include "cli/cli/core/mcp_server.hpp"
+#include "cli/cli/core/ternaryos_core.hpp"
 
 #include "cli/cli/core/cmd_receipt.hpp"
 #include "cli/cli/core/cmd_receipt_elevation.hpp"
@@ -270,9 +271,17 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
   }
 
   std::vector<fs::path> root_args;
+  std::string ternos_policy_arg;
+  std::string ternos_agent = "mcp-agent";
   for (size_t i = 1; i < command_args.size(); ++i) {
     const std::string& arg = command_args[i];
-    if (arg == "--root") {
+    if (arg == "--ternaryos-policy" || arg == "--ternaryos-agent") {
+      if (i + 1 >= command_args.size() || command_args[i + 1].empty()) {
+        std::cerr << "t81 mcp serve: " << arg << " requires a value\n";
+        return 1;
+      }
+      (arg == "--ternaryos-policy" ? ternos_policy_arg : ternos_agent) = command_args[++i];
+    } else if (arg == "--root") {
       if (i + 1 >= command_args.size() || command_args[i + 1].empty()) {
         std::cerr << "t81 mcp serve: --root requires a path\n";
         return 1;
@@ -312,6 +321,26 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
       return 1;
     }
     jail.roots.push_back(canon.lexically_normal());
+  }
+
+  fs::path ternos_policy;
+  std::string ternos_policy_text;
+  if (!ternos_policy_arg.empty()) {
+    ternos::Governance gov;
+    ternos::Failure failure;
+    ternos::Bytes bytes;
+    if (!jail.resolve(ternos_policy_arg, ternos_policy) ||
+        !ternos::read_any(ternos_policy, bytes, 1u << 20) ||
+        !ternos::load_governance(ternos::to_text(bytes), gov, failure)) {
+      std::cerr << "t81 mcp serve: --ternaryos-policy must be a valid policy inside --root\n";
+      return 1;
+    }
+    if (!ternos::valid_name(ternos_agent)) {
+      std::cerr << "t81 mcp serve: invalid --ternaryos-agent\n";
+      return 1;
+    }
+    ternos_policy_text = gov.text;
+    jail.read_only = {ternos_policy, jail.roots.front() / ".t81_ternaryos"};
   }
 
   std::unordered_map<std::string, ActiveTx> active_txs;
@@ -602,9 +631,13 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
     } else if (method == "ping") {
       std::cout << "{\"jsonrpc\":\"2.0\",\"id\":" << id << ",\"result\":{}}\n" << std::flush;
     } else if (method == "tools/list") {
+      std::string tools = build_tools_list_json();
+      if (!ternos_policy.empty()) {
+        tools.pop_back();
+        tools += "," + ternos::mcp_tools_json() + "]";
+      }
       std::cout << "{\"jsonrpc\":\"2.0\",\"id\":" << id
-                << ",\"result\":{\"tools\":" << annotate_tools_list_json(build_tools_list_json())
-                << "}}\n"
+                << ",\"result\":{\"tools\":" << annotate_tools_list_json(tools) << "}}\n"
                 << std::flush;
     } else if (method == "tools/call") {
       static const JsonNode kEmptyObj{JsonNode::Kind::Object, {}, "{}", {}, {}};
@@ -623,7 +656,9 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
           "{\"ok\":false,\"code\":\"ERR_UNKNOWN_TOOL\",\"error\":\"unknown tool\",\"hint\":\"call "
           "tools/list to inspect valid tool names and inputSchema\"}";
 
-      if (name == "t81.policy_validate" || name == "t81.policy_test" ||
+      if (!ternos_policy.empty() &&
+          ternos::mcp_call(name, args, jail, ternos_policy_text, ternos_agent, structured)) {
+      } else if (name == "t81.policy_validate" || name == "t81.policy_test" ||
           name == "t81.get_effective_policy") {
         const std::string ppath = arg_str(args, "policy_path");
         if (ppath.empty()) {
@@ -863,7 +898,7 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
           if (tpaths_it->second.arr.empty()) {
             structured = "{\"ok\":false,\"trit\":-1,\"code\":\"ERR_EMPTY_TX_GROUP\","
                          "\"error\":\"target_paths array must be non-empty\"}";
-          } else if (!jail.resolve(bdir, backup_root)) {
+          } else if (!jail.resolve(bdir, backup_root) || !jail.writable(backup_root)) {
             structured = io_failure_json(jail, "path is outside the MCP filesystem root");
           } else {
             std::vector<std::string> req_paths;
@@ -876,9 +911,19 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
               }
               req_paths.push_back(elem.str);
             }
+            bool reserved = false;
+            for (const auto& rp : req_paths) {
+              fs::path canon;
+              if (jail.resolve(rp, canon) && !jail.writable(canon)) {
+                reserved = true;
+                break;
+              }
+            }
             if (bad_elem) {
               structured = "{\"ok\":false,\"trit\":-1,\"code\":\"ERR_INVALID_TX_GROUP\","
                            "\"error\":\"every entry in target_paths must be a non-empty string\"}";
+            } else if (reserved) {
+              structured = io_failure_json(jail, "target path is reserved");
             } else {
               std::error_code ec;
               fs::create_directories(backup_root, ec);
@@ -979,7 +1024,8 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
           } else {
             fs::path target_canon;
             fs::path backup_root;
-            if (!jail.resolve(tpath, target_canon) || !jail.resolve(bdir, backup_root)) {
+            if (!jail.resolve(tpath, target_canon) || !jail.resolve(bdir, backup_root) ||
+                !jail.writable(backup_root) || !jail.writable(target_canon)) {
               structured = io_failure_json(jail, "path is outside the MCP filesystem root");
             } else {
               std::error_code ec;
@@ -1267,10 +1313,18 @@ int run_mcp_serve(const std::vector<std::string>& command_args,
               }
             }
 
+            bool touches_reserved = false;
+            for (const auto& entry : tx.entries) {
+              if (!jail.writable(entry.target_path)) touches_reserved = true;
+            }
             if (touches_immutable_root) {
               policy_ok = false;
               deny_code = "ERR_IMMUTABLE_POLICY_ROOT";
               policy_err = "axion_root.apl is immutable regardless of supplied policy_path";
+            } else if (touches_reserved) {
+              policy_ok = false;
+              deny_code = "ERR_IMMUTABLE_POLICY_ROOT";
+              policy_err = "TernaryOS policy and session state are outside tx_commit authority";
             } else if (stale_read_set) {
               policy_ok = false;
               deny_code = "ERR_STALE_READ_SET";

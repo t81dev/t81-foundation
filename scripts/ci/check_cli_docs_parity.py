@@ -39,6 +39,7 @@ HELP_TOPICS = [
     "hook",
     "receipt",
     "enclave",
+    "ternaryos",
 ]
 
 # Flags/features we intentionally do not support in the current shipped CLI.

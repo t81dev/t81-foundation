@@ -146,7 +146,7 @@ echo "=== Launching Production TernaryOS ==="
 
 # Build disk image
 cd "$PRODUCTION_DIR/t81-foundation"
-./experimental/ternaryos/scripts/build_qemu_slice6_artifact.sh "$BUILD_DIR" "$PRODUCTION_DIR/production_image"
+./research/ternaryos/scripts/build_qemu_slice6_artifact.sh "$BUILD_DIR" "$PRODUCTION_DIR/production_image"
 
 # Launch QEMU
 qemu-system-aarch64 -machine virt \
@@ -203,10 +203,10 @@ setup_documentation() {
     print_header "Setting up Documentation"
     
     # Copy documentation
-    cp "$PRODUCTION_DIR/t81-foundation/experimental/ternaryos/QEMU_INTEGRATION_ACHIEVEMENTS.md" "$DOCS_DIR/"
-    cp "$PRODUCTION_DIR/t81-foundation/experimental/ternaryos/QEMU_DEVELOPMENT_WORKFLOW.md" "$DOCS_DIR/"
-    cp "$PRODUCTION_DIR/t81-foundation/experimental/ternaryos/QEMU_SERIAL_CAPTURE_ANALYSIS.md" "$DOCS_DIR/"
-    cp "$PRODUCTION_DIR/t81-foundation/experimental/ternaryos/ALTERNATIVE_VERIFICATION_RESULTS.md" "$DOCS_DIR/"
+    cp "$PRODUCTION_DIR/t81-foundation/runtime/drivers/qemu/docs/QEMU_INTEGRATION_ACHIEVEMENTS.md" "$DOCS_DIR/"
+    cp "$PRODUCTION_DIR/t81-foundation/runtime/drivers/qemu/docs/QEMU_DEVELOPMENT_WORKFLOW.md" "$DOCS_DIR/"
+    cp "$PRODUCTION_DIR/t81-foundation/runtime/drivers/qemu/docs/QEMU_SERIAL_CAPTURE_ANALYSIS.md" "$DOCS_DIR/"
+    cp "$PRODUCTION_DIR/t81-foundation/runtime/drivers/qemu/docs/ALTERNATIVE_VERIFICATION_RESULTS.md" "$DOCS_DIR/"
     
     # Create production README
     cat > "$DOCS_DIR/README.md" << 'EOF'

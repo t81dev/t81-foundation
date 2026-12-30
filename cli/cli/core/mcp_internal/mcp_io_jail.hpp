@@ -31,10 +31,12 @@ struct ActiveTx {
 
 struct PathJail {
   std::vector<fs::path> roots;
+  std::vector<fs::path> read_only;  // paths and directories that writes refuse
   mutable std::string last_error;
   static constexpr std::uintmax_t kMaxReadBytes = 64ull * 1024ull * 1024ull;
 
   bool within(const fs::path& canonical) const;
+  bool writable(const fs::path& canonical) const;
 
   // Relative paths resolve under the first root. Absolute paths must land inside any root
   // after symlink and ".." canonicalization.

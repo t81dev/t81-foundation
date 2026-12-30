@@ -18,6 +18,7 @@ on:
     branches: [main]
     paths:
       - 'research/ternaryos/**'
+      - 'runtime/kernel/axion/shell/**'
       - 'runtime/drivers/qemu/**'
       - 'scripts/ci/check_kernelcall_abi_freeze.py'
       - '.github/workflows/qemu-boot.yml'
@@ -1133,8 +1134,8 @@ jobs:
           check "tier ok 2"
           check "[axion@T81 tier=2]$"
           check "compile main.t81"
-          check "emit tisc"
-          check "code_hash"
+          check "compile unavailable"
+          check "help operator"
           check "launch        : proc-stub"
           check "run ok proc-stub"
           check "[irq]"

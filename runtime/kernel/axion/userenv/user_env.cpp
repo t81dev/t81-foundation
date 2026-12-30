@@ -548,9 +548,10 @@ bool T81Shell::dispatch_builtin(const std::string& line) {
 
   if (cmd == "exit") return true;
   if (cmd == "tier") {
-    // `tier N` elevates/lowers the session tier.
-    uint32_t new_tier = tier_;
-    ss >> new_tier;
+    // `tier N` elevates/lowers the session tier within 1-5.
+    uint32_t new_tier = 0;
+    std::string extra;
+    if (!(ss >> new_tier) || (ss >> extra) || new_tier < 1 || new_tier > 5) return false;
     tier_ = new_tier;
     return true;
   }

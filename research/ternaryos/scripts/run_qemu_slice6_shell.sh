@@ -10,7 +10,7 @@ export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:${PA
 # work directly at the Axion serial shell (`t81sh`) prompt.
 #
 # Usage:
-#   run_qemu_slice6_shell.sh <build-dir> [canon-store-img]
+#   run_qemu_slice6_shell.sh <build-dir> [canon-store-img] [options]
 #
 # <build-dir>        CMake build directory containing BOOTAA64.EFI.
 # [canon-store-img]  Optional raw CanonFS image to attach as the second
@@ -22,22 +22,79 @@ export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:${PA
 #   T81_EDK2_VARS       Path to edk2-arm-vars.fd template
 #   T81_QEMU_ACCEL      Force accelerator: hvf or tcg
 
-if [[ $# -lt 1 || $# -gt 2 ]]; then
-  echo "usage: $0 <build-dir> [canon-store-img]" >&2
+usage() {
+  print -r -- "Usage: run_qemu_slice6_shell.sh <build-dir> [canon-store-img] [options]
+
+Boots the QEMU AArch64 slice6 guest with its serial shell on stdio.
+
+  --exec CMD        run CMD non-interactively and power off (repeatable)
+  --script FILE     run one command per line non-interactively
+  --program SPEC    load a program as [name=]path for non-interactive runs
+  --policy FILE     .apl policy for non-interactive runs
+  --timeout SECS    time limit for non-interactive runs
+  --json            print non-interactive results as JSON
+  --no-tui          disable the studio/agent TUI handoff
+  -h, --help        show this help
+
+Non-interactive runs use 't81 ternaryos guest', which refuses a canon store
+that contains native T81X or T81M fixtures."
+}
+
+positional=()
+batch=()
+no_tui=0
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -h|--help) usage; exit 0 ;;
+    --no-tui) no_tui=1; shift ;;
+    --json) batch+=(--json); shift ;;
+    --exec|--script|--program|--policy|--timeout)
+      if [[ $# -lt 2 ]]; then
+        print -u2 -- "$1 requires a value"
+        exit 2
+      fi
+      batch+=("$1" "$2"); shift 2 ;;
+    -*) print -u2 -- "unknown option: $1"; usage >&2; exit 2 ;;
+    *) positional+=("$1"); shift ;;
+  esac
+done
+
+if [[ ${#positional[@]} -lt 1 || ${#positional[@]} -gt 2 ]]; then
+  usage >&2
   exit 2
 fi
 
-build_dir=$1
-canon_store=${2:-}
+build_dir=${positional[1]}
+canon_store=${positional[2]:-}
 
 script_dir=${0:A:h}
-repo_root=${script_dir:h:h}
-cmake_bin=${T81_CMAKE_BIN:-/opt/homebrew/bin/cmake}
-python_bin=${T81_PYTHON_BIN:-/usr/bin/python3}
+repo_root=${script_dir:h:h:h}
 
-qemu_bin=${T81_QEMU_BIN:-/opt/homebrew/bin/qemu-system-aarch64}
-edk2_code=${T81_EDK2_CODE:-/opt/homebrew/share/qemu/edk2-aarch64-code.fd}
-edk2_vars_template=${T81_EDK2_VARS:-/opt/homebrew/share/qemu/edk2-arm-vars.fd}
+find_tool() {
+  local found=${commands[$1]:-}
+  print -r -- "${found:-/opt/homebrew/bin/$1}"
+}
+find_firmware() {
+  local candidate
+  for candidate in "$@"; do
+    if [[ -f "$candidate" ]]; then
+      print -r -- "$candidate"
+      return
+    fi
+  done
+  print -r -- "$1"
+}
+
+cmake_bin=${T81_CMAKE_BIN:-$(find_tool cmake)}
+python_bin=${T81_PYTHON_BIN:-$(find_tool python3)}
+
+qemu_bin=${T81_QEMU_BIN:-$(find_tool qemu-system-aarch64)}
+edk2_code=${T81_EDK2_CODE:-$(find_firmware /opt/homebrew/share/qemu/edk2-aarch64-code.fd \
+  /usr/local/share/qemu/edk2-aarch64-code.fd /usr/share/AAVMF/AAVMF_CODE.fd \
+  /usr/share/qemu/edk2-aarch64-code.fd)}
+edk2_vars_template=${T81_EDK2_VARS:-$(find_firmware /opt/homebrew/share/qemu/edk2-arm-vars.fd \
+  /usr/local/share/qemu/edk2-arm-vars.fd /usr/share/AAVMF/AAVMF_VARS.fd \
+  /usr/share/qemu/edk2-arm-vars.fd)}
 tui_bin=${T81_SHELL_TUI_BIN:-$build_dir/t81_ternaryos_shell_tui}
 
 for path in "$cmake_bin" "$qemu_bin" "$edk2_code" "$edk2_vars_template" "$build_dir"; do
@@ -52,6 +109,17 @@ if [[ -n "$canon_store" && ! -e "$canon_store" ]]; then
   exit 1
 fi
 
+if [[ ${#batch[@]} -gt 0 ]]; then
+  "$cmake_bin" --build "$build_dir" --target t81 t81_ternaryos_qemu_slice6_efi >&2
+  if [[ -n "$canon_store" ]]; then
+    batch+=(--base-store "$canon_store")
+  fi
+  exec "$build_dir/t81" ternaryos guest \
+    --efi "$build_dir/ternaryos/qemu_slice6/BOOTAA64.EFI" \
+    --qemu "$qemu_bin" --firmware "$edk2_code" --firmware-vars "$edk2_vars_template" \
+    "${batch[@]}"
+fi
+
 output_dir="$build_dir/ternaryos/qemu_slice6_shell"
 /bin/mkdir -p "$output_dir"
 
@@ -60,7 +128,7 @@ output_dir="$build_dir/ternaryos/qemu_slice6_shell"
 "$cmake_bin" --build "$build_dir" --target t81_ternaryos_qemu_slice6_efi
 
 tui_handoff_enabled=0
-if [[ -x "$python_bin" ]]; then
+if [[ "$no_tui" -eq 0 && -x "$python_bin" ]]; then
   if [[ ! -x "$tui_bin" && -z "${T81_SHELL_TUI_BIN:-}" ]]; then
     "$cmake_bin" --build "$build_dir" --target t81_ternaryos_shell_tui >/dev/null 2>&1 || true
   fi
@@ -69,14 +137,20 @@ if [[ -x "$python_bin" ]]; then
   fi
 fi
 
-/bin/zsh "$script_dir/build_qemu_slice6_artifact.sh" "$build_dir" "$output_dir"
-
 arm_image="$output_dir/qemu_slice6_guest.img"
+if [[ -x /usr/bin/hdiutil ]]; then
+  /bin/zsh "$script_dir/build_qemu_slice6_artifact.sh" "$build_dir" "$output_dir"
+else
+  "$cmake_bin" --build "$build_dir" --target t81
+  /bin/rm -f "$arm_image"
+  "$build_dir/t81" ternaryos image --efi "$build_dir/ternaryos/qemu_slice6/BOOTAA64.EFI" \
+    --out "$arm_image"
+fi
+
 vars_copy="$output_dir/edk2-aarch64-vars.fd"
 /bin/cp "$edk2_vars_template" "$vars_copy"
 
 accel=${T81_QEMU_ACCEL:-}
-host_arch=$(/usr/bin/uname -m)
 if [[ -z "$accel" ]]; then
   # Slice6 has been more reliable under TCG than HVF on local developer
   # laptops, especially through the later EL0 scheduler phases and shell handoff.

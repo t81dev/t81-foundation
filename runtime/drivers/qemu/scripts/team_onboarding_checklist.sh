@@ -91,7 +91,7 @@ check_build_tools() {
 
 # Function to check source code access
 check_source_access() {
-    if [ -f "$PRODUCTION_DIR/../experimental/ternaryos/hal/qemu_slice6_bare_kernel.c" ]; then
+    if [ -f "$PRODUCTION_DIR/../../../research/ternaryos/hal/qemu_slice6_bare_kernel.c" ]; then
         echo -e "${GREEN}✅${NC} Source code is accessible"
         return 0
     else

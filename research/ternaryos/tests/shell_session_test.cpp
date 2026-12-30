@@ -156,12 +156,8 @@ static void test_typed_shell_commands() {
         "session export returns a CanonRef");
   check(export_ref == checkpoint_ref,
         "session export reuses checkpoint identity for identical transcript");
-  check(state_before_clear.command_records[13].result.starts_with("session diff mismatch"),
-        "session diff reports transcript mismatch before clear");
-  check(state_before_clear.command_records[13].result.find("current>") != std::string::npos,
-        "session diff reports the current transcript side");
-  check(state_before_clear.command_records[13].result.find("durable>") != std::string::npos,
-        "session diff reports the durable transcript side");
+  check(state_before_clear.command_records[13].result == "session diff equal",
+        "session diff matches an unchanged checkpoint");
   check(state_before_clear.command_records[14].result.starts_with("history object " + checkpoint_ref),
         "history show object exposes the checkpoint CanonRef");
   check(state_before_clear.command_records[14].result.find("SESSION TRANSCRIPT") != std::string::npos,
@@ -442,19 +438,17 @@ static void test_rfc00b9_shell_core() {
   check(records[1].result.starts_with("service list "), "service list reports registry inventory");
   check(records[1].result.find("t81-studio on_demand") != std::string::npos,
         "service list exposes studio service");
-  check(records[2].result == "service start ok t81-studio",
-        "service start routes through userenv activation");
-  check(records[3].result == "hash /usr/bin/t81\ncanon_hash deadbeef00000003",
+  check(records[2].result.starts_with("service start unavailable t81-studio"),
+        "service start reports that no service binary is bound");
+  check(records[3].result == "hash /usr/bin/t81\ncanon_hash unbound",
         "hash exposes service canon_hash");
-  const auto compile_ref = suffix_after(records[4].result, "compile ok ");
-  check(!compile_ref.empty(), "compile returns a durable CanonRef");
+  check(records[4].result.starts_with("compile unavailable"),
+        "compile reports that the demo shell has no compiler");
   check(records[6].result == "object pin ok script bootstrap " + script_ref,
         "object pin records named script alias");
   check(records[7].result.starts_with("ls\nentries "), "ls reports RFC-00B9 product inventory");
   check(records[7].result.find("dir refs") != std::string::npos,
         "root ls exposes refs directory");
-  check(records[7].result.find(compile_ref) != std::string::npos,
-        "ls exposes compiled artifact ref");
   check(records[7].result.find("script bootstrap " + script_ref) != std::string::npos,
         "ls exposes named script object");
   check(records[8].result == "cd ok /refs", "cd switches into refs namespace");
@@ -466,16 +460,46 @@ static void test_rfc00b9_shell_core() {
         "cat resolves named ref alias and decodes script payload");
   check(records[12].result == "hash " + script_ref + "\ncanon_hash " + script_ref,
         "hash on stored object exposes CanonRef identity");
-  check(records[13].result == "run ok " + script_ref,
+  check(records[13].command == "show profile", "run executes the first script command");
+  check(records[14].command == "history", "run executes the second script command");
+  check(records[15].result == "run ok " + script_ref + " lines 2",
         "run aliases through session-run path");
-  check(records[14].result.find("history canonfs://var/sessions/") != std::string::npos,
+  check(records[16].result.find("history canonfs://var/sessions/") != std::string::npos,
         "session status exposes CanonFS history path");
-  check(records[14].result.find("tier 2") != std::string::npos,
+  check(records[16].result.find("tier 2") != std::string::npos,
         "session status exposes current tier");
-  check(records[14].result.find("path /") != std::string::npos,
+  check(records[16].result.find("path /") != std::string::npos,
         "session status exposes current path");
-  check(records[14].result.find("history_ref ") != std::string::npos,
+  check(records[16].result.find("history_ref ") != std::string::npos,
         "session status exposes persisted history CanonRef");
+  auto last = [&](const std::string& cmd) {
+    check(session->execute_command(cmd), "command executes");
+    return session->state().command_records.back().result;
+  };
+  check(last("canonfs ls").starts_with("canonfs ls "), "canonfs ls lists stored refs");
+  check(last("canonfs hash @bootstrap").starts_with("hash @bootstrap"),
+        "canonfs hash resolves a named ref");
+  check(last("ls refs").find("@bootstrap") != std::string::npos, "ls honors its path argument");
+  check(last("hash hello") == "hash missing", "hash rejects unknown objects");
+  check(last("run hello") == "run missing", "run rejects unknown objects");
+  check(last("tier 9") == "tier failed", "tier rejects out-of-range values");
+  check(last("policy set x").starts_with("policy denied"), "policy is read-only");
+  check(last("store put " + std::string(800, 'x')).starts_with("canon store too large"),
+        "oversized store put is rejected");
+  const auto checkpoint = suffix_after(last("session checkpoint"), "session checkpoint ok ");
+  check(last("session diff " + checkpoint) == "session diff equal",
+        "diff of a long transcript matches its checkpoint");
+  (void)last("uname");
+  check(last("session diff " + checkpoint).starts_with("session diff mismatch"),
+        "diff reports a later command");
+  check(last("exit 300") == "exit invalid", "exit rejects out-of-range codes");
+  const auto quitter = suffix_after(last("store put script \"exit 3|uname\""), "canon script ok ");
+  check(last("run " + quitter) == "session exit requested code 3",
+        "exit inside a script ends the session with its code");
+  const auto& tail = session->state().command_records;
+  check(tail[tail.size() - 2].result == "run ok " + quitter + " lines 1",
+        "a script stops at exit");
+  check(last("uname") == "session exited", "commands after exit are refused");
 }
 
 int main() {

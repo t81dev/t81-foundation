@@ -1,3 +1,4 @@
+#include "../apps/tool_cli.hpp"
 #include "../hal/hal.hpp"
 #include "../hal/virtualbox_guest_devices.hpp"
 #include "canon_store.hpp"
@@ -34,7 +35,7 @@ std::optional<std::string> build_phase4_report() {
   using namespace t81::ternaryos::dev;
   using namespace t81::ternaryos::hal;
 
-  const std::string backing_path = "/tmp/axion_phase4_startup_snapshot.blk";
+  const std::string backing_path = t81::ternaryos::tool::temp_path("axion_phase4_startup_snapshot");
   std::filesystem::remove(backing_path);
 
   VBoxBootSpec spec;
@@ -246,6 +247,11 @@ std::optional<std::string> build_phase4_report() {
 }  // namespace
 
 int main(int argc, char** argv) {
+  if (const auto rc = t81::ternaryos::tool::snapshot_flags(
+          argc, argv, "t81_ternaryos_phase4_startup_snapshot", "<report-text> <report-header>",
+          build_phase4_report)) {
+    return *rc;
+  }
   if (argc != 3) {
     std::fputs("usage: phase4_startup_snapshot <report-text> <report-header>\n", stderr);
     return 2;

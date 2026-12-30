@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://t81foundation.org/schemas/experimental/ternaryos/enclave.schema.json",
+  "title": "EnclaveRunV1",
+  "description": "Output of `t81 enclave run`.",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": [
+        "schema",
+        "classification",
+        "payload_ref",
+        "policy_sha3_512",
+        "efi_path",
+        "ok",
+        "mode",
+        "isolation",
+        "payload_status",
+        "efi_present",
+        "timeout_s",
+        "qemu_cmd"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "t81.enclave-run.v1"
+        },
+        "classification": {
+          "const": "experimental_governed_non_dcp"
+        },
+        "payload_ref": {
+          "type": "string"
+        },
+        "policy_sha3_512": {
+          "$ref": "common.schema.json#/$defs/digest"
+        },
+        "efi_path": {
+          "type": "string"
+        },
+        "ok": {
+          "const": true
+        },
+        "mode": {
+          "const": "dry_run"
+        },
+        "isolation": {
+          "const": "qemu-guest-el1-subset"
+        },
+        "payload_status": {
+          "type": "string",
+          "pattern": "^(resolved|ERR_[A-Z0-9_]+)$"
+        },
+        "efi_present": {
+          "type": "boolean"
+        },
+        "timeout_s": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3600
+        },
+        "qemu_cmd": {
+          "type": "string",
+          "minLength": 1
+        },
+        "program_sha3_512": {
+          "$ref": "common.schema.json#/$defs/digest"
+        },
+        "guest_supported": {
+          "type": "boolean"
+        },
+        "guest_unsupported_reason": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "schema",
+        "classification",
+        "payload_ref",
+        "policy_sha3_512",
+        "efi_path",
+        "ok",
+        "mode",
+        "plane",
+        "isolation",
+        "program_sha3_512",
+        "execution",
+        "receipt"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "t81.enclave-run.v1"
+        },
+        "classification": {
+          "const": "experimental_governed_non_dcp"
+        },
+        "payload_ref": {
+          "type": "string"
+        },
+        "policy_sha3_512": {
+          "$ref": "common.schema.json#/$defs/digest"
+        },
+        "efi_path": {
+          "type": "string"
+        },
+        "ok": {
+          "const": true
+        },
+        "mode": {
+          "const": "run"
+        },
+        "plane": {
+          "enum": [
+            "host-t81vm",
+            "qemu-guest"
+          ]
+        },
+        "isolation": {
+          "enum": [
+            "qemu-guest-el1-subset",
+            "host-t81vm-policy"
+          ]
+        },
+        "program_sha3_512": {
+          "$ref": "common.schema.json#/$defs/digest"
+        },
+        "execution": {
+          "$ref": "common.schema.json#/$defs/execution"
+        },
+        "receipt": {
+          "$ref": "receipt.schema.json"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "schema",
+        "ok",
+        "code",
+        "error"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "t81.enclave-run.v1"
+        },
+        "ok": {
+          "const": false
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^ERR_[A-Z0-9_]+$"
+        },
+        "error": {
+          "type": "string"
+        },
+        "rule": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  ]
+}

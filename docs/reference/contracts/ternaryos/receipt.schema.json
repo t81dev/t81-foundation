@@ -1,0 +1,273 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://t81foundation.org/schemas/experimental/ternaryos/receipt.schema.json",
+  "title": "TernaryOsReceiptV1",
+  "description": "Unsigned SHA3-512 receipt emitted by TernaryOS.",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": [
+        "schema",
+        "kind",
+        "signature",
+        "body",
+        "receipt_sha3_512"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "t81.ternaryos-receipt.v1"
+        },
+        "kind": {
+          "const": "hosted-run"
+        },
+        "signature": {
+          "const": "unsigned"
+        },
+        "body": {
+          "type": "object",
+          "required": [
+            "plane",
+            "program",
+            "program_sha3_512",
+            "policy_sha3_512",
+            "principal",
+            "agent_id",
+            "tier",
+            "budget",
+            "seq",
+            "execution"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "plane": {
+              "const": "host-t81vm"
+            },
+            "program": {
+              "type": "string",
+              "minLength": 1
+            },
+            "program_sha3_512": {
+              "$ref": "common.schema.json#/$defs/digest"
+            },
+            "policy_sha3_512": {
+              "$ref": "common.schema.json#/$defs/digest"
+            },
+            "principal": {
+              "$ref": "common.schema.json#/$defs/role"
+            },
+            "agent_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tier": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            },
+            "budget": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "execution": {
+              "$ref": "common.schema.json#/$defs/execution"
+            },
+            "inputs": {
+              "$ref": "common.schema.json#/$defs/inputs"
+            },
+            "bound_program_sha3_512": {
+              "$ref": "common.schema.json#/$defs/digest"
+            }
+          }
+        },
+        "receipt_sha3_512": {
+          "$ref": "common.schema.json#/$defs/digest"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "schema",
+        "kind",
+        "signature",
+        "body",
+        "receipt_sha3_512"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "t81.ternaryos-receipt.v1"
+        },
+        "kind": {
+          "const": "guest-shell"
+        },
+        "signature": {
+          "const": "unsigned"
+        },
+        "body": {
+          "type": "object",
+          "required": [
+            "plane",
+            "policy_sha3_512",
+            "efi_sha3_512",
+            "store_sha3_512",
+            "results",
+            "executions"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "plane": {
+              "const": "qemu-guest"
+            },
+            "policy_sha3_512": {
+              "$ref": "common.schema.json#/$defs/digest"
+            },
+            "efi_sha3_512": {
+              "$ref": "common.schema.json#/$defs/digest"
+            },
+            "store_sha3_512": {
+              "$ref": "common.schema.json#/$defs/digest"
+            },
+            "results": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/guest_result"
+              }
+            },
+            "executions": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/guest_execution"
+              }
+            }
+          }
+        },
+        "receipt_sha3_512": {
+          "$ref": "common.schema.json#/$defs/digest"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "schema",
+        "kind",
+        "signature",
+        "body",
+        "receipt_sha3_512"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "t81.ternaryos-receipt.v1"
+        },
+        "kind": {
+          "const": "enclave-run"
+        },
+        "signature": {
+          "const": "unsigned"
+        },
+        "body": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "program_sha3_512",
+                "policy_sha3_512",
+                "host_execution",
+                "efi_sha3_512",
+                "store_sha3_512",
+                "guest_powered_off",
+                "guest_execution",
+                "plane",
+                "isolation"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "program_sha3_512": {
+                  "$ref": "common.schema.json#/$defs/digest"
+                },
+                "policy_sha3_512": {
+                  "$ref": "common.schema.json#/$defs/digest"
+                },
+                "host_execution": {
+                  "$ref": "common.schema.json#/$defs/execution"
+                },
+                "efi_sha3_512": {
+                  "$ref": "common.schema.json#/$defs/digest"
+                },
+                "store_sha3_512": {
+                  "$ref": "common.schema.json#/$defs/digest"
+                },
+                "guest_powered_off": {
+                  "type": "boolean"
+                },
+                "guest_execution": {
+                  "$ref": "common.schema.json#/$defs/execution"
+                },
+                "plane": {
+                  "const": "qemu-guest"
+                },
+                "isolation": {
+                  "const": "qemu-guest-el1-subset"
+                },
+                "inputs": {
+                  "$ref": "common.schema.json#/$defs/inputs"
+                },
+                "bound_program_sha3_512": {
+                  "$ref": "common.schema.json#/$defs/digest"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "program_sha3_512",
+                "policy_sha3_512",
+                "host_execution",
+                "guest_skipped_reason",
+                "plane",
+                "isolation"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "program_sha3_512": {
+                  "$ref": "common.schema.json#/$defs/digest"
+                },
+                "policy_sha3_512": {
+                  "$ref": "common.schema.json#/$defs/digest"
+                },
+                "host_execution": {
+                  "$ref": "common.schema.json#/$defs/execution"
+                },
+                "guest_skipped_reason": {
+                  "type": "string"
+                },
+                "plane": {
+                  "const": "host-t81vm"
+                },
+                "isolation": {
+                  "const": "host-t81vm-policy"
+                },
+                "inputs": {
+                  "$ref": "common.schema.json#/$defs/inputs"
+                },
+                "bound_program_sha3_512": {
+                  "$ref": "common.schema.json#/$defs/digest"
+                }
+              }
+            }
+          ]
+        },
+        "receipt_sha3_512": {
+          "$ref": "common.schema.json#/$defs/digest"
+        }
+      }
+    }
+  ]
+}

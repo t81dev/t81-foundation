@@ -24,6 +24,7 @@
 
 #include "../shell/command_catalog.hpp"
 #include "../shell/shared_command_core.hpp"
+#include "../../../runtime/kernel/axion/shell/tisc_subset.hpp"
 
 // ── QEMU virt AArch64 memory map ─────────────────────────────────────────────
 
@@ -564,7 +565,16 @@ static constexpr uint32_t kT81XMaxCodeSize = 448u;
 static constexpr uint32_t kT81MHeaderSize  = 32u;
 static constexpr uint32_t kT81MMaxEntries  = (512u - kT81MHeaderSize) / 12u;
 
+// A governed program store exposes only its TISC-subset programs.
+static bool s_program_dir = false;
+
+static uint64_t fixture_count() noexcept {
+  return s_program_dir ? 0u
+                       : static_cast<uint64_t>(sizeof(kCanonFsArtifacts) / sizeof(kCanonFsArtifacts[0]));
+}
+
 static const CanonFsArtifact* find_canonfs_artifact(const char* alias) noexcept {
+  if (s_program_dir) return nullptr;
   for (const auto& artifact : kCanonFsArtifacts) {
     if (str_eq(alias, artifact.alias)) return &artifact;
   }
@@ -763,13 +773,213 @@ static void freestanding_sched_tick() noexcept {
 // ── Shell command handlers ────────────────────────────────────────────────────
 
 static void cmd_canonfs_hash(const char* alias) noexcept;
-static void cmd_canonfs_run(const char* alias) noexcept;
+static bool cmd_canonfs_run(const char* alias) noexcept;
+
+// ── Host-supplied TISC subset programs ───────────────────────────────────────
+namespace subset = t81::ternaryos::subset;
+
+struct GuestProgram {
+  char     name[subset::kNameBytes];
+  uint32_t lba;
+  uint32_t insns;
+  uint64_t checksum;
+  uint8_t  digest[32];
+  uint32_t symbol_len;
+};
+
+static GuestProgram s_programs[subset::kMaxPrograms];
+static uint32_t s_program_count = 0u;
+static uint32_t s_max_steps = 100000u;
+static uint32_t s_max_stack = subset::kStackWords;
+static uint32_t s_max_tier = 5u;
+static uint32_t s_dir_flags = 0u;
+static uint32_t s_script_len = 0u;
+static char s_script[subset::kScriptSectors * 512u];
+static uint8_t  s_policy_digest[64];
+static subset::Insn  s_code[subset::kMaxInsns];
+static subset::State s_vm;
+static uint8_t s_code_bytes[subset::kMaxInsns * subset::kInsnBytes];
+static uint8_t s_symbol_bytes[subset::kSymbolBytes];
+static subset::Symbols s_symbols;
+static uint8_t s_render[subset::kMaxRender];
+
+static void put_u64(uint64_t v) noexcept {
+  char buf[24];
+  pl011_puts(u64_dec(v, buf, static_cast<int>(sizeof(buf))));
+}
+
+static void put_i64(int64_t v) noexcept {
+  if (v < 0) {
+    pl011_putchar('-');
+    put_u64(static_cast<uint64_t>(0) - static_cast<uint64_t>(v));
+  } else {
+    put_u64(static_cast<uint64_t>(v));
+  }
+}
+
+static void put_hex_bytes(const uint8_t* data, uint32_t len) noexcept {
+  static constexpr char kHex[] = "0123456789abcdef";
+  for (uint32_t i = 0; i < len; ++i) {
+    pl011_putchar(kHex[data[i] >> 4]);
+    pl011_putchar(kHex[data[i] & 0xFu]);
+  }
+}
+
+static void load_program_directory() noexcept {
+  if (!s_has_blk || s_canonfs_probe_status != CanonFsProbeStatus::Ok) return;
+  if (!canon_store_read_lba(subset::kDirLba)) return;
+  const uint8_t* sec = canon_store_sector_buf();
+  if (sec[0] != 'T' || sec[1] != '8' || sec[2] != 'S' || sec[3] != 'G') return;
+  const uint32_t count = static_cast<uint32_t>(subset::read_le(sec + 4, 4));
+  if (count > subset::kMaxPrograms) return;
+  s_max_steps = static_cast<uint32_t>(subset::read_le(sec + 8, 4));
+  s_max_stack = static_cast<uint32_t>(subset::read_le(sec + 12, 4));
+  s_max_tier = static_cast<uint32_t>(subset::read_le(sec + 16, 4));
+  s_dir_flags = static_cast<uint32_t>(subset::read_le(sec + 20, 4));
+  s_script_len = static_cast<uint32_t>(subset::read_le(sec + 88, 4));
+  if (s_max_tier < 1u) s_max_tier = 1u;
+  if (s_max_tier > 5u) s_max_tier = 5u;
+  for (uint32_t i = 0; i < 64u; ++i) s_policy_digest[i] = sec[24u + i];
+  for (uint32_t i = 0; i < count; ++i) {
+    const uint8_t* e = sec + subset::kEntriesOffset + i * subset::kEntryBytes;
+    GuestProgram& p = s_programs[i];
+    for (uint32_t j = 0; j < subset::kNameBytes; ++j) p.name[j] = static_cast<char>(e[j]);
+    p.name[subset::kNameBytes - 1u] = '\0';
+    p.lba = static_cast<uint32_t>(subset::read_le(e + 24, 4));
+    p.insns = static_cast<uint32_t>(subset::read_le(e + 28, 4));
+    p.checksum = subset::read_le(e + 32, 8);
+    for (uint32_t j = 0; j < 32u; ++j) p.digest[j] = e[40u + j];
+    p.symbol_len = static_cast<uint32_t>(subset::read_le(e + 72, 4));
+  }
+  s_program_count = count;
+  s_program_dir = true;
+  s_shell_tier = s_max_tier;
+}
+
+static const GuestProgram* find_guest_program(const char* name) noexcept {
+  for (uint32_t i = 0; i < s_program_count; ++i) {
+    if (str_eq(s_programs[i].name, name)) return &s_programs[i];
+  }
+  return nullptr;
+}
+
+static bool load_guest_program(const GuestProgram& p) noexcept {
+  if (p.insns == 0u || p.insns > subset::kMaxInsns) return false;
+  const uint32_t total = p.insns * subset::kInsnBytes;
+  for (uint32_t off = 0; off < total; off += 512u) {
+    if (!canon_store_read_lba(static_cast<uint64_t>(p.lba) + off / 512u)) return false;
+    const uint8_t* sec = canon_store_sector_buf();
+    for (uint32_t i = 0; i < 512u && off + i < total; ++i) s_code_bytes[off + i] = sec[i];
+  }
+  if (p.symbol_len > subset::kSymbolBytes) return false;
+  for (uint32_t off = 0; off < p.symbol_len; off += 512u) {
+    if (!canon_store_read_lba(static_cast<uint64_t>(p.lba) + (subset::kSymbolOffset + off) / 512u)) {
+      return false;
+    }
+    const uint8_t* sec = canon_store_sector_buf();
+    for (uint32_t i = 0; i < 512u && off + i < p.symbol_len; ++i) s_symbol_bytes[off + i] = sec[i];
+  }
+  if (subset::fnv1a(s_symbol_bytes, p.symbol_len, subset::fnv1a(s_code_bytes, total)) !=
+      p.checksum) {
+    return false;
+  }
+  if (!subset::decode_symbols(s_symbol_bytes, p.symbol_len, s_symbols)) return false;
+  for (uint32_t i = 0; i < p.insns; ++i) {
+    s_code[i] = subset::decode_insn(s_code_bytes + i * subset::kInsnBytes);
+  }
+  return true;
+}
+
+static void describe_guest_program(const GuestProgram& p) noexcept {
+  pl011_puts("  kind TISC-subset\r\n  insns ");
+  put_u64(p.insns);
+  pl011_puts("\r\n  program_sha3_512_prefix ");
+  put_hex_bytes(p.digest, 32u);
+  pl011_puts("\r\n");
+}
+
+static uint32_t guest_budget() noexcept {
+  return static_cast<uint32_t>(subset::tier_budget(s_max_steps, s_shell_tier, s_max_tier));
+}
+
+static void put_guest_budget() noexcept {
+  if (!s_program_dir) return;
+  pl011_puts(" budget=");
+  put_u64(guest_budget());
+}
+
+static void run_guest_program(const GuestProgram& p) noexcept {
+  if (!load_guest_program(p)) {
+    pl011_puts("  run failed ");
+    pl011_puts(p.name);
+    pl011_puts(" integrity\r\n");
+    return;
+  }
+  const subset::Status st =
+      subset::run(s_code, p.insns, guest_budget(), s_max_stack, s_vm, &s_symbols);
+  for (uint32_t i = 0; i < s_vm.print_count; ++i) {
+    if (!subset::integer_tag(s_vm.print_tags[i])) {
+      subset::Render r{s_render, subset::kMaxRender, 0u, false};
+      if (!subset::render_value(s_vm, s_vm.print_tags[i], s_vm.prints[i], r) || r.full) {
+        pl011_puts("  run failed render\r\n");
+        return;
+      }
+      if ((s_dir_flags & (subset::kFlagScript | subset::kFlagAutorun)) == 0u) {
+        pl011_puts("  out ");
+        for (uint32_t k = 0; k < r.len; ++k) {
+          const uint8_t ch = s_render[k];
+          pl011_putchar(ch >= 0x20u && ch != 0x7Fu ? static_cast<char>(ch) : '?');
+        }
+        pl011_puts("\r\n");
+        continue;
+      }
+      // Hex keeps arbitrary text from being read as shell output.
+      pl011_puts("  outx ");
+      if (r.len == 0u) pl011_putchar('-');
+      put_hex_bytes(s_render, r.len);
+      pl011_puts("\r\n");
+      continue;
+    }
+    pl011_puts("  out ");
+    if (s_vm.print_tags[i] == 1u) {
+      pl011_puts(s_vm.prints[i] != 0 ? "true" : "false");
+    } else {
+      put_i64(s_vm.prints[i]);
+    }
+    pl011_puts("\r\n");
+  }
+  pl011_puts("  tisc result name=");
+  pl011_puts(p.name);
+  pl011_puts(" status=");
+  pl011_puts(subset::status_name(st));
+  pl011_puts(" steps=");
+  put_u64(s_vm.steps);
+  pl011_puts(" r2=");
+  put_i64(s_vm.regs[2]);
+  pl011_puts(" digest=");
+  put_hex_bytes(p.digest, 32u);
+  pl011_puts("\r\n");
+  pl011_puts(st == subset::Status::Ok ? "  run ok " : "  run failed ");
+  pl011_puts(p.name);
+  pl011_puts("\r\n");
+}
+
+static bool artifact_present(const CanonFsArtifact& artifact) noexcept {
+  if (!canon_store_read_lba(artifact.lba)) return false;
+  const uint8_t* sec = canon_store_sector_buf();
+  if (sec[0] != 'T' || sec[1] != '8' || sec[2] != '1') return false;
+  if (artifact.t81x_version == 0u) return sec[3] == 'M';
+  if (sec[3] != 'X') return false;
+  const uint32_t code_size = static_cast<uint32_t>(subset::read_le(sec + 11, 4));
+  return code_size > 0u && code_size <= kT81XMaxCodeSize;
+}
 
 static void cmd_help(bool include_operator = false) noexcept {
   t81::ternaryos::shell_emit_help(
       t81::ternaryos::ShellSurface::FreestandingSlice6,
       include_operator,
       [&](const char* name, const char* summary) {
+    if (s_program_dir && str_starts_with(name, "compile")) return;
     pl011_puts("  ");
     pl011_puts(name);
     const auto name_len = cstr_len(name);
@@ -782,6 +992,7 @@ static void cmd_help(bool include_operator = false) noexcept {
     pl011_puts(summary);
     pl011_puts("\r\n");
   });
+  if (!include_operator) pl011_puts("  help operator -- list operator and inspection commands\r\n");
 }
 
 static void cmd_uname() noexcept {
@@ -792,9 +1003,25 @@ static void cmd_version() noexcept {
   cmd_builtin_text(t81::ternaryos::ShellBuiltinCommand::Version);
 }
 
-static void cmd_exit() noexcept {
-  pl011_puts("  session exit requested\r\n");
+static void cmd_exit(const char* arg) noexcept {
+  uint32_t code = 0u;
+  if (*str_trim(arg) != '\0' && (!parse_u32(arg, &code) || code > 255u)) {
+    pl011_puts("  exit invalid\r\n");
+    return;
+  }
+  pl011_puts("  session exit requested\r\n  exit code ");
+  put_u64(code);
+  pl011_puts("\r\n");
   s_shell_exit_requested = true;
+}
+
+// PSCI SYSTEM_OFF over HVC, the conduit QEMU virt exposes without EL2.
+static void power_off() noexcept {
+#if defined(__aarch64__) && !defined(__APPLE__)
+  pl011_puts("[axion] power off\r\n");
+  register uint64_t x0 __asm__("x0") = UINT64_C(0x84000008);
+  __asm__ volatile("hvc #0" : "+r"(x0) : : "x1", "x2", "x3", "memory");
+#endif
 }
 
 static void cmd_tier(const char* arg) noexcept {
@@ -803,16 +1030,24 @@ static void cmd_tier(const char* arg) noexcept {
   if (arg == nullptr || *str_trim(arg) == '\0') {
     pl011_puts("  tier ");
     pl011_puts(u64_dec(static_cast<uint64_t>(s_shell_tier), buf, static_cast<int>(sizeof(buf))));
+    put_guest_budget();
     pl011_puts("\r\n");
     return;
   }
-  if (!parse_u32(arg, &next)) {
+  if (!parse_u32(arg, &next) || next < 1u || next > 5u) {
     pl011_puts("  tier invalid\r\n");
+    return;
+  }
+  if (next > s_max_tier) {
+    pl011_puts("  tier denied max=");
+    put_u64(s_max_tier);
+    pl011_puts("\r\n");
     return;
   }
   s_shell_tier = next;
   pl011_puts("  tier ok ");
   pl011_puts(u64_dec(static_cast<uint64_t>(s_shell_tier), buf, static_cast<int>(sizeof(buf))));
+  put_guest_budget();
   pl011_puts("\r\n");
 }
 
@@ -843,7 +1078,7 @@ static void cmd_service(const char* args) noexcept {
       pl011_puts(service.id);
       pl011_puts("\r\n  activation ");
       pl011_puts(service.mode);
-      pl011_puts("\r\n");
+      pl011_puts("\r\n  backing none (registry entry only)\r\n");
       return;
     }
     pl011_puts("  service show missing\r\n");
@@ -862,9 +1097,9 @@ static void cmd_service(const char* args) noexcept {
     }
     for (const auto& service : kShellServices) {
       if (str_eq(id, service.id)) {
-        pl011_puts("  service start ok ");
+        pl011_puts("  service start unavailable ");
         pl011_puts(service.id);
-        pl011_puts("\r\n");
+        pl011_puts(" (no service binary in guest)\r\n");
         return;
       }
     }
@@ -909,15 +1144,23 @@ static void cmd_ls(const char* arg) noexcept {
 
   if (path == ShellPath::Refs) {
     pl011_puts("  entries ");
-    pl011_puts(u64_dec(static_cast<uint64_t>(sizeof(kCanonFsArtifacts) / sizeof(kCanonFsArtifacts[0])),
+    pl011_puts(u64_dec(fixture_count() + s_program_count,
                        buf,
                        static_cast<int>(sizeof(buf))));
     pl011_puts("\r\n");
     for (const auto& artifact : kCanonFsArtifacts) {
+      if (s_program_dir) break;
       pl011_puts("  @");
       pl011_puts(artifact.alias);
       pl011_puts(" lba=");
       pl011_puts(u64_dec(artifact.lba, buf, static_cast<int>(sizeof(buf))));
+      pl011_puts("\r\n");
+    }
+    for (uint32_t i = 0; i < s_program_count; ++i) {
+      pl011_puts("  @");
+      pl011_puts(s_programs[i].name);
+      pl011_puts(" lba=");
+      put_u64(s_programs[i].lba);
       pl011_puts("\r\n");
     }
     return;
@@ -925,11 +1168,12 @@ static void cmd_ls(const char* arg) noexcept {
 
   if (path == ShellPath::Objects) {
     pl011_puts("  entries ");
-    pl011_puts(u64_dec(static_cast<uint64_t>(sizeof(kCanonFsArtifacts) / sizeof(kCanonFsArtifacts[0])),
+    pl011_puts(u64_dec(fixture_count() + s_program_count,
                        buf,
                        static_cast<int>(sizeof(buf))));
     pl011_puts("\r\n");
     for (const auto& artifact : kCanonFsArtifacts) {
+      if (s_program_dir) break;
       pl011_puts("  ");
       if (artifact.t81x_version == 0u) {
         pl011_puts("manifest ");
@@ -939,29 +1183,46 @@ static void cmd_ls(const char* arg) noexcept {
       pl011_puts(artifact.alias);
       pl011_puts("\r\n");
     }
+    for (uint32_t i = 0; i < s_program_count; ++i) {
+      pl011_puts("  program ");
+      pl011_puts(s_programs[i].name);
+      pl011_puts("\r\n");
+    }
     return;
   }
 
   pl011_puts("  entries ");
-  pl011_puts(u64_dec(2u + static_cast<uint64_t>(sizeof(kCanonFsArtifacts) / sizeof(kCanonFsArtifacts[0])),
+  pl011_puts(u64_dec(2u + fixture_count() + s_program_count,
                      buf,
                      static_cast<int>(sizeof(buf))));
   pl011_puts("\r\n");
   pl011_puts("  dir refs\r\n");
   pl011_puts("  dir objects\r\n");
   for (const auto& artifact : kCanonFsArtifacts) {
+    if (s_program_dir) break;
     pl011_puts("  ");
     pl011_puts(artifact.alias);
+    pl011_puts("\r\n");
+  }
+  for (uint32_t i = 0; i < s_program_count; ++i) {
+    pl011_puts("  ");
+    pl011_puts(s_programs[i].name);
     pl011_puts("\r\n");
   }
 }
 
 static void cmd_hash(const char* alias) noexcept {
+  alias = str_trim(alias);
+  if (*alias == '@') ++alias;
   pl011_puts("  hash ");
   pl011_puts(alias);
   pl011_puts("\r\n");
   if (!s_has_blk) {
     pl011_puts("  unavailable : no persistent CanonFS store attached\r\n");
+    return;
+  }
+  if (const GuestProgram* p = find_guest_program(alias)) {
+    describe_guest_program(*p);
     return;
   }
   const CanonFsArtifact* artifact = find_canonfs_artifact(alias);
@@ -984,12 +1245,16 @@ static void cmd_cat(const char* alias) noexcept {
     pl011_puts("  unavailable : no persistent CanonFS store attached\r\n");
     return;
   }
+  if (const GuestProgram* p = find_guest_program(alias)) {
+    describe_guest_program(*p);
+    return;
+  }
   const CanonFsArtifact* artifact = find_canonfs_artifact(alias);
   if (!artifact) {
     pl011_puts("  cat missing\r\n");
     return;
   }
-  if (!canon_store_read_lba(artifact->lba)) {
+  if (!artifact_present(*artifact) || !canon_store_read_lba(artifact->lba)) {
     pl011_puts("  cat missing\r\n");
     return;
   }
@@ -1035,28 +1300,27 @@ static void cmd_run(const char* alias) noexcept {
     pl011_puts("  run unavailable\r\n");
     return;
   }
+  if (const GuestProgram* p = find_guest_program(alias)) {
+    run_guest_program(*p);
+    return;
+  }
   const CanonFsArtifact* artifact = find_canonfs_artifact(alias);
   if (!artifact) {
     pl011_puts("  run missing\r\n");
     return;
   }
-  cmd_canonfs_run(alias);
-  pl011_puts("  run ok ");
+  pl011_puts(cmd_canonfs_run(alias) ? "  run ok " : "  run failed ");
   pl011_puts(alias);
   pl011_puts("\r\n");
 }
 
 static void cmd_compile(const char* path) noexcept {
-  char hex[24];
-  const uint64_t pseudo_hash = fnv1a64(reinterpret_cast<const uint8_t*>(path),
-                                       static_cast<uint32_t>(cstr_len(path)));
+  path = str_trim(path);
   pl011_puts("  compile ");
   pl011_puts(path);
   pl011_puts("\r\n");
-  pl011_puts("  emit tisc\r\n");
-  pl011_puts("  code_hash ");
-  pl011_puts(u64_hex(pseudo_hash, hex, static_cast<int>(sizeof(hex))));
-  pl011_puts("\r\n");
+  pl011_puts("  compile unavailable: guest has no compiler; "
+             "supply programs with 't81 ternaryos store'\r\n");
 }
 
 static void cmd_canonfs() noexcept {
@@ -1108,6 +1372,7 @@ static void cmd_canonfs_ls() noexcept {
   }
 
   for (const auto& artifact : kCanonFsArtifacts) {
+    if (s_program_dir) break;
     pl011_puts("    ");
     pl011_puts(artifact.alias);
     pl011_puts("  lba=");
@@ -1121,7 +1386,15 @@ static void cmd_canonfs_ls() noexcept {
     }
     pl011_puts("  run=");
     pl011_puts(artifact.runnable ? "yes" : "no");
+    pl011_puts(artifact_present(artifact) ? "  present=yes" : "  present=no");
     pl011_puts("\r\n");
+  }
+  for (uint32_t i = 0; i < s_program_count; ++i) {
+    pl011_puts("    ");
+    pl011_puts(s_programs[i].name);
+    pl011_puts("  lba=");
+    put_u64(s_programs[i].lba);
+    pl011_puts("  kind=TISC-subset  run=yes  present=yes\r\n");
   }
 }
 
@@ -1135,6 +1408,10 @@ static void cmd_canonfs_hash(const char* alias) noexcept {
     return;
   }
 
+  if (const GuestProgram* p = find_guest_program(alias)) {
+    describe_guest_program(*p);
+    return;
+  }
   const CanonFsArtifact* artifact = find_canonfs_artifact(alias);
   if (!artifact) {
     pl011_puts("    error         : unknown artifact alias\r\n");
@@ -1211,21 +1488,30 @@ static void cmd_canonfs_hash(const char* alias) noexcept {
   pl011_puts("\r\n");
 }
 
-static void cmd_canonfs_run(const char* alias) noexcept {
+static bool cmd_canonfs_run(const char* alias) noexcept {
   pl011_puts("  [canonfs run]\r\n");
   if (!s_has_blk) {
     pl011_puts("    unavailable   : no persistent CanonFS store attached\r\n");
-    return;
+    return false;
   }
 
+  if (const GuestProgram* p = find_guest_program(alias)) {
+    run_guest_program(*p);
+    return s_vm.status == subset::Status::Ok;
+  }
   const CanonFsArtifact* artifact = find_canonfs_artifact(alias);
   if (!artifact) {
     pl011_puts("    error         : unknown artifact alias\r\n");
-    return;
+    return false;
   }
   if (!artifact->runnable) {
     pl011_puts("    error         : artifact is not operator-runnable\r\n");
-    return;
+    return false;
+  }
+
+  if (!artifact_present(*artifact)) {
+    pl011_puts("    error         : artifact is absent from the store\r\n");
+    return false;
   }
 
   pl011_puts("    launch        : ");
@@ -1240,10 +1526,11 @@ static void cmd_canonfs_run(const char* alias) noexcept {
     canon_fault_contain_load_and_run();
   } else {
     pl011_puts("    error         : runnable alias not wired\r\n");
-    return;
+    return false;
   }
 
   pl011_puts("    complete      : returned to shell\r\n");
+  return true;
 }
 
 static void cmd_irq() noexcept {
@@ -1492,6 +1779,19 @@ static void cmd_gov() noexcept {
 
 static void cmd_policy() noexcept {
   cmd_builtin_text(t81::ternaryos::ShellBuiltinCommand::Policy);
+  if (!s_program_dir) {
+    pl011_puts("  session policy: none attached\r\n");
+    return;
+  }
+  pl011_puts("  policy_sha3_512 ");
+  put_hex_bytes(s_policy_digest, 64u);
+  pl011_puts("\r\n  max_steps ");
+  put_u64(s_max_steps);
+  pl011_puts("\r\n  max_stack ");
+  put_u64(s_max_stack);
+  pl011_puts("\r\n  max_tier ");
+  put_u64(s_max_tier);
+  pl011_puts("\r\n");
 }
 
 static void shell_dispatch(const char* line) noexcept {
@@ -1529,7 +1829,11 @@ static void shell_dispatch(const char* line) noexcept {
       break;
   }
 
-  if      (str_eq(line, "exit"))    { cmd_exit(); }
+  if      (str_eq(line, "exit"))    { cmd_exit(""); }
+  else if (str_starts_with(line, "exit ")) { cmd_exit(str_after_token(line)); }
+  else if (str_starts_with(line, "policy ")) {
+    pl011_puts("  policy denied: policy root is immutable in the guest\r\n");
+  }
   else if (str_starts_with(line, "cd ")) { cmd_cd(str_after_token(line)); }
   else if (str_eq(line, "cd"))      { cmd_cd("/"); }
   else if (str_eq(line, "ls"))      { cmd_ls(""); }
@@ -1540,8 +1844,10 @@ static void shell_dispatch(const char* line) noexcept {
   else if (str_starts_with(line, "hash ")) { cmd_hash(str_after_token(line)); }
   else if (str_eq(line, "run"))     { pl011_puts("  run invalid\r\n"); }
   else if (str_starts_with(line, "run ")) { cmd_run(str_after_token(line)); }
-  else if (str_eq(line, "compile")) { pl011_puts("  compile invalid\r\n"); }
-  else if (str_starts_with(line, "compile ")) { cmd_compile(str_after_token(line)); }
+  else if (!s_program_dir && str_eq(line, "compile")) { pl011_puts("  compile invalid\r\n"); }
+  else if (!s_program_dir && str_starts_with(line, "compile ")) {
+    cmd_compile(str_after_token(line));
+  }
   else if (str_eq(line, "service")) { cmd_service("list"); }
   else if (str_starts_with(line, "service ")) { cmd_service(str_after_token(line)); }
   else if (str_eq(line, "tier"))    { cmd_tier(""); }
@@ -1552,7 +1858,7 @@ static void shell_dispatch(const char* line) noexcept {
     cmd_canonfs_hash(str_trim(str_after_token(str_after_token(line))));
   }
   else if (str_starts_with(line, "canonfs run ")) {
-    cmd_canonfs_run(str_trim(str_after_token(str_after_token(line))));
+    (void)cmd_canonfs_run(str_trim(str_after_token(str_after_token(line))));
   }
   else if (str_eq(line, "irq"))     { cmd_irq(); }
   else if (str_eq(line, "el0"))     { cmd_el0(); }
@@ -1571,7 +1877,7 @@ static void shell_dispatch(const char* line) noexcept {
 
 // ── Static shell buffer (file scope avoids static-local runtime concerns) ────
 
-static char s_line[64];
+static char s_line[256];
 static int  s_line_len;
 
 // ── Bridge entry point ────────────────────────────────────────────────────────
@@ -1632,14 +1938,21 @@ extern "C" void qemu_cpp_bridge_entry(void) noexcept {
   // page (already mapped in TTBR0 by el0_mmu_init), set tid=2, ERET to EL0.
   // The process emits "[axion] el0: process loaded from CanonFS (tid=2)" via
   // WriteSerial SVC #3, which is the Phase 7 CI gate.
-  if (s_has_blk) {
+  load_program_directory();
+  // A governed program store never runs native fixtures.
+  bool run_probes = s_has_blk;
+  if (s_program_dir) {
+    run_probes = false;
+    pl011_puts("[axion] el0: boot probes skipped (governed program store)\r\n");
+  }
+  if (run_probes) {
     canon_exec_load_and_run();
   }
 
   // Phase 8: EL0 IPC roundtrip — load Process A (LBA 4, tid=2) and
   // Process B (LBA 5, tid=3); confirm A→B message delivery.
   // CI gate: "[axion] el0: IPC roundtrip OK (A->B, tid=2,3)"
-  if (s_has_blk) {
+  if (run_probes) {
     canon_ipc_load_and_run();
   }
 
@@ -1647,7 +1960,7 @@ extern "C" void qemu_cpp_bridge_entry(void) noexcept {
   // tid=3) blocks on IpcReceive; Process A (LBA 6, tid=2) sends and exits;
   // scheduler resumes B; B exits.
   // CI gate: "[axion] el0: sched roundtrip OK (B blocked, A->B, tid=3<-2)"
-  if (s_has_blk) {
+  if (run_probes) {
     canon_sched_load_and_run();
   }
 
@@ -1656,7 +1969,7 @@ extern "C" void qemu_cpp_bridge_entry(void) noexcept {
   // EL1 wakes it directly; C exits.
   // CI gates: "[axion] el0: identity OK (hash=verified, tid=4)"
   //           "[axion] el0: device wake OK (WaitForDevice tid=4)"
-  if (s_has_blk) {
+  if (run_probes) {
     canon_identity_load_and_run();
   }
 
@@ -1667,14 +1980,14 @@ extern "C" void qemu_cpp_bridge_entry(void) noexcept {
   //   CI gates:
   //     "[axion] el0: irq identity OK (hash=verified, tid=5)"
   //     "[axion] el0: irq wake OK (WaitForDevice tid=5, timer-driven)"
-  if (s_has_blk) {
+  if (run_probes) {
     canon_irq_wake_load_and_run();
   }
 
   // Phase 15 (RFC-00C4): per-device filter — Process E (tid=6) sends
   //   WaitForDevice(device_id=30); only the timer IRQ (INTID 30) unblocks it.
   //   CI gate: "[axion] el0: device filter OK (device_id=30, tid=6)"
-  if (s_has_blk) {
+  if (run_probes) {
     canon_device_filter_load_and_run();
   }
 
@@ -1682,7 +1995,7 @@ extern "C" void qemu_cpp_bridge_entry(void) noexcept {
   //   Process F (tid=7, did=0/any) both park on WaitForDevice simultaneously.
   //   Timer IRQ (INTID 30) wakes both via per-device filter; both exit cleanly.
   //   CI gate: "[axion] el0: concurrent wake OK (device_id=30, tid=6+7)"
-  if (s_has_blk) {
+  if (run_probes) {
     canon_concurrent_wait_load_and_run();
   }
 
@@ -1691,7 +2004,7 @@ extern "C" void qemu_cpp_bridge_entry(void) noexcept {
   //   swaps s_l2[block_idx] to the target thread's private L3 + TLBI, so each
   //   thread can only access its own EL0 proc pages.
   //   CI gate: "[axion] el0: per-thread pt OK (tid=6+7, isolated)"
-  if (s_has_blk) {
+  if (run_probes) {
     canon_per_thread_pt_load_and_run();
   }
 
@@ -1702,7 +2015,7 @@ extern "C" void qemu_cpp_bridge_entry(void) noexcept {
   //   the thread Faulted, records kGovThreadFault in the gov ring, and returns
   //   to EL1 without hanging.
   //   CI gate: "[axion] el0: fault contained (tid=8, ec=0x24)"
-  if (s_has_blk) {
+  if (run_probes) {
     canon_fault_contain_load_and_run();
   }
 
@@ -1712,7 +2025,7 @@ extern "C" void qemu_cpp_bridge_entry(void) noexcept {
   //   completes the normal WaitForDevice(timer) -> ExitThread path.
   //   CI gate:
   //     "[axion] el0: concurrent fault OK (tid=7 faulted, tid=6 exited)"
-  if (s_has_blk) {
+  if (run_probes) {
     canon_concurrent_fault_load_and_run();
   }
 
@@ -1722,7 +2035,7 @@ extern "C" void qemu_cpp_bridge_entry(void) noexcept {
   //   the returned summary block from the thread's stack.
   //   CI gate:
   //     "[axion] el0: fault summary OK (tid=9 sees tid=8 fault)"
-  if (s_has_blk) {
+  if (run_probes) {
     canon_fault_summary_query_load_and_run();
   }
 
@@ -1732,7 +2045,7 @@ extern "C" void qemu_cpp_bridge_entry(void) noexcept {
   //   retained EC/FAR detail block from the observer's stack.
   //   CI gate:
   //     "[axion] el0: fault detail OK (tid=10 sees tid=8 ec=0x24 far=0x0)"
-  if (s_has_blk) {
+  if (run_probes) {
     canon_fault_detail_query_load_and_run();
   }
 
@@ -1742,7 +2055,7 @@ extern "C" void qemu_cpp_bridge_entry(void) noexcept {
   //   the retained detail has been drained on a second ReadFaultInbox call.
   //   CI gate:
   //     "[axion] el0: fault ack OK (tid=11 drained tid=8 fault)"
-  if (s_has_blk) {
+  if (run_probes) {
     canon_fault_ack_load_and_run();
   }
 
@@ -1752,7 +2065,7 @@ extern "C" void qemu_cpp_bridge_entry(void) noexcept {
   //   recovery remains pending while drained_threads increases to 1.
   //   CI gate:
   //     "[axion] el0: supervisor recovery OK (tid=12 pending=1 drained=1)"
-  if (s_has_blk) {
+  if (run_probes) {
     canon_supervisor_recovery_query_load_and_run();
   }
 
@@ -1762,11 +2075,61 @@ extern "C" void qemu_cpp_bridge_entry(void) noexcept {
   //   recovery moved from pending to acknowledged.
   //   CI gate:
   //     "[axion] el0: supervisor ack OK (tid=13 pending->0 acked=1)"
-  if (s_has_blk) {
+  if (run_probes) {
     canon_supervisor_ack_load_and_run();
   }
 
-  pl011_puts("[axion] t81sh: ready (principal=axion, tier=1)\r\n");
+  if (s_program_dir) {
+    pl011_puts("[axion] programs: ");
+    put_u64(s_program_count);
+    pl011_puts(" policy=");
+    put_hex_bytes(s_policy_digest, 64u);
+    pl011_puts("\r\n");
+    if ((s_dir_flags & subset::kFlagScript) != 0u && s_script_len <= sizeof(s_script)) {
+      bool loaded = true;
+      for (uint32_t off = 0; off < s_script_len; off += 512u) {
+        if (!canon_store_read_lba(subset::kScriptLba + off / 512u)) {
+          loaded = false;
+          break;
+        }
+        const uint8_t* sec = canon_store_sector_buf();
+        for (uint32_t i = 0; i < 512u; ++i) s_script[off + i] = static_cast<char>(sec[i]);
+      }
+      if (loaded) {
+        s_shell_exit_requested = false;
+        uint32_t pos = 0;
+        uint32_t index = 0;
+        while (pos < s_script_len && !s_shell_exit_requested) {
+          int n = 0;
+          while (pos < s_script_len && s_script[pos] != '\n') {
+            if (n < static_cast<int>(sizeof(s_line)) - 1) s_line[n++] = s_script[pos];
+            ++pos;
+          }
+          ++pos;
+          s_line[n] = '\0';
+          pl011_puts("[t8sg begin ");
+          put_u64(index);
+          pl011_puts("]\r\n");
+          shell_dispatch(s_line);
+          pl011_puts("[t8sg end ");
+          put_u64(index);
+          pl011_puts("]\r\n");
+          ++index;
+        }
+        pl011_puts("[t8sg done]\r\n");
+      }
+      power_off();
+      return;
+    }
+    if ((s_dir_flags & subset::kFlagAutorun) != 0u) {
+      for (uint32_t i = 0; i < s_program_count; ++i) run_guest_program(s_programs[i]);
+      power_off();
+      return;
+    }
+  }
+  pl011_puts("[axion] t81sh: ready (principal=axion, tier=");
+  put_u64(s_shell_tier);
+  pl011_puts(")\r\n");
 
   pl011_puts("\r\n");
   shell_print_prompt();
@@ -1799,7 +2162,10 @@ extern "C" void qemu_cpp_bridge_entry(void) noexcept {
           pl011_puts("\r\n");
           shell_dispatch(s_line);
           s_line_len = 0;
-          if (s_shell_exit_requested) return;
+          if (s_shell_exit_requested) {
+            power_off();
+            return;
+          }
           shell_print_prompt();
         } else if (c == 127 || c == '\b') {
           if (s_line_len > 0) { --s_line_len; pl011_puts("\b \b"); }

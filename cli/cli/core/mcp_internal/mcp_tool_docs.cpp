@@ -99,6 +99,11 @@ const DocTable& tool_param_docs() {
       {"t81.tx_commit.canonfs_root", "Optional CanonFS store to verify before commit."},
       {"t81.tx_commit.bytecode_hex", "Hex-encoded TISC subgraph to verify and run before commit. "
                                      "Required when the policy lists required programs."},
+      {"t81.ternaryos_shell.commands",
+       "TernaryOS shell commands to run in order. See t81.ternaryos_commands."},
+      {"t81.ternaryos_shell.session",
+       "Name of a persistent session. Omit for a session that lasts one call."},
+      {"t81.ternaryos_shell.keep_going", "Continue after a failed command. Defaults to false."},
   };
   return docs;
 }
@@ -129,6 +134,8 @@ const std::unordered_map<std::string_view, ToolHints>& tool_hints() {
       {"t81.adapter_apply", {false, true, true}},
       {"t81.receipt_inspect", read_only},
       {"t81.policy_preflight", read_only},
+      {"t81.ternaryos_commands", read_only},
+      {"t81.ternaryos_shell", {false, true, false}},
   };
   return hints;
 }
