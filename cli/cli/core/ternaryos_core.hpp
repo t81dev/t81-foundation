@@ -4,7 +4,6 @@
 
 #include "cli/cli/core/mcp_internal/mcp_io_jail.hpp"
 #include "cli/cli/core/mcp_internal/mcp_json.hpp"
-#include "runtime/kernel/axion/shell/tisc_subset.hpp"
 #include "t81/axion/policy.hpp"
 #include "t81/isa/program.hpp"
 
@@ -17,6 +16,29 @@
 #include <vector>
 
 namespace t81::cli::ternos {
+
+// Guest layout constants (must match runtime/kernel/axion/shell/tisc_subset.hpp).
+inline constexpr std::uint32_t kGuestStackWords = 256u;
+inline constexpr std::uint32_t kGuestMaxInsns = 1024u;
+inline constexpr std::uint32_t kGuestInsnBytes = 20u;
+inline constexpr std::uint32_t kGuestDirLba = 64u;
+inline constexpr std::uint32_t kGuestMaxPrograms = 4u;
+inline constexpr std::uint32_t kGuestEntryBytes = 96u;
+inline constexpr std::uint32_t kGuestEntriesOffset = 128u;
+inline constexpr std::uint32_t kGuestNameBytes = 24u;
+inline constexpr std::uint32_t kGuestProgramSectors = 48u;
+inline constexpr std::uint32_t kGuestScriptLba = 320u;
+inline constexpr std::uint32_t kGuestScriptSectors = 16u;
+inline constexpr std::uint32_t kGuestFlagAutorun = 1u;
+inline constexpr std::uint32_t kGuestFlagScript = 2u;
+inline constexpr std::uint32_t kGuestSymbolOffset = kGuestMaxInsns * kGuestInsnBytes;
+
+inline std::uint64_t guest_tier_budget(std::uint64_t max_steps, std::uint32_t tier,
+                                       std::uint32_t max_tier) noexcept {
+  if (max_tier == 0) return max_steps;
+  const std::uint64_t b = max_steps * tier / max_tier;
+  return b == 0 ? 1 : b;
+}
 
 namespace fs = std::filesystem;
 using Bytes = std::vector<std::uint8_t>;
@@ -88,7 +110,7 @@ struct Governance {
   std::string mode = "fail-closed";
   std::string crypto_epoch;
   std::uint64_t max_steps = 100000;
-  std::uint32_t max_stack = t81::ternaryos::subset::kStackWords;
+  std::uint32_t max_stack = kGuestStackWords;
   int max_tier = 5;
   std::vector<std::pair<std::string, std::string>> vm_clauses;
 
@@ -150,7 +172,8 @@ bool execute_host(const Payload& payload, const Governance& gov, std::uint64_t s
 
 struct GuestProgram {
   std::string name;
-  std::vector<t81::ternaryos::subset::Insn> code;
+  std::uint32_t instructions = 0;
+  Bytes code;  // encoded subset instructions (instructions * 20 bytes)
   Bytes symbols;  // encoded string literal table
   std::string digest;
   Execution expected;

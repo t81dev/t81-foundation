@@ -229,7 +229,7 @@ private:
   int exit_code_ = 0;
 
   std::uint64_t budget() const {
-    return t81::ternaryos::subset::tier_budget(gov_.max_steps, static_cast<std::uint32_t>(tier_),
+    return guest_tier_budget(gov_.max_steps, static_cast<std::uint32_t>(tier_),
                                                static_cast<std::uint32_t>(gov_.max_tier));
   }
 

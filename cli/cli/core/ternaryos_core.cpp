@@ -28,8 +28,6 @@
 
 namespace t81::cli::ternos {
 
-namespace subset = t81::ternaryos::subset;
-
 std::string hex_of(const std::uint8_t* data, std::size_t n) {
   static constexpr char kHex[] = "0123456789abcdef";
   std::string out;
@@ -424,7 +422,7 @@ bool load_governance(const std::string& text, Governance& out, Failure& err) {
   if (p.max_stack) {
     if (*p.max_stack < 0) return fail(err, "ERR_POLICY_INVALID", "max-stack must be >= 0");
     out.max_stack =
-        static_cast<std::uint32_t>(std::min<std::int64_t>(*p.max_stack, subset::kStackWords));
+        static_cast<std::uint32_t>(std::min<std::int64_t>(*p.max_stack, kGuestStackWords));
   }
   if (p.max_recursion && *p.max_recursion < 0) {
     return fail(err, "ERR_POLICY_INVALID", "max-recursion must be >= 0");
@@ -905,101 +903,6 @@ bool same_result(const Execution& a, const Execution& b) {
   return a.status == b.status && a.steps == b.steps && a.r2 == b.r2 && a.output == b.output;
 }
 
-bool evaluate_guest_program(const GuestProgram& program, std::uint64_t steps,
-                            std::uint32_t max_stack, Execution& out, Failure& err) {
-  subset::Symbols symbols{};
-  if (!subset::decode_symbols(program.symbols.data(),
-                              static_cast<std::uint32_t>(program.symbols.size()), symbols)) {
-    return fail(err, "ERR_GUEST_UNSUPPORTED", "string literals exceed the guest limit");
-  }
-  auto state = std::make_unique<subset::State>();
-  const auto st = subset::run(program.code.data(), static_cast<std::uint32_t>(program.code.size()),
-                              static_cast<std::uint32_t>(steps), max_stack, *state, &symbols);
-  out = Execution{};
-  out.ok = st == subset::Status::Ok;
-  out.status = subset::status_name(st);
-  out.steps = state->steps;
-  out.r2 = state->regs[2];
-  Bytes text(subset::kMaxRender);
-  for (std::uint32_t i = 0; i < state->print_count; ++i) {
-    subset::Render r{text.data(), subset::kMaxRender, 0, false};
-    if (!subset::render_value(*state, state->print_tags[i], state->prints[i], r) || r.full) {
-      return fail(err, "ERR_GUEST_UNSUPPORTED", "printed value cannot be rendered by the guest");
-    }
-    out.output.emplace_back(text.begin(), text.begin() + r.len);
-  }
-  return true;
-}
-
-bool prepare_guest_program(const Payload& payload, const Governance& gov, const Execution& host,
-                           const std::string& name, GuestProgram& out, Failure& err) {
-  if (name.empty() || name.size() >= subset::kNameBytes || !valid_name(name)) {
-    return fail(err, "ERR_GUEST_NAME", "guest program names are 1-23 of [A-Za-z0-9._-]");
-  }
-  const auto& insns = payload.program.insns;
-  if (insns.size() > subset::kMaxInsns) {
-    return fail(err, "ERR_GUEST_UNSUPPORTED",
-                "program has " + std::to_string(insns.size()) + " instructions; guest limit is " +
-                    std::to_string(subset::kMaxInsns));
-  }
-  if (!host.ok) {
-    return fail(err, "ERR_GUEST_UNSUPPORTED", "host T81VM run failed with " + host.status);
-  }
-  out = GuestProgram{};
-  out.name = name;
-  out.digest = payload.digest;
-  out.inputs = payload.inputs;
-  for (std::size_t i = 0; i < insns.size(); ++i) {
-    const auto& in = insns[i];
-    subset::Insn s{};
-    s.op = static_cast<std::uint8_t>(in.opcode);
-    s.kind = static_cast<std::uint8_t>(in.literal_kind);
-    s.a = in.a;
-    s.b = in.b;
-    s.c = in.c;
-    if (!subset::supported(s)) {
-      static const char* const kKinds[] = {"Int",    "Bool",  "Float",   "Fraction", "Symbol",
-                                           "Tensor", "Shape", "Complex", "BigInt"};
-      std::string what(t81::tisc::opcode_name(in.opcode));
-      if (s.kind > 1 && s.kind < std::size(kKinds)) what += std::string(" ") + kKinds[s.kind];
-      return fail(
-          err, "ERR_GUEST_UNSUPPORTED",
-          "instruction " + std::to_string(i) + " (" + what + ") is outside the guest TISC subset");
-    }
-    out.code.push_back(s);
-  }
-  const bool uses_symbols = std::any_of(out.code.begin(), out.code.end(), [](const auto& in) {
-    return in.kind == subset::TagSymbol;
-  });
-  if (uses_symbols) {
-    const auto& pool = payload.program.symbol_pool;
-    out.symbols.assign(4, 0);
-    subset::write_le(out.symbols.data(), pool.size(), 4);
-    for (const auto& sym : pool) {
-      if (sym == "std.sys.proof" || sym == "std.io.stream" || sym == "std.io.net" ||
-          sym == "std.async.thread" || sym == "std.async.promise") {
-        return fail(err, "ERR_GUEST_UNSUPPORTED",
-                    "runtime token " + sym + " is outside the guest subset");
-      }
-      if (sym.size() > subset::kSymbolBytes) {
-        return fail(err, "ERR_GUEST_UNSUPPORTED", "string literal exceeds the guest limit");
-      }
-      out.symbols.push_back(static_cast<std::uint8_t>(sym.size()));
-      out.symbols.push_back(static_cast<std::uint8_t>(sym.size() >> 8));
-      out.symbols.insert(out.symbols.end(), sym.begin(), sym.end());
-    }
-  }
-  Execution e;
-  if (!evaluate_guest_program(out, gov.max_steps, gov.max_stack, e, err)) return false;
-  if (!same_result(e, host)) {
-    return fail(err, "ERR_GUEST_UNSUPPORTED",
-                "guest subset interpreter disagrees with T81VM (" + e.status + ", steps " +
-                    std::to_string(e.steps) + " vs " + std::to_string(host.steps) + ")");
-  }
-  out.expected = std::move(e);
-  return true;
-}
-
 // ── Guest ────────────────────────────────────────────────────────────────────
 
 namespace {
@@ -1050,8 +953,22 @@ std::string qemu_escape(const fs::path& p) {
   return out;
 }
 
-void put16(Bytes& b, std::size_t at, std::uint32_t v) { subset::write_le(b.data() + at, v, 2); }
-void put32(Bytes& b, std::size_t at, std::uint32_t v) { subset::write_le(b.data() + at, v, 4); }
+void write_le(std::uint8_t* p, std::uint64_t v, int n) noexcept {
+  for (int i = 0; i < n; ++i) {
+    p[i] = static_cast<std::uint8_t>(v >> (8 * i));
+  }
+}
+
+std::uint64_t read_le(const std::uint8_t* p, int n) noexcept {
+  std::uint64_t v = 0;
+  for (int i = 0; i < n; ++i) {
+    v |= static_cast<std::uint64_t>(p[i]) << (8 * i);
+  }
+  return v;
+}
+
+void put16(Bytes& b, std::size_t at, std::uint32_t v) { write_le(b.data() + at, v, 2); }
+void put32(Bytes& b, std::size_t at, std::uint32_t v) { write_le(b.data() + at, v, 4); }
 
 void dir_entry(Bytes& b, std::size_t at, const char* name11, std::uint8_t attr,
                std::uint32_t cluster, std::uint32_t size) {
@@ -1062,6 +979,77 @@ void dir_entry(Bytes& b, std::size_t at, const char* name11, std::uint8_t attr,
   put16(b, at + 24, 0x5A21);
   put16(b, at + 26, cluster);
   put32(b, at + 28, size);
+}
+
+std::string kv(const std::string& line, const std::string& key) {
+  const std::string needle = " " + key + "=";
+  const auto at = line.find(needle);
+  if (at == std::string::npos) return {};
+  const auto start = at + needle.size();
+  const auto end = line.find(' ', start);
+  return line.substr(start, end == std::string::npos ? std::string::npos : end - start);
+}
+
+// Sets the EDK2 boot Timeout variable to zero in a private copy of the variable store.
+void skip_firmware_wait(Bytes& vars) {
+  static const std::uint8_t kAuth[16] = {0x78, 0x2c, 0xf3, 0xaa, 0x7b, 0x94, 0x9a, 0x43,
+                                         0xa1, 0x80, 0x2e, 0x14, 0x4e, 0xc3, 0x77, 0x92};
+  static const std::uint8_t kPlain[16] = {0x16, 0x36, 0xcf, 0xdd, 0x75, 0x32, 0x64, 0x41,
+                                          0x98, 0xb6, 0xfe, 0x85, 0x70, 0x7f, 0xfe, 0x7d};
+  static const std::uint8_t kGlobal[16] = {0x61, 0xdf, 0xe4, 0x8b, 0xca, 0x93, 0xd2, 0x11,
+                                           0xaa, 0x0d, 0x00, 0xe0, 0x98, 0x03, 0x2b, 0x8c};
+  if (vars.size() < 4096 || std::memcmp(vars.data() + 0x28, "_FVH", 4) != 0) return;
+  const std::size_t fv = static_cast<std::size_t>(read_le(vars.data() + 0x30, 2));
+  if (fv < 0x38 || fv + 28 > vars.size()) return;
+  const std::uint8_t* store = vars.data() + fv;
+  std::size_t header = 0, names = 0;
+  if (std::memcmp(store, kAuth, 16) == 0) {
+    header = 60;
+    names = 36;
+  } else if (std::memcmp(store, kPlain, 16) == 0) {
+    header = 32;
+    names = 8;
+  } else {
+    return;
+  }
+  const std::size_t size = static_cast<std::size_t>(read_le(store + 16, 4));
+  if (store[20] != 0x5a || store[21] != 0xfe || size > vars.size() - fv) return;
+  const std::size_t end = fv + size;
+  Bytes name;
+  for (char c : std::string_view("Timeout")) {
+    name.push_back(static_cast<std::uint8_t>(c));
+    name.push_back(0);
+  }
+  name.push_back(0);
+  name.push_back(0);
+  std::size_t off = fv + 28;
+  while (off + header <= end && vars[off] == 0xaa && vars[off + 1] == 0x55) {
+    std::uint8_t* v = vars.data() + off;
+    const auto ns = static_cast<std::size_t>(read_le(v + names, 4));
+    const auto ds = static_cast<std::size_t>(read_le(v + names + 4, 4));
+    if (ns > end - off - header || ds > end - off - header - ns) return;
+    if (v[2] == 0x3f && ns == name.size() && ds == 2 &&
+        std::memcmp(v + names + 8, kGlobal, 16) == 0 &&
+        std::memcmp(v + header, name.data(), ns) == 0) {
+      v[header + ns] = 0;
+      v[header + ns + 1] = 0;
+      return;
+    }
+    off = (off + header + ns + ds + 3) & ~std::size_t{3};
+  }
+  const std::size_t need = header + name.size() + 2;
+  if (off + need > end) return;
+  std::uint8_t* v = vars.data() + off;
+  if (!std::all_of(v, v + need, [](std::uint8_t b) { return b == 0xff; })) return;
+  std::memset(v, 0, need);
+  v[0] = 0xaa;
+  v[1] = 0x55;
+  v[2] = 0x3f;
+  write_le(v + 4, 7, 4);
+  write_le(v + names, name.size(), 4);
+  write_le(v + names + 4, 2, 4);
+  std::memcpy(v + names + 8, kGlobal, 16);
+  std::memcpy(v + header, name.data(), name.size());
 }
 
 }  // namespace
@@ -1182,53 +1170,6 @@ bool build_boot_image(const Bytes& efi, Bytes& image, Failure& err) {
   return true;
 }
 
-Bytes build_store_image(const Governance& gov, const std::vector<GuestProgram>& programs,
-                        std::uint32_t flags, const std::string& script, const Bytes& base) {
-  Bytes img = base;
-  if (img.size() < (4u << 20)) img.resize(4u << 20, 0);
-  std::memcpy(img.data(), "CST1", 4);
-  std::fill(img.begin() + subset::kDirLba * 512,
-            img.begin() + (subset::kScriptLba + subset::kScriptSectors) * 512, 0);
-  std::uint8_t* dir = img.data() + subset::kDirLba * 512;
-  std::memcpy(dir, "T8SG", 4);
-  subset::write_le(dir + 4, programs.size(), 4);
-  subset::write_le(dir + 8, gov.max_steps, 4);
-  subset::write_le(dir + 12, gov.max_stack, 4);
-  subset::write_le(dir + 16, static_cast<std::uint64_t>(gov.max_tier), 4);
-  subset::write_le(dir + 20, flags, 4);
-  Bytes digest;
-  mcp_detail::decode_hex_bytes(gov.digest, digest);
-  std::memcpy(dir + 24, digest.data(), 64);
-  subset::write_le(dir + 88, script.size(), 4);
-  for (std::size_t i = 0; i < programs.size(); ++i) {
-    const auto& p = programs[i];
-    const std::uint32_t lba =
-        subset::kDirLba + 1 + static_cast<std::uint32_t>(i) * subset::kProgramSectors;
-    std::uint8_t* code = img.data() + lba * 512;
-    for (std::size_t k = 0; k < p.code.size(); ++k) {
-      subset::encode_insn(p.code[k], code + k * subset::kInsnBytes);
-    }
-    std::uint8_t* e = dir + subset::kEntriesOffset + i * subset::kEntryBytes;
-    std::memcpy(e, p.name.data(), p.name.size());
-    subset::write_le(e + 24, lba, 4);
-    subset::write_le(e + 28, p.code.size(), 4);
-    std::uint64_t sum =
-        subset::fnv1a(code, static_cast<std::uint32_t>(p.code.size()) * subset::kInsnBytes);
-    if (!p.symbols.empty()) {
-      std::memcpy(code + subset::kSymbolOffset, p.symbols.data(), p.symbols.size());
-      sum = subset::fnv1a(p.symbols.data(), static_cast<std::uint32_t>(p.symbols.size()), sum);
-      subset::write_le(e + 72, p.symbols.size(), 4);
-    }
-    subset::write_le(e + 32, sum, 8);
-    Bytes pd;
-    mcp_detail::decode_hex_bytes(p.digest, pd);
-    std::memcpy(e + 40, pd.data(), 32);
-  }
-  if (!script.empty())
-    std::memcpy(img.data() + subset::kScriptLba * 512, script.data(), script.size());
-  return img;
-}
-
 std::vector<std::string> qemu_argv(const GuestConfig& cfg, const std::string& vars,
                                    const std::string& boot, const std::string& store) {
   return {cfg.qemu.empty() ? "qemu-system-aarch64" : cfg.qemu.string(),
@@ -1263,81 +1204,6 @@ std::vector<std::string> qemu_argv(const GuestConfig& cfg, const std::string& va
           "-device",
           "virtio-blk-device,drive=canon0,bootindex=1"};
 }
-
-namespace {
-
-std::string kv(const std::string& line, const std::string& key) {
-  const std::string needle = " " + key + "=";
-  const auto at = line.find(needle);
-  if (at == std::string::npos) return {};
-  const auto start = at + needle.size();
-  const auto end = line.find(' ', start);
-  return line.substr(start, end == std::string::npos ? std::string::npos : end - start);
-}
-
-// Sets the EDK2 boot Timeout variable to zero in a private copy of the variable store.
-void skip_firmware_wait(Bytes& vars) {
-  static const std::uint8_t kAuth[16] = {0x78, 0x2c, 0xf3, 0xaa, 0x7b, 0x94, 0x9a, 0x43,
-                                         0xa1, 0x80, 0x2e, 0x14, 0x4e, 0xc3, 0x77, 0x92};
-  static const std::uint8_t kPlain[16] = {0x16, 0x36, 0xcf, 0xdd, 0x75, 0x32, 0x64, 0x41,
-                                          0x98, 0xb6, 0xfe, 0x85, 0x70, 0x7f, 0xfe, 0x7d};
-  static const std::uint8_t kGlobal[16] = {0x61, 0xdf, 0xe4, 0x8b, 0xca, 0x93, 0xd2, 0x11,
-                                           0xaa, 0x0d, 0x00, 0xe0, 0x98, 0x03, 0x2b, 0x8c};
-  if (vars.size() < 4096 || std::memcmp(vars.data() + 0x28, "_FVH", 4) != 0) return;
-  const std::size_t fv = static_cast<std::size_t>(subset::read_le(vars.data() + 0x30, 2));
-  if (fv < 0x38 || fv + 28 > vars.size()) return;
-  const std::uint8_t* store = vars.data() + fv;
-  std::size_t header = 0, names = 0;
-  if (std::memcmp(store, kAuth, 16) == 0) {
-    header = 60;
-    names = 36;
-  } else if (std::memcmp(store, kPlain, 16) == 0) {
-    header = 32;
-    names = 8;
-  } else {
-    return;
-  }
-  const std::size_t size = static_cast<std::size_t>(subset::read_le(store + 16, 4));
-  if (store[20] != 0x5a || store[21] != 0xfe || size > vars.size() - fv) return;
-  const std::size_t end = fv + size;
-  Bytes name;
-  for (char c : std::string_view("Timeout")) {
-    name.push_back(static_cast<std::uint8_t>(c));
-    name.push_back(0);
-  }
-  name.push_back(0);
-  name.push_back(0);
-  std::size_t off = fv + 28;
-  while (off + header <= end && vars[off] == 0xaa && vars[off + 1] == 0x55) {
-    std::uint8_t* v = vars.data() + off;
-    const auto ns = static_cast<std::size_t>(subset::read_le(v + names, 4));
-    const auto ds = static_cast<std::size_t>(subset::read_le(v + names + 4, 4));
-    if (ns > end - off - header || ds > end - off - header - ns) return;
-    if (v[2] == 0x3f && ns == name.size() && ds == 2 &&
-        std::memcmp(v + names + 8, kGlobal, 16) == 0 &&
-        std::memcmp(v + header, name.data(), ns) == 0) {
-      v[header + ns] = 0;
-      v[header + ns + 1] = 0;
-      return;
-    }
-    off = (off + header + ns + ds + 3) & ~std::size_t{3};
-  }
-  const std::size_t need = header + name.size() + 2;
-  if (off + need > end) return;
-  std::uint8_t* v = vars.data() + off;
-  if (!std::all_of(v, v + need, [](std::uint8_t b) { return b == 0xff; })) return;
-  std::memset(v, 0, need);
-  v[0] = 0xaa;
-  v[1] = 0x55;
-  v[2] = 0x3f;
-  subset::write_le(v + 4, 7, 4);
-  subset::write_le(v + names, name.size(), 4);
-  subset::write_le(v + names + 4, 2, 4);
-  std::memcpy(v + names + 8, kGlobal, 16);
-  std::memcpy(v + header, name.data(), name.size());
-}
-
-}  // namespace
 
 bool run_guest(const GuestConfig& cfg, const Bytes& store, GuestRun& out, Failure& err) {
   out = GuestRun{};

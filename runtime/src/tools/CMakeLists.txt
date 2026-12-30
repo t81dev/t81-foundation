@@ -47,6 +47,7 @@ add_library(t81_tool_cli STATIC
   ${PROJECT_SOURCE_DIR}/cli/cli/core/mcp_internal/mcp_tool_docs.cpp
   ${PROJECT_SOURCE_DIR}/cli/cli/core/mcp_server.cpp
   ${PROJECT_SOURCE_DIR}/cli/cli/core/ternaryos_core.cpp
+  ${PROJECT_SOURCE_DIR}/runtime/src/tools/ternaryos_guest_subset.cpp
   ${PROJECT_SOURCE_DIR}/cli/cli/core/ternaryos_session.cpp
   ${PROJECT_SOURCE_DIR}/cli/cli/core/cmd_ternaryos.cpp
   ${PROJECT_SOURCE_DIR}/cli/cli/core/process_capture.cpp

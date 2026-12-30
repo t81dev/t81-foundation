@@ -1,6 +1,7 @@
 // Compares the TernaryOS guest TISC subset with T81VM on generated programs.
 
 #include "cli/cli/core/ternaryos_core.hpp"
+#include "runtime/kernel/axion/shell/tisc_subset.hpp"
 #include "t81/isa/opcodes.hpp"
 
 #include <cstdint>
@@ -189,14 +190,17 @@ t81::tisc::Program generate(std::uint64_t seed, bool allow_faults) {
 GuestProgram to_guest(const t81::tisc::Program& p) {
   GuestProgram g;
   g.name = "gen";
-  for (const auto& in : p.insns) {
+  g.instructions = static_cast<std::uint32_t>(p.insns.size());
+  g.code.resize(p.insns.size() * subset::kInsnBytes);
+  for (std::size_t i = 0; i < p.insns.size(); ++i) {
+    const auto& in = p.insns[i];
     subset::Insn s{};
     s.op = static_cast<std::uint8_t>(in.opcode);
     s.kind = static_cast<std::uint8_t>(in.literal_kind);
     s.a = in.a;
     s.b = in.b;
     s.c = in.c;
-    g.code.push_back(s);
+    subset::encode_insn(s, g.code.data() + i * subset::kInsnBytes);
   }
   g.symbols.assign(4, 0);
   subset::write_le(g.symbols.data(), p.symbol_pool.size(), 4);
@@ -270,8 +274,8 @@ int main() {
       ++faulted;
     }
   }
-  if (subset::tier_budget(1000, 1, 5) != 200 || subset::tier_budget(1000, 5, 5) != 1000 ||
-      subset::tier_budget(2, 1, 5) != 1) {
+  if (guest_tier_budget(1000, 1, 5) != 200 || guest_tier_budget(1000, 5, 5) != 1000 ||
+      guest_tier_budget(2, 1, 5) != 1) {
     std::fprintf(stderr, "tier_budget mismatch\n");
     ++failures;
   }

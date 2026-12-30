@@ -11,7 +11,6 @@
 #include <sstream>
 
 using namespace t81::cli::ternos;
-namespace subset = t81::ternaryos::subset;
 
 namespace {
 
@@ -276,14 +275,14 @@ std::string guest_name(const std::string& path) {
   for (char& ch : stem) {
     if (!valid_name(std::string(1, ch)) && ch != '.' && ch != '-') ch = '_';
   }
-  if (stem.size() >= subset::kNameBytes) stem.resize(subset::kNameBytes - 1);
+  if (stem.size() >= kGuestNameBytes) stem.resize(kGuestNameBytes - 1);
   return valid_name(stem) ? stem : "program";
 }
 
 bool guest_programs(const Options& o, const Governance& gov, const fs::path& canon_root,
                     std::vector<GuestProgram>& out, Failure& err, const Inputs& inputs = {}) {
   const auto specs = o.all("--program");
-  if (specs.size() > subset::kMaxPrograms) {
+  if (specs.size() > kGuestMaxPrograms) {
     err = {"ERR_USAGE", "at most 4 --program entries", ""};
     return false;
   }
@@ -325,7 +324,7 @@ std::string program_json(const GuestProgram& g) {
   Obj o;
   o.str("name", g.name)
       .str("program_sha3_512", "sha3-512:" + g.digest)
-      .num("instructions", static_cast<std::int64_t>(g.code.size()))
+      .num("instructions", static_cast<std::int64_t>(g.instructions))
       .raw("expected", g.expected.json());
   if (!g.inputs.empty()) o.raw("inputs", g.inputs);
   return o.done();
@@ -338,7 +337,7 @@ bool base_store(const Options& o, Bytes& base, Failure& err) {
     err = {"ERR_STORE", "--base-store must be a CST1 store image", ""};
     return false;
   }
-  for (std::size_t lba = 2; lba < subset::kDirLba && (lba + 1) * 512 <= base.size(); ++lba) {
+  for (std::size_t lba = 2; lba < kGuestDirLba && (lba + 1) * 512 <= base.size(); ++lba) {
     const std::uint8_t* sec = base.data() + lba * 512;
     if (sec[0] == 'T' && sec[1] == '8' && sec[2] == '1' && (sec[3] == 'X' || sec[3] == 'M')) {
       err = {"ERR_STORE",
@@ -454,7 +453,7 @@ int cmd_guest(const Args& args, const fs::path& build_dir, const fs::path& canon
     }
     script += c + "\n";
   }
-  if (script.size() > subset::kScriptSectors * 512) {
+  if (script.size() > kGuestScriptSectors * 512) {
     return em.fail({"ERR_USAGE", "guest script exceeds 8 KiB", ""});
   }
   if (!guest_programs(o, gov, canon_root, programs, f, inputs) || !resolve_guest_config(cfg, f)) {
@@ -468,7 +467,7 @@ int cmd_guest(const Args& args, const fs::path& build_dir, const fs::path& canon
   }
   GuestRun g;
   const bool ran =
-      run_guest(cfg, build_store_image(gov, programs, subset::kFlagScript, script, base), g, f);
+      run_guest(cfg, build_store_image(gov, programs, kGuestFlagScript, script, base), g, f);
   if (o.has("--log") && !write_any(o.get("--log"), to_bytes(g.log))) {
     return em.fail({"ERR_IO", "could not write " + o.get("--log"), ""});
   }
@@ -528,7 +527,7 @@ int cmd_guest(const Args& args, const fs::path& build_dir, const fs::path& canon
   std::vector<std::uint64_t> budgets;
   std::uint32_t tier = max_tier;
   for (std::size_t i = 0; i < g.outputs.size(); ++i) {
-    budgets.push_back(subset::tier_budget(gov.max_steps, tier, max_tier));
+    budgets.push_back(guest_tier_budget(gov.max_steps, tier, max_tier));
     const std::string line = trim(g.outputs[i]);
     std::uint64_t next = 0;
     if (cmds[i].starts_with("tier ") && line.starts_with("tier ok ") &&
@@ -624,7 +623,7 @@ int cmd_store(const Args& args, const fs::path& canon_root) {
     }
   }
   const Bytes img =
-      build_store_image(gov, programs, o.has("--autorun") ? subset::kFlagAutorun : 0u, "", base);
+      build_store_image(gov, programs, o.has("--autorun") ? kGuestFlagAutorun : 0u, "", base);
   if (!write_any(o.get("--out"), img)) return em.fail({"ERR_IO", "could not write store", ""});
   std::vector<std::string> items;
   for (const auto& p : programs) items.push_back(program_json(p));
@@ -842,7 +841,7 @@ int run_enclave_command(const Args& args, const std::filesystem::path& build_dir
       if (!resolve_guest_config(cfg, f)) return em.fail(f);
       GuestRun g;
       const bool ran =
-          run_guest(cfg, build_store_image(gov, {program}, subset::kFlagAutorun, ""), g, f);
+          run_guest(cfg, build_store_image(gov, {program}, kGuestFlagAutorun, ""), g, f);
       if (o.has("--log") && !write_any(o.get("--log"), to_bytes(g.log))) {
         return em.fail({"ERR_IO", "could not write " + o.get("--log"), ""});
       }
