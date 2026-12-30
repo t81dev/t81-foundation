@@ -47,6 +47,8 @@ Support boundary:
 - `internal ...` commands are operations-focused or experimental and should
   not be treated as beginner or long-term product UX.
 - `llama-run` is explicitly experimental and non-DCP (`-DT81_ENABLE_LLAMA_CPP=ON`).
+  Default builds keep that flag OFF. See the opt-in llama.cpp section in
+  [`INSTALL.md`](../quickstart/INSTALL.md).
 
 Determinism scope:
 
@@ -698,6 +700,23 @@ Options:
 - `--top-p <x>`
 - `--expected-model-hash <h>`
 - `--canonfs-root <path>`
+
+This path is governed non-DCP (DEC-003). The adapter hashes the model and
+evaluates `--policy` before loading the GGUF into llama.cpp. Default builds
+omit it. Enable it in a separate directory:
+
+```bash
+git submodule update --init third_party/llama.cpp
+cmake -S . -B build-llama -DT81_ENABLE_LLAMA_CPP=ON
+cmake --build build-llama --target t81 -j4
+```
+
+`t81 ai backend capabilities` reports `llama.cpp.available: true` only in that
+build. `t81 ai inference run --mode reproducible_nondeterministic` dispatches to
+the same governed adapter when it is present and requires `--policy`. When the
+adapter is absent, inference fails closed with
+`preferred_gguf_runtime_unavailable_in_this_build`. Admitted
+`t81 ai task *-fixed` commands stay on `t81_reference_vm`.
 
 ### 4.20 `completion`
 

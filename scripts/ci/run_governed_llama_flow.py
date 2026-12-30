@@ -95,6 +95,7 @@ def main() -> int:
 
     llama_cmd = [
         str(t81),
+        "internal",
         "llama-run",
         str(model),
         args.prompt,
