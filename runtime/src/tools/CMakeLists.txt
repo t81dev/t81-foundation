@@ -162,6 +162,10 @@ target_include_directories(t81 PRIVATE
   ${PROJECT_SOURCE_DIR}
 )
 if(T81_ENABLE_LLAMA_CPP)
+  # Keep t81_llama_adapter off the install export set (DEC-004). The unified
+  # t81 binary links the adapter; t81_tool_cli only needs the compile flag so
+  # capability/dispatch TUs compiled into that library see the adapter.
+  target_compile_definitions(t81_tool_cli PRIVATE T81_HAS_LLAMA_CPP=1)
   target_link_libraries(t81 PRIVATE t81_llama_adapter)
   target_compile_definitions(t81 PRIVATE T81_HAS_LLAMA_CPP=1)
 endif()

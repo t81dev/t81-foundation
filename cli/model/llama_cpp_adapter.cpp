@@ -188,6 +188,24 @@ t81::expected<t81::axion::Policy, std::string> parse_policy_strict(const std::st
   return policy.value();
 }
 
+t81::expected<std::string, std::string> authorize_model_hash(const t81::axion::Policy& policy,
+                                                             std::string_view model_hash) {
+  t81::axion::SyscallContext syscall_ctx;
+  syscall_ctx.caller = "t81.llama_cpp_adapter";
+  syscall_ctx.syscall = "llama.cpp.infer";
+  syscall_ctx.payload = std::string(model_hash);
+  syscall_ctx.next_opcode = t81::tisc::Opcode::TLoadHash;
+  syscall_ctx.current_tier = policy.tier;
+  syscall_ctx.policy = &policy;
+
+  auto policy_engine = t81::axion::make_policy_engine(policy);
+  auto verdict = policy_engine->evaluate(syscall_ctx);
+  if (verdict.kind == t81::axion::VerdictKind::Deny) {
+    return t81::make_unexpected("policy denied inference: " + verdict.reason);
+  }
+  return verdict.reason;
+}
+
 t81::expected<std::string, std::string> detokenize_piece(const llama_vocab* vocab,
                                                          llama_token token) {
   char small_buf[64];
@@ -222,6 +240,16 @@ t81::expected<std::unique_ptr<LlamaCppAdapter>, std::string> LlamaCppAdapter::cr
     return t81::make_unexpected("policy parse failed: " + parsed_policy.error());
   }
 
+  std::string model_hash = hash_file(model_path);
+  if (model_hash.empty()) {
+    return t81::make_unexpected("failed to hash model file");
+  }
+
+  auto authorized = authorize_model_hash(*parsed_policy, model_hash);
+  if (!authorized.has_value()) {
+    return t81::make_unexpected(authorized.error());
+  }
+
   llama_backend_init();
   llama_log_set(silent_llama_log_callback, nullptr);
 
@@ -240,14 +268,6 @@ t81::expected<std::unique_ptr<LlamaCppAdapter>, std::string> LlamaCppAdapter::cr
     llama_model_free(model);
     llama_backend_free();
     return t81::make_unexpected("llama_init_from_model failed");
-  }
-
-  std::string model_hash = hash_file(model_path);
-  if (model_hash.empty()) {
-    llama_free(ctx);
-    llama_model_free(model);
-    llama_backend_free();
-    return t81::make_unexpected("failed to hash model file");
   }
 
   auto adapter = std::unique_ptr<LlamaCppAdapter>(new LlamaCppAdapter());
@@ -286,18 +306,9 @@ t81::expected<LlamaCppInferenceReceipt, std::string> LlamaCppAdapter::infer(
     return t81::make_unexpected("expected_model_hash mismatch");
   }
 
-  t81::axion::SyscallContext syscall_ctx;
-  syscall_ctx.caller = "t81.llama_cpp_adapter";
-  syscall_ctx.syscall = "llama.cpp.infer";
-  syscall_ctx.payload = model_hash_;
-  syscall_ctx.next_opcode = t81::tisc::Opcode::TLoadHash;
-  syscall_ctx.current_tier = parsed_policy->tier;
-  syscall_ctx.policy = &(*parsed_policy);
-
-  auto policy_engine = t81::axion::make_policy_engine(*parsed_policy);
-  auto verdict = policy_engine->evaluate(syscall_ctx);
-  if (verdict.kind == t81::axion::VerdictKind::Deny) {
-    return t81::make_unexpected("policy denied inference: " + verdict.reason);
+  auto authorized = authorize_model_hash(*parsed_policy, model_hash_);
+  if (!authorized.has_value()) {
+    return t81::make_unexpected(authorized.error());
   }
 
   auto* model = static_cast<ModelPtr>(model_);
@@ -349,7 +360,7 @@ t81::expected<LlamaCppInferenceReceipt, std::string> LlamaCppAdapter::infer(
   LlamaCppInferenceReceipt receipt;
   receipt.model_hash = model_hash_;
   receipt.prompt_hash = hash_string(req.prompt);
-  receipt.policy_reason = verdict.reason;
+  receipt.policy_reason = *authorized;
   receipt.policy_allowed = true;
 
   for (int i = 0; i < req.max_tokens; ++i) {

@@ -9,6 +9,9 @@
 #include "t81/vm/decode_state.hpp"
 #include "t81/vm/decoder.hpp"
 #include "t81/vm/vm.hpp"
+#if defined(T81_HAS_LLAMA_CPP)
+#include "t81/experimental/llama_cpp_adapter.hpp"
+#endif
 
 #include <algorithm>
 #include <array>
@@ -1693,6 +1696,106 @@ std::string make_runtime_payload(
   return out.str();
 }
 
+int cmd_inference_run_llama(const Options& opts, const fs::path& model_file,
+                            const BackendSelection& sel) {
+  if (!sel.backend_available) {
+    std::cerr << "error: " << sel.decision_reason << "\n";
+    return 1;
+  }
+#if defined(T81_HAS_LLAMA_CPP)
+  if (!opts.policy_file) {
+    std::cerr << "error: inference run requires --policy <policy.apl> for the governed llama.cpp "
+                 "backend\n";
+    return 1;
+  }
+  if (opts.checkpoint_canonfs) {
+    std::cerr << "error: --checkpoint-canonfs is only supported on the t81_reference_vm lane\n";
+    return 1;
+  }
+
+  std::ifstream policy_in(*opts.policy_file);
+  if (!policy_in) {
+    std::cerr << "error: could not open policy file: " << opts.policy_file->string() << "\n";
+    return 1;
+  }
+  const std::string policy_text((std::istreambuf_iterator<char>(policy_in)),
+                                std::istreambuf_iterator<char>());
+
+  std::uint32_t seed = 0;
+  try {
+    const unsigned long parsed = std::stoul(opts.seed);
+    if (parsed > std::numeric_limits<std::uint32_t>::max()) {
+      std::cerr << "error: invalid value for --seed\n";
+      return 1;
+    }
+    seed = static_cast<std::uint32_t>(parsed);
+  } catch (...) {
+    std::cerr << "error: invalid value for --seed\n";
+    return 1;
+  }
+
+  auto adapter = t81::experimental::LlamaCppAdapter::create(model_file, policy_text);
+  if (!adapter.has_value()) {
+    std::cerr << "error: llama.cpp adapter init failed: " << adapter.error() << "\n";
+    return 1;
+  }
+
+  const std::string prompt = opts.prompt.empty() ? "deterministic prompt" : opts.prompt;
+  t81::experimental::LlamaCppInferenceRequest req;
+  req.prompt = prompt;
+  req.seed = seed;
+  req.max_tokens = opts.max_tokens;
+  req.top_k = 1;
+  req.top_p = 1.0f;
+  req.temperature = 0.0f;
+  req.n_threads = 1;
+
+  auto receipt = adapter.value()->infer(req);
+  if (!receipt.has_value()) {
+    std::cerr << "error: llama.cpp inference failed: " << receipt.error() << "\n";
+    return 1;
+  }
+
+  const std::string model_id = opts.model_id.empty() ? model_file.stem().string() : opts.model_id;
+  std::ostringstream extra;
+  extra << "  \"prompt_sha256\": \"" << sha3_hex_text(prompt) << "\",\n"
+        << "  \"execution_kind\": \"governed_llama_cpp\",\n"
+        << "  \"reproducibility_class\": \"practical_reproducibility_only\",\n"
+        << "  \"dcp_classification\": \"governed_non_dcp\",\n"
+        << "  \"model_hash\": \"" << json_escape(receipt->model_hash) << "\",\n"
+        << "  \"prompt_hash\": \"" << json_escape(receipt->prompt_hash) << "\",\n"
+        << "  \"policy_result\": \"" << (receipt->policy_allowed ? "allowed" : "denied") << "\",\n"
+        << "  \"policy_reason\": \"" << json_escape(receipt->policy_reason) << "\",\n"
+        << "  \"requested_max_tokens\": " << opts.max_tokens << ",\n"
+        << "  \"output\": \"" << json_escape(receipt->text) << "\",\n"
+        << "  \"generated_token_ids\": [";
+  for (std::size_t i = 0; i < receipt->token_ids.size(); ++i) {
+    if (i != 0) {
+      extra << ", ";
+    }
+    extra << receipt->token_ids[i];
+  }
+  extra << "],\n"
+        << "  \"generated_tokens\": " << receipt->token_ids.size() << ",\n";
+
+  return emit_or_write(
+      make_runtime_payload("t81.ai.inference-run.v1", model_id, model_file, sel, extra.str(), "pass",
+                           "governed llama.cpp generation completed", "llama_cpp_text",
+                           "the result is generated text from the governed non-DCP llama.cpp "
+                           "adapter; it is not a t81_reference_vm probe",
+                           "next (progress): inspect output for the generated text. next "
+                           "(inspect): compare token ids with `t81 internal llama-run` on the same "
+                           "model, prompt, and policy",
+                           "llama_cpp_generation", "llama_cpp_text", receipt->text),
+      opts.out);
+#else
+  (void)opts;
+  (void)model_file;
+  std::cerr << "error: " << sel.decision_reason << "\n";
+  return 1;
+#endif
+}
+
 int cmd_inference_run(const Options& opts) {
   fs::path model_file;
   std::string error;
@@ -1704,6 +1807,9 @@ int cmd_inference_run(const Options& opts) {
   if (!sel.supported) {
     std::cerr << kUnsupportedSentinel << "\n";
     return 1;
+  }
+  if (sel.selected_backend == "llama.cpp") {
+    return cmd_inference_run_llama(opts, model_file, sel);
   }
   const std::string model_id = opts.model_id.empty() ? model_file.stem().string() : opts.model_id;
   const std::string prompt = opts.prompt.empty() ? "deterministic prompt" : opts.prompt;
@@ -3705,8 +3811,10 @@ void print_usage(std::string_view prog) {
       << "  model inspect <model-file>\n"
       << "  verify determinism <model-file>\n"
       << "  inference run --model <id> --model-file <path> [--format <fmt>] [--mode <mode>] "
-         "[--max-tokens <n>] --prompt <text> [--checkpoint-canonfs] [--canonfs-root <path>] [--out "
-         "<file>]\n"
+         "[--max-tokens <n>] --prompt <text> [--policy <policy.apl>] [--checkpoint-canonfs] "
+         "[--canonfs-root <path>] [--out <file>]\n"
+      << "                                      llama.cpp lane requires --policy and a "
+         "-DT81_ENABLE_LLAMA_CPP=ON build; admitted *-fixed tasks stay on t81_reference_vm\n"
       << "  checkpoint-verify <artifact.json|sha3-256:head-ref> [--canonfs-root <path>]\n"
       << "  task read-field <artifact-file|sha3-256:ref> --field <name> [--canonfs-root <path>]\n"
       << "  quantization inspect --model <id> --model-file <path> [--mode <mode>] --out <file>\n"
