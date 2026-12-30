@@ -753,6 +753,10 @@ add_test(NAME t81lang_surface_gate_test COMMAND t81lang_surface_gate_test)
   add_executable(t81_cli_debugger_test ${CMAKE_SOURCE_DIR}/tests/cpp/cli_debugger_test.cpp)
   target_link_libraries(t81_cli_debugger_test PRIVATE t81_tool_cli t81_isa)
 
+  add_executable(t81_ternaryos_subset_differential_test ${CMAKE_SOURCE_DIR}/tests/cpp/ternaryos_subset_differential_test.cpp)
+  target_include_directories(t81_ternaryos_subset_differential_test PRIVATE ${CMAKE_SOURCE_DIR})
+  target_link_libraries(t81_ternaryos_subset_differential_test PRIVATE t81_tool_cli t81_isa)
+
   add_executable(t81_cli_option_result_test ${CMAKE_SOURCE_DIR}/tests/cpp/cli_option_result_test.cpp)
   target_link_libraries(t81_cli_option_result_test PRIVATE t81_tool_cli t81_isa t81_vm)
 
@@ -1548,6 +1552,7 @@ target_link_libraries(axion_policy_segment_event_test PRIVATE t81_isa t81_vm)
     t81_cli_pipeline_test
     t81_cli_disasm_test
     t81_cli_debugger_test
+    t81_ternaryos_subset_differential_test
     t81_cli_option_result_test
     t81_cli_diagnostic_context_test
     t81_cli_trace_export_test
@@ -1807,6 +1812,11 @@ target_link_libraries(axion_policy_segment_event_test PRIVATE t81_isa t81_vm)
   add_test(NAME t81_verify_packet_cli_test
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/python/test_verify_packet_cli.py)
   set_tests_properties(t81_verify_packet_cli_test PROPERTIES
+    ENVIRONMENT "T81_BIN=$<TARGET_FILE:t81>"
+  )
+  add_test(NAME t81_ternaryos_cli_test
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/python/test_ternaryos_cli.py)
+  set_tests_properties(t81_ternaryos_cli_test PROPERTIES
     ENVIRONMENT "T81_BIN=$<TARGET_FILE:t81>"
   )
 

@@ -4,6 +4,7 @@
 #include <array>
 #include <atomic>
 #include <cerrno>
+#include <chrono>
 #include <cstdlib>
 #include <limits>
 #include <memory>
@@ -11,6 +12,7 @@
 #include <stdexcept>
 #include <string_view>
 #include <system_error>
+#include <thread>
 #include <utility>
 
 #ifdef _WIN32
@@ -30,6 +32,7 @@
 #include <map>
 #else
 #include <fcntl.h>
+#include <signal.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -329,7 +332,7 @@ struct AttributeListGuard {
 
 ProcessCaptureResult run_process_capture(
     const std::vector<std::string>& argv, const std::optional<fs::path>& cwd,
-    const std::vector<std::pair<std::string, std::string>>& env_overrides) {
+    const std::vector<std::pair<std::string, std::string>>& env_overrides, int timeout_ms) {
   ProcessCaptureResult result;
   try {
     if (argv.empty() || argv[0].empty()) throw std::invalid_argument("missing executable");
@@ -358,7 +361,7 @@ ProcessCaptureResult run_process_capture(
     UniqueHandle child_output, child_errors, child_input;
     inherit_duplicate(output.native_handle(), child_output);
     inherit_duplicate(errors.native_handle(), child_errors);
-    HANDLE input = GetStdHandle(STD_INPUT_HANDLE);
+    HANDLE input = timeout_ms > 0 ? nullptr : GetStdHandle(STD_INPUT_HANDLE);
     if (input && input != INVALID_HANDLE_VALUE) {
       inherit_duplicate(input, child_input);
     } else {
@@ -401,8 +404,14 @@ ProcessCaptureResult run_process_capture(
       throw std::system_error(static_cast<int>(create_error), std::system_category(),
                               "CreateProcessW");
     UniqueHandle process(pi.hProcess), thread(pi.hThread);
-    if (WaitForSingleObject(process.value, INFINITE) != WAIT_OBJECT_0)
-      system_failure("wait for child");
+    DWORD waited = WaitForSingleObject(process.value,
+                                       timeout_ms > 0 ? static_cast<DWORD>(timeout_ms) : INFINITE);
+    if (waited == WAIT_TIMEOUT) {
+      result.timed_out = true;
+      TerminateProcess(process.value, 124);
+      waited = WaitForSingleObject(process.value, INFINITE);
+    }
+    if (waited != WAIT_OBJECT_0) system_failure("wait for child");
     DWORD exit_code = 0;
     if (!GetExitCodeProcess(process.value, &exit_code)) system_failure("child exit status");
     result.exit_code = static_cast<int>(exit_code);
@@ -431,8 +440,26 @@ ProcessCaptureResult run_process_capture(
       _exit(127);
     }
     int status = 0;
-    while (::waitpid(pid, &status, 0) < 0) {
-      if (errno != EINTR) system_failure("waitpid");
+    if (timeout_ms > 0) {
+      const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeout_ms);
+      for (;;) {
+        const pid_t done = ::waitpid(pid, &status, WNOHANG);
+        if (done == pid) break;
+        if (done < 0 && errno != EINTR) system_failure("waitpid");
+        if (std::chrono::steady_clock::now() >= deadline) {
+          result.timed_out = true;
+          ::kill(pid, SIGKILL);
+          while (::waitpid(pid, &status, 0) < 0) {
+            if (errno != EINTR) system_failure("waitpid");
+          }
+          break;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+      }
+    } else {
+      while (::waitpid(pid, &status, 0) < 0) {
+        if (errno != EINTR) system_failure("waitpid");
+      }
     }
     result.exit_code = WIFEXITED(status) ? WEXITSTATUS(status)
                                          : (WIFSIGNALED(status) ? 128 + WTERMSIG(status) : status);

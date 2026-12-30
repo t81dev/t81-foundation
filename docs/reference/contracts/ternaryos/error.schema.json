@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://t81foundation.org/schemas/experimental/ternaryos/error.schema.json",
+  "title": "TernaryOsErrorV1",
+  "description": "Failure reported outside a specific `t81 ternaryos` action.",
+  "type": "object",
+  "required": [
+    "schema",
+    "ok",
+    "code",
+    "error"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "t81.ternaryos-error.v1"
+    },
+    "ok": {
+      "const": false
+    },
+    "code": {
+      "type": "string",
+      "pattern": "^ERR_[A-Z0-9_]+$"
+    },
+    "error": {
+      "type": "string"
+    },
+    "rule": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

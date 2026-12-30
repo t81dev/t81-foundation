@@ -1,4 +1,4 @@
-# experimental/ternaryos
+# research/ternaryos
 
 **Status:** Governed experimental kernel track overall; RFC-00B9 user-environment slice is governed non-DCP and now has a stable public boundary under `include/t81/axion/` and `src/axion/` in the opt-in TernaryOS build.
 **Progress:** [PROGRESS.md](PROGRESS.md) ← start here
@@ -406,13 +406,13 @@ cmake --build build --target t81_ternaryos_qemu_slice6_shell
 Or run the launcher directly:
 
 ```sh
-./ternaryos/scripts/run_qemu_slice6_shell.sh build
+./research/ternaryos/scripts/run_qemu_slice6_shell.sh build
 ```
 
 To attach a second raw CanonFS image as the persistent store:
 
 ```sh
-./ternaryos/scripts/run_qemu_slice6_shell.sh build /path/to/canon_store.img
+./research/ternaryos/scripts/run_qemu_slice6_shell.sh build /path/to/canon_store.img
 ```
 
 For a noninteractive boot-to-prompt smoke check:
@@ -424,8 +424,42 @@ cmake --build build --target t81_ternaryos_qemu_slice6_shell_smoke
 To exercise the CanonFS operator actions against a persistent store image:
 
 ```sh
-./ternaryos/scripts/verify_qemu_slice6_shell.sh build /tmp/qemu_slice6_shell_smoke /path/to/canon_store.img
+./research/ternaryos/scripts/verify_qemu_slice6_shell.sh build /tmp/qemu_slice6_shell_smoke /path/to/canon_store.img
 ```
+
+### Non-interactive use
+
+`t81 ternaryos` is the scriptable entry point and ships with the `t81` CLI:
+
+```sh
+t81 ternaryos commands --json
+t81 ternaryos shell --session ./session --policy policy.apl \
+  --exec "import main.t81" --exec "compile main.t81" --exec "run main.tisc" --json
+t81 ternaryos guest --program main=main.t81 --exec "run main" --json
+t81 ternaryos store --program main=main.t81 --autorun --out store.img
+t81 ternaryos image --out boot.img
+t81 ternaryos verify receipt.json
+t81 enclave run --payload main.t81 --policy policy.apl --json
+```
+
+- `shell` runs a governed host session. Objects live in CanonFS, programs run in
+  T81VM, and `--session` keeps state between invocations.
+- `guest` boots the slice6 guest, runs the commands, and powers off. Guest
+  programs use a bounded subset of TISC, and each result is checked against T81VM.
+- `guest --session ./session --program main=main.tisc` runs a program compiled
+  in a host session. A governed guest hides the built-in native fixtures and
+  refuses a `--base-store` that contains them.
+- `run <program> <inputs...>` passes values to a `main` with parameters.
+- Receipts are unsigned SHA3-512 digests.
+- `t81 mcp serve --ternaryos-policy policy.apl` adds the opt-in
+  `t81.ternaryos_commands` and `t81.ternaryos_shell` tools, and
+  `t81 mcp init --ternaryos` sets up a starter policy and client config for them.
+  Python callers can use `t81.ternaryos`.
+- Output schemas, policy directives, and guest limits are described in the
+  [TernaryOS contract](../../../docs/reference/contracts/ternaryos/README.md).
+- The demo tools `t81_ternaryos_demo`, `t81_ternaryos_shell_demo`, and
+  `t81_ternaryos_shell_tui` accept `--help` and `--json`. The two shell tools also
+  accept `--exec` and `--script`.
 
 Notes:
 

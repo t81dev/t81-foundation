@@ -24,9 +24,12 @@
 #include <sstream>
 #include <string_view>
 
+#include <cstdio>
+#include <mutex>
 #if !defined(_WIN32)
 #include <unistd.h>
-#include <cstdio>
+#else
+#include <io.h>
 #endif
 
 using namespace t81::ternaryos::dev;
@@ -130,7 +133,10 @@ std::vector<std::string> script_lines(std::string_view text) {
 
 std::string unique_store_path() {
   const auto ticks = std::chrono::steady_clock::now().time_since_epoch().count();
-  return "/tmp/ternos_shell_session_" + std::to_string(ticks) + ".blk";
+  std::error_code ec;
+  auto dir = std::filesystem::temp_directory_path(ec);
+  if (ec) dir = ".";
+  return (dir / ("ternos_shell_session_" + std::to_string(ticks) + ".blk")).string();
 }
 
 std::optional<HostedBlockDev> load_backed_device(const std::string& path) {
@@ -264,14 +270,29 @@ std::vector<std::string> render_transcript_lines(const std::vector<ShellStep>& s
 std::string durable_transcript_text(const std::vector<ShellStep>& steps) {
   auto lines = render_transcript_lines(steps, {});
   lines.insert(lines.begin(), "SESSION EXPORT");
-  return join_lines(lines);
+  std::string text = join_lines(lines);
+  constexpr std::size_t kLimit = t81::canonfs::CanonBlock::kTryteCount;
+  if (text.size() <= kLimit) return text;
+  // Keep the header and the newest lines, and record how much was dropped.
+  const std::string header = "SESSION EXPORT\nTSH PHASE5 READY\nSESSION TRANSCRIPT\n";
+  std::size_t first = 3;
+  std::size_t size = text.size() - header.size();
+  while (first < lines.size() && size + header.size() + 32 > kLimit) {
+    size -= lines[first].size() + 1;
+    ++first;
+  }
+  std::vector<std::string> kept(lines.begin() + static_cast<std::ptrdiff_t>(first), lines.end());
+  return header + "TRUNCATED " + std::to_string(first - 3) + " LINES\n" + join_lines(kept);
 }
 
 std::vector<ShellStep> durable_transcript_steps(const std::vector<ShellCommandRecord>& records) {
   std::vector<ShellStep> steps;
   steps.reserve(records.size());
   for (const auto& record : records) {
-    if (record.command == "session checkpoint" || record.command == "session export") continue;
+    if (record.command == "session checkpoint" || record.command == "session export" ||
+        record.command.starts_with("session diff ")) {
+      continue;
+    }
     steps.push_back({record.command, record.result});
   }
   return steps;
@@ -295,7 +316,7 @@ userenv::ServiceRegistry make_hosted_service_registry() {
   ServiceEntry session_mgr;
   session_mgr.id = "t81-session-mgr";
   session_mgr.binary = "/bin/t81-session-mgr";
-  session_mgr.canon_hash = "deadbeef00000001";
+  session_mgr.canon_hash = "unbound";
   session_mgr.activation = ActivationMode::Required;
   session_mgr.capabilities = {"SessionCreate", "TtyAllocate", "ServiceSpawn"};
   session_mgr.start_timeout_ms = 2000;
@@ -303,7 +324,7 @@ userenv::ServiceRegistry make_hosted_service_registry() {
   ServiceEntry canonfs_daemon;
   canonfs_daemon.id = "t81-canonfs-daemon";
   canonfs_daemon.binary = "/bin/t81-canonfs-daemon";
-  canonfs_daemon.canon_hash = "deadbeef00000002";
+  canonfs_daemon.canon_hash = "unbound";
   canonfs_daemon.activation = ActivationMode::Required;
   canonfs_daemon.capabilities = {"CanonFSWrite"};
   canonfs_daemon.start_timeout_ms = 1000;
@@ -311,7 +332,7 @@ userenv::ServiceRegistry make_hosted_service_registry() {
   ServiceEntry studio;
   studio.id = "t81-studio";
   studio.binary = "/usr/bin/t81";
-  studio.canon_hash = "deadbeef00000003";
+  studio.canon_hash = "unbound";
   studio.activation = ActivationMode::OnDemand;
   studio.depends = {"t81-session-mgr"};
   studio.capabilities = {"TtyRead", "TtyWrite"};
@@ -321,7 +342,7 @@ userenv::ServiceRegistry make_hosted_service_registry() {
   ServiceEntry agent;
   agent.id = "t81-agent";
   agent.binary = "/usr/bin/t81";
-  agent.canon_hash = "deadbeef00000004";
+  agent.canon_hash = "unbound";
   agent.activation = ActivationMode::OnDemand;
   agent.depends = {"t81-session-mgr"};
   agent.capabilities = {"TtyRead", "TtyWrite"};
@@ -387,6 +408,7 @@ std::string hosted_service_text(const userenv::ServiceRegistry& registry,
     out += "\nactivation " + std::string(activation_mode_text(svc->activation));
     out += "\nrestart " + svc->restart_policy;
     out += "\ncanon_hash " + svc->canon_hash;
+    out += "\nbacking none (registry entry only)";
     out += "\ncapabilities " + std::to_string(svc->capabilities.size());
     for (const auto& cap : svc->capabilities) out += "\ncap " + cap;
     return out;
@@ -400,7 +422,8 @@ std::string hosted_service_text(const userenv::ServiceRegistry& registry,
     if (!result.success) {
       return "service start denied " + service_id + "\nreason " + result.rejection_reason;
     }
-    return "service start ok " + service_id;
+    return "service start unavailable " + service_id +
+           "\nreason no service binary is bound; use t81 ternaryos shell";
   }
 
   return "service invalid";
@@ -408,26 +431,24 @@ std::string hosted_service_text(const userenv::ServiceRegistry& registry,
 
 std::optional<t81::canonfs::CanonRef> hosted_path_ref(
     std::string_view path, const std::vector<ShellNamedRef>& named_refs) {
-  const std::string path_key(path);
-  if (const auto ref = resolve_named_or_raw_ref(path, named_refs); ref.has_value()) {
-    return ref;
-  }
   for (const auto& named : named_refs) {
-    if (named.label == path_key) return named.ref;
+    if (named.label == path) return named.ref;
   }
-  return std::nullopt;
+  return resolve_named_or_raw_ref(path, named_refs);
 }
 
 std::string hosted_hash_text(const userenv::ServiceRegistry& registry, std::string_view path,
-                             const std::vector<ShellNamedRef>& named_refs) {
-  if (const auto ref = hosted_path_ref(path, named_refs); ref.has_value()) {
-    return "hash " + std::string(path) + "\ncanon_hash " + canon_ref_text(*ref);
-  }
-
+                             const std::vector<ShellNamedRef>& named_refs,
+                             const std::vector<t81::canonfs::CanonRef>& stored_refs) {
   for (const auto& service : registry.services) {
     if (service.binary == path) {
       return "hash " + std::string(path) + "\ncanon_hash " + service.canon_hash;
     }
+  }
+
+  if (const auto ref = hosted_path_ref(path, named_refs);
+      ref.has_value() && canon_ref_known(stored_refs, *ref)) {
+    return "hash " + std::string(path) + "\ncanon_hash " + canon_ref_text(*ref);
   }
 
   return "hash missing";
@@ -488,17 +509,6 @@ std::optional<std::string> hosted_cd_path(std::string_view current_path, std::st
   return std::nullopt;
 }
 
-std::string make_compiled_block_text(std::string_view input_desc, std::string_view source_text) {
-  std::string text = "AXION_COMPILED\nsource ";
-  text += input_desc;
-  text += "\nemit tisc";
-  if (!source_text.empty() && source_text != "<empty>") {
-    text += "\n---\n";
-    text += source_text;
-  }
-  return text;
-}
-
 std::string hosted_help_text() {
   std::string text = "builtins";
   shell_emit_help(ShellSurface::HostedPhase5, false, [&](const char* name, const char* summary) {
@@ -507,6 +517,7 @@ std::string hosted_help_text() {
     text += " -- ";
     text += summary;
   });
+  text += "\nhelp operator -- list operator commands";
   return text;
 }
 
@@ -622,7 +633,31 @@ private:
 #else
 class StdoutSilencer {
 public:
-  explicit StdoutSilencer(bool) {}
+  explicit StdoutSilencer(bool enabled) : enabled_(enabled) {
+    if (!enabled_) return;
+    std::fflush(stdout);
+    saved_fd_ = _dup(_fileno(stdout));
+    FILE* null_file = std::fopen("NUL", "w");
+    if (saved_fd_ < 0 || null_file == nullptr) {
+      if (saved_fd_ >= 0) _close(saved_fd_);
+      if (null_file != nullptr) std::fclose(null_file);
+      enabled_ = false;
+      return;
+    }
+    _dup2(_fileno(null_file), _fileno(stdout));
+    std::fclose(null_file);
+  }
+
+  ~StdoutSilencer() {
+    if (!enabled_) return;
+    std::fflush(stdout);
+    _dup2(saved_fd_, _fileno(stdout));
+    _close(saved_fd_);
+  }
+
+private:
+  bool enabled_{false};
+  int saved_fd_{-1};
 };
 #endif
 
@@ -642,10 +677,25 @@ ShellSession::ShellSession(bool quiet_boot)
   session_manager_.load_principals(make_hosted_principals());
 }
 
+namespace {
+// ShellSession is copied out of create(), so backing files are removed at
+// process exit.
+struct StoreCleanup {
+  std::mutex mutex;
+  std::vector<std::string> paths;
+  ~StoreCleanup() {
+    for (const auto& path : paths) {
+      std::error_code ec;
+      std::filesystem::remove(path, ec);
+    }
+  }
+};
+}  // namespace
+
 ShellSession::~ShellSession() = default;
 
 bool ShellSession::initialize() {
-  HostedBlockDev backing(48, "shell-demo-ahci");
+  HostedBlockDev backing(256, "shell-demo-ahci");
   backing.set_backing_file(store_path_);
 
   VBoxBootSpec spec;
@@ -684,7 +734,17 @@ bool ShellSession::refresh_render() {
   (void)store.rebuild_index();
 
   if (user_shell_.has_value() && !user_shell_->history_jsonl().empty()) {
-    const auto history_text = join_lines(user_shell_->history_jsonl());
+    const auto& jsonl = user_shell_->history_jsonl();
+    std::size_t first = jsonl.size();
+    std::size_t used = 0;
+    while (first > 0 && used + jsonl[first - 1].size() + 1 <= t81::canonfs::CanonBlock::kTryteCount) {
+      used += jsonl[--first].size() + 1;
+    }
+    const auto history_text = join_lines(std::vector<std::string>(
+        jsonl.begin() + static_cast<std::ptrdiff_t>(first), jsonl.end()));
+    if (history_jsonl_ref_.has_value() && !canon_ref_known(stored_refs_, *history_jsonl_ref_)) {
+      (void)store.remove(*history_jsonl_ref_);
+    }
     auto history_jsonl_ref = store.put(make_text_block(history_text));
     if (!history_jsonl_ref.has_value()) return false;
     history_jsonl_ref_ = *history_jsonl_ref;
@@ -726,6 +786,11 @@ bool ShellSession::refresh_render() {
 
 std::optional<ShellSession> ShellSession::create(bool quiet_boot) {
   ShellSession session(quiet_boot);
+  {
+    static StoreCleanup cleanup;
+    std::lock_guard<std::mutex> lock(cleanup.mutex);
+    cleanup.paths.push_back(session.store_path_);
+  }
   if (!session.initialize()) return std::nullopt;
   return std::optional<ShellSession>(std::move(session));
 }
@@ -761,6 +826,33 @@ bool ShellSession::execute_command(std::string_view command_view) {
   const auto& words = parsed.words;
   if (words.empty()) return refresh_render();
 
+  if (!state_.command_records.empty()) {
+    const auto& last = state_.command_records.back().result;
+    if (last.starts_with("session exit requested") || last == "session exited") {
+      state_.command_records.push_back({command, "session exited"});
+      return refresh_render();
+    }
+  }
+
+  if (words[0] == "canonfs" && words.size() == 2 && words[1] == "ls") {
+    std::string result = "canonfs ls " + std::to_string(stored_refs_.size());
+    for (const auto& ref : stored_refs_) result += "\n" + canon_ref_text(ref);
+    state_.command_records.push_back({command, result});
+    return refresh_render();
+  }
+  if (words[0] == "canonfs" && words.size() == 3 && (words[1] == "hash" || words[1] == "run")) {
+    const bool ok = execute_command(words[1] + " " + words[2]);
+    auto& records = state_.command_records;
+    if (!records.empty()) {
+      std::size_t at = records.size() - 1;
+      if (at > 0 && records[at].command == "exit" && records[at - 1].command == "run " + words[2]) {
+        --at;
+      }
+      records[at].command = command;
+    }
+    return ok && refresh_render();
+  }
+
   if (words.size() == 2 && words[0] == "help" && words[1] == "operator") {
     state_.command_records.push_back({command, hosted_operator_help_text()});
     return refresh_render();
@@ -788,7 +880,9 @@ bool ShellSession::execute_command(std::string_view command_view) {
       return refresh_render();
     case ShellBuiltinCommand::Policy:
       if (user_shell_.has_value()) (void)user_shell_->exec_command(command);
-      state_.command_records.push_back({command, hosted_builtin_text(ShellBuiltinCommand::Policy)});
+      state_.command_records.push_back(
+          {command, words.size() > 1 ? std::string("policy denied: session policy is read-only")
+                                     : hosted_builtin_text(ShellBuiltinCommand::Policy)});
       return refresh_render();
     case ShellBuiltinCommand::None:
       break;
@@ -796,7 +890,20 @@ bool ShellSession::execute_command(std::string_view command_view) {
 
   if (words[0] == "exit") {
     if (user_shell_.has_value()) (void)user_shell_->exec_command(command);
-    state_.command_records.push_back({command, "session exit requested"});
+    std::string result = "session exit requested";
+    if (words.size() > 1) {
+      const std::string& code = words[1];
+      const bool digits = !code.empty() && code.size() <= 3 &&
+                          std::all_of(code.begin(), code.end(), [](char ch) {
+                            return std::isdigit(static_cast<unsigned char>(ch)) != 0;
+                          });
+      if (words.size() > 2 || !digits || std::stoi(code) > 255) {
+        result = "exit invalid";
+      } else {
+        result += " code " + code;
+      }
+    }
+    state_.command_records.push_back({command, result});
     return refresh_render();
   }
 
@@ -834,35 +941,23 @@ bool ShellSession::execute_command(std::string_view command_view) {
       return refresh_render();
     }
     state_.command_records.push_back(
-        {command, hosted_hash_text(service_registry_, words[1], named_refs_)});
-    return refresh_render();
-  }
-
-  if (words[0] == "run") {
-    if (!user_shell_.has_value()) {
-      state_.command_records.push_back({command, "run unavailable"});
-      return refresh_render();
-    }
-    (void)user_shell_->exec_command(command);
-    if (words.size() < 2) {
-      state_.command_records.push_back({command, "run invalid"});
-      return refresh_render();
-    }
-
-    const auto ref = hosted_path_ref(words[1], named_refs_);
-    if (!ref.has_value()) {
-      state_.command_records.push_back({command, "run missing"});
-      return refresh_render();
-    }
-
-    state_.command_records.push_back({command, "run ok " + canon_ref_text(*ref)});
+        {command, hosted_hash_text(service_registry_, words[1], named_refs_, stored_refs_)});
     return refresh_render();
   }
 
   if (words[0] == "ls") {
     if (user_shell_.has_value()) (void)user_shell_->exec_command(command);
+    std::string target = current_path_;
+    if (words.size() >= 2) {
+      const auto resolved = hosted_cd_path(current_path_, words[1]);
+      if (!resolved.has_value()) {
+        state_.command_records.push_back({command, "ls missing"});
+        return refresh_render();
+      }
+      target = *resolved;
+    }
     state_.command_records.push_back(
-        {command, hosted_ls_text(stored_refs_, named_refs_, named_objects_, current_path_)});
+        {command, hosted_ls_text(stored_refs_, named_refs_, named_objects_, target)});
     return refresh_render();
   }
 
@@ -1060,22 +1155,9 @@ bool ShellSession::execute_command(std::string_view command_view) {
     }
 
     const std::string path_key(words[1]);
-    std::optional<t81::canonfs::CanonRef> ref = resolve_named_or_raw_ref(path_key, named_refs_);
-    if (!ref.has_value()) {
-      for (const auto& named : named_refs_) {
-        if (named.label == path_key) {
-          ref = named.ref;
-          break;
-        }
-      }
-    }
-    if (!ref.has_value()) {
-      for (const auto& object : named_objects_) {
-        if (object.name == path_key) {
-          ref = object.ref;
-          break;
-        }
-      }
+    std::optional<t81::canonfs::CanonRef> ref = hosted_path_ref(path_key, named_refs_);
+    for (const auto& object : named_objects_) {
+      if (object.name == path_key) ref = object.ref;
     }
     if (!ref.has_value()) {
       state_.command_records.push_back({command, "cat missing"});
@@ -1100,33 +1182,48 @@ bool ShellSession::execute_command(std::string_view command_view) {
       state_.command_records.push_back({command, "compile invalid"});
       return refresh_render();
     }
-
-    std::optional<t81::canonfs::CanonRef> input_ref = hosted_path_ref(words[1], named_refs_);
-    std::string source_text;
-    if (input_ref.has_value()) {
-      state_.recovered_entries = store.rebuild_index();
-      const auto source_block = store.get(*input_ref);
-      if (!source_block.has_value()) {
-        state_.command_records.push_back({command, "compile missing"});
-        return refresh_render();
-      }
-      source_text = decode_text_block(*source_block);
-    }
-
-    const auto compiled_text = make_compiled_block_text(words[1], source_text);
-    auto compiled_ref = store.put(make_text_block(compiled_text));
-    if (!compiled_ref.has_value()) {
-      state_.command_records.push_back({command, "compile failed"});
-      return refresh_render();
-    }
-    if (!canon_ref_known(stored_refs_, *compiled_ref)) stored_refs_.push_back(*compiled_ref);
-    if (!store.flush()) {
-      state_.command_records.push_back({command, "compile flush failed"});
-      return refresh_render();
-    }
-    state_.recovered_entries = store.rebuild_index();
-    state_.command_records.push_back({command, "compile ok " + canon_ref_text(*compiled_ref)});
+    state_.command_records.push_back(
+        {command, "compile unavailable: use 't81 ternaryos shell' or 't81 code build'"});
     return refresh_render();
+  }
+
+  if (words[0] == "run") {
+    if (user_shell_.has_value()) (void)user_shell_->exec_command(command);
+    if (words.size() < 2) {
+      state_.command_records.push_back({command, "run invalid"});
+      return refresh_render();
+    }
+    const auto ref = hosted_path_ref(words[1], named_refs_);
+    state_.recovered_entries = store.rebuild_index();
+    const auto block = ref.has_value() ? store.get(*ref) : std::nullopt;
+    if (!block.has_value()) {
+      state_.command_records.push_back({command, "run missing"});
+      return refresh_render();
+    }
+    if (!is_script_block_text(decode_text_block(*block))) {
+      state_.command_records.push_back(
+          {command, "run unsupported: only stored scripts run here; use 't81 ternaryos shell'"});
+      return refresh_render();
+    }
+    if (script_run_active_) {
+      state_.command_records.push_back({command, "run nested unsupported"});
+      return refresh_render();
+    }
+    const bool ok = execute_command("session run " + canon_ref_text(*ref));
+    auto& records = state_.command_records;
+    if (!records.empty()) {
+      std::size_t at = records.size() - 1;
+      if (at > 0 && records[at].command == "exit" &&
+          records[at - 1].result.starts_with("session run ok ")) {
+        --at;
+      }
+      auto& last = records[at];
+      last.command = command;
+      if (last.result.starts_with("session run ok ")) {
+        last.result = "run ok " + last.result.substr(std::string_view("session run ok ").size());
+      }
+    }
+    return ok && refresh_render();
   }
 
   if (words.size() == 2 && words[0] == "session" && words[1] == "checkpoint") {
@@ -1198,7 +1295,12 @@ bool ShellSession::execute_command(std::string_view command_view) {
     }
 
     state_.command_records.push_back(
-        {command, diff_transcript_text(state_.transcript_text, decode_text_block(*block))});
+        {command, diff_transcript_text(
+                      imported_transcript_lines_.empty()
+                          ? decode_text_block(make_text_block(durable_transcript_text(
+                                durable_transcript_steps(state_.command_records))))
+                          : state_.transcript_text,
+                      decode_text_block(*block))});
     return refresh_render();
   }
 
@@ -1230,6 +1332,7 @@ bool ShellSession::execute_command(std::string_view command_view) {
     const auto lines = script_lines(text);
     script_run_active_ = true;
     std::size_t executed = 0;
+    std::string exit_result;
     for (const auto& line : lines) {
       if (line.empty()) continue;
       if (line.starts_with("session run ")) {
@@ -1243,10 +1346,16 @@ bool ShellSession::execute_command(std::string_view command_view) {
         return refresh_render();
       }
       ++executed;
+      if (!state_.command_records.empty() &&
+          state_.command_records.back().result.starts_with("session exit requested")) {
+        exit_result = state_.command_records.back().result;
+        break;
+      }
     }
     script_run_active_ = false;
     state_.command_records.push_back(
         {command, "session run ok " + canon_ref_text(*ref) + " lines " + std::to_string(executed)});
+    if (!exit_result.empty()) state_.command_records.push_back({"exit", exit_result});
     return refresh_render();
   }
 
@@ -1315,6 +1424,10 @@ bool ShellSession::execute_command(std::string_view command_view) {
       payload += " " + words[i];
     }
     payload = "AXION_SCRIPT\n" + normalize_script_payload(payload);
+    if (payload.size() > t81::canonfs::CanonBlock::kTryteCount) {
+      state_.command_records.push_back({command, "canon script too large (729 bytes max)"});
+      return refresh_render();
+    }
     auto ref = store.put(make_text_block(payload));
     if (!ref.has_value()) {
       state_.command_records.push_back({command, "canon script put failed"});
@@ -1334,6 +1447,10 @@ bool ShellSession::execute_command(std::string_view command_view) {
     std::string payload = words[2];
     for (std::size_t i = 3; i < words.size(); ++i) {
       payload += " " + words[i];
+    }
+    if (payload.size() > t81::canonfs::CanonBlock::kTryteCount) {
+      state_.command_records.push_back({command, "canon store too large (729 bytes max)"});
+      return refresh_render();
     }
     auto ref = store.put(make_text_block(payload));
     if (!ref.has_value()) {

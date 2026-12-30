@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://t81foundation.org/schemas/experimental/ternaryos/shell.schema.json",
+  "title": "TernaryOsShellV1",
+  "description": "Output of `t81 ternaryos shell` and the `t81.ternaryos_shell` MCP tool.",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": [
+        "schema",
+        "ok",
+        "exit_code",
+        "plane",
+        "persistent",
+        "principal",
+        "policy_sha3_512",
+        "executed",
+        "results"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "t81.ternaryos-shell.v1"
+        },
+        "ok": {
+          "type": "boolean"
+        },
+        "exit_code": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        },
+        "plane": {
+          "const": "host-t81vm"
+        },
+        "persistent": {
+          "type": "boolean"
+        },
+        "principal": {
+          "$ref": "common.schema.json#/$defs/principal"
+        },
+        "policy_sha3_512": {
+          "$ref": "common.schema.json#/$defs/digest"
+        },
+        "executed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "seq",
+              "command",
+              "ok",
+              "code",
+              "trit",
+              "message",
+              "data"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "seq": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "command": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "code": {
+                "type": "string",
+                "pattern": "^(OK|ERR_[A-Z0-9_]+)$"
+              },
+              "trit": {
+                "type": "integer",
+                "enum": [
+                  -1,
+                  0,
+                  1
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "execution": {
+                    "$ref": "common.schema.json#/$defs/execution"
+                  },
+                  "receipt": {
+                    "$ref": "receipt.schema.json"
+                  },
+                  "diagnostics": {
+                    "$ref": "common.schema.json#/$defs/diagnostics"
+                  }
+                }
+              },
+              "rule": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^ERR_[A-Z0-9_]+$"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "schema",
+        "ok",
+        "code",
+        "error"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "t81.ternaryos-shell.v1"
+        },
+        "ok": {
+          "const": false
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^ERR_[A-Z0-9_]+$"
+        },
+        "error": {
+          "type": "string"
+        },
+        "rule": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  ]
+}

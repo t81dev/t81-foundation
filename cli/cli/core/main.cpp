@@ -39,6 +39,8 @@
 #include "cli/cli/core/cmd_determinism.hpp"
 #include "cli/cli/core/cmd_policy.hpp"
 #include "cli/cli/core/cmd_receipt.hpp"
+#include "cli/cli/core/cmd_ternaryos.hpp"
+#include "cli/cli/core/ternaryos_core.hpp"
 #include "cli/cli/core/cmd_vm_tisc_ir.hpp"
 #include "cli/cli/core/cmd_weights_model.hpp"
 #include "cli/cli/core/execution_policy.hpp"
@@ -454,7 +456,7 @@ Args parse_args(int argc, char* argv[]) {
                  a.command == "canonize-file" || a.command == "memory-stats" ||
                  a.command == "tier" || a.command == "profile" || a.command == "c" ||
                  a.command == "rust" || a.command == "python" || a.command == "llvm" ||
-                 a.command == "mlir" || a.command == "mcp" || a.command == "enclave" ||
+                 a.command == "mlir" || a.command == "mcp" || a.command == "enclave" || a.command == "ternaryos" ||
                  a.command == "receipt" || a.command == "hook") {
         a.command_args.emplace_back(argv[i]);
       } else {
@@ -476,7 +478,7 @@ Args parse_args(int argc, char* argv[]) {
                  a.command == "canonize-file" || a.command == "memory-stats" ||
                  a.command == "tier" || a.command == "c" || a.command == "rust" ||
                  a.command == "python" || a.command == "llvm" || a.command == "mlir" ||
-                 a.command == "mcp" || a.command == "enclave" || a.command == "receipt" ||
+                 a.command == "mcp" || a.command == "enclave" || a.command == "ternaryos" || a.command == "receipt" ||
                  a.command == "hook") {
         a.command_args.emplace_back(argv[i]);
       } else {
@@ -3746,83 +3748,9 @@ int main(int argc, char* argv[]) {
       return run_canonfs_command(args);
 
     } else if (args.command == "enclave") {
-      // Wave 4: Ephemeral TernaryOS AArch64 security enclave runner (Experimental / Governed
-      // non-DCP).
-      if (args.command_args.empty() || args.command_args[0] == "help" ||
-          args.command_args[0] == "--help" || args.command_args[0] == "-h") {
-        return emit_help([&] { print_help_enclave(); });
-      }
-      if (args.command_args[0] != "run") {
-        std::cerr << "t81 enclave: unknown subcommand '" << args.command_args[0]
-                  << "' (expected 'run')\n";
-        return 1;
-      }
-      std::string payload_ref;
-      std::string policy_path;
-      std::string efi_path = "build/ternaryos/BOOTAA64.EFI";
-      bool dry_run = false;
-      bool as_json = false;
-      for (std::size_t i = 1; i < args.command_args.size(); ++i) {
-        const std::string& a = args.command_args[i];
-        if (a == "--payload" && i + 1 < args.command_args.size()) {
-          payload_ref = args.command_args[++i];
-        } else if (a == "--policy" && i + 1 < args.command_args.size()) {
-          policy_path = args.command_args[++i];
-        } else if (a == "--efi" && i + 1 < args.command_args.size()) {
-          efi_path = args.command_args[++i];
-        } else if (a == "--dry-run") {
-          dry_run = true;
-        } else if (a == "--json") {
-          as_json = true;
-        }
-      }
-      if (policy_path.empty() && args.policy.has_value()) {
-        policy_path = args.policy->string();
-      }
-      if (payload_ref.empty() || policy_path.empty()) {
-        std::cerr << "t81 enclave run: --payload <canon_ref> and --policy <apl> are required "
-                     "(fail-closed)\n";
-        return 1;
-      }
-      std::ifstream pf(policy_path, std::ios::binary);
-      if (!pf) {
-        std::cerr << "t81 enclave run: unreadable policy file: " << policy_path << "\n";
-        return 1;
-      }
-      const std::string ptext((std::istreambuf_iterator<char>(pf)),
-                              std::istreambuf_iterator<char>());
-      auto parsed_pol = t81::axion::parse_policy(ptext);
-      if (!parsed_pol.has_value()) {
-        std::cerr << "t81 enclave run: invalid .apl policy (fail-closed)\n";
-        return 1;
-      }
-      const std::string pol_digest =
-          "sha3-512:" + t81::crypto::sha3_512_hex(std::span<const uint8_t>(
-                            reinterpret_cast<const uint8_t*>(ptext.data()), ptext.size()));
-      const std::string qemu_cmd =
-          "qemu-system-aarch64 -M virt -cpu cortex-a57 -m 256M -nographic -no-reboot -kernel " +
-          efi_path;
-      if (dry_run) {
-        if (as_json) {
-          std::cout << "{\"ok\":true,\"mode\":\"dry_run\",\"classification\":\"experimental_"
-                       "governed_non_dcp\","
-                    << "\"isolation\":\"ttbr0_l3_rfc00c6\",\"payload_ref\":\"" << payload_ref
-                    << "\",\"policy_sha3_512\":\"" << pol_digest << "\",\"efi_path\":\"" << efi_path
-                    << "\",\"qemu_cmd\":\"" << qemu_cmd << "\"}\n";
-        } else {
-          std::cout << "TernaryOS Enclave Runner (dry-run, Experimental / Governed non-DCP)\n"
-                    << "  payload: " << payload_ref << "\n"
-                    << "  policy_sha3_512: " << pol_digest << "\n"
-                    << "  qemu_cmd: " << qemu_cmd << "\n";
-        }
-        return 0;
-      }
-      if (!std::filesystem::exists(efi_path)) {
-        std::cerr << "t81 enclave run: EFI image not found at " << efi_path
-                  << " (pass --efi <path> or --dry-run)\n";
-        return 1;
-      }
-      return std::system(qemu_cmd.c_str()) == 0 ? 0 : 1;
+      return run_enclave_command(args, discover_build_dir(), discover_canonfs_root());
+    } else if (args.command == "ternaryos") {
+      return run_ternaryos_command(args, discover_build_dir(), discover_canonfs_root());
     } else if (args.command == "mcp") {
       if (!args.command_args.empty() && args.command_args[0] == "help") {
         return emit_help([&] { print_help_mcp(); });
@@ -3831,10 +3759,20 @@ int main(int argc, char* argv[]) {
         fs::path root = fs::current_path();
         bool force = false;
         bool as_json = false;
+        bool with_ternaryos = false;
+        std::string ternos_policy_arg;
+        std::string ternos_agent;
         for (size_t i = 1; i < args.command_args.size(); ++i) {
           const std::string& tok = args.command_args[i];
           if (tok == "--root" && i + 1 < args.command_args.size()) {
             root = fs::path(args.command_args[++i]);
+          } else if (tok == "--ternaryos") {
+            with_ternaryos = true;
+          } else if ((tok == "--ternaryos-policy" || tok == "--ternaryos-agent") &&
+                     i + 1 < args.command_args.size() && !args.command_args[i + 1].empty()) {
+            with_ternaryos = true;
+            (tok == "--ternaryos-policy" ? ternos_policy_arg : ternos_agent) =
+                args.command_args[++i];
           } else if (tok == "--force") {
             force = true;
           } else if (tok == "--json") {
@@ -3854,6 +3792,63 @@ int main(int argc, char* argv[]) {
         }
         const fs::path abs_root = fs::weakly_canonical(root, ec);
         const fs::path resolved_root = ec ? root : abs_root;
+        const std::string root_str = resolved_root.generic_string();
+        std::string ternos_rel;
+        bool ternos_created = false;
+        if (with_ternaryos) {
+          namespace ternos = t81::cli::ternos;
+          if (!ternos_agent.empty() && !ternos::valid_name(ternos_agent)) {
+            error("mcp init: invalid --ternaryos-agent");
+            return 1;
+          }
+          ternos::PathJail jail;
+          jail.roots.push_back(resolved_root.lexically_normal());
+          fs::path ternos_path;
+          const std::string wanted = ternos_policy_arg.empty() ? "ternaryos.apl" : ternos_policy_arg;
+          if (!jail.resolve(wanted, ternos_path)) {
+            error("mcp init: --ternaryos-policy must be inside --root");
+            return 1;
+          }
+          if (ternos_policy_arg.empty() && (!fs::exists(ternos_path, ec) || force)) {
+            // axion_root.apl allows only host commands, so TernaryOS gets its own policy.
+            const std::string starter =
+                "(policy\n"
+                "  (tier 1)\n"
+                "  (max-instructions 100000)\n"
+                "  (require-axion-event (reason \"enforcement-mode:fail-closed\"))\n"
+                "  (require-axion-event (reason \"allow-path:src/**\"))\n"
+                "  (require-axion-event (reason \"allow-path:tests/**\"))\n"
+                "  (require-axion-event (reason \"allow-path:docs/**\"))\n"
+                "  (require-axion-event (reason \"deny-path:secrets/**\"))\n"
+                "  (require-axion-event (reason \"deny-path:**/*.pem\"))\n"
+                "  (require-axion-event (reason \"deny-path:**/.env*\"))\n"
+                ")\n";
+            if (!ternos::write_any(ternos_path, ternos::to_bytes(starter))) {
+              error("mcp init: failed to write " + ternos_path.string());
+              return 1;
+            }
+            ternos_created = true;
+          }
+          ternos::Bytes bytes;
+          ternos::Governance gov;
+          ternos::Failure failure;
+          if (!ternos::read_any(ternos_path, bytes, 1u << 20) ||
+              !ternos::load_governance(ternos::to_text(bytes), gov, failure)) {
+            error("mcp init: invalid TernaryOS policy " + ternos_path.string() +
+                  (failure.message.empty() ? "" : ": " + failure.message));
+            return 1;
+          }
+          ternos_rel = jail.relative_posix(ternos_path);
+        }
+        std::string ternos_json_args, ternos_text_args;
+        if (with_ternaryos) {
+          ternos_json_args = ",\"--ternaryos-policy\",\"" + json_escape(ternos_rel) + "\"";
+          ternos_text_args = ", \"--ternaryos-policy\", \"" + json_escape(ternos_rel) + "\"";
+          if (!ternos_agent.empty()) {
+            ternos_json_args += ",\"--ternaryos-agent\",\"" + ternos_agent + "\"";
+            ternos_text_args += ", \"--ternaryos-agent\", \"" + ternos_agent + "\"";
+          }
+        }
         const fs::path policy_path = resolved_root / "axion_root.apl";
         bool created = false;
         if (!fs::exists(policy_path) || force) {
@@ -3890,7 +3885,6 @@ int main(int argc, char* argv[]) {
           }
           created = true;
         }
-        const std::string root_str = resolved_root.generic_string();
         if (as_json) {
           std::cout << "{\n"
                     << "  \"schema\": \"t81.mcp-init.v1\",\n"
@@ -3898,21 +3892,31 @@ int main(int argc, char* argv[]) {
                     << "  \"root\": \"" << json_escape(root_str) << "\",\n"
                     << "  \"policy_path\": \"" << json_escape(policy_path.generic_string())
                     << "\",\n"
-                    << "  \"policy_created\": " << (created ? "true" : "false") << ",\n"
-                    << "  \"mcp_config\": {\"mcpServers\":{\"t81\":{\"command\":\"t81\",\"args\":["
+                    << "  \"policy_created\": " << (created ? "true" : "false") << ",\n";
+          if (with_ternaryos) {
+            std::cout << "  \"ternaryos_policy\": \"" << json_escape(ternos_rel) << "\",\n"
+                      << "  \"ternaryos_policy_created\": " << (ternos_created ? "true" : "false")
+                      << ",\n";
+          }
+          std::cout                    << "  \"mcp_config\": {\"mcpServers\":{\"t81\":{\"command\":\"t81\",\"args\":["
                        "\"mcp\",\"serve\",\"--root\",\""
-                    << json_escape(root_str) << "\"]}}}\n"
+                    << json_escape(root_str) << "\"" << ternos_json_args << "]}}}\n"
                     << "}\n";
         } else {
           std::cout << "Initialized T81 MCP airlock workspace at " << root_str << "\n";
           std::cout << "  Policy: " << policy_path.generic_string()
                     << (created ? " (created)" : " (kept existing; pass --force to overwrite)")
-                    << "\n\nAdd to your MCP client config:\n"
+                    << "\n";
+          if (with_ternaryos) {
+            std::cout << "  TernaryOS policy: " << ternos_rel
+                      << (ternos_created ? " (created)" : " (kept existing)") << "\n";
+          }
+          std::cout << "\nAdd to your MCP client config:\n"
                     << "{\n"
                     << "  \"mcpServers\": {\n"
                     << "    \"t81\": {\n"
                     << "      \"command\": \"t81\",\n"
-                    << "      \"args\": [\"mcp\", \"serve\", \"--root\", \"" << root_str << "\"]\n"
+                    << "      \"args\": [\"mcp\", \"serve\", \"--root\", \"" << root_str << "\"" << ternos_text_args << "]\n"
                     << "    }\n"
                     << "  }\n"
                     << "}\n";

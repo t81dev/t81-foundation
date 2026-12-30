@@ -11,6 +11,7 @@
 // References: RFC-00B6 §5.2 (Slice 4), RFC-00B1 §3.1 / RFC-00B6 §5.7 (Slice 5),
 //             RFC-00B3 §3.9 (QEMU AArch64 + EDK2 developer lane).
 
+#include "../apps/tool_cli.hpp"
 #include "../kernel/kernel_main.hpp"
 #include "../kernel/kernel_service_contract.hpp"
 #include "../kernel/kernel_trap_shim.hpp"
@@ -134,6 +135,11 @@ std::optional<std::string> build_slice6_report() {
 }  // namespace
 
 int main(int argc, char** argv) {
+  if (const auto rc = t81::ternaryos::tool::snapshot_flags(
+          argc, argv, "t81_ternaryos_qemu_slice6_snapshot", "<report-text> <report-header>",
+          build_slice6_report)) {
+    return *rc;
+  }
   if (argc != 3) {
     std::fputs(
         "usage: qemu_slice6_startup_snapshot <report-text> <report-header>\n",

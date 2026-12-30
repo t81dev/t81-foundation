@@ -1,5 +1,6 @@
 // experimental/ternaryos/shell/shell_startup_snapshot.cpp
 
+#include "../apps/tool_cli.hpp"
 #include "t81/axion/shell/shell_session.hpp"
 
 #include <cstdio>
@@ -174,6 +175,14 @@ bool write_file(const std::string& path, const std::string& contents) {
 }  // namespace
 
 int main(int argc, char** argv) {
+  if (const auto rc = t81::ternaryos::tool::snapshot_flags(
+          argc, argv, "t81_ternaryos_shell_startup_snapshot",
+          "<shell-text> <shell-header> <session-text> <session-header> <history-text> "
+          "<history-header> <store-text> <store-header> <ref-text> <ref-header> <report-text> "
+          "<report-header>",
+          make_startup_report_text)) {
+    return *rc;
+  }
   if (argc != 13) {
     std::fputs("usage: shell_startup_snapshot <shell-text> <shell-header> <session-text> <session-header> <history-text> <history-header> <store-text> <store-header> <ref-text> <ref-header> <report-text> <report-header>\n", stderr);
     return 2;

@@ -5,7 +5,21 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PRODUCTION_DIR="$(dirname "$SCRIPT_DIR")"
-BUILD_DIR="$PRODUCTION_DIR/build"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../../../.." && pwd)"
+BUILD_DIR="${BUILD_DIR:-$PRODUCTION_DIR/build}"
+[[ -d "$BUILD_DIR" ]] || BUILD_DIR="$REPO_ROOT/build"
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        -h|--help)
+            echo "Usage: launch_production.sh [--build-dir DIR]"
+            echo "Boot the slice6 guest from a local production image."
+            exit 0 ;;
+        --build-dir)
+            [[ $# -ge 2 ]] || { echo "--build-dir requires a value" >&2; exit 2; }
+            BUILD_DIR="$(cd "$2" && pwd)"; shift 2 ;;
+        *) echo "unknown option: $1" >&2; exit 2 ;;
+    esac
+done
 
 find_edk2_code() {
     local candidates=(
@@ -35,8 +49,8 @@ EDK2_CODE="$(find_edk2_code)"
 echo "=== Launching Production TernaryOS ==="
 
 # Build disk image
-cd "$PRODUCTION_DIR/../"
-./experimental/ternaryos/scripts/build_qemu_slice6_artifact.sh "$BUILD_DIR" "$PRODUCTION_DIR/production_image"
+cd "$REPO_ROOT"
+./research/ternaryos/scripts/build_qemu_slice6_artifact.sh "$BUILD_DIR" "$PRODUCTION_DIR/production_image"
 
 # Launch QEMU
 echo "Starting QEMU with TernaryOS..."

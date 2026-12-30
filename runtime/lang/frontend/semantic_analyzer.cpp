@@ -3325,8 +3325,6 @@ std::any SemanticAnalyzer::visit(const CallExpr& expr) {
         return make_error_type();
       }
       if (arg_types[0].kind != Type::Kind::Map) {
-        std::cerr << "DEBUG: map_put arg0 kind=" << (int)arg_types[0].kind
-                  << " Map=" << (int)Type::Kind::Map << std::endl;
         error(call_token, "std.collections.map_put expects a Map first argument.");
         return make_error_type();
       }

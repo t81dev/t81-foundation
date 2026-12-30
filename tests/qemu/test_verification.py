@@ -61,6 +61,18 @@ class VerificationTests(unittest.TestCase):
             self.assertEqual((attempt / 'verification_memory.dump').stat().st_size, 4096)
         self.assertEqual(self.image.read_bytes(), b'fixture image')
 
+    def test_flags_override_environment(self):
+        env = dict(self.env, QEMU_IMG=str(self.path / 'absent'))
+        result = subprocess.run(['bash', str(ENTRY), '--image', str(self.image), '--timeout', '2',
+                                 '--json'], env=env, text=True, capture_output=True, timeout=8)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        report = json.loads(result.stdout)
+        self.assertTrue(report['ok'])
+        self.assertEqual(len(report['completed']), 5)
+        bad = subprocess.run(['bash', str(ENTRY), '--bogus'], env=self.env, text=True,
+                             capture_output=True, timeout=8)
+        self.assertEqual(bad.returncode, 1)
+
     def test_negative_matrix(self):
         for mode in ('missing', 'empty', 'exit', 'signal', 'hang', 'failure',
                      'incomplete', 'qmp_error', 'stopped', 'missing_dump',

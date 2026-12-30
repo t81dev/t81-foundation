@@ -45,6 +45,9 @@ add_library(t81_tool_cli STATIC
   ${PROJECT_SOURCE_DIR}/cli/cli/core/mcp_internal/mcp_policy_eval.cpp
   ${PROJECT_SOURCE_DIR}/cli/cli/core/mcp_internal/mcp_tisc_subgraph.cpp
   ${PROJECT_SOURCE_DIR}/cli/cli/core/mcp_server.cpp
+  ${PROJECT_SOURCE_DIR}/cli/cli/core/ternaryos_core.cpp
+  ${PROJECT_SOURCE_DIR}/cli/cli/core/ternaryos_session.cpp
+  ${PROJECT_SOURCE_DIR}/cli/cli/core/cmd_ternaryos.cpp
   ${PROJECT_SOURCE_DIR}/cli/cli/core/process_capture.cpp
   # ${PROJECT_SOURCE_DIR}/cli/cli/canonfs_tools/canonfs_performance.cpp  # Skip problematic file
   # ${PROJECT_SOURCE_DIR}/cli/cli/canonfs_tools/canonfs_auto_optimizer.cpp  # Skip problematic file

@@ -38,3 +38,16 @@
 
 - **Implemented Control-Plane Verification:** `TERNARYOS-BOOT-RECEIPT-01` in `examples/research/agent-receipt-sidecar/routing_ledger.py` (enforced by `scripts/ci/check_agent_synthesis_gate.py`) verifies Stages 2–4 end-to-end against live `./build/t81 mcp serve` processes, with a pinned deterministic `boot_image_sha3_512` fixture.
 - **Explicit Limitation:** Full bare-metal / QEMU AArch64 kernel boot-to-receipt integration depends on `ternaryos/` QEMU serial plumbing (tracked separately in open PR `#856`) and is not claimed as completed by this control-plane verification.
+
+---
+
+## 4. Implementation Status (2026-12-29)
+
+`t81 enclave run` now connects a policy-checked payload to the real slice6 guest in `research/ternaryos/`:
+
+- The host enforces the `.apl` policy and runs the payload twice in T81VM.
+- The payload is converted to a bounded TISC subset (`runtime/kernel/axion/shell/tisc_subset.hpp`) and placed in a CanonFS store image together with the policy digest and step limit.
+- QEMU boots the slice6 EFI image through EDK2. The guest runs the program, reports its result, and powers off through PSCI.
+- The host requires the guest result to match T81VM and emits an unsigned `t81.ternaryos-receipt.v1` digest over the program, policy, EFI image, store image, and both executions.
+
+`tests/qemu/test_boot_to_receipt_contract.py` checks that two independent guest boots produce the same receipt digest. This path does not run `SBDR1T2D` tensor work inside the guest, does not use the Stage 4 receipt formula above, and does not sign receipts. The guest interpreter runs in EL1.

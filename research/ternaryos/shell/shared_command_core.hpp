@@ -162,13 +162,13 @@ inline const char* shell_policy_text(ShellSurface surface) {
   switch (surface) {
     case ShellSurface::HostedPhase5:
       return "[axion policy]\n"
-             "  governance  : active\n"
+             "  governance  : fixed demo gates (use t81 ternaryos for .apl enforcement)\n"
              "  audit trail : canonfs-backed hosted session\n"
              "  constraints : RFC-00B0 ethics-first boot";
     case ShellSurface::FreestandingSlice6:
       return "[axion policy]\n"
-             "  governance  : active\n"
-             "  audit trail : canonfs (in-memory)\n"
+             "  governance  : guest limits from the attached store\n"
+             "  audit trail : governance ring (see gov)\n"
              "  constraints : RFC-00B0 ethics-first boot";
   }
   return "[axion policy]";

@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://t81foundation.org/schemas/experimental/ternaryos/image.schema.json",
+  "title": "TernaryOsImageV1",
+  "description": "Output of `t81 ternaryos image`.",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": [
+        "schema",
+        "ok",
+        "path",
+        "efi_sha3_512",
+        "image_sha3_512"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "t81.ternaryos-image.v1"
+        },
+        "ok": {
+          "const": true
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "efi_sha3_512": {
+          "$ref": "common.schema.json#/$defs/digest"
+        },
+        "image_sha3_512": {
+          "$ref": "common.schema.json#/$defs/digest"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "schema",
+        "ok",
+        "code",
+        "error"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "t81.ternaryos-image.v1"
+        },
+        "ok": {
+          "const": false
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^ERR_[A-Z0-9_]+$"
+        },
+        "error": {
+          "type": "string"
+        },
+        "rule": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  ]
+}

@@ -4,6 +4,7 @@
 OUTPUT_DIR is a result parent, never a reusable attempt. Only this process writes
 its summary; consumers must use its exit status, never search historical reports.
 """
+import argparse
 import json
 import os
 from pathlib import Path
@@ -16,9 +17,11 @@ import sys
 import tempfile
 import time
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[4]
 READY = '[axion] t81sh: ready (principal=axion, tier=1)'
 HELP = 'show RFC-00B9 shell commands'
+FIRMWARE_BANNER = 'UEFI firmware (version '
+GUEST_ENTRY = 'Axion QEMU AArch64 EDK2 slice6'
 FAILURE = re.compile(r'❌|\b(?:error|fail|failed|failure|fatal|panic|assertion)\b', re.I)
 CHECKS = ('monitor_test', 'memory_analysis', 'boot_sequence_test',
           'hardware_test', 'integration_test')
@@ -49,7 +52,12 @@ def evidence(path):
     require(path.is_file() and path.stat().st_size > 0,
             f'missing or empty evidence: {path.name}')
     text = path.read_text(errors='replace')
-    require(not FAILURE.search(text), f'failure output in {path.name}')
+    checked = text
+    if path.name == 'serial.log' and text.startswith(FIRMWARE_BANNER):
+        # EDK2 prints its own "Error:" lines before handing off to the guest.
+        start = text.find(GUEST_ENTRY)
+        checked = text[start:] if start >= 0 else ''
+    require(not FAILURE.search(checked), f'failure output in {path.name}')
     return text
 
 
@@ -207,6 +215,32 @@ def execute(out, passed):
                     process.wait()
 
 
+FLAGS = {'qemu': 'QEMU_BIN', 'image': 'QEMU_IMG', 'bios': 'BIOS',
+         'timeout': 'VERIFICATION_TIMEOUT', 'output_dir': 'OUTPUT_DIR'}
+
+
+def parse_flags(argv):
+    parser = argparse.ArgumentParser(
+        prog='automated_verification.sh',
+        description='Run five bounded QEMU smoke checks. Flags override the matching '
+                    'environment variables.')
+    for flag, variable in FLAGS.items():
+        parser.add_argument('--' + flag.replace('_', '-'), dest=flag, metavar='VALUE',
+                            help=f'override {variable}')
+    parser.add_argument('--json', action='store_true', help='print the result as JSON')
+    try:
+        args = parser.parse_args(argv)
+    except SystemExit as exc:
+        if exc.code == 0:
+            raise
+        raise VerificationError('invalid arguments; see --help') from None
+    for flag, variable in FLAGS.items():
+        value = getattr(args, flag)
+        if value is not None:
+            os.environ[variable] = value
+    return args
+
+
 def main():
     def timeout(_signum, _frame):
         raise TimeoutError('verification wall-clock deadline exceeded')
@@ -217,12 +251,14 @@ def main():
     for signum in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
         signal.signal(signum, interrupt)
     out, passed, code, detail = None, [], 1, ''
+    as_json = '--json' in sys.argv[1:]
     try:
-        require(len(sys.argv) == 1, 'usage: automated_verification.sh (configuration via environment)')
+        parse_flags(sys.argv[1:])
         parent = Path(os.environ.get('OUTPUT_DIR') or tempfile.gettempdir()).resolve()
         parent.mkdir(parents=True, exist_ok=True)
         out = Path(tempfile.mkdtemp(prefix='ternaryos-verification-', dir=parent))
-        print(f'Results: {out}', flush=True)
+        if not as_json:
+            print(f'Results: {out}', flush=True)
         execute(out, passed)
         require(tuple(passed) == CHECKS, 'incomplete verification')
         code = 0
@@ -242,7 +278,13 @@ def main():
         f'Detail: {detail}', ''])
     if out is not None:
         (out / 'verification_summary.txt').write_text(report)
-    print(report, end='', flush=True)
+    if as_json:
+        print(json.dumps({'schema': 't81.qemu-verification.v1', 'ok': success, 'exit_code': code,
+                          'results_dir': str(out) if out is not None else None,
+                          'completed': passed, 'checks': list(CHECKS), 'detail': detail}),
+              flush=True)
+    else:
+        print(report, end='', flush=True)
     return code
 
 

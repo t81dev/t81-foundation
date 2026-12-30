@@ -68,6 +68,23 @@ bool PathJail::resolve(const std::string& input, fs::path& canonical) const {
   return resolve(fs::path(input), canonical);
 }
 
+bool PathJail::writable(const fs::path& canonical) const {
+  if (read_only.empty()) return true;
+  // Fold case so a differently cased spelling cannot reach a reserved path.
+  auto fold = [](const fs::path& p) {
+    std::string s = p.lexically_normal().generic_string();
+    for (char& c : s) {
+      if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+    }
+    return fs::path(s);
+  };
+  PathJail guarded;
+  for (const auto& r : read_only) guarded.roots.push_back(fold(r));
+  if (!guarded.within(fold(canonical))) return true;
+  last_error = "path is reserved for TernaryOS policy or session state";
+  return false;
+}
+
 std::string PathJail::relative_posix(const fs::path& canonical) const {
   const fs::path canon = canonical.lexically_normal();
   for (const auto& root : roots) {
@@ -89,7 +106,7 @@ std::string PathJail::relative_posix(const fs::path& canonical) const {
 bool write_file_bytes_atomic(const PathJail& jail, const fs::path& path,
                              const std::vector<uint8_t>& data) {
   fs::path canonical;
-  if (!jail.resolve(path, canonical)) return false;
+  if (!jail.resolve(path, canonical) || !jail.writable(canonical)) return false;
   fs::path tmp = canonical;
   tmp += ".tmp.t81";
   std::ofstream ofs(tmp, std::ios::binary | std::ios::trunc);
@@ -164,7 +181,7 @@ bool read_file_bytes(const PathJail& jail, const fs::path& path, std::vector<uin
 bool write_file_bytes(const PathJail& jail, const fs::path& path,
                       const std::vector<uint8_t>& data) {
   fs::path canonical;
-  if (!jail.resolve(path, canonical)) return false;
+  if (!jail.resolve(path, canonical) || !jail.writable(canonical)) return false;
   std::ofstream ofs(canonical, std::ios::binary | std::ios::trunc);
   if (!ofs) {
     jail.last_error = "could not write file";

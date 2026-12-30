@@ -282,12 +282,62 @@ Notes:
 
 void print_help_enclave() {
   std::cerr << R"(
-Usage: t81 enclave run --payload <canon_ref> --policy <apl> [--efi <BOOTAA64.EFI>] [--dry-run] [--json]
+Usage: t81 enclave run --payload <ref|file> --policy <apl> [--efi <BOOTAA64.EFI>] [--timeout <s>] [--dry-run] [--json]
 
-Headless AArch64 TernaryOS security enclave runner (Experimental / Governed non-DCP;
-TTBR0 per-thread L3 isolation per RFC-00C6; not a general-purpose OS).
+Experimental headless AArch64 TernaryOS enclave runner (Governed non-DCP).
+
+Loads a TISC or T81Lang payload from a file or a sha3-256 CanonFS ref, enforces the
+.apl policy, runs it twice in T81VM, then boots the QEMU guest with EDK2 firmware and
+runs the same program there. The guest result must match T81VM. The receipt is an
+unsigned SHA3-512 digest.
+
+Options:
+  --input <value>          Value for the next main parameter (repeatable)
+  --canonfs-root <dir>     CanonFS store for sha3-256 refs
+  --qemu <path>            qemu-system-aarch64 binary
+  --firmware <path>        EDK2 code image
+  --firmware-vars <path>   EDK2 variable store template
+  --timeout <s>            Guest deadline in seconds (default 60)
+  --allow-host-exec        Fall back to host T81VM when the guest subset cannot run it
+  --log <file>             Save the guest serial log
+  --out <file>             Save the JSON result
 
 This command is experimental and is not covered by `t81 env doctor`.
+)";
+}
+
+void print_help_ternaryos() {
+  std::cerr << R"(
+Usage: t81 ternaryos <action> [options]
+
+Non-interactive TernaryOS shell and guest tools (experimental).
+
+Actions:
+  commands [--json]                     List shell commands and capabilities
+  shell --exec <cmd>... [--script <file|->] [--session <dir>] [--policy <apl>]
+        [--root <dir>] [--principal agent|operator] [--agent-id <id>]
+        [--keep-going] [--out <file>] [--json]
+                                        Run governed shell commands on the host
+  guest --exec <cmd>... [--script <file|->] [--program [name=]<file|ref>]...
+        [--session <dir>] [--policy <apl>] [--efi <path>] [--timeout <s>] [--base-store <img>]
+        [--log <file>] [--out <file>] [--json]
+                                        Boot the QEMU guest, run commands, power off
+  store --program [name=]<file|ref>... --out <img> [--session <dir>]
+        [--input <name>=<value>]... [--policy <apl>]
+        [--base-store <img>] [--autorun] [--json]
+                                        Build a guest program store image
+  image --out <img> [--efi <path>] [--json]
+                                        Build a bootable guest disk image
+  verify <receipt.json> [--json]        Check an unsigned TernaryOS receipt digest
+
+guest also accepts --qemu, --firmware, and --firmware-vars.
+With --session, guest and store read --program from that host session and use its policy.
+Pass values to a main with parameters as 'run <program> <inputs...>'.
+
+Policy directives (require-axion-event reasons):
+  allow-cmd/defer-cmd/deny-cmd, allow-path/defer-path/deny-path, require-prog-sha3-512,
+  ternaryos-grant:<cap>, ternaryos-deny:<cap>, ternaryos-max-tier:<1-5>,
+  ternaryos-agent:<id>
 )";
 }
 
@@ -1342,11 +1392,16 @@ void print_help_mcp() {
 Native C++ JSON-RPC 2.0 MCP server (zero Python runtime dependency).
 
 Actions:
-  init  [--root PATH] [--force] [--json]
+  init  [--root PATH] [--force] [--ternaryos] [--json]
                                         Scaffold fail-closed axion_root.apl (path + command
                                         rules, matching examples/agent-airlock-kit) and
                                         print MCP client config
+        [--ternaryos-policy PATH] [--ternaryos-agent ID]
+                                        --ternaryos scaffolds ternaryos.apl and enables the
+                                        TernaryOS tools in that client config
   serve [--root PATH]...                Start stdio JSON-RPC 2.0 MCP server (17 native tools)
+        [--ternaryos-policy PATH] [--ternaryos-agent ID]
+                                        Opt in to t81.ternaryos_commands and t81.ternaryos_shell
 
 File tools accept paths only inside a --root directory after symlink and ".." resolution.
 Percent-encoded dots and slashes stay literal name characters. Embedded NUL is rejected.
@@ -1416,6 +1471,7 @@ Agent, MCP & Interactive:
   mcp     <action> [args]               Native C++ MCP server (`t81 mcp serve`, 17 tools)
   hook    eval --policy <apl> [args]    PreToolUse agent hook bridge (path & command gating)
   enclave run --payload ...             Experimental headless enclave runner (not in env doctor)
+  ternaryos <action> [args]             Non-interactive TernaryOS shell and guest tools
   repl                                  Start interactive REPL
   ui                                    Experimental TUI entry (aliases: studio, agent; not beginner)
 
@@ -1471,6 +1527,7 @@ More command groups:
   t81 help mlir
   t81 help labs
   t81 help enclave
+  t81 help ternaryos
   t81 help llama-run
 
 )";
@@ -1520,6 +1577,10 @@ bool print_help_topic(std::string_view topic, const char* prog) {
   }
   if (topic == "mcp") {
     print_help_mcp();
+    return true;
+  }
+  if (topic == "ternaryos") {
+    print_help_ternaryos();
     return true;
   }
   if (topic == "enclave") {

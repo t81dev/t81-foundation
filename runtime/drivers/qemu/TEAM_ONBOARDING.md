@@ -33,7 +33,7 @@ cmake ..
 cmake --build . --target t81_ternaryos_qemu_slice6_efi
 
 # 3. Access production environment
-cd ../production_qemu
+cd ../runtime/drivers/qemu
 ```
 
 ---
@@ -81,18 +81,18 @@ cd production_qemu
 ### **2. Development Work**
 ```bash
 # Make changes to source code
-cd ../experimental/ternaryos/hal/
+cd ../../../research/ternaryos/hal/
 # Edit files...
 
 # Rebuild
-cd ../../build
+cd ../../../build
 cmake --build . --target t81_ternaryos_qemu_slice6_efi
 
 # Update production artifacts
-cp -r build/ternaryos ../production_qemu/build/
+mkdir -p ../runtime/drivers/qemu/build && cp -r ternaryos ../runtime/drivers/qemu/build/
 
 # Test your changes
-cd ../production_qemu
+cd ../runtime/drivers/qemu
 ./scripts/verify_production.sh
 ```
 
@@ -161,7 +161,7 @@ quit              # Stop QEMU
 # Solution: Rebuild from source
 cd build
 cmake --build . --target t81_ternaryos_qemu_slice6_efi
-cp -r ternaryos ../production_qemu/build/
+mkdir -p ../runtime/drivers/qemu/build && cp -r ternaryos ../runtime/drivers/qemu/build/
 ```
 
 #### **Issue: QEMU not found**
@@ -232,7 +232,7 @@ ps aux | grep qemu
 1. **Edit Source Code**
    ```bash
    # Navigate to source
-   cd ../experimental/ternaryos/hal/
+   cd ../../../research/ternaryos/hal/
    
    # Edit files
    vim qemu_slice6_bare_kernel.c
@@ -242,14 +242,14 @@ ps aux | grep qemu
 2. **Build and Test**
    ```bash
    # Build
-   cd ../../build
+   cd ../../../build
    cmake --build . --target t81_ternaryos_qemu_slice6_efi
    
    # Update production
-   cp -r ternaryos ../production_qemu/build/
+   mkdir -p ../runtime/drivers/qemu/build && cp -r ternaryos ../runtime/drivers/qemu/build/
    
    # Test
-   cd ../production_qemu
+   cd ../runtime/drivers/qemu
    ./scripts/verify_production.sh
    ```
 
@@ -300,7 +300,7 @@ qemu-system-aarch64 -machine virt \
 echo "dump-guest-memory /tmp/memory.dump" | nc localhost 1234
 
 # Analyze memory
-../experimental/ternaryos/memory_analyzer.sh /tmp/memory.dump
+./scripts/memory_analyzer.sh /tmp/memory.dump
 ```
 
 ### **Debug Logging**

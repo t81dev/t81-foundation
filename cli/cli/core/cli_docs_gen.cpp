@@ -6,7 +6,7 @@ std::string build_bash_completion() {
   return R"(_t81_complete() {
   local cur prev words cword
   _init_completion || return
-  local commands="code lang project env internal canonfs determinism vm tisc ir tier tensor ai weights model policy axion trace mcp c rust python llvm mlir repl studio agent ui completion man feedback version help"
+  local commands="code lang project env internal canonfs determinism vm tisc ir tier tensor ai weights model policy axion trace mcp ternaryos enclave c rust python llvm mlir repl studio agent ui completion man feedback version help"
   if [[ ${cword} -eq 1 ]]; then
     COMPREPLY=( $(compgen -W "${commands}" -- "${cur}") )
     return
@@ -69,6 +69,12 @@ std::string build_bash_completion() {
     mcp)
       COMPREPLY=( $(compgen -W "serve help" -- "${cur}") )
       ;;
+    ternaryos)
+      COMPREPLY=( $(compgen -W "commands shell guest store image verify help" -- "${cur}") )
+      ;;
+    enclave)
+      COMPREPLY=( $(compgen -W "run help" -- "${cur}") )
+      ;;
     c)
       COMPREPLY=( $(compgen -W "compile help" -- "${cur}") )
       ;;
@@ -123,6 +129,8 @@ commands=(
   'receipt:Receipt inspect, quarantine resolve, and offline bundles'
   'trace:trace inspection tools'
   'mcp:native C++ JSON-RPC 2.0 MCP server (17 tools)'
+  'ternaryos:non-interactive TernaryOS shell and guest tools'
+  'enclave:experimental headless enclave runner'
   'c:Experimental C-subset frontend to MLIR'
   'rust:Experimental Rust-subset frontend to MLIR'
   'python:Experimental Python-subset frontend to MLIR'
@@ -205,6 +213,12 @@ case $state in
       mcp)
         _values 'mcp action' serve help
         ;;
+      ternaryos)
+        _values 'ternaryos action' commands shell guest store image verify help
+        ;;
+      enclave)
+        _values 'enclave action' run help
+        ;;
       c)
         _values 'c action' compile help
         ;;
@@ -233,7 +247,7 @@ esac
 }
 
 std::string build_fish_completion() {
-  return R"(complete -c t81 -f -n '__fish_use_subcommand' -a 'code lang project env internal canonfs determinism vm tisc ir tier tensor ai weights model policy axion trace mcp c rust python llvm mlir repl studio agent ui completion man feedback version help'
+  return R"(complete -c t81 -f -n '__fish_use_subcommand' -a 'code lang project env internal canonfs determinism vm tisc ir tier tensor ai weights model policy axion trace mcp ternaryos enclave c rust python llvm mlir repl studio agent ui completion man feedback version help'
 complete -c t81 -f -n '__fish_seen_subcommand_from completion' -a 'bash zsh fish'
 complete -c t81 -f -n '__fish_seen_subcommand_from lang' -a 'check lint fmt build run test disasm debug repl show dump export validate profile'
 complete -c t81 -f -n '__fish_seen_subcommand_from code' -a 'check lint fmt build run test disasm debug repl profile'
@@ -254,6 +268,8 @@ complete -c t81 -f -n '__fish_seen_subcommand_from policy' -a 'compile validate 
 complete -c t81 -f -n '__fish_seen_subcommand_from axion' -a 'status optimize simulate explain snapshot snapshot-diff rollback log audit'
 complete -c t81 -f -n '__fish_seen_subcommand_from trace' -a 'show diff replay summary stats filter canonicalize export'
 complete -c t81 -f -n '__fish_seen_subcommand_from mcp' -a 'serve help'
+complete -c t81 -f -n '__fish_seen_subcommand_from ternaryos' -a 'commands shell guest store image verify help'
+complete -c t81 -f -n '__fish_seen_subcommand_from enclave' -a 'run help'
 complete -c t81 -f -n '__fish_seen_subcommand_from c' -a 'compile help'
 complete -c t81 -f -n '__fish_seen_subcommand_from rust' -a 'compile help'
 complete -c t81 -f -n '__fish_seen_subcommand_from python' -a 'compile help'
@@ -311,6 +327,12 @@ Show, diff, replay, canonicalize, and export execution traces.
 .TP
 mcp
 Run the native C++ JSON-RPC 2.0 MCP server (`t81 mcp serve [--root PATH]...`, 17 tools). File paths stay inside `--root`.
+.TP
+ternaryos
+Run the non-interactive TernaryOS shell and guest tools.
+.TP
+enclave
+Run a policy-governed payload in the TernaryOS guest.
 .TP
 project
 Project lifecycle commands.

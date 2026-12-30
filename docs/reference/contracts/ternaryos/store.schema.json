@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://t81foundation.org/schemas/experimental/ternaryos/store.schema.json",
+  "title": "TernaryOsStoreV1",
+  "description": "Output of `t81 ternaryos store`.",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": [
+        "schema",
+        "ok",
+        "path",
+        "store_sha3_512",
+        "policy_sha3_512",
+        "programs"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "t81.ternaryos-store.v1"
+        },
+        "ok": {
+          "const": true
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "store_sha3_512": {
+          "$ref": "common.schema.json#/$defs/digest"
+        },
+        "policy_sha3_512": {
+          "$ref": "common.schema.json#/$defs/digest"
+        },
+        "programs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "program_sha3_512",
+              "instructions",
+              "expected"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "program_sha3_512": {
+                "$ref": "common.schema.json#/$defs/digest"
+              },
+              "instructions": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "expected": {
+                "$ref": "common.schema.json#/$defs/execution"
+              },
+              "inputs": {
+                "$ref": "common.schema.json#/$defs/inputs"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "schema",
+        "ok",
+        "code",
+        "error"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "t81.ternaryos-store.v1"
+        },
+        "ok": {
+          "const": false
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^ERR_[A-Z0-9_]+$"
+        },
+        "error": {
+          "type": "string"
+        },
+        "rule": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  ]
+}

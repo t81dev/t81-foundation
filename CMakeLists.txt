@@ -25,6 +25,11 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/Compiler.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/Int128.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/Sanitizers.cmake)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/Dependencies.cmake)
+# Testing must be enabled before subdirectories that call add_test().
+if(T81_BUILD_TESTS)
+  enable_testing()
+endif()
+
 add_subdirectory(runtime/src)
 
 # Opt-in research instrumentation; no production decoder or policy changes.

@@ -74,6 +74,7 @@ Create a starter policy first with `t81 mcp init --root .`.
 | `t81.advisory` | `AdvisoryProposer` for advisory proposals behind the deterministic control plane |
 | `t81.eval_compare` | Cost-to-outcome comparison (`compare_providers`, `DifficultyRouter`) |
 | `t81.inspector` | Offline receipt and ledger inspection (`t81-inspect`) |
+| `t81.ternaryos` | Experimental TernaryOS shell, guest, store, and enclave runs |
 | `t81.base81_resolver` | Draft RFC-00D0 Base-81 service descriptor seed |
 | `t81.crypto_agility` | Draft RFC-00D4-PQC signature envelopes and crypto-epoch policy |
 | `t81.federated_handoff` | Offline-verifiable federated handoff bundles |

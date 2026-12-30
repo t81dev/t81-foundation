@@ -3,6 +3,7 @@
 #include "t81/axion/shell/shell_session.hpp"
 
 #include "../shell/command_catalog.hpp"
+#include "shell_batch.hpp"
 
 #include <ftxui/component/component.hpp>
 #include <ftxui/component/event.hpp>
@@ -333,8 +334,8 @@ Element shell_tui_document(const t81::ternaryos::ShellSessionState& state,
       text(" Axion Shell ") | bold | color(Color::Black) | bgcolor(Color::Cyan),
       text(handoff_mode ? "  handoff view  " : "  hosted session  ") | color(Color::White),
       filler(),
-      text(handoff_mode ? " hosted to enter hosted mode  q quit "
-                        : " type command  enter run  backspace edit  q quit ") |
+      text(handoff_mode ? " hosted to enter hosted mode  esc quit "
+                        : " type command  enter run  backspace edit  esc quit ") |
           color(Color::GrayDark),
   });
 
@@ -386,7 +387,41 @@ Element shell_tui_document(const t81::ternaryos::ShellSessionState& state,
 
 int main(int argc, char** argv) {
   const auto handoff = shell_tui_handoff_from_env();
-  if (argc > 1 && std::string(argv[1]) == "--snapshot") {
+  t81::ternaryos::tool::BatchOptions batch;
+  bool snapshot = false;
+  for (int i = 1; i < argc; ++i) {
+    const std::string arg = argv[i];
+    if (t81::ternaryos::tool::is_help(arg)) {
+      std::puts(
+          "Usage: t81_ternaryos_shell_tui [options]\n\n"
+          "Opens the hosted TernaryOS demo shell TUI. Escape quits.\n"
+          "  --snapshot      render one frame to stdout\n"
+          "  --exec CMD      run CMD without the TUI (repeatable)\n"
+          "  --script FILE   run one command per line; - reads stdin\n"
+          "  --json          print --exec/--script results as JSON\n"
+          "  --keep-going    continue after a failed command");
+      return 0;
+    }
+    if (arg == "--snapshot") {
+      snapshot = true;
+      continue;
+    }
+    bool handled = false;
+    if (!t81::ternaryos::tool::parse_batch_flag(argc, argv, i, batch, handled)) return 2;
+    if (!handled) {
+      std::fprintf(stderr, "unknown option: %s\n", arg.c_str());
+      return 2;
+    }
+  }
+  if ((batch.json || batch.keep_going) && !batch.active) {
+    std::fputs("--json and --keep-going require --exec or --script\n", stderr);
+    return 2;
+  }
+  if (snapshot && batch.active) {
+    std::fputs("--snapshot cannot be combined with --exec or --script\n", stderr);
+    return 2;
+  }
+  if (snapshot) {
     t81::ternaryos::ShellSessionState snapshot_state{};
     t81::ternaryos::ShellCommandContext snapshot_context{};
     snapshot_context.surface = t81::ternaryos::ShellSurface::HostedPhase5;
@@ -448,7 +483,10 @@ int main(int argc, char** argv) {
     backend = &*session;
   }
 
+  if (batch.active) return t81::ternaryos::tool::run_batch(*backend, batch);
+
   std::string command_buffer = handoff.present ? std::string() : "help";
+  int exit_code = 0;
   std::string status_line = handoff.present ? handoff.status_line : "ready";
 
   auto renderer = Renderer([&] {
@@ -457,12 +495,16 @@ int main(int argc, char** argv) {
   });
   auto screen = ScreenInteractive::Fullscreen();
   auto app = CatchEvent(renderer, [&](Event event) {
-    if (event == Event::Character('q') || event == Event::Escape) {
+    if (event == Event::Escape) {
       screen.ExitLoopClosure()();
       return true;
     }
     if (event == Event::Backspace) {
-      if (!command_buffer.empty()) command_buffer.pop_back();
+      while (!command_buffer.empty()) {
+        const auto c = static_cast<unsigned char>(command_buffer.back());
+        command_buffer.pop_back();
+        if ((c & 0xC0) != 0x80) break;
+      }
       return true;
     }
     if (event == Event::Return) {
@@ -487,11 +529,17 @@ int main(int argc, char** argv) {
                                         : "execution failed: " + submitted;
       }
       command_buffer.clear();
+      const auto& records = backend->state().command_records;
+      if (!records.empty() && records.back().result.starts_with("session exit requested")) {
+        const auto pos = records.back().result.find(" code ");
+        if (pos != std::string::npos) exit_code = std::stoi(records.back().result.substr(pos + 6));
+        screen.ExitLoopClosure()();
+      }
       return true;
     }
     if (event.is_character()) {
       const auto chars = event.character();
-      if (chars.size() == 1 && chars[0] >= 32 && chars[0] != 127) {
+      if (!chars.empty() && static_cast<unsigned char>(chars[0]) >= 32 && chars[0] != 127) {
         command_buffer += chars;
         return true;
       }
@@ -508,5 +556,5 @@ int main(int argc, char** argv) {
   });
 
   screen.Loop(app);
-  return 0;
+  return exit_code;
 }

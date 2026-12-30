@@ -457,7 +457,8 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}")
       DEPENDS
               ${CMAKE_CURRENT_SOURCE_DIR}/hal/qemu_slice6_cpp_bridge.cpp
               ${CMAKE_CURRENT_SOURCE_DIR}/shell/command_catalog.hpp
-              ${CMAKE_CURRENT_SOURCE_DIR}/shell/shared_command_core.hpp)
+              ${CMAKE_CURRENT_SOURCE_DIR}/shell/shared_command_core.hpp
+              ${PROJECT_SOURCE_DIR}/runtime/kernel/axion/shell/tisc_subset.hpp)
     add_custom_target(t81_ternaryos_qemu_slice6_cpp_obj
       DEPENDS ${T81_TERNARYOS_QEMU_SLICE6_CPP_OBJ})
 
