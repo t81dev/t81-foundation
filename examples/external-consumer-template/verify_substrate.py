@@ -32,10 +32,10 @@ def main() -> int:
 
     # 2. Classical-only envelope quarantines (trit=0, exit 2) under axion_root.apl
     env = t81.SignatureEnvelope.from_legacy_ed25519(
-        payload_sha3_512="sha3-512:" + ("b" * 128),
+        payload_sha3_512="sha3-512:cc56185e3ebe1b546917cb65d7e67bd2a1cc40461454240b747d41b4b700ca89db55efe180f2b4d1b9fb606e9f6fdde97975d71f0267f84586d6dc60f0b3950a",
         key_id="external-consumer-key",
-        sig_b64="AAAA",
-        ed25519_verified=True,
+        sig_b64="BGHKt/TyeRPMLM52srKosERTfrdGURbkU4/TcsOOIbOACR5MukhfqqPCpWdYUGzquUQ3Qu9i4Z/S2oqww6VzAQ==",
+        ed25519_verified=False,
     ).to_dict()
     with tempfile.TemporaryDirectory() as td:
         env_path = Path(td) / "env.json"
@@ -47,6 +47,10 @@ def main() -> int:
                 "verify-envelope",
                 "--envelope",
                 str(env_path),
+                "--payload",
+                str(here / "payload.bin"),
+                "--pubkey",
+                f"external-consumer-key={here / 'ed25519_pub.pem'}",
                 "--policy",
                 str(policy_path),
                 "--json",

@@ -12,10 +12,10 @@
 #include "t81/c_frontend/compile.hpp"
 #include "t81/canonfs/canon_driver.hpp"
 #include "t81/canonfs/canon_types.hpp"
-#include "t81/canonfs/storage_key.hpp"
 #include "t81/canonfs/interchange.hpp"
 #include "t81/canonfs/interchange_ops.hpp"
 #include "t81/canonfs/interchange_policy.hpp"
+#include "t81/canonfs/storage_key.hpp"
 #include "t81/config.hpp"
 #include "t81/crypto/sha3.hpp"
 #include "t81/frontend/ir_generator.hpp"
@@ -1093,8 +1093,8 @@ std::optional<t81::tisc::Program> build_program_from_source(
 }
 
 int compile(const fs::path& input, const fs::path& output, const std::string& source_override,
-            const std::string& source_name,
-            std::shared_ptr<t81::weights::ModelFile> weights_model, bool announce_success) {
+            const std::string& source_name, std::shared_ptr<t81::weights::ModelFile> weights_model,
+            bool announce_success) {
   verbose("Compiling " + input.string() + " → " + output.string());
 
   std::string diag_name = source_name.empty() ? input.generic_string() : source_name;
@@ -1433,8 +1433,8 @@ int run_tisc(const fs::path& path, const std::optional<fs::path>& policy_path, b
     std::error_code ec;
     const char* env_root = std::getenv("T81_CANONFS_ROOT");
     const bool has_explicit_env = (env_root != nullptr && *env_root != '\0');
-    const bool program_uses_canonfs = std::any_of(
-        program.insns.begin(), program.insns.end(), [](const t81::tisc::Insn& insn) {
+    const bool program_uses_canonfs =
+        std::any_of(program.insns.begin(), program.insns.end(), [](const t81::tisc::Insn& insn) {
           using Op = t81::tisc::Opcode;
           return insn.opcode == Op::TLoadHash || insn.opcode == Op::WLOAD ||
                  insn.opcode == Op::WeightsLoad || insn.opcode == Op::AxRead ||
@@ -1511,9 +1511,12 @@ int run_tisc(const fs::path& path, const std::optional<fs::path>& policy_path, b
       std::cerr << "result kind: tensor_handle\n";
       std::cerr << "operation: tensor-backed execution completed under attached weights\n";
       std::cerr << "note: output is a VM tensor handle, not materialized tensor contents; "
-                   "use --trace to inspect execution flow or a workflow that exports/materializes tensors\n";
-      std::cerr << "next (progress): none on this path; the result remains a runtime tensor handle\n";
-      std::cerr << "next (inspect): rerun with --trace to inspect the executed tensor ops and Axion events\n";
+                   "use --trace to inspect execution flow or a workflow that exports/materializes "
+                   "tensors\n";
+      std::cerr
+          << "next (progress): none on this path; the result remains a runtime tensor handle\n";
+      std::cerr << "next (inspect): rerun with --trace to inspect the executed tensor ops and "
+                   "Axion events\n";
     }
   }
   return 0;
@@ -1700,9 +1703,11 @@ int canonfs_import(const fs::path& input, const fs::path& canonfs_root,
     if (!outcome.provenance_ref.empty()) {
       std::cout << "Provenance:  " << outcome.provenance_ref << "\n";
     }
-    std::cout << "Result:      manifest/provenance refs are reusable handles for later export or audit\n";
+    std::cout
+        << "Result:      manifest/provenance refs are reusable handles for later export or audit\n";
     if (!outcome.manifest_ref.empty()) {
-      std::cout << "Next (progress): t81 canonfs export <manifest-ref> --out <dir> to materialize the imported tree\n";
+      std::cout << "Next (progress): t81 canonfs export <manifest-ref> --out <dir> to materialize "
+                   "the imported tree\n";
     }
   }
   return outcome.ok() ? 0 : 1;
@@ -2100,8 +2105,7 @@ int canonfs_export(const std::string& canonical_hash, const fs::path& output_pat
       }
       return 1;
     }
-    options.policy_evaluator =
-        t81::canonfs::make_axion_interchange_policy_evaluator(policy, true);
+    options.policy_evaluator = t81::canonfs::make_axion_interchange_policy_evaluator(policy, true);
   }
   const auto outcome = t81::canonfs::export_ref(canonical_hash, output_path, options);
   if (as_json) {
@@ -2231,7 +2235,7 @@ int init_project(const std::string& name) {
     // Create main.t81
     std::ofstream main_file(project_dir / "main.t81");
     main_file << "// T81 Foundation Project: " << name << "\n"
-              << "// Created by t81 init\n\n"
+              << "// Created by t81 project init\n\n"
               << "let x = 81;\n"
               << "let y = 100;\n"
               << "let sum = x + y;\n"
@@ -2244,7 +2248,7 @@ int init_project(const std::string& name) {
                 << "A ternary-native project built on the T81 Foundation stack.\n\n"
                 << "## How to run\n\n"
                 << "```bash\n"
-                << "t81 run main.t81\n"
+                << "t81 project run\n"
                 << "```\n";
     readme_file.close();
 

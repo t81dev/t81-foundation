@@ -52,7 +52,7 @@ jobs:
           for handoff in .t81/handoffs/*.json; do
             [ -e "$handoff" ] || continue
             echo "Verifying handoff $handoff..."
-            t81 receipt verify-handoff --bundle "$handoff" --policy axion_root.apl --json
+            t81 receipt verify-handoff --bundle "$handoff" --keys .t81/keys.json --policy axion_root.apl --json
           done
 
       - name: Verify standalone RFC-00D4-PQC signature envelopes
@@ -65,5 +65,6 @@ jobs:
           for env in .t81/envelopes/*.json; do
             [ -e "$env" ] || continue
             echo "Verifying envelope $env..."
-            t81 receipt verify-envelope --envelope "$env" --policy axion_root.apl --json
+            payload="${env%.json}.payload"
+            t81 receipt verify-envelope --envelope "$env" --payload "$payload" --keys .t81/keys.json --policy axion_root.apl --json
           done

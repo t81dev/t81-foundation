@@ -1,11 +1,11 @@
-> **Post-`#993` handoff (2026-12-29):** `origin/main` is `24742f65f` with the CI repairs, substrate kit, ARCH-003 watch, and repository refresh merged. Next: observe clean nightly CI and close CI-04. Details are in [T81_STATUS_2026-12-29_POST_PR993.md](history/T81_STATUS_2026-12-29_POST_PR993.md) and the latest session entry at the end of this file. [CURRENT_STATE.json](CURRENT_STATE.json) `selected_view` is `2026-12-29-post-pr993`. Older overlays are in the [overlay archive](history/ARCHIVED_OVERLAYS_2026-12-29.md).
+> **Post-`#997` handoff (2026-12-30):** `origin/main` is `56ec261d6` after the TernaryOS CLI merge. Next: observe clean nightly CI and close CI-04. Details are in [T81_STATUS_2026-12-30_POST_PR997.md](history/T81_STATUS_2026-12-30_POST_PR997.md) and the latest session entry at the end of this file. [CURRENT_STATE.json](CURRENT_STATE.json) `selected_view` is `2026-12-30-post-pr997`. Older overlays are in the [overlay archive](history/ARCHIVED_OVERLAYS_2026-12-29.md).
 
 # T81 Research Continuity — ACTIVE_RESEARCH_HANDOFF
 
 **Document ID:** `docs/ai-context/ACTIVE_RESEARCH_HANDOFF.md`
-**Version:** 1.0.3 · **Original Snapshot:** 2026-10-29T07:15:00Z · **Correction reviewed:** 2026-12-29
+**Version:** 1.0.3 · **Original Snapshot:** 2026-10-29T07:15:00Z · **Correction reviewed:** 2026-12-30
 **Repository:** `t81dev/t81-foundation`
-**Verified branch reference:** `origin/main` at `24742f65f0d1086cea037337e4a5e4b6f55cd72b` (2026-12-29; tag `v4.0.0` remains `d9d27885`)
+**Verified branch reference:** `origin/main` at `56ec261d6be03faca89269eb1bd36e8c74ea0047` (2026-12-30; tag `v4.0.0` remains `d9d27885`)
 **Status:** Non-normative, dated research handoff; not an experiment authorization or live monitor
 
 ---
@@ -440,6 +440,42 @@ RESULT / NEGATIVE RESULT: Added the t81 console script, MCP tool metadata, opt-i
 KNOWN DEFECTS / CONFOUNDERS: The published 4.0.0 wheel lacks the console script. t81.tx_commit still has 25 parameters. CI-04 remains open to 2027-01-31.
 OPEN PRS AND CI STATUS: PR #995 was waiting on a macOS arm64 runner. fix/ai-usage-friction is uncommitted local work.
 NEXT SINGLE ACTION: Observe several clean nightly T81 Foundation CI runs on main, then close CI-04.
+STOPPING CRITERION: Stop if a change edits frozen include/t81 headers, lifts a hold, or treats branch-local results as merged or independently validated evidence.
+================================================================================
+DATE / SESSION: 2026-12-30 / PR #997 merge and CLI evaluation follow-up
+REPOSITORIES AND PINNED COMMITS: t81-foundation origin/main@56ec261d6be03faca89269eb1bd36e8c74ea0047; tag v4.0.0@d9d27885; local unmerged branch fix/eval-correctness
+QUESTION OR HYPOTHESIS TESTED: Engineering maintenance. No new scientific hypothesis was tested.
+EVIDENCE EXAMINED: GitHub PR and Actions state; t81 CLI receipt, CanonFS, trace, policy, env, and AI compatibility surfaces; examples/proofs/canonfs_policy_proof; examples/supply-chain-quarantine.
+WHAT WAS REPRODUCED: Locally on macOS arm64: cryptographic receipt verification tests, CanonFS GC/fsck tests, trace -o, policy-test dialect, env root discovery, repaired proof and quarantine demos, and CLI docs parity.
+WHAT WAS ONLY REPORTED OR MODELED: Historical H01-H08 dispositions were carried forward without rerunning experiments.
+RESULT / NEGATIVE RESULT: origin/main advanced through #995, #996, and #997. Local evaluation found receipt verification trusted JSON flags, CanonFS GC ignored snapshot manifests, and several CLI/docs contracts had drifted. Those repairs remain unmerged on fix/eval-correctness.
+KNOWN DEFECTS / CONFOUNDERS: CI-04 remains open. The 2026-12-30 nightly failed because the macOS arm64 hosted runner was not acquired. TernaryOS receipts remain unsigned. Guest tensor/float/fraction support and Horizon D remain deferred.
+OPEN PRS AND CI STATUS: Zero open PRs at this snapshot. Push CI on 56ec261d6 passed. Nightly 52730084202 failed.
+NEXT SINGLE ACTION: Observe several clean nightly T81 Foundation CI runs on main, then close CI-04.
+STOPPING CRITERION: Stop if a change edits frozen include/t81 headers, lifts a hold, or treats branch-local results as merged or independently validated evidence.
+================================================================================
+DATE / SESSION: 2026-12-30 / remaining AI scaffold labels and Python consumer path
+REPOSITORIES AND PINNED COMMITS: t81-foundation origin/main@56ec261d6be03faca89269eb1bd36e8c74ea0047; tag v4.0.0@d9d27885; local unmerged branch fix/eval-correctness
+QUESTION OR HYPOTHESIS TESTED: Engineering maintenance. No new scientific hypothesis was tested.
+EVIDENCE EXAMINED: Remaining canned `t81 ai` surfaces; `McpClient` serve arguments; source-tree `_HAS_NATIVE_EXT`; scheduled CI runs on `main`.
+WHAT WAS REPRODUCED: Locally on macOS arm64 after rebuilding `./build/t81`: `tests/python/test_eval_correctness.py` (19 tests) and `tests/python/test_mcp_client.py` (8 tests) passed. Live probes showed quantization inspect, workflow run/replay/report, and observability trace labeled as scaffolds; backend select reported `backend_available: false` for llama.cpp in this `T81_ENABLE_LLAMA_CPP=OFF` build; source-tree `_HAS_NATIVE_EXT` remained False.
+WHAT WAS ONLY REPORTED OR MODELED: Historical H01-H08 dispositions were carried forward without rerunning experiments.
+RESULT / NEGATIVE RESULT: Remaining AI scaffold surfaces now label unexecuted or unmeasured behavior. `McpClient` can forward `--ternaryos-policy`. The work remains unmerged on `fix/eval-correctness`.
+KNOWN DEFECTS / CONFOUNDERS: CI-04 remains open. The latest scheduled nightlies, including 52730084202 on 2026-12-30, failed. The last clean nightly in the recorded window is 51928334488 on 2026-12-26. TernaryOS receipts remain unsigned. Guest tensor/float/fraction support and Horizon D remain deferred. Observability trace still emits the contract allow fields with a fixed 1970 timestamp, now labeled as a scaffold.
+OPEN PRS AND CI STATUS: Zero open PRs at this snapshot. Push CI on 56ec261d6 passed. Nightly 52730084202 failed.
+NEXT SINGLE ACTION: Review and land `fix/eval-correctness`, then observe several clean nightly T81 Foundation CI runs on main before closing CI-04.
+STOPPING CRITERION: Stop if a change edits frozen include/t81 headers, lifts a hold, or treats branch-local results as merged or independently validated evidence.
+================================================================================
+DATE / SESSION: 2026-12-30 / backend capability availability labels
+REPOSITORIES AND PINNED COMMITS: t81-foundation origin/main@56ec261d6be03faca89269eb1bd36e8c74ea0047; tag v4.0.0@d9d27885; local branch fix/eval-correctness
+QUESTION OR HYPOTHESIS TESTED: Engineering maintenance. No new scientific hypothesis was tested.
+EVIDENCE EXAMINED: `t81 ai backend capabilities` and ONNX backend selection; scheduled CI run 52730084202.
+WHAT WAS REPRODUCED: Locally on macOS arm64 after rebuilding `./build/t81`: `tests/python/test_eval_correctness.py` (20 tests) and `tests/python/test_mcp_client.py` (8 tests) passed. Live probes showed llama.cpp and ONNX marked unavailable in this default build, and `t81_reference_vm` marked available.
+WHAT WAS ONLY REPORTED OR MODELED: Historical H01-H08 dispositions were carried forward without rerunning experiments.
+RESULT / NEGATIVE RESULT: Backend capability and ONNX selection now report whether the selected backend is in the current build. CI-04 remains open while nightly 52730084202 is still in progress.
+KNOWN DEFECTS / CONFOUNDERS: CI-04 remains open. TernaryOS receipts remain unsigned. Guest tensor/float/fraction support and Horizon D remain deferred.
+OPEN PRS AND CI STATUS: Zero open PRs before this branch is pushed. Nightly 52730084202 was still in progress at this snapshot.
+NEXT SINGLE ACTION: Land `fix/eval-correctness`, then observe several clean nightly T81 Foundation CI runs on main before closing CI-04.
 STOPPING CRITERION: Stop if a change edits frozen include/t81 headers, lifts a hold, or treats branch-local results as merged or independently validated evidence.
 ================================================================================
 ```

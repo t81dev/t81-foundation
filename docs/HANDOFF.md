@@ -4,7 +4,7 @@ The [current research overview](../README.md) and [Master Continuity Charter](re
 
 This document is the shortest practical handoff for a new maintainer or serious contributor.
 
-**Last Updated:** 2026-12-29. The current release is [`v4.0.0`](releases/v4.0.0.md); see [STATUS.md](reference/STATUS.md) for the operational snapshot and active holds.
+**Last Updated:** 2026-12-30. The current release is [`v4.0.0`](releases/v4.0.0.md); see [STATUS.md](reference/STATUS.md) for the operational snapshot and active holds. `origin/main` is `56ec261d6` after PR `#997`.
 
 ## T81 in one paragraph
 

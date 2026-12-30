@@ -9,7 +9,7 @@ trap 'rm -rf "${TMPDIR}"' EXIT
 BIN="${TMPDIR}/ternary_ai_primitives"
 "${CXX}" -std=c++23 -O3 -DNDEBUG -I"${ROOT_DIR}/include" \
   "${ROOT_DIR}/examples/research/ternary-ai-primitives/ternary_ai_primitives.cpp" \
-  "${ROOT_DIR}/crypto/sha3.cpp" \
+  "${ROOT_DIR}/runtime/crypto/sha3.cpp" \
   -o "${BIN}"
 
 OUT1="$("${BIN}")"

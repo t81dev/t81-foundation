@@ -46,7 +46,7 @@ class SupplyChainQuarantineTest(unittest.TestCase):
         self.assertEqual((a["ok"], a["trit"], a["committed"]), (False, -1, False))
         self.assertEqual(a["code"], "ERR_SBDR1T2D_POLICY_DENIED")
         self.assertTrue(a["auto_aborted"])
-        self.assertFalse(a["signed"])
+        self.assertTrue(a["signed"])
         self.assertTrue(a["live_unchanged"])
         self.assertEqual(a["orphans"], [])
 
@@ -56,7 +56,7 @@ class SupplyChainQuarantineTest(unittest.TestCase):
         self.assertEqual(a["code"], "ERR_VM_VERIFY_FAILED")
         self.assertIn("REJECT_UNVERIFIED_POLICY", a["error"])
         self.assertTrue(a["auto_aborted"])
-        self.assertFalse(a["signed"])
+        self.assertTrue(a["signed"])
         self.assertTrue(a["live_unchanged"])
         self.assertEqual(a["orphans"], [])
 

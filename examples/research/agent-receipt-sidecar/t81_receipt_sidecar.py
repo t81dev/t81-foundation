@@ -148,6 +148,27 @@ def validate_apl_with_t81(t81_bin: str, policy_path: Path, policy_sha3_512: str)
 
 def test_model_hash_with_t81(t81_bin: str, policy_path: Path, artifact_sha3_512: str) -> bool:
     """Evaluate artifact hash admission via real `t81 policy test --model-hash`."""
+    json_proc = subprocess.run(
+        [
+            t81_bin,
+            "policy",
+            "test",
+            str(policy_path),
+            "--model-hash",
+            artifact_sha3_512,
+            "--json",
+        ],
+        capture_output=True,
+        text=True,
+    )
+    try:
+        payload = json.loads(json_proc.stdout)
+        if json_proc.returncode == 0 and payload.get("ok") is True:
+            return True
+        if payload.get("schema") == "t81.policy-test.v1":
+            return False
+    except Exception:
+        pass
     proc = subprocess.run(
         [t81_bin, "policy", "test", str(policy_path), "--model-hash", artifact_sha3_512],
         capture_output=True,

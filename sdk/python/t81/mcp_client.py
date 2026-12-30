@@ -17,7 +17,11 @@ class McpRpcError(RuntimeError):
 
 
 class McpClient:
-    """Context manager wrapping `t81 mcp serve --root <root>` over stdio."""
+    """Context manager wrapping `t81 mcp serve --root <root>` over stdio.
+
+    Pass ``ternaryos_policy`` to start the opt-in TernaryOS tools. The default
+    server still exposes the 17 airlock tools.
+    """
 
     def __init__(
         self,
@@ -26,12 +30,16 @@ class McpClient:
         extra_roots: Sequence[str | Path] = (),
         binary: str | Path | None = None,
         compact: bool = True,
+        ternaryos_policy: str | Path | None = None,
+        ternaryos_agent: str | None = None,
     ) -> None:
         from . import cli_path
 
         self._binary = Path(binary) if binary is not None else cli_path()
         self._roots = [Path(root).resolve(), *(Path(r).resolve() for r in extra_roots)]
         self._compact = bool(compact)
+        self._ternaryos_policy = None if ternaryos_policy is None else Path(ternaryos_policy)
+        self._ternaryos_agent = ternaryos_agent
         self._proc: subprocess.Popen[str] | None = None
         self._req_id = 0
 
@@ -45,6 +53,10 @@ class McpClient:
         cmd = [str(self._binary), "mcp", "serve"]
         for r in self._roots:
             cmd.extend(["--root", str(r)])
+        if self._ternaryos_policy is not None:
+            cmd.extend(["--ternaryos-policy", str(self._ternaryos_policy)])
+            if self._ternaryos_agent:
+                cmd.extend(["--ternaryos-agent", self._ternaryos_agent])
         self._proc = subprocess.Popen(
             cmd,
             stdin=subprocess.PIPE,

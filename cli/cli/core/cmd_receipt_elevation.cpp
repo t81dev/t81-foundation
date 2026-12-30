@@ -7,13 +7,20 @@
 #include "t81/crypto/sha3.hpp"
 
 #include <algorithm>
+#include <array>
+#include <chrono>
 #include <cstdint>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <map>
+#include <optional>
+#include <span>
 #include <sstream>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 namespace t81::cli {
@@ -92,8 +99,8 @@ int emit_err(bool json_out, const std::string& schema, const std::string& code,
              const std::string& msg) {
   if (json_out) {
     std::cout << "{\"schema\":\"" << schema << "\",\"ok\":false,\"trit\":-1,\"verdict\":\"Deny\","
-              << "\"code\":\"" << json_escape_mcp(code) << "\",\"error\":\""
-              << json_escape_mcp(msg) << "\"}\n";
+              << "\"code\":\"" << json_escape_mcp(code) << "\",\"error\":\"" << json_escape_mcp(msg)
+              << "\"}\n";
   } else {
     std::cerr << "Error [" << code << "]: " << msg << "\n";
   }
@@ -203,13 +210,12 @@ int handle_grant_elevation(const Args& args) {
                                    json_escape_mcp(agent_id) + "\",\"scope_glob\":\"" +
                                    json_escape_mcp(scope_glob) + "\"}";
   const std::string evidence_json =
-      "{\"expires_utc\":\"" + json_escape_mcp(expires_utc) + "\",\"max_uses\":" +
-      std::to_string(max_uses) + ",\"parent_policy_sha3_512\":\"" +
+      "{\"expires_utc\":\"" + json_escape_mcp(expires_utc) +
+      "\",\"max_uses\":" + std::to_string(max_uses) + ",\"parent_policy_sha3_512\":\"" +
       json_escape_mcp(parent_policy_sha) + "\",\"reason\":\"" + json_escape_mcp(reason_text) +
       "\",\"supporting_receipt_refs\":" + sup_json + "}";
-  const std::string authority_json =
-      "{\"approver_id\":\"" + json_escape_mcp(approver_id) +
-      "\",\"distinct_approver\":true,\"verdict\":\"Allow\"}";
+  const std::string authority_json = "{\"approver_id\":\"" + json_escape_mcp(approver_id) +
+                                     "\",\"distinct_approver\":true,\"verdict\":\"Allow\"}";
 
   const std::string payload =
       t81::crypto::rfc00d4_canonical_signing_payload(meaning_json, evidence_json, authority_json);
@@ -386,8 +392,8 @@ int handle_verify_elevation(const Args& args) {
               << json_escape_mcp(vres.approver_id) << "\",\"scope_glob\":\""
               << json_escape_mcp(vres.scope_glob) << "\",\"parent_policy_sha3_512\":\""
               << json_escape_mcp(vres.parent_policy_sha3_512)
-              << "\",\"uses_consumed\":" << vres.uses_consumed
-              << ",\"max_uses\":" << vres.max_uses << ",\"revoked\":false}\n";
+              << "\",\"uses_consumed\":" << vres.uses_consumed << ",\"max_uses\":" << vres.max_uses
+              << ",\"revoked\":false}\n";
   } else {
     std::cout << "Elevation grant VALID: " << grant_ref_hex << " (agent=" << vres.agent_id
               << ", scope=" << vres.scope_glob << ")\n";
@@ -397,10 +403,11 @@ int handle_verify_elevation(const Args& args) {
 
 }  // namespace
 
-ElevationVerifyResult verify_elevation_grant_in_ledger(
-    const std::filesystem::path& ledger_dir, const std::string& grant_ref_hex,
-    const std::string& active_policy_sha3_512, const std::string& expected_agent_id,
-    const std::string& now_utc) {
+ElevationVerifyResult verify_elevation_grant_in_ledger(const std::filesystem::path& ledger_dir,
+                                                       const std::string& grant_ref_hex,
+                                                       const std::string& active_policy_sha3_512,
+                                                       const std::string& expected_agent_id,
+                                                       const std::string& now_utc) {
   ElevationVerifyResult out;
   t81::canonfs::CanonRef grant_ref{};
   if (!parse_hex64_ref(grant_ref_hex, grant_ref)) {
@@ -593,7 +600,352 @@ struct SigEnvelopeEval {
   std::vector<std::string> verified_algs;
 };
 
-SigEnvelopeEval evaluate_sig_envelope_node(const JsonNode& env, const std::string& policy_mode) {
+std::string python_json_escape(std::string_view input) {
+  static constexpr char kHex[] = "0123456789abcdef";
+  std::string out;
+  out.reserve(input.size() + 8);
+  size_t i = 0;
+  while (i < input.size()) {
+    const unsigned char uc = static_cast<unsigned char>(input[i]);
+    if (uc < 0x80U) {
+      switch (input[i]) {
+        case '"':
+          out += "\\\"";
+          break;
+        case '\\':
+          out += "\\\\";
+          break;
+        case '\b':
+          out += "\\b";
+          break;
+        case '\f':
+          out += "\\f";
+          break;
+        case '\n':
+          out += "\\n";
+          break;
+        case '\r':
+          out += "\\r";
+          break;
+        case '\t':
+          out += "\\t";
+          break;
+        default:
+          if (uc < 0x20U || uc == 0x7FU) {
+            out += "\\u00";
+            out.push_back(kHex[(uc >> 4U) & 0x0FU]);
+            out.push_back(kHex[uc & 0x0FU]);
+          } else {
+            out.push_back(static_cast<char>(uc));
+          }
+          break;
+      }
+      ++i;
+      continue;
+    }
+    uint32_t cp = 0;
+    size_t need = 0;
+    if ((uc & 0xE0U) == 0xC0U) {
+      cp = uc & 0x1FU;
+      need = 1;
+    } else if ((uc & 0xF0U) == 0xE0U) {
+      cp = uc & 0x0FU;
+      need = 2;
+    } else if ((uc & 0xF8U) == 0xF0U) {
+      cp = uc & 0x07U;
+      need = 3;
+    } else {
+      out += "\\ufffd";
+      ++i;
+      continue;
+    }
+    if (i + need >= input.size()) {
+      out += "\\ufffd";
+      break;
+    }
+    bool ok = true;
+    for (size_t k = 1; k <= need; ++k) {
+      const unsigned char cc = static_cast<unsigned char>(input[i + k]);
+      if ((cc & 0xC0U) != 0x80U) {
+        ok = false;
+        break;
+      }
+      cp = (cp << 6U) | (cc & 0x3FU);
+    }
+    if (!ok) {
+      out += "\\ufffd";
+      ++i;
+      continue;
+    }
+    i += need + 1;
+    auto emit_u = [&](uint32_t unit) {
+      out += "\\u";
+      out.push_back(kHex[(unit >> 12U) & 0x0FU]);
+      out.push_back(kHex[(unit >> 8U) & 0x0FU]);
+      out.push_back(kHex[(unit >> 4U) & 0x0FU]);
+      out.push_back(kHex[unit & 0x0FU]);
+    };
+    if (cp <= 0xFFFFU) {
+      emit_u(cp);
+    } else {
+      cp -= 0x10000U;
+      emit_u(0xD800U + (cp >> 10U));
+      emit_u(0xDC00U + (cp & 0x3FFU));
+    }
+  }
+  return out;
+}
+
+std::string canonical_json_node(const JsonNode& n) {
+  switch (n.kind) {
+    case JsonNode::Kind::String:
+      return "\"" + python_json_escape(n.str) + "\"";
+    case JsonNode::Kind::Array: {
+      std::string out = "[";
+      for (size_t i = 0; i < n.arr.size(); ++i) {
+        if (i > 0) out += ",";
+        out += canonical_json_node(n.arr[i]);
+      }
+      out += "]";
+      return out;
+    }
+    case JsonNode::Kind::Object: {
+      std::map<std::string, const JsonNode*> ordered;
+      for (const auto& kv : n.obj) ordered.emplace(kv.first, &kv.second);
+      std::string out = "{";
+      bool first = true;
+      for (const auto& kv : ordered) {
+        if (!first) out += ",";
+        first = false;
+        out += "\"" + python_json_escape(kv.first) + "\":";
+        out += canonical_json_node(*kv.second);
+      }
+      out += "}";
+      return out;
+    }
+    default:
+      return n.raw.empty() ? n.str : n.raw;
+  }
+}
+
+std::string sha3_512_prefixed_bytes(std::span<const uint8_t> bytes) {
+  return "sha3-512:" + t81::crypto::sha3_512_hex(bytes);
+}
+
+std::string sha3_512_prefixed_text(std::string_view text) {
+  return sha3_512_prefixed_bytes(
+      std::span<const uint8_t>(reinterpret_cast<const uint8_t*>(text.data()), text.size()));
+}
+
+int64_t json_int_or(const JsonNode& obj, const std::string& key, int64_t fallback) {
+  const auto it = obj.obj.find(key);
+  if (it == obj.obj.end()) return fallback;
+  if (it->second.kind == JsonNode::Kind::Number) {
+    try {
+      return std::stoll(it->second.raw.empty() ? it->second.str : it->second.raw);
+    } catch (...) {
+      return fallback;
+    }
+  }
+  return fallback;
+}
+
+std::string json_str_or(const JsonNode& obj, const std::string& key, std::string_view fallback) {
+  const auto it = obj.obj.find(key);
+  if (it == obj.obj.end() || it->second.kind != JsonNode::Kind::String)
+    return std::string(fallback);
+  return it->second.str;
+}
+
+bool canonical_endpoint(const JsonNode& ep, std::string& out) {
+  if (ep.kind != JsonNode::Kind::Object) return false;
+  const std::string host = json_str_or(ep, "host", "");
+  if (host.empty()) return false;
+  const int64_t port = json_int_or(ep, "port", 0);
+  const std::string protocol = json_str_or(ep, "protocol", "tcp");
+  const int64_t priority = json_int_or(ep, "priority", 10);
+  const int64_t weight = json_int_or(ep, "weight", 100);
+  out = "{\"host\":\"" + python_json_escape(host) + "\",\"port\":" + std::to_string(port) +
+        ",\"priority\":" + std::to_string(priority) + ",\"protocol\":\"" +
+        python_json_escape(protocol) + "\",\"weight\":" + std::to_string(weight) + "}";
+  return true;
+}
+
+bool canonical_descriptor(const JsonNode& desc, std::string& out) {
+  if (desc.kind != JsonNode::Kind::Object) return false;
+  const auto eps_it = desc.obj.find("endpoints");
+  if (eps_it == desc.obj.end() || eps_it->second.kind != JsonNode::Kind::Array ||
+      eps_it->second.arr.empty()) {
+    return false;
+  }
+  std::string endpoints = "[";
+  for (size_t i = 0; i < eps_it->second.arr.size(); ++i) {
+    std::string ep;
+    if (!canonical_endpoint(eps_it->second.arr[i], ep)) return false;
+    if (i > 0) endpoints += ",";
+    endpoints += ep;
+  }
+  endpoints += "]";
+  out = "{\"descriptor_sha3_512\":\"" +
+        python_json_escape(json_str_or(desc, "descriptor_sha3_512", "")) +
+        "\",\"endpoints\":" + endpoints +
+        ",\"issued_tick\":" + std::to_string(json_int_or(desc, "issued_tick", 0)) +
+        ",\"namespace\":\"" + python_json_escape(json_str_or(desc, "namespace", "default")) +
+        "\",\"schema\":\"" + python_json_escape(json_str_or(desc, "schema", "")) +
+        "\",\"service_id\":\"" + python_json_escape(json_str_or(desc, "service_id", "")) +
+        "\",\"service_name\":\"" + python_json_escape(json_str_or(desc, "service_name", "")) +
+        "\",\"ttl_seconds\":" + std::to_string(json_int_or(desc, "ttl_seconds", 0)) + "}";
+  return true;
+}
+
+bool reconstruct_handoff_signed_body(const JsonNode& root, std::string& body_out) {
+  const auto src_it = root.obj.find("source_descriptor");
+  const auto dst_it = root.obj.find("target_descriptor");
+  const auto refs_it = root.obj.find("receipt_refs");
+  if (src_it == root.obj.end() || dst_it == root.obj.end() || refs_it == root.obj.end() ||
+      refs_it->second.kind != JsonNode::Kind::Array) {
+    return false;
+  }
+  std::string src;
+  std::string dst;
+  if (!canonical_descriptor(src_it->second, src) || !canonical_descriptor(dst_it->second, dst)) {
+    return false;
+  }
+  std::string refs = "[";
+  for (size_t i = 0; i < refs_it->second.arr.size(); ++i) {
+    if (refs_it->second.arr[i].kind != JsonNode::Kind::String) return false;
+    if (i > 0) refs += ",";
+    refs += "\"" + python_json_escape(refs_it->second.arr[i].str) + "\"";
+  }
+  refs += "]";
+  body_out = "{\"elevation_grant_ref\":\"" +
+             python_json_escape(json_str_or(root, "elevation_grant_ref", "")) +
+             "\",\"receipt_refs\":" + refs +
+             ",\"schema\":\"t81.federated-handoff.v1\",\"source_descriptor\":" + src +
+             ",\"summary\":\"" + python_json_escape(json_str_or(root, "summary", "")) +
+             "\",\"target_descriptor\":" + dst + "}";
+  return true;
+}
+
+bool load_pem_text(const std::string& value, std::string& pem_out) {
+  if (value.find("-----BEGIN") != std::string::npos) {
+    pem_out = value;
+    return true;
+  }
+  std::ifstream in(value);
+  if (!in) return false;
+  std::ostringstream ss;
+  ss << in.rdbuf();
+  pem_out = ss.str();
+  return !pem_out.empty();
+}
+
+bool parse_pubkey_arg(const std::string& spec, std::unordered_map<std::string, std::string>& keys,
+                      std::string& err) {
+  const auto eq = spec.find('=');
+  if (eq == std::string::npos || eq == 0 || eq + 1 >= spec.size()) {
+    err = "--pubkey requires <key_id>=<pem-path>";
+    return false;
+  }
+  std::string pem;
+  if (!load_pem_text(spec.substr(eq + 1), pem)) {
+    err = "could not read public key for " + spec.substr(0, eq);
+    return false;
+  }
+  keys[spec.substr(0, eq)] = std::move(pem);
+  return true;
+}
+
+bool load_keys_file(const fs::path& path, std::unordered_map<std::string, std::string>& keys,
+                    std::string& err) {
+  std::vector<uint8_t> raw_bytes;
+  if (!read_plain_file(path, raw_bytes)) {
+    err = "could not read --keys file";
+    return false;
+  }
+  const std::string raw(raw_bytes.begin(), raw_bytes.end());
+  JsonNode root;
+  ScopedJsonParser parser(raw);
+  if (!parser.parse(root) || root.kind != JsonNode::Kind::Object) {
+    err = "--keys file must be a JSON object of key_id to PEM or path";
+    return false;
+  }
+  for (const auto& kv : root.obj) {
+    if (kv.second.kind != JsonNode::Kind::String) {
+      err = "--keys values must be strings";
+      return false;
+    }
+    std::string pem;
+    if (!load_pem_text(kv.second.str, pem)) {
+      err = "could not read public key for " + kv.first;
+      return false;
+    }
+    keys[kv.first] = std::move(pem);
+  }
+  return true;
+}
+
+bool openssl_pkeyutl_verify(const std::string& alg, const std::string& public_key_pem,
+                            std::span<const uint8_t> payload, std::span<const uint8_t> signature) {
+  const auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
+  const fs::path dir = fs::temp_directory_path() / ("t81-sig-verify-" + std::to_string(stamp));
+  std::error_code ec;
+  fs::create_directories(dir, ec);
+  if (ec) return false;
+  const fs::path pub_p = dir / "pub.pem";
+  const fs::path msg_p = dir / "msg.bin";
+  const fs::path sig_p = dir / "sig.bin";
+  {
+    std::ofstream pub(pub_p);
+    std::ofstream msg(msg_p, std::ios::binary);
+    std::ofstream sig(sig_p, std::ios::binary);
+    if (!pub || !msg || !sig) {
+      fs::remove_all(dir, ec);
+      return false;
+    }
+    pub << public_key_pem;
+    msg.write(reinterpret_cast<const char*>(payload.data()),
+              static_cast<std::streamsize>(payload.size()));
+    sig.write(reinterpret_cast<const char*>(signature.data()),
+              static_cast<std::streamsize>(signature.size()));
+  }
+  std::ostringstream cmd;
+#if defined(_WIN32)
+  cmd << "openssl pkeyutl -verify -pubin -inkey \"" << pub_p.string() << "\" -in \""
+      << msg_p.string() << "\" -sigfile \"" << sig_p.string() << "\"";
+#else
+  cmd << "openssl pkeyutl -verify -pubin -inkey '" << pub_p.string() << "' -in '" << msg_p.string()
+      << "' -sigfile '" << sig_p.string() << "'";
+#endif
+  if (alg == "ed25519") cmd << " -rawin";
+  cmd << " >";
+#if defined(_WIN32)
+  cmd << "NUL 2>&1";
+#else
+  cmd << "/dev/null 2>&1";
+#endif
+  const int rc = std::system(cmd.str().c_str());
+  fs::remove_all(dir, ec);
+  return rc == 0;
+}
+
+bool verify_signature_bytes(const std::string& alg, const std::string& public_key_pem,
+                            std::span<const uint8_t> payload, std::string_view sig_b64) {
+  auto sig = t81::crypto::base64_decode(sig_b64);
+  if (!sig.has_value() || sig->empty()) return false;
+  if (alg == "ed25519") {
+    auto pub = t81::crypto::import_public_key_pem(public_key_pem);
+    if (!pub.has_value() || sig->size() != 64) return false;
+    std::array<uint8_t, 64> sig_arr{};
+    std::copy(sig->begin(), sig->end(), sig_arr.begin());
+    return t81::crypto::ed25519_verify(*pub, payload, sig_arr);
+  }
+  return openssl_pkeyutl_verify(alg, public_key_pem, payload, *sig);
+}
+
+SigEnvelopeEval evaluate_sig_envelope_node(
+    const JsonNode& env, const std::string& policy_mode, std::span<const uint8_t> payload,
+    const std::unordered_map<std::string, std::string>& public_keys) {
   SigEnvelopeEval out;
   if (env.kind != JsonNode::Kind::Object || arg_str(env, "schema") != "t81.sig-envelope.v1" ||
       arg_str(env, "hash_alg") != "sha3-512") {
@@ -601,6 +953,24 @@ SigEnvelopeEval evaluate_sig_envelope_node(const JsonNode& env, const std::strin
     out.err_msg = "signature_envelope must be t81.sig-envelope.v1 with hash_alg=sha3-512";
     return out;
   }
+  if (payload.empty()) {
+    out.err_code = "ERR_MISSING_PAYLOAD";
+    out.err_msg = "cryptographic verification requires the signed payload bytes";
+    return out;
+  }
+  if (public_keys.empty()) {
+    out.err_code = "ERR_MISSING_PUBLIC_KEYS";
+    out.err_msg = "cryptographic verification requires --pubkey <key_id>=<pem> or --keys <file>";
+    return out;
+  }
+  const std::string claimed_digest = arg_str(env, "payload_sha3_512");
+  const std::string actual_digest = sha3_512_prefixed_bytes(payload);
+  if (claimed_digest != actual_digest) {
+    out.err_code = "ERR_PAYLOAD_DIGEST_MISMATCH";
+    out.err_msg = "payload_sha3_512 does not match the signed payload";
+    return out;
+  }
+
   const auto sigs_it = env.obj.find("signatures");
   if (sigs_it == env.obj.end() || sigs_it->second.kind != JsonNode::Kind::Array ||
       sigs_it->second.arr.empty()) {
@@ -627,10 +997,18 @@ SigEnvelopeEval evaluate_sig_envelope_node(const JsonNode& env, const std::strin
       out.err_msg = "unapproved signature algorithm: " + alg;
       return out;
     }
-    if (!arg_bool(s, "verified", false) || arg_str(s, "sig_b64").empty() ||
-        arg_str(s, "key_id").empty()) {
+    const std::string key_id = arg_str(s, "key_id");
+    const std::string sig_b64 = arg_str(s, "sig_b64");
+    if (sig_b64.empty() || key_id.empty()) {
       out.err_code = "ERR_SIGNATURE_UNVERIFIED";
-      out.err_msg = "signature entry failed verification or is incomplete: " + alg;
+      out.err_msg = "signature entry is incomplete: " + alg;
+      return out;
+    }
+    const auto key_it = public_keys.find(key_id);
+    if (key_it == public_keys.end() ||
+        !verify_signature_bytes(alg, key_it->second, payload, sig_b64)) {
+      out.err_code = "ERR_SIGNATURE_UNVERIFIED";
+      out.err_msg = "signature failed cryptographic verification: " + alg;
       return out;
     }
     if (is_classical) has_classical = true;
@@ -682,8 +1060,10 @@ int handle_verify_handoff(const Args& args) {
   const std::string schema = "t81.handoff-verify.v1";
   fs::path bundle_path;
   fs::path policy_path = args.policy.value_or(fs::path{});
+  fs::path keys_path;
   std::string cli_policy_mode;
   bool json_out = false;
+  std::unordered_map<std::string, std::string> public_keys;
 
   for (size_t i = 1; i < args.command_args.size(); ++i) {
     const std::string& tok = args.command_args[i];
@@ -693,8 +1073,21 @@ int handle_verify_handoff(const Args& args) {
       policy_path = args.command_args[++i];
     } else if (tok == "--policy-mode" && i + 1 < args.command_args.size()) {
       cli_policy_mode = args.command_args[++i];
+    } else if (tok == "--pubkey" && i + 1 < args.command_args.size()) {
+      std::string key_err;
+      if (!parse_pubkey_arg(args.command_args[++i], public_keys, key_err)) {
+        return emit_err(json_out, schema, "ERR_INVALID_PUBKEY", key_err);
+      }
+    } else if (tok == "--keys" && i + 1 < args.command_args.size()) {
+      keys_path = args.command_args[++i];
     } else if (tok == "--json") {
       json_out = true;
+    }
+  }
+  if (!keys_path.empty()) {
+    std::string key_err;
+    if (!load_keys_file(keys_path, public_keys, key_err)) {
+      return emit_err(json_out, schema, "ERR_INVALID_KEYS", key_err);
     }
   }
 
@@ -727,6 +1120,13 @@ int handle_verify_handoff(const Args& args) {
   if (handoff_sha.rfind("sha3-512:", 0) != 0 || handoff_sha.size() != 137) {
     return emit_err(json_out, schema, "ERR_INVALID_DIGEST",
                     "handoff_sha3_512 must be a valid sha3-512:<128-hex> digest");
+  }
+  JsonNode unsigned_copy = root;
+  unsigned_copy.obj.erase("handoff_sha3_512");
+  const std::string computed_digest = sha3_512_prefixed_text(canonical_json_node(unsigned_copy));
+  if (computed_digest != handoff_sha) {
+    return emit_err(json_out, schema, "ERR_HANDOFF_TAMPERED",
+                    "handoff_sha3_512 does not match the canonical bundle digest");
   }
 
   static constexpr std::string_view kBase81Alphabet =
@@ -763,7 +1163,15 @@ int handle_verify_handoff(const Args& args) {
     return emit_err(json_out, schema, "ERR_INVALID_SIGNATURE_ENVELOPE",
                     "signature_envelope must be t81.sig-envelope.v1 with hash_alg=sha3-512");
   }
-  const SigEnvelopeEval ev = evaluate_sig_envelope_node(env_it->second, policy_mode);
+  std::string signed_body;
+  if (!reconstruct_handoff_signed_body(root, signed_body)) {
+    return emit_err(json_out, schema, "ERR_INVALID_DESCRIPTOR",
+                    "could not reconstruct the canonical signed handoff body");
+  }
+  const auto payload = std::span<const uint8_t>(
+      reinterpret_cast<const uint8_t*>(signed_body.data()), signed_body.size());
+  const SigEnvelopeEval ev =
+      evaluate_sig_envelope_node(env_it->second, policy_mode, payload, public_keys);
   if (!ev.ok) {
     return emit_err(json_out, schema, ev.err_code, ev.err_msg);
   }
@@ -792,26 +1200,48 @@ int handle_verify_handoff(const Args& args) {
 int handle_verify_envelope(const Args& args) {
   const std::string schema = "t81.sig-envelope-verify.v1";
   fs::path envelope_path;
+  fs::path payload_path;
   fs::path policy_path = args.policy.value_or(fs::path{});
+  fs::path keys_path;
   std::string cli_policy_mode;
   bool json_out = false;
+  std::unordered_map<std::string, std::string> public_keys;
 
   for (size_t i = 1; i < args.command_args.size(); ++i) {
     const std::string& tok = args.command_args[i];
     if (tok == "--envelope" && i + 1 < args.command_args.size()) {
       envelope_path = args.command_args[++i];
+    } else if (tok == "--payload" && i + 1 < args.command_args.size()) {
+      payload_path = args.command_args[++i];
     } else if (tok == "--policy" && i + 1 < args.command_args.size()) {
       policy_path = args.command_args[++i];
     } else if (tok == "--policy-mode" && i + 1 < args.command_args.size()) {
       cli_policy_mode = args.command_args[++i];
+    } else if (tok == "--pubkey" && i + 1 < args.command_args.size()) {
+      std::string key_err;
+      if (!parse_pubkey_arg(args.command_args[++i], public_keys, key_err)) {
+        return emit_err(json_out, schema, "ERR_INVALID_PUBKEY", key_err);
+      }
+    } else if (tok == "--keys" && i + 1 < args.command_args.size()) {
+      keys_path = args.command_args[++i];
     } else if (tok == "--json") {
       json_out = true;
+    }
+  }
+  if (!keys_path.empty()) {
+    std::string key_err;
+    if (!load_keys_file(keys_path, public_keys, key_err)) {
+      return emit_err(json_out, schema, "ERR_INVALID_KEYS", key_err);
     }
   }
 
   if (envelope_path.empty()) {
     return emit_err(json_out, schema, "ERR_MISSING_ARG",
                     "--envelope <sig_envelope.json> is required");
+  }
+  if (payload_path.empty()) {
+    return emit_err(json_out, schema, "ERR_MISSING_ARG",
+                    "--payload <file> is required for cryptographic envelope verification");
   }
   const EffectiveCryptoEpoch eff =
       resolve_effective_crypto_epoch(policy_path, cli_policy_mode, "quarantine-classical");
@@ -836,7 +1266,13 @@ int handle_verify_envelope(const Args& args) {
                     "payload_sha3_512 must be a valid sha3-512:<128-hex> digest");
   }
 
-  const SigEnvelopeEval ev = evaluate_sig_envelope_node(root, policy_mode);
+  std::vector<uint8_t> payload_bytes;
+  if (!read_plain_file(payload_path, payload_bytes)) {
+    return emit_err(json_out, schema, "ERR_PAYLOAD_IO", "could not read --payload file");
+  }
+  const SigEnvelopeEval ev = evaluate_sig_envelope_node(
+      root, policy_mode, std::span<const uint8_t>(payload_bytes.data(), payload_bytes.size()),
+      public_keys);
   if (!ev.ok) {
     return emit_err(json_out, schema, ev.err_code, ev.err_msg);
   }
@@ -914,8 +1350,8 @@ int handle_verify_packet(const Args& args) {
       return emit_err(json_out, schema, "ERR_UNSAFE_ARTIFACT_PATH",
                       "artifact name must be a safe single-segment filename: " + rel_name);
     }
-    if (digest_node.kind != JsonNode::Kind::String ||
-        digest_node.str.rfind("sha3-512:", 0) != 0 || digest_node.str.size() != 137) {
+    if (digest_node.kind != JsonNode::Kind::String || digest_node.str.rfind("sha3-512:", 0) != 0 ||
+        digest_node.str.size() != 137) {
       return emit_err(json_out, schema, "ERR_INVALID_DIGEST",
                       "artifact digest must be sha3-512:<128-hex>: " + rel_name);
     }

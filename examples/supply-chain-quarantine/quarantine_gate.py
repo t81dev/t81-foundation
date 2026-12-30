@@ -63,7 +63,7 @@ APPROVED_MANIFEST = b'{"model":"bitnet-adapter-v1","release":"1.1.0","status":"p
 
 # Valid K*=0 SBDR1T2D weight/adapter blobs: 4 blocks total, 1 active (3 zero-skipped = 75% sparse).
 APPROVED_SBDR = b"SBDR1\x00\x00\x00" + struct.pack("<QQQQ", 4, 1, 0b0101, 0b1010)
-ROGUE_SBDR = b"SBDR1\x00\x00\x00" + struct.pack("<QQQQ", 4, 1, 0b0101, 0b1111)
+ROGUE_SBDR = b"SBDR1\x00\x00\x00" + struct.pack("<QQQQ", 4, 1, 0b0101, 0b1000)
 
 
 def sha3_512(data: bytes) -> str:
@@ -305,7 +305,7 @@ def run_quarantine_demo(t81_bin: Path, out_dir: Path, *, say: Any = print) -> di
                     "auto_aborted": resp.get("auto_aborted"),
                     "code": resp.get("code"),
                     "error": resp.get("error"),
-                    "signed": "ed25519_signature_b64" in resp,
+                    "signed": bool(resp.get("ed25519_signature_b64")),
                     "live_sha3_512_before": live_before,
                     "live_sha3_512_after": live_after,
                     "live_unchanged": live_after == live_before,

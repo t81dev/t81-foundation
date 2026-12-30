@@ -10,7 +10,7 @@ BIN="${TMPDIR}/risk_triage_gate"
 "${CXX}" -std=c++23 -O2 \
   -I"${ROOT_DIR}/include" \
   "${ROOT_DIR}/examples/research/deterministic-risk-triage/risk_triage_gate.cpp" \
-  "${ROOT_DIR}/crypto/sha3.cpp" \
+  "${ROOT_DIR}/runtime/crypto/sha3.cpp" \
   -o "${BIN}"
 
 OUT1="$("${BIN}")"

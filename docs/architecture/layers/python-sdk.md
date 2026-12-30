@@ -53,7 +53,7 @@ Diagram source: [`../diagrams/python-sdk-structure.mmd`](../diagrams/python-sdk-
 
 1. The package version matches `PUBLIC_API_LOCK.json` and `SUBSTRATE_CONTRACTS.json`.
 2. `cli_path()` resolves the native binary from `T81_BIN`, the bundled `t81/bin/t81`, a repository `build/t81`, and then `PATH`.
-3. `McpClient` works without the compiled `_t81` extension.
+3. `McpClient` works without the compiled `_t81` extension. Native numeric, compiler, VM, and CanonFS bindings need that extension.
 4. The exports listed in `SUBSTRATE_CONTRACTS.json` are checked by `tests/python/test_substrate_contracts.py`.
 
 ## Principal Failure Modes and Handling

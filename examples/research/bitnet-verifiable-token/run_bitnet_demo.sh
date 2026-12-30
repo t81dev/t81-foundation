@@ -12,13 +12,13 @@ SRC="${ROOT_DIR}/examples/research/bitnet-verifiable-token/bitnet_verifiable_tok
 if [[ "$(uname -s)" == "Darwin" ]]; then
   "${CXX}" -std=c++23 -O3 -DNDEBUG -mcpu=native -x objective-c++ -fobjc-arc \
     -I"${ROOT_DIR}/include" \
-    "${SRC}" "${ROOT_DIR}/isa/encoding.cpp" "${ROOT_DIR}/crypto/sha3.cpp" \
+    "${SRC}" "${ROOT_DIR}/runtime/isa/encoding.cpp" "${ROOT_DIR}/runtime/crypto/sha3.cpp" \
     -framework Metal -framework Foundation \
     -o "${BIN}"
 else
   "${CXX}" -std=c++23 -O3 -DNDEBUG \
     -I"${ROOT_DIR}/include" \
-    "${SRC}" "${ROOT_DIR}/isa/encoding.cpp" "${ROOT_DIR}/crypto/sha3.cpp" \
+    "${SRC}" "${ROOT_DIR}/runtime/isa/encoding.cpp" "${ROOT_DIR}/runtime/crypto/sha3.cpp" \
     -o "${BIN}"
 fi
 

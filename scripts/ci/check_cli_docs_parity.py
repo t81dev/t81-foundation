@@ -38,6 +38,7 @@ HELP_TOPICS = [
     "mcp",
     "hook",
     "receipt",
+    "artifact",
     "enclave",
     "ternaryos",
 ]
