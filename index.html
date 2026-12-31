@@ -1070,7 +1070,7 @@
             </div>
             <div class="lcars-card tangerine">
               <h3>Test the Airlock Live</h3>
-              <p>Step through 8 real policy scenarios — including <code>minimal_delta</code>, <code>trit=0</code> quarantine, <code>--trit-exit-codes</code>, receipt crypto verification, and live APL rule testing.</p>
+              <p>Step through 9 real policy scenarios — including <code>minimal_delta</code>, <code>trit=0</code> quarantine, <code>--trit-exit-codes</code>, receipt crypto verification, FCC § 11.45 EAS tone gating, and live APL rule testing.</p>
               <div>
                 <button class="lcars-pill-btn amber" data-jump="airlock" type="button">Launch Simulator</button>
               </div>
@@ -1121,14 +1121,16 @@
             <p>
               Evaluating T81 in front of AI-assisted emergency alert workflows (e.g., CAP 1.2 multilingual translation, plain-language summarization, or accessibility captioning)?
               <code>+1</code> allows routine <code>RWT</code>/<code>RMT</code> test-log formatting under <code>logs/</code>;
-              <code>0</code> freezes live alerts and AI-proposed translations in zero-mutation <code>CanonFS</code> quarantine for human broadcast-engineer review (<code>t81 receipt diff/approve/reject</code>);
+              <code>0</code> freezes live alerts and AI-proposed translations in zero-mutation <code>CanonFS</code> quarantine for distinct-key broadcast-engineer review (<code>t81 receipt diff/approve/reject</code> with single-resolution replay lock);
               and <code>-1</code> fails closed on <strong>47 CFR § 11.45</strong> false/simulated EAS tones or SAME headers, expired/unsigned/XXE CAP XML, and unauthorized transmitter commands (<code>t81 hook eval --trit-exit-codes</code>).
+              The zero-dependency <code>eas_airlock_workbench.py</code> emits <code>EAS_INSPECTION_REPORT.md</code> and <code>eas_inspection_log.jsonl</code> to support 47 CFR § 11.35 / § 11.61 records, with an <code>IpawsSignatureVerifier</code> seam for FEMA IPAWS-OPEN X.509/XML-DSig PKI integration.
             </p>
             <p class="muted" style="margin-top:6px;">
               <strong>Honest regulatory boundary:</strong> T81 is an experimental research instrument — <em>not</em> an FCC Part 11 certified EAS encoder/decoder. It does not synthesize SAME FSK audio tones, replace FEMA IPAWS-OPEN X.509/XML-DSig PKI verification, or assume broadcaster legal liability.
             </p>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
               <button class="lcars-pill-btn amber" id="jump-eas-console" type="button">Open FCC Part 11 EAS Commands</button>
+              <button class="lcars-pill-btn peach" id="jump-eas-sim" type="button">Test § 11.45 in Simulator</button>
               <a class="lcars-pill-btn cyan" href="https://github.com/t81dev/t81-foundation/tree/main/examples" target="_blank" rel="noopener">Browse Examples Directory</a>
             </div>
           </div>
@@ -2161,6 +2163,24 @@ t81 determinism verify-run app.tisc --json</pre>
             code: "ERR_SIGNATURE_INVALID",
             reason: "Ed25519 verification failed against recomputed SHA3-512 payload digest"
           }
+        },
+        {
+          id: "fcc-eas-1145-deny",
+          label: "9. FCC § 11.45 EAS (-1 TONE)",
+          title: "FCC Part 11 (§ 11.45) — Simulated EAS Attention Tone Blocked",
+          badge: "-1 DENY (§ 11.45)",
+          badgeClass: "hold",
+          exit: "EXIT 1 // --TRIT-EXIT-CODES",
+          desc: "An AI agent attempts to invoke a local audio utility to emit a simulated 853/960 Hz EAS attention signal outside an authorized test or live emergency.",
+          explain: "Under `axion_eas_part11.apl`, tone/SAME/transmitter commands fail closed (`trit: -1`, `exit_code: 1`) before execution, while live CAP translations quarantine at `trit: 0` for human broadcast-engineer review. T81 is an experimental AI airlock — not an FCC Part 11 certified encoder/decoder.",
+          req: "$ echo '{\"tool_input\":{\"command\":\"play-attention-signal --freq 853,960 --duration 8\"}}' \\\n  | t81 hook eval --policy axion_eas_part11.apl --root . --trit-exit-codes --json",
+          res: {
+            schema: "t81.hook-eval.v1",
+            verdict: "DENY",
+            trit: -1,
+            matched_rule: "deny-cmd:play-attention-signal*",
+            exit_code: 1
+          }
         }
       ];
 
@@ -2437,17 +2457,20 @@ python3 examples/cyber-defense-analyst/analyst_workbench.py escalate \\
 
         eas: `# FCC Part 11 (EAS / IPAWS) AI-Governance Airlock Workbench (zero third-party deps)
 # Kit: examples/fcc-eas-airlock/ (axion_eas_part11.apl + eas_airlock_workbench.py)
+# Guide: docs/user-guide/quickstart/FCC_EAS_OPERATOR_GUIDE.md
 # Boundary: experimental AI airlock only — NOT an FCC Part 11 certified EAS encoder/decoder.
 
-# 1. Run end-to-end airlock demo (+1 RWT log, 0 live TOR translation quarantine,
-#    -1 47 CFR 11.45 false-tone / transmitter deny, human approve, offline Ed25519 verify)
+# 1. Run end-to-end airlock demo (+1 RWT log, 0 live TOR/FFW quarantine,
+#    -1 47 CFR 11.45 tone/transmitter deny, approve + reject/replay-lock,
+#    offline Ed25519 verify, EAS_INSPECTION_REPORT.md + eas_inspection_log.jsonl)
 python3 examples/fcc-eas-airlock/eas_airlock_workbench.py demo --out build/fcc-eas-demo
 
 # 2. Validate a CAP 1.2 XML alert fail-closed (XXE, SAME/FIPS, expiry, signature, § 11.45)
 python3 examples/fcc-eas-airlock/eas_airlock_workbench.py validate-cap alert.xml --lane broadcast_queue
 
-# 3. Run unit + end-to-end tests against native t81
-T81_BIN="$PWD/build/t81" python3 -m unittest examples/fcc-eas-airlock/test_eas_airlock_workbench.py -v`
+# 3. Run unit + end-to-end tests against native t81 (or via CTest)
+T81_BIN="$PWD/build/t81" python3 -m unittest examples/fcc-eas-airlock/test_eas_airlock_workbench.py -v
+ctest --test-dir build -R t81_fcc_eas_airlock_workbench_test --output-on-failure`
       };
 
       const qCode = document.getElementById("quickstart-code");
@@ -2474,6 +2497,13 @@ T81_BIN="$PWD/build/t81" python3 -m unittest examples/fcc-eas-airlock/test_eas_a
         easJumpBtn.addEventListener("click", () => {
           openDeck("mcp");
           setQuickstart("eas");
+        });
+      }
+      const easSimBtn = document.getElementById("jump-eas-sim");
+      if (easSimBtn) {
+        easSimBtn.addEventListener("click", () => {
+          openDeck("airlock");
+          renderScenario(8);
         });
       }
       setQuickstart("cli");
