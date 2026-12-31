@@ -1,13 +1,13 @@
 # T81 Foundation – Current Status
 
-> **Source of Truth:** This document defines the **current operational state** of the project (what is true today). Prefer this page together with [`../architecture/OVERVIEW.md`](../architecture/OVERVIEW.md) and [`../releases/v4.0.0.md`](../releases/v4.0.0.md). For future plans, see [`../ROADMAP.md`](../ROADMAP.md) / [`../BUILDABLE_NEXT_STEPS.md`](../BUILDABLE_NEXT_STEPS.md). For version history, see [CHANGELOG.md](CHANGELOG.md).
+> **Source of Truth:** This document defines the **current operational state** of the project (what is true today). Prefer this page together with [`../architecture/OVERVIEW.md`](../architecture/OVERVIEW.md) and [`../releases/v4.1.0.md`](../releases/v4.1.0.md). For future plans, see [`../ROADMAP.md`](../ROADMAP.md) / [`../BUILDABLE_NEXT_STEPS.md`](../BUILDABLE_NEXT_STEPS.md). For version history, see [CHANGELOG.md](CHANGELOG.md).
 
 **Last Updated:** 2026-12-30  
-**Status:** Active research instrument on locked substrate **`v4.0.0`** (governance-controlled core with mixed maturity). Not production-ready. Software ternary on binary hosts does not establish native ternary hardware superiority.
+**Status:** Active research instrument on locked substrate **`v4.1.0`** (governance-controlled core with mixed maturity). Not production-ready. Software ternary on binary hosts does not establish native ternary hardware superiority.
 
 ## 1. Snapshot
 
-- **Release surface:** Tag / PyPI / locks at **`4.0.0`** — `PUBLIC_API_LOCK.json`, `SUBSTRATE_CONTRACTS.json`, `pyproject.toml` (`t81==4.0.0`), frozen **TISC v1.9.0** (209 opcodes; core `0–173` frozen). See [`SUBSTRATE_ECOSYSTEM_BOUNDARY.md`](../architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md).
+- **Release surface:** Locks / SDK at **`4.1.0`** — `PUBLIC_API_LOCK.json`, `SUBSTRATE_CONTRACTS.json`, `pyproject.toml` (`t81==4.1.0`), frozen **TISC v1.9.0** (209 opcodes; core `0–173` frozen). See [`SUBSTRATE_ECOSYSTEM_BOUNDARY.md`](../architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md).
 - **Clearest shippable value:** OS-independent **Axion** `{-1,0,+1}` agent airlock — **17-tool** native C++ MCP (`t81 mcp init`/`serve`, RFC-00D8), `t81 hook eval`, DPE `tx_begin`/`tx_commit`/`tx_abort` (TLA+ `DpeBatchCommit`), CanonFS + RFC-00D1 interchange, native Ed25519 receipts (`RFC-00D4`/`00D6`, including `t81 receipt verify-packet`).
 - **Runtime:** Deterministic VM interpreter (DCP-bounded), Dual-Rail / SBDR1T2D research kernels (governed non-DCP), T81Lang frontend, fail-closed Axion before side effects.
 - **Observation (2026-12-30):** `origin/main` is `56ec261d6` (`#997`), which adds the governed TernaryOS CLI after `#995` and `#996`. Public headers under `include/t81/**` remain frozen; `T81BigInt::str()` sign-magnitude rendering is a recorded discrepancy, not a header change. CI-04 stays open: the 2026-12-30 nightly failed after the macOS arm64 runner was not acquired.
@@ -32,15 +32,15 @@ Authorization (Axion) ≠ cryptographic authenticity (Ed25519) ≠ provenance tr
 
 | Component | Maturity | Spec / Contract | Notes |
 | :--- | :--- | :--- | :--- |
-| **Core Data Types** | Frozen (DCP Verified) | `spec/t81-data-types.md` | `PUBLIC_API_LOCK.json` **v4.0.0**; soft-float / RFC-0030 |
+| **Core Data Types** | Frozen (DCP Verified) | `spec/t81-data-types.md` | `PUBLIC_API_LOCK.json` **v4.1.0**; soft-float / RFC-0030 |
 | **TISC ISA** | Frozen (DCP Verified) | `v1.9.0-Stable` / `RFC-00D6` | 209 opcodes; core `0–173` frozen |
 | **T81VM** | Stable (Interpreter DCP Verified) | `spec/t81vm-spec.md` | Dual-Rail / accelerators governed non-DCP |
 | **T81Lang** | Stable (Governed non-DCP) | `spec/t81lang-spec.md` | Prefer `t81 code …` as primary workflow |
 | **Axion Governance** | Stable (Bounded) | `spec/axion-kernel.md` | Fail-closed; immutable `axion_root.apl` |
 | **CanonFS** | Stable (Bounded) | `RFC-0054` / **RFC-00D1 accepted** | Integrity ≠ provenance truth; no symlink/archive in v1 |
 | **Native C++ MCP** | Stable (Bounded) | **RFC-00D8** (17 tools) | PathJail; `policy_preflight` / `receipt_inspect` / Dual-Rail tools |
-| **Python SDK (`t81`)** | Stable (Bounded) | **`t81==4.0.0`** | `McpClient`, `AdvisoryProposer`, CPython 3.9–3.14 |
-| **CLI** | Stable (Bounded) | v4.0.0 | Docs parity via `check_cli_docs_parity.py`; experimental enclave/TUI/frontends opt-in or non-beginner |
+| **Python SDK (`t81`)** | Stable (Bounded) | **`t81==4.1.0`** | `McpClient`, `AdvisoryProposer`, CPython 3.9–3.14 |
+| **CLI** | Stable (Bounded) | v4.1.0 | Docs parity via `check_cli_docs_parity.py`; experimental enclave/TUI/frontends opt-in or non-beginner |
 | **JIT** | Experimental (Non-DCP) | `RFC-0028` / `RFC-0047` | Threaded interpreter — not machine-code JIT DCP |
 | **TernaryOS / tiers** | Experimental (Non-DCP) | `spec/cognitive-tiers.md` | Headless enclave; not a general-purpose OS |
 
@@ -89,7 +89,7 @@ ctest --test-dir build --output-on-failure
 
 - Architecture: [`../architecture/OVERVIEW.md`](../architecture/OVERVIEW.md)
 - Substrate boundary: [`../architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md`](../architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md)
-- Release notes: [`../releases/v4.0.0.md`](../releases/v4.0.0.md)
+- Release notes: [`../releases/v4.1.0.md`](../releases/v4.1.0.md)
 - Determinism registry: [`../governance/DETERMINISM_SURFACE_REGISTRY.md`](../governance/DETERMINISM_SURFACE_REGISTRY.md)
 - Agent sidecar quickstart: [`../user-guide/quickstart/AGENT_SIDECAR_QUICKSTART.md`](../user-guide/quickstart/AGENT_SIDECAR_QUICKSTART.md)
 - Buildable next steps: [`../BUILDABLE_NEXT_STEPS.md`](../BUILDABLE_NEXT_STEPS.md)

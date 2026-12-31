@@ -4,7 +4,7 @@ Status: Active
 Last Updated: 2026-12-29
 Maturity: Stable
 
-Architectural guidance aligned with `PUBLIC_API_LOCK.json` `4.0.0` and `SUBSTRATE_CONTRACTS.json` `4.0.0` on `origin/main` at `d9d27885`, which is also tag `v4.0.0`. PyPI serves `t81==4.0.0`. This file does not move IDE plugins, CI actions, orchestrators, dashboards, external evaluation campaigns, or hardware targets into this repository.
+Architectural guidance aligned with `PUBLIC_API_LOCK.json` `4.1.0` and `SUBSTRATE_CONTRACTS.json` `4.1.0` (boundary established at `v4.0.0` `d9d27885`). This file does not move IDE plugins, CI actions, orchestrators, dashboards, external evaluation campaigns, or hardware targets into this repository.
 
 ## Purpose
 

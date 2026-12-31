@@ -4,7 +4,7 @@ The [current research overview](../README.md) and [Master Continuity Charter](re
 
 This document is the shortest practical handoff for a new maintainer or serious contributor.
 
-**Last Updated:** 2026-12-30. The current release is [`v4.0.0`](releases/v4.0.0.md); see [STATUS.md](reference/STATUS.md) for the operational snapshot and active holds. `origin/main` is `56ec261d6` after PR `#997`.
+**Last Updated:** 2026-12-30. Prepared for release [`v4.1.0`](releases/v4.1.0.md) (prior tag [`v4.0.0`](releases/v4.0.0.md)); see [STATUS.md](reference/STATUS.md) for the operational snapshot and active holds. `origin/main` is `56ec261d6` after PR `#997`.
 
 ## T81 in one paragraph
 
@@ -17,7 +17,7 @@ T81 is an experimental computing architecture and systems research platform inve
 - CanonFS immutable object storage and provenance-oriented workflows
 - Native C++ MCP control plane with 17 tools (`t81 mcp init`/`serve`), compact framing under accepted RFC-00D8, and the `t81 hook eval` PreToolUse bridge
 - Ed25519-sealed receipts under RFC-00D4 and RFC-00D6, with `t81 receipt inspect`, `diff`, `approve`, `reject`, `export`, and `verify-packet`
-- Python SDK `t81==4.0.0` under `sdk/python/t81/`, including `McpClient`
+- Python SDK `t81==4.1.0` under `sdk/python/t81/`, including `McpClient`
 - Working CLI, install path, Docker path, and QEMU demos
 - Large accepted RFC corpus with active CI enforcement
 - CanonFS foreign file system interchange under the accepted RFC-00D1 v1 contract:
@@ -58,7 +58,7 @@ T81 is an experimental computing architecture and systems research platform inve
 - Canonical serialization and hash identity behavior
 - Axion fail-closed and pre-side-effect enforcement posture
 - Accepted RFC contract language in `spec/rfcs/`
-- Public API boundaries under `include/t81/` (`PUBLIC_API_LOCK.json` `v4.0.0`) and frozen TISC v1.9.0 without explicit compatibility review
+- Public API boundaries under `include/t81/` (`PUBLIC_API_LOCK.json` `v4.1.0`) and frozen TISC v1.9.0 without explicit compatibility review
 - The MCP envelope contract (RFC-00D8) and receipt formats (RFC-00D4, RFC-00D6, RFC-00D9)
 
 ## What can be simplified

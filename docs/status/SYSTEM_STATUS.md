@@ -30,7 +30,7 @@ status boundaries for the `v4.0.0` substrate. See `docs/reference/STATUS.md` for
 | **CanonFS** | Stable (bounded) | Governed non-DCP; RFC-00D1 v1 interchange contract accepted 2026-12-06 | `spec/rfcs/RFC-00D1-canonfs-foreign-filesystem-interchange.md` |
 | **Native C++ MCP Control Plane** | Stable (bounded) | Governed non-DCP under accepted RFC-00D8; 17 tools | `spec/rfcs/RFC-00D8-mcp-compact-envelope.md`, `cli/cli/core/mcp_server.cpp` |
 | **Ed25519 Receipts** | Stable (bounded) | Governed non-DCP under RFC-00D4, RFC-00D6, and RFC-00D9 | `runtime/src/crypto/ed25519_bundle.cpp`, `cli/cli/core/cmd_receipt.cpp` |
-| **Python SDK (`t81`)** | Stable (bounded) | `t81==4.0.0`; exports locked in `docs/governance/SUBSTRATE_CONTRACTS.json` | `sdk/python/t81/`, `tests/python/` |
+| **Python SDK (`t81`)** | Stable (bounded) | `t81==4.1.0`; exports locked in `docs/governance/SUBSTRATE_CONTRACTS.json` | `sdk/python/t81/`, `tests/python/` |
 
 ## Program Risks (Current)
 
@@ -41,8 +41,8 @@ status boundaries for the `v4.0.0` substrate. See `docs/reference/STATUS.md` for
 
 ## Operational Notes (2026-12-29)
 
-- **Release surface is `v4.0.0`.** `pyproject.toml`, `PUBLIC_API_LOCK.json`, and
-  `SUBSTRATE_CONTRACTS.json` are at `4.0.0`, and PyPI serves `t81==4.0.0`.
+- **Release surface is `v4.1.0`.** `pyproject.toml`, `PUBLIC_API_LOCK.json`, and
+  `SUBSTRATE_CONTRACTS.json` are at `4.1.0` (prior tag `v4.0.0`).
 - **Accepted contracts.** RFC-00D1 v1, RFC-00D4, RFC-00D6, RFC-00D8, RFC-00D9, and RFC-00E1
   are accepted. RFC-00D0, RFC-00D2, RFC-00D5, and RFC-00D4-PQC remain drafts.
 - **Repository layout.** Since `v3.0.0`, runtime code is in `runtime/`, the CLI in `cli/`,

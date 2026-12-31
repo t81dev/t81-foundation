@@ -1,10 +1,10 @@
 # T81 Architecture — Governed Deterministic Ternary Runtime
 
-Status: Active (Architectural narrative aligned with `v4.0.0`)  
-Last Verified (UTC): 2026-12-29  
+Status: Active (Architectural narrative aligned with `v4.1.0`)  
+Last Verified (UTC): 2026-12-30  
 Related Canonical Sources: [`OVERVIEW.md`](./OVERVIEW.md) · [`SUBSTRATE_ECOSYSTEM_BOUNDARY.md`](./SUBSTRATE_ECOSYSTEM_BOUNDARY.md) · [`AI_OS_STRATIFIED_BLUEPRINT.md`](./AI_OS_STRATIFIED_BLUEPRINT.md) (*Planned / Design Target — Horizon D*) · [`CURRENT_STATE.json`](../ai-context/CURRENT_STATE.json)
 
-`origin/main` `d9d27885` is the `v4.0.0` substrate/ecosystem separation. The sections below describe the architecture narratively and were refreshed on 2026-12-29. The current layer snapshot is [`OVERVIEW.md`](./OVERVIEW.md). What stays in this repository, and what belongs in a downstream repository on `t81>=4.0.0,<5.0.0`, is [`SUBSTRATE_ECOSYSTEM_BOUNDARY.md`](./SUBSTRATE_ECOSYSTEM_BOUNDARY.md). Tag `v4.0.0` is that commit, and PyPI serves `t81==4.0.0`. Frozen `TISC v1.9.0` and the active research holds are unchanged.
+`origin/main` `d9d27885` is the `v4.0.0` substrate/ecosystem separation (advanced on `origin/main` to `56ec261d6` through `#995`–`#997`, adding agent-friction fixes and the governed TernaryOS CLI). The sections below describe the architecture narratively and were refreshed on 2026-12-30. The current layer snapshot is [`OVERVIEW.md`](./OVERVIEW.md). What stays in this repository, and what belongs in a downstream repository on `t81>=4.0.0,<5.0.0`, is [`SUBSTRATE_ECOSYSTEM_BOUNDARY.md`](./SUBSTRATE_ECOSYSTEM_BOUNDARY.md). Tag `v4.0.0` is `d9d27885`, and PyPI serves `t81==4.0.0`. Frozen `TISC v1.9.0` and the active research holds are unchanged.
 
 ## 1. Overview
 
@@ -27,7 +27,7 @@ T81 is structured as a strict hierarchy of semantic layers. Higher layers depend
 ```text
 +-------------------------------------------------------------+
 |            MCP Control Plane, CLI, and Python SDK           |
-|    (17-tool MCP server, hook eval, receipts, t81==4.0.0)    |
+|    (17-tool MCP server, hook eval, receipts, t81==4.1.0)    |
 +-------------------------------------------------------------+
 |               Cognitive Tiers (Experimental)                |
 |  (Tier 4+: Analytic Reasoning, Tier 5: Metareasoning)       |
@@ -152,8 +152,8 @@ The Backend Equivalence Model (RFC-0042) explicitly forbids silent semantic drif
 
 The repository clearly delineates the maturity of its architectural surfaces and preserves all active research holds (`F01-HOST-BOLQ-v1` `M1–M6 STOP`, `SCG-08` Option A closed / Option B unauthorized, `H01` / Investigation 10A `BLOCKED`, `AXION-AI-001` archived/inactive, and `T81-AIOPT-001 M2` `EXECUTION_BLOCKED`) and negative empirical findings (`10.6×` slower software tryte addition, `75.3%` INT8 in-cache MatVec, `cpu_dualrail_unpack`):
 
-- **Frozen:** The core `TISC v1.9.0` ISA opcodes (`0–173`), canonical Data Types, and the public C++ API headers locked under `docs/governance/PUBLIC_API_LOCK.json` (`4.0.0`).
-- **Stable (Bounded Research Runtime):** The `T81VM` interpreter, `Axion` fail-closed policy engine, `CanonFS` content-addressed store + `RFC-00D1` interchange, native C++23 Ed25519 `RFC-00D4`/`00D6` receipt sealing and `t81 receipt export`, the 17-tool native C++ MCP + `DPE` transactional control plane with KEV/advisory fail-closed gating, and the `t81==4.0.0` Python SDK. These surfaces are tested within the bounds of the Determinism Surface Registry; this classification does **not** constitute a production-readiness claim.
+- **Frozen:** The core `TISC v1.9.0` ISA opcodes (`0–173`), canonical Data Types, and the public C++ API headers locked under `docs/governance/PUBLIC_API_LOCK.json` (`4.1.0`).
+- **Stable (Bounded Research Runtime):** The `T81VM` interpreter, `Axion` fail-closed policy engine, `CanonFS` content-addressed store + `RFC-00D1` interchange, native C++23 Ed25519 `RFC-00D4`/`00D6` receipt sealing and `t81 receipt export`, the 17-tool native C++ MCP + `DPE` transactional control plane with KEV/advisory fail-closed gating, and the `t81==4.1.0` Python SDK. These surfaces are tested within the bounds of the Determinism Surface Registry; this classification does **not** constitute a production-readiness claim.
 - **Experimental / Stubbed:** Headless AArch64 `TernaryOS` enclave (`t81 enclave run`), the TCP/IP stack (`RFC-00D0`), higher-order Cognitive Tiers (Tier 4+), and hypothetical native ternary hardware interop (`RFC-0055`).
 - **Planned / Design Target (Horizon D):** Advisory-only Plane 2 neural OS helpers codified in [`AI_OS_STRATIFIED_BLUEPRINT.md`](./AI_OS_STRATIFIED_BLUEPRINT.md); not currently implemented.
 

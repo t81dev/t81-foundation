@@ -1,8 +1,8 @@
 # T81 Research Continuity — DECISIONS_AND_GOVERNANCE
 
 **Document ID:** `docs/ai-context/DECISIONS_AND_GOVERNANCE.md`
-**Version:** 1.1.3 · **Last Reviewed:** 2026-12-29
-**Source Snapshot:** `origin/main` at `24742f65f` (PR `#993`; tag `v4.0.0` remains `d9d27885`). See §14 for the 2026-12-29 maintenance addendum. The decision table below is a continuity inventory. `v4.0.0` recorded the substrate/ecosystem boundary in [`SUBSTRATE_ECOSYSTEM_BOUNDARY.md`](../architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md) and locked `t81.eval-packet-verify.v1` without lifting holds. Accepted `RFC-00D8` / `RFC-00D9` remain in `spec/rfcs/`. See §13 for the 2026-12-13 hygiene addendum.
+**Version:** 1.1.4 · **Last Reviewed:** 2026-12-30
+**Source Snapshot:** `origin/main` at `56ec261d6` (PR `#997`; tag `v4.0.0` remains `d9d27885`). See §16 for the 2026-12-30 addendum. The decision table below is a continuity inventory. `v4.0.0` recorded the substrate/ecosystem boundary in [`SUBSTRATE_ECOSYSTEM_BOUNDARY.md`](../architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md) and locked `t81.eval-packet-verify.v1` without lifting holds. Accepted `RFC-00D8` / `RFC-00D9` remain in `spec/rfcs/`. See §13–§15 for earlier 2026-12 addenda.
 **Status:** Non-normative decision and RFC-status index; does not grant acceptance, merge or activation authority
 
 ---
@@ -62,6 +62,7 @@ The AD identifiers below are continuity-index labels, not substitutes for formal
 | **PR #561** | Foundation Phase 2 Advancement | Advanced core runtime interfaces towards DCP determinism targets. |
 | **PR #565 / #566** | Governance Validation & Protocol 001 | Under review; CodeQL passed; marked NOT READY pending evidence gates. |
 | **PR #993** | CI repairs, substrate kit, and repository refresh | **Merged** (2026-12-29, `24742f65f`); see §14. |
+| **PRs #995–#997** | CI runner pressure, agent friction + 3D dashboard, governed TernaryOS CLI | **Merged** (2026-12-30, `56ec261d6`); see §16. |
 | **PRs #632–#637** | EXP-T81-COMP3-01 protocol/harness revisions | **Open/unmerged at this snapshot**, with divergent protocol blobs and incomplete acceptance. #634 head `21095d65cc0c849f5a6f2599a962cbce032b5cea`; #635 `b37005ceda6a3f4349ec9027b2a9be84ea176aa9`; #637 `1a71733cdd266a34a174d13185c78e5b6a07c68e`. Do not infer a frozen approved protocol from PR titles. |
 
 ---
@@ -255,3 +256,17 @@ Full status review: [T81_STATUS_2026-12-29_V400_MAINTENANCE.md](history/T81_STAT
 4. **PR `#983`:** Only the golden consumer loop and the `t81.discrete_process` Dual-Rail reference are carried forward. The general discrete-math library and the Plane 2 scaffold stay out of the shipped package under the `v4.0.0` substrate boundary and `DEC-004`.
 
 Full status review: [T81_STATUS_2026-12-29_POST_PR993.md](history/T81_STATUS_2026-12-29_POST_PR993.md).
+
+---
+
+## 16. Post-`#997` and `fix/eval-correctness` decisions — 2026-12-30
+
+**Authority:** Non-normative record of choices merged to `main` (`56ec261d6` through `#995`–`#997`) and staged on unmerged branch `fix/eval-correctness` (`bdd7b4541`). No RFC was accepted and no hold was lifted.
+
+1. **TernaryOS CLI (`#997`):** Merged on `origin/main` as an experimental, governed, scriptable CLI (`t81 ternaryos`); guest tensor/float/fraction support and signed TernaryOS receipts remain deferred.
+2. **Opt-in external inference runners (`#1000`, `#1002` on `fix/eval-correctness`):** `T81_ENABLE_LLAMA_CPP` and `T81_ENABLE_ONNX_RUNTIME` remain `OFF` by default; default builds stay self-contained and fail-closed.
+3. **Local-only HF intake (`#999`, `#1003` on `fix/eval-correctness`):** `t81 model resolve-hf` resolves local Hugging Face hub cache snapshots only (zero network access).
+4. **Dual-Rail AVX-512 (`#1004` for `#555` on `fix/eval-correctness`):** Implemented under governed non-DCP boundaries; frozen `include/t81/**` headers and `TISC v1.9.0` are unchanged.
+5. **CI-04:** Stays open pending several clean nightly `T81 Foundation CI` runs on `main`.
+
+Full status review: [T81_STATUS_2026-12-30_POST_PR997.md](history/T81_STATUS_2026-12-30_POST_PR997.md).

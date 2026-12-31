@@ -478,4 +478,16 @@ OPEN PRS AND CI STATUS: Zero open PRs before this branch is pushed. Nightly 5273
 NEXT SINGLE ACTION: Land `fix/eval-correctness`, then observe several clean nightly T81 Foundation CI runs on main before closing CI-04.
 STOPPING CRITERION: Stop if a change edits frozen include/t81 headers, lifts a hold, or treats branch-local results as merged or independently validated evidence.
 ================================================================================
+DATE / SESSION: 2026-12-30 / Project evaluation and ai-context + architecture sync
+REPOSITORIES AND PINNED COMMITS: t81-foundation origin/main@56ec261d6be03faca89269eb1bd36e8c74ea0047; tag v4.0.0@d9d27885; unmerged branch fix/eval-correctness@bdd7b45417d8f7164c671438ff9065f5a3ce51ec
+QUESTION OR HYPOTHESIS TESTED: Engineering maintenance and continuity sync. No new scientific hypothesis was tested.
+EVIDENCE EXAMINED: git history through #995-#997 on origin/main and #999-#1004 on fix/eval-correctness; docs/ai-context/*; docs/architecture/*; CI architecture/freshness/parity validators; targeted C++ and Python test suites.
+WHAT WAS REPRODUCED: Locally on macOS arm64 at bdd7b4541: rebuilt t81, t81_dualrail_avx512_kernel_test, and t81_cli_model_resolve_hf_test; t81_dualrail_avx512_kernel_test and t81_cli_model_resolve_hf_test_runner passed; 7 Python suites (61 tests: 59 passed, 2 skipped for default-OFF opt-in runners, 0 failed); all 9 architecture/continuity/firewall/visualization/freshness/CLI-parity validators passed.
+WHAT WAS ONLY REPORTED OR MODELED: Historical H01-H08 dispositions and hosted CI observations were carried forward without rerunning experiments.
+RESULT / NEGATIVE RESULT: Synced docs/ai-context/ (START_HERE, BOOTSTRAP, SYSTEM_ARCHITECTURE, DECISIONS_AND_GOVERNANCE, EVIDENCE_AND_FINDINGS, RESEARCH_IDENTITY, CURRENT_STATE.json, ACTIVE_RESEARCH_HANDOFF) and docs/architecture/ (README, OVERVIEW, OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE, T81_ARCHITECTURE_REPORT, system_map.yaml, layers/{vm,mcp-control-plane,python-sdk,experimental-tiers}) to origin/main@56ec261d6 and fix/eval-correctness@bdd7b4541. Caught a CTest registration defect in tests/CMakeLists.txt where t81_cli_model_resolve_hf_test (#340) fails with argc >= 2 because it is registered both without arguments and as t81_cli_model_resolve_hf_test_runner.
+KNOWN DEFECTS / CONFOUNDERS: CTest #340 t81_cli_model_resolve_hf_test fails in unfiltered CTest runs on fix/eval-correctness@bdd7b4541 (needs removal from the zero-arg test list in tests/CMakeLists.txt). CI-04 remains open. TernaryOS receipts remain unsigned; guest tensor/float/fraction support and Horizon D remain deferred.
+OPEN PRS AND CI STATUS: fix/eval-correctness@bdd7b4541 is unmerged to main. Push CI on origin/main@56ec261d6 passed; nightly 52730084202 failed on macos-arm64 runner acquisition.
+NEXT SINGLE ACTION: Fix the duplicate CTest registration of t81_cli_model_resolve_hf_test in tests/CMakeLists.txt, land fix/eval-correctness, and observe clean nightly T81 Foundation CI runs on main before closing CI-04.
+STOPPING CRITERION: Stop if a change edits frozen include/t81 headers, lifts a hold, or treats branch-local results as merged or independently validated evidence.
+================================================================================
 ```

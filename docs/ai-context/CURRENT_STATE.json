@@ -4883,9 +4883,9 @@
         {
           "id": "eval_correctness_followup",
           "priority": "P1",
-          "state": "in_progress_unmerged_local_branch",
+          "state": "in_progress_unmerged_branch_fix_eval_correctness",
           "source": "docs/ai-context/history/T81_STATUS_2026-12-30_POST_PR997.md",
-          "next": "Finish local correctness repairs for receipt verification, CanonFS GC/fsck, trace output, policy-test dialect, drifted examples, and synthetic AI aliases. Do not treat the unmerged branch as origin/main."
+          "next": "Review and land fix/eval-correctness (at bdd7b4541: CLI contract repairs, scaffold labels, local resolve-hf #999/#1003, opt-in llama.cpp #1002 & ONNX #1000 runners default OFF, AVX-512 Dual-Rail #1004). Do not treat the unmerged branch as origin/main."
         },
         {
           "id": "F01-HOST-BOLQ-v1",

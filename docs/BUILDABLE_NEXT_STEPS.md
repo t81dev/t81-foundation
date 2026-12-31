@@ -37,7 +37,7 @@ If those answers are unclear, narrow the work before starting it.
   rejected lexical path, such as `nested/link.txt`) and built-in profile denial
   stays before host materialization. Do not add a symlink interchange format,
   profile names, or interchange formats.
-- Keep status docs aligned with `v4.0.0` (17-tool MCP, `t81==4.0.0`); treat
+- Keep status docs aligned with `v4.1.0` (17-tool MCP, `t81==4.1.0`); treat
   experimental frontends/TUI as opt-in or non-beginner in `--help`.
 
 ### Next

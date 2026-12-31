@@ -1,7 +1,7 @@
 # VM Layer (T81VM Interpreter)
 
 Status: Active  
-Last Verified (UTC): 2026-12-29  
+Last Verified (UTC): 2026-12-30  
 Maturity: `Stable` interpreter, `Experimental` trace/JIT path
 
 > **Architecture File Style Guide**
@@ -29,8 +29,8 @@ Primary interface: [`include/t81/vm/vm.hpp`](../../../include/t81/vm/vm.hpp) (`I
   [`include/t81/vm/traps.hpp`](../../../include/t81/vm/traps.hpp)
 - Interpreter implementation and dispatch switch (`step()` + `#include "internal/*.inc"`)  
   [`runtime/vm/vm.cpp`](../../../runtime/vm/vm.cpp), [`runtime/vm/vm_support.cpp`](../../../runtime/vm/vm_support.cpp)
-- Internal helper modules for memory/GC/policy-bridge/tensor/value operations and AI opcode arms (`vm_ai_opcodes.inc`, `tensor_helpers.cpp`)  
-  [`runtime/vm/internal/`](../../../runtime/vm/internal), [`runtime/vm/tensor_helpers.cpp`](../../../runtime/vm/tensor_helpers.cpp)
+- Internal helper modules for memory/GC/policy-bridge/tensor/value operations and AI opcode arms (`vm_ai_opcodes.inc`, `tensor_helpers.cpp`, `dualrail_avx512.cpp`)  
+  [`runtime/vm/internal/`](../../../runtime/vm/internal), [`runtime/vm/tensor_helpers.cpp`](../../../runtime/vm/tensor_helpers.cpp), [`runtime/vm/dualrail_avx512.cpp`](../../../runtime/vm/dualrail_avx512.cpp)
 - Trace JIT compiler (`Experimental` / non-DCP)  
   [`runtime/vm/jit/jit_compiler.cpp`](../../../runtime/vm/jit/jit_compiler.cpp)
 

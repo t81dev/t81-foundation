@@ -4,10 +4,10 @@ T81 provides a T81Lang compiler and VM, ternary numbers and tensors, read-only
 VM audit events, CanonFS content-addressed storage, and a client for the native
 MCP control plane from Python. It is an experimental systems research project.
 
-The current release is `t81==4.0.0` and supports CPython 3.9–3.14.
+The current release is `t81==4.1.0` and supports CPython 3.9–3.14.
 
 ```sh
-python -m pip install t81==4.0.0
+python -m pip install t81==4.1.0
 ```
 
 The wheel includes the compiled `_t81` extension. A source checkout with

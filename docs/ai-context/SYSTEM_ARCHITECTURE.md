@@ -1,8 +1,8 @@
 # T81 Research Continuity — SYSTEM_ARCHITECTURE
 
 **Document ID:** `docs/ai-context/SYSTEM_ARCHITECTURE.md`
-**Version:** 1.2.2 · **Last Reviewed:** 2026-12-29
-**Source Snapshot:** `origin/main` at `24742f65f` (PR `#993`; tag `v4.0.0` remains `d9d27885`). Canonical layer snapshot: [`docs/architecture/OVERVIEW.md`](../architecture/OVERVIEW.md). Substrate/ecosystem split: [`docs/architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md`](../architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md). Control-plane substrate: [`docs/architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md`](../architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md).
+**Version:** 1.2.3 · **Last Reviewed:** 2026-12-30
+**Source Snapshot:** `origin/main` at `56ec261d6` (PR `#997`; tag `v4.0.0` remains `d9d27885`; unmerged branch `fix/eval-correctness` at `bdd7b4541`). Canonical layer snapshot: [`docs/architecture/OVERVIEW.md`](../architecture/OVERVIEW.md). Substrate/ecosystem split: [`docs/architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md`](../architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md). Control-plane substrate: [`docs/architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md`](../architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md).
 **Status:** Non-normative architecture index; not a complete integration trace or production conformance certificate
 
 ---
@@ -202,3 +202,19 @@ The reported ADM-2 M1 local branch is not an admitted production layer or a veri
 - **BigInt rendering:** `runtime/src/core/canonical_bigint_str.hpp` renders canonical balanced ternary outside the frozen API.
 - **AI Experiments CI:** The workflow now covers the AI sandbox boundary, AI CLI smoke, TLOADHASH, VM trace evidence, and phase-1 opcode conformance.
 - **SDK reference:** `sdk/python/t81/discrete_process.py` is a pure-Python Dual-Rail integer accumulation reference for small fixtures.
+
+---
+
+## 2026-12-30 post-`#997` & `fix/eval-correctness` sync
+
+**Status:** Non-normative topology sync covering `origin/main` at `56ec261d6` (`#995`, `#996`, `#997`) and unmerged branch `fix/eval-correctness` at `bdd7b4541` (`17080c2cd`, `#999`, `#1000`, `#1002`, `#1003`, `#1004`). Frozen `TISC v1.9.0`, `PUBLIC_API_LOCK.json` `4.0.0`, `include/t81/**`, and all active holds are unchanged.
+
+- **Merged on `origin/main` (`56ec261d6`):**
+  - **PR `#995`:** CI runner pressure reductions and packaged wheel/binary smoke tests.
+  - **PR `#996`:** Agent-facing ergonomics (`t81` console script / `python -m t81`, MCP tool parameter descriptions in `cli/cli/core/mcp_internal/mcp_tool_docs.cpp`, opt-in `t81 hook eval --trit-exit-codes`) and embedded v4.0.0 3D architecture dashboard (`docs/architecture/visualization/`).
+  - **PR `#997`:** Governed, scriptable TernaryOS CLI (`t81 ternaryos ...`, `tests/python/test_ternaryos_cli.py`, `tests/cpp/ternaryos_subset_differential_test.cpp`); guest tensor/float/fraction support and signed TernaryOS receipts remain deferred.
+- **Unmerged on `fix/eval-correctness` (`bdd7b4541`, not yet on `main`):**
+  - **Evaluation-found contract repairs (`17080c2cd`):** Cryptographic receipt verification hardening (`cmd_receipt_elevation.cpp`), CanonFS GC/fsck snapshot manifest awareness, `trace -o`, `policy-test` hash dialect, explicit scaffold labels on unexecuted `t81 ai` surfaces, and `McpClient` `--ternaryos-policy` forwarding.
+  - **Local model intake (`#999`, `#1003`):** Local-only `t81 model resolve-hf` (`cli/cli/core/cmd_model_resolve_hf.cpp`) resolving Hugging Face hub cache snapshots without network calls, wired into `examples/ai-and-inference/model-load-canonfs/run_real_hf_tiny_model.sh`.
+  - **Opt-in governed inference runners (`#1002`, `#1000`):** Opt-in `llama.cpp` GGUF dispatch (`T81_ENABLE_LLAMA_CPP=OFF` default) and opt-in governed ONNX Runtime runner (`cli/model/onnx_runtime_adapter.{hpp,cpp}`, `T81_ENABLE_ONNX_RUNTIME=OFF` default).
+  - **Dual-Rail AVX-512 follow-through (`#1004` for `#555`):** `runtime/vm/dualrail_avx512.cpp` adds AVX-512 VPOPCNTDQ Dual-Rail kernel support with unit coverage (`tests/cpp/dualrail_avx512_kernel_test.cpp`) under governed non-DCP boundaries.

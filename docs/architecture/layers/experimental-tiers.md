@@ -1,7 +1,7 @@
 # Experimental Tiers and Hanoi Concepts Layer
 
 Status: Active  
-Last Verified (UTC): 2026-12-29  
+Last Verified (UTC): 2026-12-30  
 Maturity: `Experimental` / `Stubbed`
 
 > **Architecture File Style Guide**
@@ -12,7 +12,7 @@ Maturity: `Experimental` / `Stubbed`
 
 ## Purpose and Responsibilities
 
-Provide non-DCP experimentation surfaces for cognitive-tier behavior and historical Hanoi kernel concept implementations without changing frozen core contracts.
+Provide non-DCP experimentation surfaces for cognitive-tier behavior, historical Hanoi kernel concept implementations, and the governed scriptable TernaryOS CLI (`t81 ternaryos`, `#997`) without changing frozen core contracts. Guest tensor/float/fraction support and signed TernaryOS receipts remain deferred.
 
 ## Principal Data Structures and Interfaces
 

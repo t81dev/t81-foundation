@@ -1,6 +1,6 @@
 # T81 OS-Independent Control-Plane Substrate & Second-Frontier Architecture
 
-**Status:** Canonical architectural reference (updated 2026-12-29; does not alter `TISC v1.9.0`, `PUBLIC_API_LOCK.json` `4.0.0`, or active research holds).
+**Status:** Canonical architectural reference (updated 2026-12-30; does not alter `TISC v1.9.0`, `PUBLIC_API_LOCK.json` `4.1.0`, or active research holds).
 
 ## 1. Strategic Posture: The Second Frontier (Cost-to-Outcome)
 
@@ -17,8 +17,8 @@ T81 operates on binary host hardware without an existing ternary silicon ecosyst
 flowchart TD
     L3["Layer 3: OS-Independent Control Plane (Implemented & Verified)<br/>Axion {-1,0,+1} Policy · trit=0 Quarantine · Ed25519 RFC-00D4 Receipts<br/>PathJail Scoped Mounts · 17-Tool MCP Bus (RFC-00D8) · t81 hook eval · t81.eval_compare & PyProviderGovernor"]
     L2["Layer 2: Deterministic Execution & Immutable Provenance (Frozen / Stable)<br/>TISC v1.9.0 · T81VM · DPE Transactions · CanonFS (RFC-00D1 v1 Accepted)<br/>Bounded AI OS-Object Family (assess/route/classify-fixed)"]
-    L1["Layer 1: Binary Host Foundation & Bulk Ternary Representation<br/>Linux / macOS / Windows (x86_64 & ARM64) · C++23 & Python SDK (t81==4.0.0)<br/>SBDR1T2D Dual-Rail Bitplanes · SafeTensors/GGUF Model Intake"]
-    L4["Gated / Deferred Horizons (NOT Active Production Commitments)<br/>Horizon D Learned Controllers (DEC-004) · RFC-00D0 Networking<br/>#555 AVX-512 Dual-Rail Research · H01/10A Physical Silicon (Blocked)"]
+    L1["Layer 1: Binary Host Foundation & Bulk Ternary Representation<br/>Linux / macOS / Windows (x86_64 & ARM64) · C++23 & Python SDK (t81==4.1.0)<br/>SBDR1T2D Dual-Rail Bitplanes · SafeTensors/GGUF Model Intake"]
+    L4["Gated / Deferred Horizons (NOT Active Production Commitments)<br/>Horizon D Learned Controllers (DEC-004) · RFC-00D0 Networking<br/>H01/10A Physical Silicon (Blocked) · Signed TernaryOS Receipts (Deferred)"]
 
     L1 --> L2 --> L3
     L3 -. "Explicit Gate / Preregistered Contract Only" .-> L4
@@ -33,6 +33,6 @@ flowchart TD
 
 ## 4. Explicitly Gated, Retired, or Parked Tracks
 
-- **Frozen contracts:** `TISC v1.9.0`, `PUBLIC_API_LOCK.json` (`4.0.0`), `SUBSTRATE_CONTRACTS.json` (`4.0.0`), `RFC-00D1` v1 JSON interchange, `RFC-00D4` Ed25519 receipts, `RFC-00D6` state-transition contract, `RFC-00D8` MCP envelope, `RFC-00D9` capability elevation, and `RFC-00E1` arithmetic evaluation contract.
+- **Frozen contracts:** `TISC v1.9.0`, `PUBLIC_API_LOCK.json` (`4.1.0`), `SUBSTRATE_CONTRACTS.json` (`4.1.0`), `RFC-00D1` v1 JSON interchange, `RFC-00D4` Ed25519 receipts, `RFC-00D6` state-transition contract, `RFC-00D8` MCP envelope, `RFC-00D9` capability elevation, and `RFC-00E1` arithmetic evaluation contract.
 - **Retired stops:** `F01` M1–M6 (`STOP`), `T81-AIOPT-001` M2 (`EXECUTION_BLOCKED`), `AXION-AI-001` inactive drafts `#789`–`#791` (archived).
 - **External-trigger / fresh-contract blocks:** `H01` / Investigation 10A (external matched 3-state device data), `SCG-08` Campaign Option B (unauthorized; requires a fresh preregistered contract), `Horizon D` Plane 2/3 controllers (`DEC-004` measured CI win over static fallbacks), `RFC-00D0` full networking (narrow service-descriptor resolver only when justified).

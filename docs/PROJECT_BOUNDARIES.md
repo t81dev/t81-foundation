@@ -1,6 +1,6 @@
 # T81 Project Boundaries
 
-> **Research Posture Alignment:** Per [`AGENTS.md`](../AGENTS.md) and [`docs/releases/v4.0.0.md`](releases/v4.0.0.md), T81 Foundation is an experimental computing architecture and systems research platform. "Stable Core" denotes strictly verified, fail-closed, deterministic software surfaces. It is a research-runtime label, separate from commercial production readiness, general ternary superiority, and physical ternary hardware advantage.
+> **Research Posture Alignment:** Per [`AGENTS.md`](../AGENTS.md) and [`docs/releases/v4.1.0.md`](releases/v4.1.0.md), T81 Foundation is an experimental computing architecture and systems research platform. "Stable Core" denotes strictly verified, fail-closed, deterministic software surfaces. It is a research-runtime label, separate from commercial production readiness, general ternary superiority, and physical ternary hardware advantage.
 
 ## **Stable Core (Verified / Bounded Surfaces)**
 
@@ -15,13 +15,13 @@
 ### Location:
 - `runtime/src/core/`, `runtime/src/vm/`, `runtime/src/axion/`, `runtime/src/isa/`, `runtime/vm/`, `runtime/isa/`, `runtime/kernel/axion/`, `runtime/fs/`
 - `cli/cli/core/` (essential CLI and native C++ MCP server)
-- `include/t81/` (locked public APIs: `PUBLIC_API_LOCK.json` `v4.0.0`)
+- `include/t81/` (locked public APIs: `PUBLIC_API_LOCK.json` `v4.1.0`)
 - `tests/cpp/` (core test suite)
 
 ### Status:
 - **CTest inventory**: a local macOS arm64 build on 2026-12-29 listed 464 configured tests. The count depends on enabled build options. See [STATUS.md](reference/STATUS.md) and GitHub Actions for current results.
 - **RFC-00D1 CanonFS interchange**: v1 JSON interchange contract accepted on 2026-12-06; archive/bundle export, symlink interchange, and live-sync remain out of scope for v1
-- **TISC ISA v1.9.0**: Frozen specification (`PUBLIC_API_LOCK.json` `v4.0.0`; `t81==4.0.0` published on PyPI)
+- **TISC ISA v1.9.0**: Frozen specification (`PUBLIC_API_LOCK.json` `v4.1.0`; `t81==4.1.0`)
 
 ---
 

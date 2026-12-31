@@ -2,7 +2,7 @@
 
 This document maps the current T81 codebase architecture: build graph, runtime flow, verification surfaces, and cross-repo runtime boundary contracts.
 
-**Status scope:** the `v4.0.0` substrate as of December 29, 2026. The layer-by-layer reference is [`../architecture/OVERVIEW.md`](../architecture/OVERVIEW.md).
+**Status scope:** the `v4.1.0` substrate as of December 30, 2026. The layer-by-layer reference is [`../architecture/OVERVIEW.md`](../architecture/OVERVIEW.md).
 
 ______________________________________________________________________
 
