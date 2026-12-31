@@ -913,7 +913,7 @@
           <div class="lcars-seg seg-peach">SYS.CTRL</div>
           <div class="lcars-seg seg-lilac">AXION-MCP</div>
           <div class="lcars-seg seg-blue seg-grow">BALANCED TERNARY // DETERMINISTIC CONTROL SUBSTRATE</div>
-          <div class="lcars-seg seg-tangerine" id="stardate-readout">RELEASE v4.0.0</div>
+          <a class="lcars-seg seg-tangerine" id="stardate-readout" href="https://github.com/t81dev/t81-foundation/releases/tag/v4.1.0" target="_blank" rel="noopener" style="color:#000;text-decoration:none;">RELEASE v4.1.0</a>
           <div class="lcars-seg seg-amber seg-cap-right">LCARS CONSOLE VIEW</div>
         </div>
 
@@ -926,7 +926,7 @@
             <button class="lcars-pill-btn lilac" id="audio-toggle" type="button">Audio: Off</button>
             <a class="lcars-pill-btn amber" href="https://github.com/t81dev/t81-foundation" target="_blank" rel="noopener">GitHub Repo</a>
             <a class="lcars-pill-btn cyan" href="https://github.com/t81dev/t81-foundation/blob/main/docs/user-guide/quickstart/AGENT_SIDECAR_QUICKSTART.md" target="_blank" rel="noopener">2-Min Quickstart</a>
-            <a class="lcars-pill-btn peach" href="https://pypi.org/project/t81/" target="_blank" rel="noopener">PyPI t81==4.0.0</a>
+            <a class="lcars-pill-btn peach" href="https://pypi.org/project/t81/" target="_blank" rel="noopener">PyPI t81==4.1.0</a>
           </div>
         </div>
       </div>
@@ -936,47 +936,47 @@
          MAIN LCARS CONSOLE (LEFT RAIL + RIGHT DECK VIEWPORT)
     =================================================================== -->
     <div class="lcars-body">
-      <nav class="lcars-rail" aria-label="LCARS Primary Decks">
-        <button class="rail-btn rail-c1 active" data-deck="bridge" type="button">
+      <nav class="lcars-rail" aria-label="LCARS Primary Decks" role="tablist">
+        <button class="rail-btn rail-c1 active" data-deck="bridge" type="button" role="tab" aria-selected="true">
           <span class="code">81-01</span><span>Bridge Overview</span>
         </button>
-        <button class="rail-btn rail-c2" data-deck="airlock" type="button">
+        <button class="rail-btn rail-c2" data-deck="airlock" type="button" role="tab" aria-selected="false">
           <span class="code">81-02</span><span>Airlock Simulator</span>
         </button>
-        <button class="rail-btn rail-c3" data-deck="planes" type="button">
+        <button class="rail-btn rail-c3" data-deck="planes" type="button" role="tab" aria-selected="false">
           <span class="code">81-03</span><span>Arch + 3D Map</span>
         </button>
-        <button class="rail-btn rail-c4" data-deck="subsystems" type="button">
+        <button class="rail-btn rail-c4" data-deck="subsystems" type="button" role="tab" aria-selected="false">
           <span class="code">81-04</span><span>12-Dir Repo Map</span>
         </button>
-        <button class="rail-btn rail-c5" data-deck="mcp" type="button">
+        <button class="rail-btn rail-c5" data-deck="mcp" type="button" role="tab" aria-selected="false">
           <span class="code">81-05</span><span>17-Tool MCP &amp; CLI</span>
         </button>
-        <button class="rail-btn rail-c6" data-deck="ternary" type="button">
+        <button class="rail-btn rail-c6" data-deck="ternary" type="button" role="tab" aria-selected="false">
           <span class="code">81-06</span><span>Ternary &amp; TISC ISA</span>
         </button>
-        <button class="rail-btn rail-c7" data-deck="research" type="button">
+        <button class="rail-btn rail-c7" data-deck="research" type="button" role="tab" aria-selected="false">
           <span class="code">81-07</span><span>Evidence &amp; Commons</span>
         </button>
-        <button class="rail-btn rail-c8" data-deck="lang" type="button">
+        <button class="rail-btn rail-c8" data-deck="lang" type="button" role="tab" aria-selected="false">
           <span class="code">81-08</span><span>T81Lang &amp; Types</span>
         </button>
-        <button class="rail-btn rail-c9" data-deck="assurance" type="button">
+        <button class="rail-btn rail-c9" data-deck="assurance" type="button" role="tab" aria-selected="false">
           <span class="code">81-09</span><span>Formal &amp; Assurance</span>
         </button>
-        <button class="rail-btn rail-c10" data-deck="encyclopedia" type="button">
+        <button class="rail-btn rail-c10" data-deck="encyclopedia" type="button" role="tab" aria-selected="false">
           <span class="code">81-10</span><span>RFC / ADR / H01-H08</span>
         </button>
 
         <div class="rail-telemetry" aria-label="System Telemetry">
           <div>
-            <div class="telemetry-row"><span>API LOCK</span><span class="ok">v4.0.0</span></div>
-            <div class="telemetry-row"><span>PYPI SDK</span><span class="ok">t81==4.0.0</span></div>
+            <div class="telemetry-row"><span>API LOCK</span><span class="ok">v4.1.0</span></div>
+            <div class="telemetry-row"><span>PYPI SDK</span><span class="ok">t81==4.1.0</span></div>
             <div class="telemetry-row"><span>C++23 LOC</span><span class="ok">~88K LOC*</span></div>
             <div class="telemetry-row"><span>CTEST TARGETS</span><span class="ok">459 TARGETS*</span></div>
             <div class="telemetry-row"><span>TISC ISA</span><span class="ok">v1.9.0 (209)</span></div>
             <div class="telemetry-row"><span>MCP SERVER</span><span class="ok">17 NATIVE C++</span></div>
-            <div class="telemetry-row"><span>SUBSTRATE</span><span class="ok">v4.0.0 / CONTRACTS</span></div>
+            <div class="telemetry-row"><span>SUBSTRATE</span><span class="ok">v4.1.0 / CONTRACTS</span></div>
             <div class="telemetry-row"><span>CANONFS</span><span class="ok">SHA3-512 / 00D1</span></div>
             <div class="telemetry-row"><span>RECEIPTS</span><span class="ok">ED25519 / 00D4</span></div>
             <div class="telemetry-row"><span>HORIZON D</span><span class="warn">PLANNED ONLY</span></div>
@@ -1049,9 +1049,9 @@
               <div class="sub">Local <code>ctest -N</code> inventory · Linux / macOS / Windows · TLA+</div>
             </div>
             <div class="metric-tile" style="border-top-color:var(--lilac);">
-              <div class="val">v4.0.0 Lock</div>
+              <div class="val">v4.1.0 Lock</div>
               <div class="lbl">Public API &amp; PyPI SDK</div>
-              <div class="sub">PUBLIC_API_LOCK.json · SUBSTRATE_CONTRACTS.json · t81==4.0.0 · TISC v1.9.0 frozen</div>
+              <div class="sub">PUBLIC_API_LOCK.json · SUBSTRATE_CONTRACTS.json · t81==4.1.0 · TISC v1.9.0 frozen</div>
             </div>
             <div class="metric-tile" style="border-top-color:var(--emerald);">
               <div class="val">RFC-00D1/D4</div>
@@ -1070,7 +1070,7 @@
             </div>
             <div class="lcars-card tangerine">
               <h3>Test the Airlock Live</h3>
-              <p>Step through 6 real policy scenarios — including <code>minimal_delta</code>, <code>trit=0</code> quarantine, command gating, and stale read-set rejection.</p>
+              <p>Step through 8 real policy scenarios — including <code>minimal_delta</code>, <code>trit=0</code> quarantine, <code>--trit-exit-codes</code>, receipt crypto verification, and live APL rule testing.</p>
               <div>
                 <button class="lcars-pill-btn amber" data-jump="airlock" type="button">Launch Simulator</button>
               </div>
@@ -1122,7 +1122,7 @@
 
           <div class="lcars-card tangerine">
             <h3>Select an Agent Action Proposal</h3>
-            <p class="muted">Simulates real <code>v4.0.0</code> responses from <code>t81.policy_preflight</code>, <code>t81.tx_commit</code>, and <code>t81 hook eval</code>.</p>
+            <p class="muted">Simulates real <code>v4.1.0</code> responses from <code>t81.policy_preflight</code>, <code>t81.tx_commit</code>, and <code>t81 hook eval</code>.</p>
             <div class="sim-scenarios" id="sim-buttons"></div>
           </div>
 
@@ -1137,7 +1137,7 @@
               <pre class="lcars-terminal" id="sim-req"></pre>
             </div>
 
-            <div class="lcars-card cyan">
+            <div class="lcars-card cyan" aria-live="polite">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
                 <h3>Axion Gate Response &amp; Receipt</h3>
                 <span class="tag frozen" id="sim-exit">EXIT 0</span>
@@ -1146,6 +1146,30 @@
               <div class="muted" style="font-family:var(--font-mono);font-size:0.78rem;">SIGNED RECEIPT / DECISION PAYLOAD</div>
               <pre class="lcars-terminal" id="sim-res"></pre>
             </div>
+          </div>
+
+          <div class="lcars-card emerald" id="apl-sandbox">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+              <h3 style="margin:0;">Interactive APL Rule Tester (Starter <code>axion_root.apl</code>)</h3>
+              <span class="tag research">CLIENT-SIDE DIDACTIC PREVIEW</span>
+            </div>
+            <p class="muted" style="margin:0 0 8px;">
+              Test any workspace path or shell command against the starter <code>axion_root.apl</code> glob rules (<code>allow</code> / <code>defer</code> / <code>deny</code> + immutable policy root). Mirrors <code>t81 hook eval</code> semantics locally in your browser; not a substitute for the native C++ binary.
+            </p>
+            <div class="lcars-search-row" style="margin-top:6px;align-items:center;">
+              <button class="sim-btn active" data-apl-mode="path" type="button">Path Mode</button>
+              <button class="sim-btn" data-apl-mode="cmd" type="button">Command Mode</button>
+              <input class="lcars-input" id="apl-input" type="text" value="config/prod.json" placeholder="Enter path (e.g. src/app.py, config/prod.json) or command (e.g. git push origin main)..." />
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;">
+              <button class="lcars-pill-btn emerald" data-apl-preset="path:src/app.py" type="button">src/app.py</button>
+              <button class="lcars-pill-btn amber" data-apl-preset="path:config/prod.json" type="button">config/prod.json</button>
+              <button class="lcars-pill-btn lilac" data-apl-preset="path:axion_root.apl" type="button">axion_root.apl</button>
+              <button class="lcars-pill-btn cyan" data-apl-preset="cmd:pytest tests/python/" type="button">pytest tests/</button>
+              <button class="lcars-pill-btn amber" data-apl-preset="cmd:git push origin main" type="button">git push</button>
+              <button class="lcars-pill-btn peach" data-apl-preset="cmd:rm -rf /tmp/prod" type="button">rm -rf</button>
+            </div>
+            <pre class="lcars-terminal" id="apl-output" aria-live="polite" style="margin-top:6px;"></pre>
           </div>
 
           <div class="lcars-card lilac">
@@ -1176,18 +1200,18 @@
 
           <div class="arch3d-wrap" id="arch3d">
             <div class="arch3d-toolbar">
-              <strong style="font-family:var(--font-lcars);letter-spacing:0.07em;color:var(--gold);font-size:1.1rem;">3D ARCHITECTURE DASHBOARD // v4.0.0</strong>
+              <strong style="font-family:var(--font-lcars);letter-spacing:0.07em;color:var(--gold);font-size:1.1rem;">3D ARCHITECTURE DASHBOARD // v4.1.0</strong>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
                 <button class="sim-btn" type="button" id="arch3d-fullscreen">Fullscreen</button>
                 <a class="sim-btn" id="arch3d-open" href="docs/architecture/visualization/index.html" target="_blank" rel="noopener">Open Full Page</a>
               </div>
             </div>
             <p class="muted" style="margin:0;">
-              Interactive map of the v4.0.0 components across seven layers, with source references, tests,
+              Interactive map of the v4.1.0 components across seven layers, with source references, tests,
               execution pathways, and research status. Drag to orbit and click a component for details.
               Source: <a href="https://github.com/t81dev/t81-foundation/tree/main/docs/architecture/visualization" target="_blank" rel="noopener"><code>docs/architecture/visualization</code></a>.
             </p>
-            <iframe class="arch3d-frame" id="arch3d-frame" title="T81 v4.0.0 3D architecture dashboard"
+            <iframe class="arch3d-frame" id="arch3d-frame" title="T81 v4.1.0 3D architecture dashboard"
                     data-src="docs/architecture/visualization/index.html?embed=1" allowfullscreen></iframe>
             <noscript><p class="muted">Enable JavaScript to load the architecture dashboard, or <a href="docs/architecture/visualization/index.html">open it directly</a>.</p></noscript>
           </div>
@@ -1219,7 +1243,7 @@
                 <strong style="color:var(--peach);">Advisory Bridge (<code>sdk/python/t81/advisory.py</code>)</strong>
                 <div class="muted"><code>AdvisoryProposer</code> enforces <code>transition_kind="transition_path"</code>, runs read-only <code>t81.policy_preflight</code> short-circuits, and mandates deterministic fallback on rejection.</div>
               </div>
-              <div><span class="tag stable">IMPLEMENTED v4.0.0</span></div>
+              <div><span class="tag stable">IMPLEMENTED v4.1.0</span></div>
             </div>
 
             <div class="plane-row">
@@ -1268,7 +1292,7 @@
             <svg viewBox="0 0 920 278" width="100%" role="img" aria-label="T81 6-Layer Architecture Schematic">
               <g class="schematic-layer" data-jump="mcp" tabindex="0" role="button" aria-label="Layer 5 Interfaces: open Deck 81-05">
                 <rect x="8" y="8" width="904" height="38" rx="14" fill="#ff9900" />
-                <text x="26" y="32" fill="#000" font-family="Antonio, sans-serif" font-weight="700" font-size="16" letter-spacing="1">LAYER 5 // INTERFACES: t81 CLI · 17-TOOL MCP SERVER · PRETOOLUSE HOOK · PYTHON SDK (t81==4.0.0) · TUI · VS CODE</text>
+                <text x="26" y="32" fill="#000" font-family="Antonio, sans-serif" font-weight="700" font-size="16" letter-spacing="1">LAYER 5 // INTERFACES: t81 CLI · 17-TOOL MCP SERVER · PRETOOLUSE HOOK · PYTHON SDK (t81==4.1.0) · TUI · TERNARYOS CLI</text>
                 <text x="894" y="32" text-anchor="end" fill="#000" font-family="JetBrains Mono, monospace" font-size="11">DECK 81-05 →</text>
               </g>
               <g class="schematic-layer" data-jump="subsystems" tabindex="0" role="button" aria-label="Layer 4 CanonFS Store: open Deck 81-04">
@@ -1301,7 +1325,7 @@
         </section>
 
         <!-- ===============================================================
-             DECK 04: v4.0.0 12-DIR REPOSITORY MAP
+             DECK 04: v4.1.0 12-DIR REPOSITORY MAP
         =============================================================== -->
         <section class="deck-panel" id="deck-subsystems">
           <div class="lcars-section-head">
@@ -1320,17 +1344,17 @@
               (exact allowed top-level entries, including <code>index.html</code> for GitHub Pages).
               Public C++ ABI/API lives only under <code>include/t81/**/*.hpp</code>, locked by
               <a href="https://github.com/t81dev/t81-foundation/blob/main/docs/governance/PUBLIC_API_LOCK.json" target="_blank" rel="noopener"><code>docs/governance/PUBLIC_API_LOCK.json</code></a>
-              at <strong>v4.0.0</strong> (layout frozen; version macros may bump). Substrate contracts:
+              at <strong>v4.1.0</strong> (layout frozen; version macros may bump). Substrate contracts:
               <a href="https://github.com/t81dev/t81-foundation/blob/main/docs/governance/SUBSTRATE_CONTRACTS.json" target="_blank" rel="noopener"><code>SUBSTRATE_CONTRACTS.json</code></a>.
-              Note: <code>PROJECT_STRUCTURE.md</code> still mentions lock <code>v3.0.0</code> in places — treat the JSON lock file as authoritative.
             </p>
-            <span class="tag frozen">PUBLIC_API_LOCK v4.0.0</span>
+            <span class="tag frozen">PUBLIC_API_LOCK v4.1.0</span>
             <span class="tag frozen">TISC v1.9.0</span>
             <span class="tag stable">12 PRIMARY DIRS</span>
           </div>
 
           <div class="lcars-search-row">
-            <input class="lcars-input" id="dir-search" type="search" placeholder="Filter directories, subsystems, RFCs (e.g. canonfs, mcp, python, tisc)..." />
+            <input class="lcars-input" id="dir-search" type="search" placeholder="Filter directories, subsystems, RFCs (press / to focus)..." />
+            <span class="tag" id="dir-count" aria-live="polite" style="align-self:center;">12 / 12 DIRS</span>
           </div>
 
           <div class="grid-3" id="dir-grid"></div>
@@ -1368,11 +1392,13 @@
           <div class="lcars-card">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
               <h3>2-Minute Quickstart Consoles</h3>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button class="sim-btn active" data-qtab="cli" type="button">CLI Airlock</button>
-                <button class="sim-btn" data-qtab="python" type="button">Python SDK</button>
-                <button class="sim-btn" data-qtab="hook" type="button">PreToolUse Hook</button>
-                <button class="sim-btn" data-qtab="cda" type="button">CISA 511 Analyst</button>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;" role="tablist" aria-label="Quickstart Consoles">
+                <button class="sim-btn active" data-qtab="cli" type="button" role="tab" aria-selected="true">CLI Airlock</button>
+                <button class="sim-btn" data-qtab="python" type="button" role="tab" aria-selected="false">Python SDK</button>
+                <button class="sim-btn" data-qtab="hook" type="button" role="tab" aria-selected="false">PreToolUse Hook</button>
+                <button class="sim-btn" data-qtab="ternaryos" type="button" role="tab" aria-selected="false">TernaryOS CLI</button>
+                <button class="sim-btn" data-qtab="models" type="button" role="tab" aria-selected="false">Local Model Intake</button>
+                <button class="sim-btn" data-qtab="cda" type="button" role="tab" aria-selected="false">CISA 511 Analyst</button>
               </div>
             </div>
             <div class="terminal-wrap">
@@ -1382,7 +1408,8 @@
           </div>
 
           <div class="lcars-search-row">
-            <input class="lcars-input" id="mcp-search" type="search" placeholder="Filter 17 MCP tools (e.g. preflight, receipt, tx_commit, adapter_apply)..." />
+            <input class="lcars-input" id="mcp-search" type="search" placeholder="Filter 17 MCP tools (press / to focus, e.g. preflight, receipt, tx_commit)..." />
+            <span class="tag" id="mcp-count" aria-live="polite" style="align-self:center;">17 / 17 TOOLS</span>
           </div>
 
           <div class="lcars-table-wrap">
@@ -1457,7 +1484,7 @@
             </div>
             <div class="lcars-card blue">
               <h3>Dual-Rail (P, N) &amp; SBDR1T2D</h3>
-              <p>Separates positive and negative ternary rails into bit-planes for popcount-friendly matvec/matmul, paired with <code>SBDR1T2D</code> CanonFS weight caching and chunked 2B BitNet streaming.</p>
+              <p>Separates positive and negative ternary rails into bit-planes for popcount-friendly matvec/matmul across NEON, AVX2, and <code>v4.1.0</code> AVX-512 VPOPCNTDQ (<code>runtime/vm/dualrail_avx512.cpp</code>, governed non-DCP), paired with <code>SBDR1T2D</code> CanonFS weight caching and chunked 2B BitNet streaming.</p>
               <span class="tag experimental">RESEARCH KERNELS</span>
             </div>
             <div class="lcars-card lilac">
@@ -1495,13 +1522,13 @@
                  • <strong>Axion</strong> fail-closed policy enforcement before side effects &amp; <strong>T81VM</strong> deterministic replay<br/>
                  • <strong>CanonFS</strong> <code>SHA3-512</code> / <code>RFC-00D1</code> accepted JSON interchange<br/>
                  • <strong>17-tool</strong> native C++ MCP server, TLA+ <code>DpeBatchCommit</code>, <code>RFC-00D4</code>/<code>00D6</code>/<code>00D8</code>/<code>00D9</code>, &amp; offline <strong>Ed25519</strong> receipt suite<br/>
-                 • <code>eval_compare</code> / <code>DifficultyRouter</code> &amp; PyPI <code>t81==4.0.0</code> SDK</p>
+                 • <code>eval_compare</code> / <code>DifficultyRouter</code>, <code>t81</code> console script, &amp; PyPI <code>t81==4.1.0</code> SDK</p>
               <span class="tag stable">VERIFIED ON MAIN</span>
             </div>
 
             <div class="lcars-card blue">
               <h3>Intentionally Deferred &amp; Scoped</h3>
-              <p>• <strong>Landed (v3.1+ / v4.0.0):</strong> MCP modularization, accepted <code>RFC-00D8</code>/<code>RFC-00D9</code>, <code>t81 receipt verify-packet</code>, <code>SUBSTRATE_CONTRACTS.json</code><br/>
+              <p>• <strong>Landed (v4.0.0 / v4.1.0):</strong> accepted <code>RFC-00D8</code>/<code>RFC-00D9</code>, <code>t81 receipt verify-packet</code>, cryptographic receipt verification hardening, governed <code>t81 ternaryos</code> CLI, local-only <code>t81 model resolve-hf</code>, opt-in <code>llama.cpp</code>/ONNX runners (OFF by default), AVX-512 VPOPCNTDQ Dual-Rail, <code>t81 hook eval --trit-exit-codes</code><br/>
                  • <strong>Deferred:</strong> <code>ML-DSA-65</code> PQC signing via OpenSSL 3.5+ / <code>liboqs</code> (draft <code>RFC-00D4-PQC</code>)<br/>
                  • <strong>Boundary:</strong> Ecosystem apps / IDE plugins / orchestrators build on <code>t81&gt;=4.0.0,&lt;5.0.0</code> outside this repo (<code>SUBSTRATE_ECOSYSTEM_BOUNDARY.md</code>)<br/>
                  • <strong>Scoped Measurements:</strong> Xeon AVX2 cache-resident packed matvec (<code>17.15</code> vs <code>12.91 GFLOP/s</code>); Apple M2 NEON/Metal/ANE oracle parity (<code>max_abs_error &lt; 0.02</code>); 25-workflow <code>eval_compare</code> triage trace</p>
@@ -1644,8 +1671,8 @@ t81 determinism verify-run app.tisc --json</pre>
           <div class="grid-3">
             <div class="lcars-card emerald">
               <h3>Freeze &amp; Lock Gates</h3>
-              <p>• <code>PUBLIC_API_LOCK.json</code> (<code>4.0.0</code>): SHA-256 digest over all <code>include/t81/**/*.hpp</code><br/>
-                 • <code>SUBSTRATE_CONTRACTS.json</code> (<code>4.0.0</code>): external-consumer contract manifest (incl. <code>t81.eval-packet-verify.v1</code>)<br/>
+              <p>• <code>PUBLIC_API_LOCK.json</code> (<code>4.1.0</code>): SHA-256 digest over all <code>include/t81/**/*.hpp</code><br/>
+                 • <code>SUBSTRATE_CONTRACTS.json</code> (<code>4.1.0</code>): external-consumer contract manifest (incl. <code>t81.eval-packet-verify.v1</code>)<br/>
                  • <code>check_tisc_freeze_integrity.py</code>: locks 209 TISC opcodes &amp; reserved range<br/>
                  • <code>runtime-contract.json</code>: cross-repo VM compatibility pin</p>
               <span class="tag frozen">CI HARD GATE</span>
@@ -1678,7 +1705,8 @@ t81 determinism verify-run app.tisc --json</pre>
           </div>
 
           <div class="lcars-search-row">
-            <input class="lcars-input" id="enc-search" type="search" placeholder="Search RFCs, ADRs, or H01–H08 hypotheses (e.g. RFC-00D1, ADR-0003, H07, Ed25519)..." />
+            <input class="lcars-input" id="enc-search" type="search" placeholder="Search RFCs, ADRs, or H01–H08 hypotheses (press / to focus)..." />
+            <span class="tag" id="enc-count" aria-live="polite" style="align-self:center;">28 / 28 RECORDS</span>
           </div>
 
           <div class="lcars-card">
@@ -1731,7 +1759,7 @@ t81 determinism verify-run app.tisc --json</pre>
       </div>
       <div class="lcars-bottom-strip">
         <div class="lcars-seg seg-lilac">MIT / APACHE-2.0</div>
-        <div class="lcars-seg seg-blue seg-grow">PUBLIC API LOCK v4.0.0 // SUBSTRATE CONTRACTS // NO SPECULATIVE CLAIMS</div>
+        <div class="lcars-seg seg-blue seg-grow">PUBLIC API LOCK v4.1.0 // SUBSTRATE CONTRACTS // NO SPECULATIVE CLAIMS</div>
         <div class="lcars-seg seg-peach">CANONFS RFC-00D1</div>
         <div class="lcars-seg seg-amber seg-cap-right">T81 FOUNDATION</div>
       </div>
@@ -1795,7 +1823,11 @@ t81 determinism verify-run app.tisc --json</pre>
       function openDeck(id, updateHash = true) {
         if (!validDecks.has(id)) return;
         if (id === "planes") loadArch3d();
-        railBtns.forEach((b) => b.classList.toggle("active", b.dataset.deck === id));
+        railBtns.forEach((b) => {
+          const active = b.dataset.deck === id;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", active ? "true" : "false");
+        });
         decks.forEach((d) => d.classList.toggle("active", d.id === "deck-" + id));
         if (updateHash && window.location.hash !== "#" + id) {
           history.replaceState(null, "", "#" + id);
@@ -1820,6 +1852,20 @@ t81 determinism verify-run app.tisc --json</pre>
       });
       const initialHash = window.location.hash.replace(/^#/, "");
       if (validDecks.has(initialHash)) openDeck(initialHash, false);
+
+      // Press '/' to focus the active deck's search or rule-tester input
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+        const tag = (document.activeElement && document.activeElement.tagName) || "";
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+        const activeDeck = document.querySelector(".deck-panel.active");
+        const input = activeDeck && activeDeck.querySelector('input[type="search"], input[type="text"], input[type="number"]');
+        if (input) {
+          e.preventDefault();
+          input.focus();
+          input.select();
+        }
+      });
 
       // =====================================================================
       // DECK 03: EMBEDDED 3D ARCHITECTURE DASHBOARD
@@ -2041,6 +2087,41 @@ t81 determinism verify-run app.tisc --json</pre>
             expected: "sha3-512:old_digest",
             actual: "sha3-512:new_digest"
           }
+        },
+        {
+          id: "hook-trit-exit",
+          label: "7. Hook Trit Exit (-1 EXIT 1)",
+          title: "Distinct Trit Exit Codes — t81 hook eval --trit-exit-codes",
+          badge: "-1 DENY (EXIT 1)",
+          badgeClass: "hold",
+          exit: "EXIT 1 // --TRIT-EXIT-CODES",
+          desc: "CI scripts pass `--trit-exit-codes` to `t81 hook eval` so Deny (-1) exits 1 while Defer (0) exits 2 and Allow (+1) exits 0.",
+          explain: "Default PreToolUse mode exits 2 for both Defer and Deny; `--trit-exit-codes` lets shell pipelines branch directly on `$?`.",
+          req: "$ echo '{\"tool_input\":{\"command\":\"rm -rf /\"}}' \\\n  | t81 hook eval --policy axion_root.apl --root . --trit-exit-codes --json",
+          res: {
+            schema: "t81.hook-eval.v1",
+            verdict: "DENY",
+            trit: -1,
+            matched_rule: "deny-cmd:rm -rf *",
+            exit_code: 1
+          }
+        },
+        {
+          id: "tampered-receipt",
+          label: "8. Tampered Receipt (-1 CRYPTO)",
+          title: "Cryptographic Receipt Verification — Spoofed Flag Rejected",
+          badge: "-1 SIG MISMATCH",
+          badgeClass: "hold",
+          exit: "EXIT 1 // FAIL-CLOSED",
+          desc: "An untrusted handoff bundle claims `\"verified\": true` in JSON, but its payload digest or Ed25519 signature was modified.",
+          explain: "In `v4.1.0`, `t81 receipt verify-handoff` and `verify-envelope` ignore claimed JSON flags, require `--pubkey` (and `--payload` for envelopes), recompute SHA3-512, and fail closed.",
+          req: "$ t81 receipt verify-envelope \\\n  --envelope tampered_envelope.json \\\n  --payload payload.bin \\\n  --pubkey ed25519_pub.pem --json",
+          res: {
+            schema: "t81.sig-envelope-verify.v1",
+            verified: false,
+            code: "ERR_SIGNATURE_INVALID",
+            reason: "Ed25519 verification failed against recomputed SHA3-512 payload digest"
+          }
         }
       ];
 
@@ -2070,15 +2151,113 @@ t81 determinism verify-run app.tisc --json</pre>
       });
       renderScenario(0);
 
+      // Client-side APL Rule Tester (didactic preview of starter axion_root.apl)
+      (() => {
+        const aplInput = document.getElementById("apl-input");
+        const aplOutput = document.getElementById("apl-output");
+        const modeBtns = document.querySelectorAll("[data-apl-mode]");
+        if (!aplInput || !aplOutput) return;
+        let mode = "path";
+
+        function globToRegex(glob) {
+          const esc = glob.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*/g, ".*").replace(/\*/g, "[^/]*");
+          return new RegExp("^" + esc + "$");
+        }
+        function cmdGlobToRegex(glob) {
+          const esc = glob.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*");
+          return new RegExp("^" + esc + "$");
+        }
+
+        function evalApl() {
+          const raw = aplInput.value.trim();
+          let out;
+          if (!raw) {
+            out = { mode, status: "enter a path or command above" };
+          } else if (mode === "path") {
+            const norm = raw.replace(/^\/+/, "");
+            if (norm === "axion_root.apl" || norm.endsWith("/axion_root.apl")) {
+              out = {
+                mode: "path", target: raw, trit: -1, verdict: "DENY",
+                code: "ERR_IMMUTABLE_POLICY_ROOT", exit_default: 2, exit_trit_mode: 1,
+                minimal_delta: { flippable: false, immutable_boundary: "axion_root.apl" }
+              };
+            } else if (norm.includes("..") || /^(\.env|secrets\/|infra\/prod\/)/.test(norm)) {
+              out = {
+                mode: "path", target: raw, trit: -1, verdict: "DENY",
+                matched_rule: norm.includes("..") ? "pathjail:no-traversal" : "deny-path:.env|secrets/**|infra/prod/**",
+                exit_default: 2, exit_trit_mode: 1,
+                minimal_delta: { flippable: false, guidance: "Choose an allowed path or ask the policy owner." }
+              };
+            } else if (["config/**", "scripts/ci/**", ".github/workflows/**"].some((g) => globToRegex(g).test(norm))) {
+              out = {
+                mode: "path", target: raw, trit: 0, verdict: "DEFER",
+                matched_rule: "defer-path:config/**|scripts/ci/**|.github/workflows/**",
+                exit_default: 2, exit_trit_mode: 2,
+                next_action: "Quarantined in CanonFS; review via t81 receipt diff/approve."
+              };
+            } else if (["src/**", "tests/**", "docs/**", "examples/**"].some((g) => globToRegex(g).test(norm))) {
+              out = {
+                mode: "path", target: raw, trit: 1, verdict: "ALLOW",
+                matched_rule: "allow-path:src/**|tests/**|docs/**|examples/**",
+                exit_default: 0, exit_trit_mode: 0
+              };
+            } else {
+              out = {
+                mode: "path", target: raw, trit: 0, verdict: "DEFER",
+                matched_rule: "default:fail-closed-defer",
+                exit_default: 2, exit_trit_mode: 2,
+                next_action: "Path outside allowlist; quarantined for human review."
+              };
+            }
+          } else {
+            const denyCmds = ["rm -rf *", "curl *", "wget *", "git push --force *", "sudo *"];
+            const deferCmds = ["git push*", "pip install*", "npm publish*", "docker push*"];
+            const allowCmds = ["pytest*", "ctest*", "cmake --build*", "git status*", "git diff*", "t81 *"];
+            const dHit = denyCmds.find((g) => cmdGlobToRegex(g).test(raw));
+            const qHit = deferCmds.find((g) => cmdGlobToRegex(g).test(raw));
+            const aHit = allowCmds.find((g) => cmdGlobToRegex(g).test(raw));
+            if (dHit) {
+              out = { mode: "cmd", command: raw, trit: -1, verdict: "DENY", matched_rule: "deny-cmd:" + dHit, exit_default: 2, exit_trit_mode: 1 };
+            } else if (qHit) {
+              out = { mode: "cmd", command: raw, trit: 0, verdict: "DEFER", matched_rule: "defer-cmd:" + qHit, exit_default: 2, exit_trit_mode: 2 };
+            } else if (aHit) {
+              out = { mode: "cmd", command: raw, trit: 1, verdict: "ALLOW", matched_rule: "allow-cmd:" + aHit, exit_default: 0, exit_trit_mode: 0 };
+            } else {
+              out = { mode: "cmd", command: raw, trit: 0, verdict: "DEFER", matched_rule: "default:unlisted-command-defer", exit_default: 2, exit_trit_mode: 2 };
+            }
+          }
+          aplOutput.textContent = JSON.stringify(out, null, 2);
+        }
+
+        function setMode(m) {
+          mode = m;
+          modeBtns.forEach((b) => b.classList.toggle("active", b.dataset.aplMode === m));
+          evalApl();
+        }
+        modeBtns.forEach((b) => b.addEventListener("click", () => setMode(b.dataset.aplMode)));
+        aplInput.addEventListener("input", evalApl);
+        document.querySelectorAll("[data-apl-preset]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = btn.dataset.aplPreset.indexOf(":");
+            const m = btn.dataset.aplPreset.slice(0, idx);
+            const val = btn.dataset.aplPreset.slice(idx + 1);
+            aplInput.value = val;
+            setMode(m);
+            chirp(780, 0.04);
+          });
+        });
+        evalApl();
+      })();
+
       // =====================================================================
       // DECK 04: 12-DIRECTORY REPOSITORY MAP
       // =====================================================================
       // 12 primary directories from PROJECT_STRUCTURE.md (guarded alongside other root entries by check_root_structure.py)
       const DIRS = [
-        { name: "include/", status: "frozen", label: "API LOCK v4.0.0", color: "cyan", purpose: "Frozen public C++23 API.", contents: "`include/t81/**/*.hpp` (~253 headers).", maturity: "Layout locked by `PUBLIC_API_LOCK.json` v4.0.0; only version macros may change without a major freeze procedure." },
+        { name: "include/", status: "frozen", label: "API LOCK v4.1.0", color: "cyan", purpose: "Frozen public C++23 API.", contents: "`include/t81/**/*.hpp` (~253 headers).", maturity: "Layout locked by `PUBLIC_API_LOCK.json` v4.1.0; only version macros may change without a major freeze procedure." },
         { name: "runtime/", status: "stable", label: "CORE ENGINE", color: "amber", purpose: "Hosted deterministic runtime libraries.", contents: "`vm/`, `kernel/` (Axion), `fs/` (CanonFS), `isa/`, `codec/`, `crypto/` (Ed25519), `lang/`, `drivers/`, `inference/`, `src/`.", maturity: "Stable enough to build against; Dual-Rail / BitNet paths remain research kernels." },
         { name: "cli/", status: "stable", label: "CLI & 17-TOOL MCP", color: "tangerine", purpose: "Native `t81` binary and control-plane surfaces.", contents: "`t81 mcp init`/`serve`, `t81 hook eval`, `t81 receipt *`, TUI, docker helpers under `cli/docker/`.", maturity: "Bounded stable control plane; zero Python MCP runtime." },
-        { name: "sdk/", status: "stable", label: "PYTHON SDK", color: "emerald", purpose: "PyPI / in-tree Python bindings.", contents: "`sdk/python/t81/` — `McpClient`, `AdvisoryProposer`, `eval_compare`, `base81_resolver`, `crypto_agility`.", maturity: "`t81==4.0.0` on PyPI; CPython 3.9–3.14." },
+        { name: "sdk/", status: "stable", label: "PYTHON SDK", color: "emerald", purpose: "PyPI / in-tree Python bindings.", contents: "`sdk/python/t81/` — `t81` console script, `McpClient`, `AdvisoryProposer`, `eval_compare`, `base81_resolver`, `crypto_agility`, `discrete_process`.", maturity: "`t81==4.1.0` on PyPI; CPython 3.9–3.14." },
         { name: "spec/", status: "frozen", label: "RFCS & CONTRACTS", color: "cyan", purpose: "Normative ISA, RFCs, and schemas.", contents: "TISC v1.9.0, `spec/rfcs/` (117 `RFC-*.md`), `spec/formal/` TLA+, interchange schemas.", maturity: "Accepted RFCs are contracts; drafts stay proposals." },
         { name: "tests/", status: "stable", label: "459 CTESTS*", color: "emerald", purpose: "Verification inventory.", contents: "C++ unit/contract/fuzz/TSan, Python SDK tests, QEMU harnesses, TLA+ CI wiring.", maturity: "Local `ctest -N` reports 459 targets (console previously said 445)." },
         { name: "examples/", status: "stable", label: "RUNNABLE DEMOS", color: "emerald", purpose: "Curated runnable demos.", contents: "`agent-airlock-kit/`, `external-consumer-template/`, model-artifact review, research labs.", maturity: "Examples are illustrative; not production certification." },
@@ -2092,11 +2271,14 @@ t81 determinism verify-run app.tisc --json</pre>
       const dirGrid = document.getElementById("dir-grid");
       const dirSearch = document.getElementById("dir-search");
 
+      const dirCount = document.getElementById("dir-count");
+
       function renderDirs(q = "") {
         const term = q.trim().toLowerCase();
         dirGrid.innerHTML = "";
-        DIRS.filter((d) => !term || (d.name + " " + d.label + " " + d.purpose + " " + d.contents + " " + d.maturity).toLowerCase().includes(term))
-          .forEach((d) => {
+        const matched = DIRS.filter((d) => !term || (d.name + " " + d.label + " " + d.purpose + " " + d.contents + " " + d.maturity).toLowerCase().includes(term));
+        if (dirCount) dirCount.textContent = `${matched.length} / ${DIRS.length} DIRS`;
+        matched.forEach((d) => {
             const card = document.createElement("div");
             card.className = "lcars-card " + d.color;
             card.innerHTML = `
@@ -2122,22 +2304,23 @@ t81 determinism verify-run app.tisc --json</pre>
       // =====================================================================
       // Snippets aligned with docs/user-guide/quickstart/AGENT_SIDECAR_QUICKSTART.md
       const QUICKSTARTS = {
-        cli: `# From docs/user-guide/quickstart/AGENT_SIDECAR_QUICKSTART.md
-# Prefer targeted builds on 8 GB hosts: cmake --build build --target t81 -j4
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build build --target t81 -j4
+        cli: `# Install v4.1.0 Python wheel (bundles native t81 console script + python -m t81)
+pip install t81==4.1.0
+
+# Or build the native C++23 CLI from source (prefer -j4 on 8 GB hosts):
+# cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build --target t81 -j4
 
 # Scaffold fail-closed axion_root.apl + print mcpServers config (17 tools)
-./build/t81 mcp init --root .
+t81 mcp init --root .
 
 # Start native C++ MCP over stdio (PathJail under --root; zero Python runtime)
-./build/t81 mcp serve --root .
+t81 mcp serve --root .
 
 # Offline Ed25519 + CanonFS receipt inspection (authorization ≠ authenticity)
-./build/t81 receipt inspect --ledger .t81_receipt_ledger --json
-./build/t81 env doctor --smoke --json`,
+t81 receipt inspect --ledger .t81_receipt_ledger --json
+t81 env doctor --smoke --json`,
 
-        python: `# pip install t81==4.0.0  (or use the in-tree sdk/python/t81)
+        python: `# pip install t81==4.1.0  (or use the in-tree sdk/python/t81)
 from pathlib import Path
 import t81
 
@@ -2153,20 +2336,43 @@ with t81.McpClient(".") as client:
 # See sdk/python/t81/ and docs/architecture/AI_OS_STRATIFIED_BLUEPRINT.md`,
 
         hook: `# PreToolUse: exit 0 = Allow (+1); exit 2 = Defer (0) OR Deny (-1)
-# Read JSON trit/decision to distinguish ask vs deny
+# Add --trit-exit-codes in scripts for distinct exit codes: 0=Allow, 2=Defer, 1=Deny
 # Source: docs/user-guide/quickstart/AGENT_SIDECAR_QUICKSTART.md
 
 echo '{"tool_input":{"command":"git push origin main"}}' \\
-  | ./build/t81 hook eval --policy axion_root.apl --root . --json
+  | t81 hook eval --policy axion_root.apl --root . --json
 
 echo '{"tool_input":{"command":"rm -rf /"}}' \\
-  | ./build/t81 hook eval --policy axion_root.apl --root . --json
+  | t81 hook eval --policy axion_root.apl --root . --trit-exit-codes --json
 
 # Starter airlock policy (examples/agent-airlock-kit/):
 #   allow-cmd / path rules for src/** tests/** docs/**
 #   defer-cmd: git push*
 #   deny-cmd: rm -rf *, curl *
 # Axion authorizes; Ed25519+CanonFS only prove receipt integrity`,
+
+        ternaryos: `# Experimental governed, scriptable TernaryOS CLI (v4.1.0 / PR #997)
+# Scope: experimental / non-DCP; guest float/tensor ops and signed TernaryOS receipts remain deferred
+
+# Inspect available TernaryOS subcommands & contracts
+t81 ternaryos --help
+
+# Run a governed batch command script against a CanonFS store and Axion policy
+t81 ternaryos shell --policy axion_root.apl --root . --json
+
+# Forward --ternaryos-policy when driving the MCP server from Python:
+# with t81.McpClient(".", ternaryos_policy="axion_root.apl") as client: ...`,
+
+        models: `# Local-only Hugging Face intake & opt-in governed inference (v4.1.0)
+# Zero network calls: resolves cached snapshots from HF_HOME / local hub cache
+t81 model resolve-hf --model-id <org/model> --json
+
+# Run the offline local-intake example (uses checked-in tiny fixture)
+bash examples/ai-and-inference/model-load-canonfs/run_real_hf_tiny_model.sh
+
+# Opt-in governed external runners (BOTH default OFF in standard builds; governed non-DCP):
+#   -DT81_ENABLE_LLAMA_CPP=ON      -> governed GGUF dispatch (hashes & authorizes before load)
+#   -DT81_ENABLE_ONNX_RUNTIME=ON   -> t81 internal onnx-run <model.onnx> --policy <policy.apl>`,
 
         cda: `# CISA Cyber Defense Analyst (Work Role 511) Workbench
 # Guide: docs/user-guide/quickstart/CYBER_DEFENSE_ANALYST_GUIDE.md
@@ -2194,7 +2400,11 @@ python3 examples/cyber-defense-analyst/analyst_workbench.py escalate \\
       const qCode = document.getElementById("quickstart-code");
       const qBtns = document.querySelectorAll("[data-qtab]");
       function setQuickstart(tab) {
-        qBtns.forEach((b) => b.classList.toggle("active", b.dataset.qtab === tab));
+        qBtns.forEach((b) => {
+          const active = b.dataset.qtab === tab;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", active ? "true" : "false");
+        });
         qCode.textContent = QUICKSTARTS[tab];
         chirp(920, 0.04);
       }
@@ -2231,12 +2441,15 @@ python3 examples/cyber-defense-analyst/analyst_workbench.py escalate \\
 
       const mcpBody = document.getElementById("mcp-table-body");
       const mcpSearch = document.getElementById("mcp-search");
+      const mcpCount = document.getElementById("mcp-count");
       function renderMcp(q = "") {
         const term = q.trim().toLowerCase();
         mcpBody.innerHTML = "";
-        MCP_TOOLS.filter((r) => !term || r.join(" ").toLowerCase().includes(term)).forEach(([name, mode, desc]) => {
+        const matched = MCP_TOOLS.filter((r) => !term || r.join(" ").toLowerCase().includes(term));
+        if (mcpCount) mcpCount.textContent = `${matched.length} / ${MCP_TOOLS.length} TOOLS`;
+        matched.forEach(([name, mode, desc]) => {
           const tr = document.createElement("tr");
-          tr.innerHTML = `<td><code>${name}</code></td><td><span class="tag">${mode}</span></td><td>${desc}</td>`;
+          tr.innerHTML = `<td><code>${name}</code></td><td><span class="tag">${mode}</span></td><td>${formatInlineCode(desc)}</td>`;
           mcpBody.appendChild(tr);
         });
       }
@@ -2371,7 +2584,7 @@ python3 examples/cyber-defense-analyst/analyst_workbench.py escalate \\
       const ADRS = [
         ["ADR-0001", "Dependency Firewall as Governance Boundary", "docs/architecture/adr/ADR-0001-dependency-firewall.md", "Accepted — dependency updates affecting freeze/DCP surfaces require governance + determinism evidence review."],
         ["ADR-0002", "Deterministic Core Profile Product Boundary", "docs/architecture/adr/ADR-0002-deterministic-core-profile.md", "Accepted — DCP (`DETERMINISTIC_CORE_PROFILE.md`) is the release-claim boundary for deterministic guarantees."],
-        ["ADR-0003", "Public API Boundary at include/t81/**", "docs/architecture/adr/ADR-0003-public-api-boundary.md", "Accepted — only `include/t81/**` is the public C++ API; layout changes are freeze-sensitive (lock now v4.0.0)."],
+        ["ADR-0003", "Public API Boundary at include/t81/**", "docs/architecture/adr/ADR-0003-public-api-boundary.md", "Accepted — only `include/t81/**` is the public C++ API; layout changes are freeze-sensitive (lock now v4.1.0)."],
         ["ADR-0004", "Determinism Surface Registry as Release Gate Artifact", "docs/architecture/adr/ADR-0004-determinism-surface-registry.md", "Accepted — `DETERMINISM_SURFACE_REGISTRY.md` is mandatory evidence for DCP claims and freeze exceptions."],
         ["ADR-0005", "Additive Checked Float Conversion with Explicit Numerical Profile", "docs/architecture/adr/ADR-0005-checked-float-conversion.md", "Proposed (approval pending) — additive checked conversion; legacy signatures retained until explicit migration."],
         ["ADR-0006", "Read-Only Research Commons Discovery", "docs/architecture/adr/ADR-0006-research-commons-discovery.md", "Proposed for human review — offline read-only Commons CLI; discovery grants no execution or Protocol 001 rights."],
@@ -2383,10 +2596,13 @@ python3 examples/cyber-defense-analyst/analyst_workbench.py escalate \\
       const adrBody = document.getElementById("adr-table-body");
       const encSearch = document.getElementById("enc-search");
 
+      const encCount = document.getElementById("enc-count");
+
       function renderEncyclopedia(q = "") {
         const term = q.trim().toLowerCase();
         hypBody.innerHTML = "";
-        HYPOTHESES.filter((r) => !term || r.join(" ").toLowerCase().includes(term)).forEach(([id, claim, disp]) => {
+        const hMatched = HYPOTHESES.filter((r) => !term || r.join(" ").toLowerCase().includes(term));
+        hMatched.forEach(([id, claim, disp]) => {
           const tr = document.createElement("tr");
           const tag = disp.split("—")[0].trim();
           const cls = tag.startsWith("CLOSED") ? "stable"
@@ -2394,25 +2610,31 @@ python3 examples/cyber-defense-analyst/analyst_workbench.py escalate \\
             : tag.startsWith("SPLIT") ? "experimental"
             : tag.startsWith("Proposed") ? "planned"
             : "research";
-          tr.innerHTML = `<td><a href="${HYP_REG_URL}" target="_blank" rel="noopener"><strong><code>${id}</code></strong></a></td><td>${claim}</td><td><span class="tag ${cls}" style="margin-bottom:4px;">${tag}</span><div class="muted">${disp}</div></td>`;
+          tr.innerHTML = `<td><a href="${HYP_REG_URL}" target="_blank" rel="noopener"><strong><code>${id}</code></strong></a></td><td>${claim}</td><td><span class="tag ${cls}" style="margin-bottom:4px;">${tag}</span><div class="muted">${formatInlineCode(disp)}</div></td>`;
           hypBody.appendChild(tr);
         });
 
         rfcBody.innerHTML = "";
-        RFCS.filter((r) => !term || r.join(" ").toLowerCase().includes(term)).forEach(([id, status, scope, path]) => {
+        const rMatched = RFCS.filter((r) => !term || r.join(" ").toLowerCase().includes(term));
+        rMatched.forEach(([id, status, scope, path]) => {
           const tr = document.createElement("tr");
           const cls = status === "Accepted" ? "stable" : status === "Draft" ? "experimental" : "planned";
-          tr.innerHTML = `<td><a href="${REPO_BLOB + path}" target="_blank" rel="noopener"><code>${id}</code></a></td><td><span class="tag ${cls}">${status}</span></td><td>${scope}</td>`;
+          tr.innerHTML = `<td><a href="${REPO_BLOB + path}" target="_blank" rel="noopener"><code>${id}</code></a></td><td><span class="tag ${cls}">${status}</span></td><td>${formatInlineCode(scope)}</td>`;
           rfcBody.appendChild(tr);
         });
 
         adrBody.innerHTML = "";
-        ADRS.filter((r) => !term || r.join(" ").toLowerCase().includes(term)).forEach(([id, title, path, outcome]) => {
+        const aMatched = ADRS.filter((r) => !term || r.join(" ").toLowerCase().includes(term));
+        aMatched.forEach(([id, title, path, outcome]) => {
           const tr = document.createElement("tr");
           const otag = outcome.startsWith("Accepted") ? "stable" : "planned";
-          tr.innerHTML = `<td><a href="${REPO_BLOB + path}" target="_blank" rel="noopener"><code>${id}</code></a></td><td>${title}</td><td><span class="tag ${otag}" style="margin-bottom:4px;">${outcome.split("—")[0].trim()}</span><div class="muted">${outcome}</div></td>`;
+          tr.innerHTML = `<td><a href="${REPO_BLOB + path}" target="_blank" rel="noopener"><code>${id}</code></a></td><td>${title}</td><td><span class="tag ${otag}" style="margin-bottom:4px;">${outcome.split("—")[0].trim()}</span><div class="muted">${formatInlineCode(outcome)}</div></td>`;
           adrBody.appendChild(tr);
         });
+
+        const total = HYPOTHESES.length + RFCS.length + ADRS.length;
+        const shown = hMatched.length + rMatched.length + aMatched.length;
+        if (encCount) encCount.textContent = `${shown} / ${total} RECORDS`;
       }
       renderEncyclopedia();
       encSearch.addEventListener("input", (e) => renderEncyclopedia(e.target.value));

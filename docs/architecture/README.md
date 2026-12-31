@@ -59,7 +59,7 @@ in the layer files below.
 
 - [ai-opcode-phase1-conformance.md](./ai-opcode-phase1-conformance.md) — Phase 1 AI opcode conformance record (2026-03-15); immutable without an RFC amendment
 - [diagnostics/ARCH_ENG_002_DIAGNOSTIC_REPORT.md](./diagnostics/ARCH_ENG_002_DIAGNOSTIC_REPORT.md) — November 2026 architecture diagnostic
-- [visualization/ARCHITECTURE_VISUALIZATION_REPORT.md](./visualization/ARCHITECTURE_VISUALIZATION_REPORT.md) — v4.0.0 architecture model pinned to `24742f65` (2026-12-29); interactive dashboard at `visualization/index.html`
+- [visualization/ARCHITECTURE_VISUALIZATION_REPORT.md](./visualization/ARCHITECTURE_VISUALIZATION_REPORT.md) — v4.1.0 architecture model pinned to `c732adb81` (2026-12-30); interactive dashboard at `visualization/index.html`
 
 Archived under `archive/records/archive/architecture/`:
 

@@ -1,8 +1,8 @@
 # T81 Architecture & Research Status Dashboard Guide (`T81-ARCH-VIZ-003`)
 
-**Document ID:** `T81-ARCH-VIZ-003-GUIDE-R4`
-**Release:** `v4.0.0`
-**Authoritative Baseline:** `24742f65f0d1086cea037337e4a5e4b6f55cd72b` (2026-12-29)
+**Document ID:** `T81-ARCH-VIZ-003-GUIDE-R5`
+**Release:** `v4.1.0`
+**Authoritative Baseline:** `c732adb819e03dab21f868c068ace92b6d4a8c75` (2026-12-30)
 **Audience:** Maintainers, Researchers, System Integrators, and External Auditors
 
 The November 2026 snapshot is preserved in [`history/2026-11-30/`](history/2026-11-30/DASHBOARD_GUIDE.md).
