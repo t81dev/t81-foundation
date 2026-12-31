@@ -26,6 +26,7 @@ EXPECTED_TOP_LEVEL = {
     "LICENSE",
     "PROJECT_STRUCTURE.md",
     "README.es.md",
+    "README.ko.md",
     "README.md",
     "README.pt-BR.md",
     "README.ru.md",

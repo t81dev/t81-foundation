@@ -11,6 +11,7 @@ SCAN_ROOTS = [
     "README.pt-BR.md",
     "README.ru.md",
     "README.zh-CN.md",
+    "README.ko.md",
     "docs",
     "book",
 ]

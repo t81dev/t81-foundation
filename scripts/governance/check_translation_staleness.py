@@ -13,6 +13,7 @@ ROOT_README_PAIRS = [
     ("README.md", "README.es.md"),
     ("README.md", "README.pt-BR.md"),
     ("README.md", "README.ru.md"),
+    ("README.md", "README.ko.md"),
 ]
 
 BOOK_TRANSLATION_DIRS = [
