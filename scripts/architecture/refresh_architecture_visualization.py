@@ -300,7 +300,7 @@ def build_nodes(d):
              "Offline receipt inspection, diffing, approval, rejection, export, packet verification, and "
              "RFC-00D9 capability elevation checks.",
              "Dispatched from cli/cli/core/main.cpp as the receipt subcommand of the t81 executable.", parent=CLI),
-        node(SDK, "Python SDK (t81==4.0.0)", "layer.1_lang",
+        node(SDK, "Python SDK (t81==4.1.0)", "layer.1_lang",
              ["sdk/python/t81/__init__.py", CLIENT_SRC, "sdk/python/t81/advisory.py",
               "sdk/python/t81/eval_compare.py", "sdk/python/t81/base81_resolver.py",
               "sdk/python/t81/crypto_agility.py", "sdk/python/t81/federated_handoff.py", PYBIND_SRC,
@@ -309,7 +309,7 @@ def build_nodes(d):
               "t81.crypto_agility", "t81.federated_handoff", "t81._t81"],
              "Python package for CPython 3.9–3.14 combining the native _t81 pybind11 bindings with pure-Python "
              "MCP, advisory, evaluation, resolver, crypto-agility, and federated handoff modules.",
-             "Packaged by pyproject.toml as t81==4.0.0; _t81 is built by pybind11_add_module in CMakeLists.txt."),
+             "Packaged by pyproject.toml as t81==4.1.0; _t81 is built by pybind11_add_module in CMakeLists.txt."),
         node(DUALRAIL, "Dual-Rail TMatMul & SBDR1T2D Cache", "layer.2_exec",
              [TENSOR_SRC, "runtime/vm/internal/vm_tensor_adt_opcodes.inc", "runtime/src/vm/dualrail_telemetry.hpp"],
              ["t81::vm::internal::tensor_matmul_checked_cached()", "t81::vm::internal::dualrail_telemetry()"],
@@ -866,7 +866,7 @@ def build_research(d):
                    "Capability elevation verified by t81_rfc00d9_capability_elevation_test."),
              phase("V4.0.0", "Substrate / Ecosystem Separation Release", "RELEASED",
                    "docs/architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md", "#980 (d9d27885)",
-                   "PUBLIC_API_LOCK.json and SUBSTRATE_CONTRACTS.json at 4.0.0; PyPI serves t81==4.0.0."),
+                   "PUBLIC_API_LOCK.json and SUBSTRATE_CONTRACTS.json at 4.1.0; PyPI serves t81==4.1.0."),
              phase("SUBSTRATE-KIT", "Ternary Substrate Conformance Kit v0.1.0", "EXPERIMENTAL_CORRECTNESS_CORPUS",
                    f"{KIT_DIR}/README.md", "#993",
                    "4388-vector correctness corpus. Surfaced the T81BigInt::str() sign-magnitude discrepancy. No performance or hardware-advantage claim."),

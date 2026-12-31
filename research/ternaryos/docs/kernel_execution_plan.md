@@ -708,7 +708,7 @@ kernel/user boundary end-to-end and unblocks both DPE implementation
   - `EvidenceCollector` class: `start_collection()`, `record_output()`, `record_trace()` (accepts `AIHookEngine::ai_trace()` directly), `record_metrics()`, `validate_determinism()`, `write_schema()`.
   - `tests/determinism/README.md`: evidence-schema-v1 specification, FNV-1a algorithm, hash field table, example output.
   - Gate tests: 15/15 passing [C06-01..06].
-- C-07 (`t81_ai_cli.cpp`) promoted to `tooling/cli/ai/t81_ai_cli.cpp`.
+- C-07 (`t81_ai_cli.cpp`) promoted to `cli/cli/ai/t81_ai_cli.cpp`.
   - Removed: all `std::this_thread::sleep_for()` calls, all `std::chrono` timing, `nlohmann/json`, all hardcoded mock metadata.
   - Wired subsystems: `verify` → `load_model_via_tloadhash()` (Phase 3); `run` → `T81VmBackend::dispatch_embed()` (Phase 4); `quantize` → `quantize_threshold()` + `pack_ternary_to_base81()` (Phase 1); `policy test` → `PolicyEngine::evaluate()`; `benchmark` → dispatches all four AI opcodes via `T81VmBackend`, reports Axion verdict (no timing).
   - Smoke verified: `benchmark` shows ATTN=axion-deny (tier<2), QMATMUL/EMBED/WLOAD=reached-vm; `verify` shows correct allow/deny trace events.

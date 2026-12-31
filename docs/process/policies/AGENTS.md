@@ -18,7 +18,7 @@ ______________________________________________________________________
 | `/include/t81/` | **Public Contract** | Add new headers/namespaces only. Never break or remove existing declarations. |
 | `/src/` | Implementation | Freely modify, refactor, optimize — **as long as tests pass and spec is respected**. |
 | `/tests/` | Proof of Correctness | You **MUST** extend when adding/changing behavior. Never reduce coverage. |
-| `/legacy/hanoivm/` | Frozen Oracle | Read-only. Use as behavioral reference. Never edit in place. |
+| `/archive/` | Historical Archive | Read-only historical records & legacy Hanoi/CWEB reference. Never edit in place. |
 | `/docs/` | Narrative Layer | Freely improve, add diagrams, tutorials, quickstarts — non-normative is encouraged. |
 | `/spec/rfcs/` | Governance Gateway | You may **propose** new RFCs (see §8). |
 

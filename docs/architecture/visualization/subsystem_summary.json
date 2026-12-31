@@ -65,7 +65,7 @@
     },
     {
       "id": "sub.layer.1_lang.python_sdk",
-      "name": "Python SDK (t81==4.0.0)",
+      "name": "Python SDK (t81==4.1.0)",
       "layer_id": "layer.1_lang",
       "maturity": {
         "source_presence": true,

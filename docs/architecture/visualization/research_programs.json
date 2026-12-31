@@ -383,7 +383,7 @@
           "disposition": "RELEASED",
           "receipt": "docs/architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md",
           "pr": "#980 (d9d27885)",
-          "details": "PUBLIC_API_LOCK.json and SUBSTRATE_CONTRACTS.json at 4.0.0; PyPI serves t81==4.0.0."
+          "details": "PUBLIC_API_LOCK.json and SUBSTRATE_CONTRACTS.json at 4.1.0; PyPI serves t81==4.1.0."
         },
         {
           "phase_id": "SUBSTRATE-KIT",

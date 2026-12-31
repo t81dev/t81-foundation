@@ -12,7 +12,7 @@ Maturity: `Stable` (bounded)
 
 ## Purpose and Responsibilities
 
-Provide the `t81` Python package (`t81==4.0.0`, CPython 3.9–3.14). It combines native bindings for the runtime with pure-Python clients for the control plane.
+Provide the `t81` Python package (`t81==4.1.0`, CPython 3.9–3.14). It combines native bindings for the runtime with pure-Python clients for the control plane.
 
 ## Principal Data Structures and Interfaces
 
