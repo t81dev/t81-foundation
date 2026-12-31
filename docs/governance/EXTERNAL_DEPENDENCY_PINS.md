@@ -1,7 +1,7 @@
 # External Dependency Pins
 
 Status: Active
-Last Updated: 2026-02-25
+Last Updated: 2026-12-30 (`v4.1.0`)
 
 ## Purpose
 
@@ -22,7 +22,14 @@ non-DCP surfaces.
 - Pin type: Git commit
 - Pinned commit: `3769fe6eb70b0a0fbb30b80917f1caae68c902f7`
 - Classification: Governed non-DCP (experimental inference surface)
-- Build gate: `-DT81_ENABLE_LLAMA_CPP=ON`
+- Build gate: `-DT81_ENABLE_LLAMA_CPP=ON` (default `OFF`)
+
+### ONNX Runtime (opt-in system library)
+
+- Integration path: `cli/model/onnx_runtime_adapter.{hpp,cpp}`
+- Discovery: System-installed ONNX Runtime via CMake (`cmake/Dependencies.cmake`)
+- Classification: Governed non-DCP / statistical (experimental smoke runner `t81 internal onnx-run`)
+- Build gate: `-DT81_ENABLE_ONNX_RUNTIME=ON` (default `OFF`)
 
 ## Change Control
 

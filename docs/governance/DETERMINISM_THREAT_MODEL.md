@@ -1,8 +1,10 @@
 # Determinism Threat Model
 
+**Last Updated:** 2026-12-30 (`v4.1.0`)
+
 ## 1. Purpose
 
-This document defines the threat landscape for T81's determinism guarantees. It identifies potential failure modes, adversarial vectors, and the mitigation strategies employed to ensure bit-exact reproducibility.
+This document defines the threat landscape for T81's determinism guarantees. It identifies potential failure modes, adversarial vectors, and the mitigation strategies employed to ensure bit-exact reproducibility on DCP-verified surfaces. Governed non-DCP surfaces (MCP control plane, Ed25519 receipts, Dual-Rail kernels, opt-in external inference runners) are classified separately in [`GOVERNANCE_SURFACE_REGISTER.md`](GOVERNANCE_SURFACE_REGISTER.md); content hashes and Ed25519 signatures establish integrity and signer authenticity, not provenance truth.
 
 **References:**
 

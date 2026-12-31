@@ -1,6 +1,8 @@
 # Axion Policy Authoring Manual
 
-This guide covers how to write, embed, and debug Axion Policy Language (APL) policies so your programs stay compliant with **RFC-0009**, **RFC-0020**, and **RFC-0019**. It explains each `require-*` predicate, shows diagnostics from policy regressions, and links to the provided sample files such as `docs/governance/archive/policy/guards.axion`.
+> **Updated (2026-12-30, `v4.1.0`):** This manual covers VM/TISC s-expression `.apl` policies (`RFC-0009`/`0019`/`0020`). For coding-agent airlock policies (`axion_root.apl` with `allow-path`, `defer-path`, `deny-path`, `allow-cmd`, `defer-cmd`, `deny-cmd`, `kev-block`, `t81 mcp init`, and `t81 hook eval --trit-exit-codes`), see [`AGENT_SIDECAR_QUICKSTART.md`](../quickstart/AGENT_SIDECAR_QUICKSTART.md) and [`examples/agent-airlock-kit/`](../../../examples/agent-airlock-kit/).
+
+This guide covers how to write, embed, and debug Axion Policy Language (APL) policies so your programs stay compliant with **RFC-0009**, **RFC-0020**, and **RFC-0019**. It explains each `require-*` predicate and shows diagnostics from policy regressions.
 
 ## 1. APL policy anatomy
 

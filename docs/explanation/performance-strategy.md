@@ -1,6 +1,8 @@
 # Performance Architecture Strategy
 
-**Last Updated:** March 18, 2026
+**Last Updated:** 2026-12-30 (`v4.1.0`)
+
+> **Empirical Evidence Note (`v4.1.0`):** Measured software ternary CPU arithmetic is slower than native binary baselines (`10.6×` slower tryte addition; AVX2 packed 2-bit ternary MatVec at `12.91` vs `17.15 GFLOP/s` INT8; `SCG-08` Option A software limb `W_ops` falsified). Current performance work therefore focuses on amortized Dual-Rail `(P, N)` bitplanes (`SBDR1T2D` CanonFS weight caching, NEON/AVX2/AVX-512 VPOPCNTDQ, Apple Metal `R1` dispatch) and single-binary C++23 control-plane efficiency (`H07`: `5.48 MB` binary, `3.38 MiB` RSS, `298 µs` `p99` policy latency). See [`OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md`](../architecture/OS_INDEPENDENT_CONTROL_PLANE_SUBSTRATE.md) and [`PACKED_TERNARY_MATVEC_PERFORMANCE_REPORT.md`](../research/PACKED_TERNARY_MATVEC_PERFORMANCE_REPORT.md).
 
 This document outlines the performance strategy for the T81 Foundation stack, focusing on balanced ternary arithmetic optimization and tensor backend architecture.
 

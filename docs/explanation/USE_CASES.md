@@ -1,6 +1,8 @@
 # T81 Foundation: Architecture Deep Dive & Use Case Discovery
 
-*Generated: 2026-03-08 | Based on full codebase exploration*
+> **Historical Alignment Note (reviewed 2026-12-30, `v4.1.0`):** This exploratory document was generated on `2026-03-08` against `TISC v1.1` and an earlier `BLAKE3` draft. In `v4.1.0`, the frozen ISA is **`TISC v1.9.0`** (209 opcodes), CanonFS uses **`SHA3-512` + `CanonHash81`** (`RFC-00D1` accepted), and the primary operational entry point is the 17-tool native C++ MCP control plane + `t81 hook eval` + offline Ed25519 receipts (`RFC-00D4`/`00D6`/`00D8`/`00D9`). See [`docs/architecture/OVERVIEW.md`](../architecture/OVERVIEW.md) and [`README.md`](../../README.md) for current evidence-bounded status.
+
+*Original Generation Date: 2026-03-08 | Retained below as exploratory context*
 
 ---
 

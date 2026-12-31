@@ -1,19 +1,19 @@
 # Ecosystem and Interoperability
 
-**Last Updated:** February 10, 2026
+**Last Updated:** 2026-12-30 (`v4.1.0`)
 
-This document outlines the strategy for expanding the T81 Foundation ecosystem and ensuring robust interoperability with external tools and languages.
+This document outlines the strategy for T81 Foundation's ecosystem boundary and interoperability with external tools and languages. Since `v4.0.0`, the formal separation between the locked substrate in this repository and external ecosystem repositories (`t81>=4.0.0,<5.0.0`) is defined in [`docs/architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md`](../architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md).
 
-## 1. Expanding Language Bindings
+## 1. Language Bindings & Control-Plane Interfaces
 
-### Strategy: Preserve Determinism
+### Strategy: Preserve Determinism & Fail-Closed Governance
 
-Our primary goal when expanding bindings is to preserve the deterministic guarantees of the T81 core.
+Our primary goal when exposing bindings is to preserve the deterministic and policy-before-side-effect guarantees of the T81 core.
 
--   **Existing C++ API**: `include/t81/` serves as the foundational C++ API.
--   **Python Bindings**: We plan to expose `T81Int`, `T81BigInt`, and `T81Tensor` to Python via `pybind11` or similar, ensuring that Python code can invoke T81 primitives deterministically.
--   **Rust Integration**: Investigating `cxx` or `bindgen` for Rust interop, leveraging Rust's safety guarantees alongside T81's determinism.
--   **WASM Target**: Compiling the T81 runtime to WebAssembly to enable browser-based T81 execution and visualization.
+-   **Public C++23 API:** `include/t81/**/*.hpp` locked by [`PUBLIC_API_LOCK.json`](../governance/PUBLIC_API_LOCK.json) (`4.1.0`).
+-   **Python SDK (`t81==4.1.0`, CPython 3.9–3.14):** Implemented under `sdk/python/t81/` with native pybind11 bindings (`_t81`), bundled `t81` console script / `python -m t81`, and pure-Python `McpClient`, `AdvisoryProposer`, `eval_compare`, `base81_resolver`, `crypto_agility`, `discrete_process`, and `federated_handoff`.
+-   **Language-Agnostic MCP & Hooks:** Any language or coding agent can integrate with zero Python dependency via the 17-tool native C++ MCP server (`t81 mcp serve`, `RFC-00D8`) and `t81 hook eval` (`--trit-exit-codes`).
+-   **External Consumer Starter:** [`examples/external-consumer-template/`](../../examples/external-consumer-template/) and [`docs/governance/SUBSTRATE_CONTRACTS.json`](../governance/SUBSTRATE_CONTRACTS.json) (`4.1.0`) define the downstream integration path.
 
 ## 2. Runtime Boundary Tooling
 

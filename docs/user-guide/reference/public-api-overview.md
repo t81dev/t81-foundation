@@ -14,11 +14,13 @@ title: Public API Overview
   - [2. Core Numerics (`include/t81/types`, `include/t81/tensor`, `include/t81/ternary`)](#2-core-numerics-`includet81core`-`includet81tensor`-`includet81ternary`)
   - [3. Frontend (`include/t81/frontend`)](#3-frontend-`includet81frontend`)
   - [4. TISC & VM (`include/t81/tisc`, `include/t81/vm`)](#4-tisc-&-vm-`includet81tisc`-`includet81vm`)
-  - [5. Weights & Tooling (`include/t81/weights`, `tooling/model`)](#5-weights-&-tooling-`includet81weights`-`srctools`)
+  - [5. Weights & Tooling (`include/t81/weights`, `cli/model`)](#5-weights--tooling-includet81weights-climodel)
   - [6. CanonFS & Axion Entrypoints (`include/t81/canonfs`, `include/t81/axion`)](#6-canonfs-&-axion-entrypoints-`includet81canonfs`-`includet81axion`)
   - [7. Targeted Coverage Notes](#7-targeted-coverage-notes)
 
 <!-- T81-TOC:END -->
+
+> **Updated (2026-12-30, `v4.1.0`):** Public C++ headers under `include/t81/**/*.hpp` are locked by [`docs/governance/PUBLIC_API_LOCK.json`](../../governance/PUBLIC_API_LOCK.json) (`4.1.0`); external-consumer CLI/SDK contracts are locked in [`docs/governance/SUBSTRATE_CONTRACTS.json`](../../governance/SUBSTRATE_CONTRACTS.json) (`4.1.0`).
 
 This guide catalogs the public C++ APIs under `include/t81/`, highlights threading/error-handling expectations, and points readers toward the generated Doxygen docs.
 
@@ -57,7 +59,7 @@ ______________________________________________________________________
 - **Thread Safety:** the VM is single-threaded; use per-`t81::vm::State` instances or guard access via your scheduler to prevent concurrent mutation.  
 - **Error Handling:** traps (Axion events) are communicated via `vm::AxionEvent`; invalid instructions throw `std::runtime_error`/`AxionTrap`. Memory faults wrap the `t81::vm::AxionEvent::type` enum.
 
-## 5. Weights & Tooling (`include/t81/weights`, `tooling/model`)
+## 5. Weights & Tooling (`include/t81/weights`, `cli/model`)
 
 - **Purpose:** import/export quantized weights, metadata, canonical blobs. The CLI uses these helpers for `t81 weights ...` commands.  
 - **Thread Safety / Error Handling:** operations are I/O-bound and return `t81::support::expected` results; disk concurrency control is handled by the caller (e.g., the CLI). Unexpected formats result in descriptive diagnostics rather than crashes.

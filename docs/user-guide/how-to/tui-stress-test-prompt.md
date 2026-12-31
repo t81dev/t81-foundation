@@ -15,7 +15,7 @@ t81 agent    # AI-Native Agentic Interface — slash-command conversation TUI
 t81 ui       # Interactive launcher (choose between the two above)
 ```
 
-Both frontends share the `t81::tui` library (`tooling/tui/`).
+Both frontends share the `t81::tui` library (`cli/tui/`, refreshed 2026-12-30 for `v4.1.0`).
 
 ---
 

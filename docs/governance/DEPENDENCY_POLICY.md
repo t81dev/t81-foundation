@@ -1,5 +1,7 @@
 # Third-Party Dependency & Hygiene Policy
 
+**Last Updated:** 2026-12-30 (`v4.1.0`)
+
 ## 1. Principles
 *   **Containment**: All third-party code must be isolated from canonical source.
 *   **Reproducibility**: Builds must be offline-capable and bit-exact reproducible.
@@ -31,7 +33,7 @@ We utilize CMake's `FetchContent` or `git submodule` for C++ dependencies to ens
 *   **Build Outputs**: All build artifacts must be directed to `build/` or `dist/` and ignored via `.gitignore`.
 *   **Generated Code**: If code is generated (e.g., from `generate_dummy_safetensors.cpp`), it must be clearly marked and reproducible.
 
-## 5. Remediation Plan (Immediate)
-1.  **Stop Vendoring**: Identify any manually copied source files in `src/` and move them to `third_party/` or replace with `FetchContent`.
-2.  **GitIgnore**: Ensure `benchmark_results_*.txt` and other root pollution is ignored.
-3.  **Vulnerability Scanning**: Enable Dependabot for the repository.
+## 5. Active Hygiene Controls (`v4.1.0`)
+1.  **Dependency Firewall:** Enforced in CI via `scripts/architecture/check_dependency_firewall.py` (0 waivers, 0 violations) and [`docs/architecture/DEPENDENCY_FIREWALL.md`](../architecture/DEPENDENCY_FIREWALL.md).
+2.  **Opt-In External Runners:** `T81_ENABLE_LLAMA_CPP` and `T81_ENABLE_ONNX_RUNTIME` remain `OFF` by default; commit pins are tracked in [`EXTERNAL_DEPENDENCY_PINS.md`](EXTERNAL_DEPENDENCY_PINS.md).
+3.  **GitHub Actions & Vulnerability Scanning:** All GitHub Actions are SHA-pinned and Dependabot is enabled for the repository.
