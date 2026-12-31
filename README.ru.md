@@ -1,6 +1,6 @@
 # T81 Foundation
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md)
+[English](README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [한국어](README.ko.md)
 
 ### Исследование альтернативных представлений, адаптивного выполнения и верифицируемых вычислений.
 

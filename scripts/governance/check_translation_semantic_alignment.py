@@ -32,6 +32,11 @@ def main() -> int:
             "banned_regex": [],
             "required_headings": [],
         },
+        "README.ko.md": {
+            "required": [],
+            "banned_regex": [],
+            "required_headings": [],
+        },
     }
 
     for rel, cfg in sorted(rules.items()):
