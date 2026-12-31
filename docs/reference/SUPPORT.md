@@ -2,7 +2,7 @@
 
 > **Source of Truth:** This document defines the **channels for help and support**.
 
-**Last Updated:** February 10, 2026
+**Last Updated:** 2026-12-30 (`v4.1.0`)
 
 ## 1. Where to Get Help
 
@@ -17,7 +17,7 @@
 
 1.  **Search:** Check existing issues and discussions.
 2.  **Reproduce:** Try to create a minimal reproduction case.
-3.  **Read:** Check the documentation (esp. `docs/INDEX.md`).
+3.  **Read:** Check the documentation ([`docs/README.md`](../README.md), [`docs/HANDOFF.md`](../HANDOFF.md), and [`SUPPORT_TAXONOMY.md`](../../SUPPORT_TAXONOMY.md)).
 
 ## 3. Commercial Support
 

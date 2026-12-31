@@ -1,15 +1,17 @@
 # T81 Capability Contract & Governance
 
+**Last Updated:** 2026-12-30 (`v4.1.0`)
+
 ## Capability Contract
 
-The T81 Foundation is committed to providing a stable, secure, and deterministic platform. This contract defines the guarantees we provide to users and developers.
+The T81 Foundation is an experimental computing architecture and systems research platform committed to evidence-bounded determinism, fail-closed policy enforcement, and explicit contract boundaries. This document summarizes the guarantees provided to users and developers.
 
 ### 1. Determinism
-Determinism guarantees are scoped to verified surfaces defined by governance artifacts (especially the determinism surface registry and CI repro gates). Determinism is not globally guaranteed for all runtime paths or all hardware/libc combinations.
+Determinism guarantees are scoped to verified surfaces defined by governance artifacts (especially [`DETERMINISM_SURFACE_REGISTRY.md`](DETERMINISM_SURFACE_REGISTRY.md) and CI repro gates). Determinism is not globally guaranteed for all runtime paths or all hardware/libc combinations.
 
 ### 2. Stability
-*   **TISC ISA**: Versioned and frozen. Breaking changes require a major version bump.
-*   **Public APIs**: Semantically versioned. Deprecation warnings provided one cycle in advance.
+*   **TISC ISA:** Frozen at `TISC v1.9.0` (209 opcodes; `0–173` frozen core). Breaking changes require a major version bump and governance review.
+*   **Public APIs:** Semantically versioned and locked under [`PUBLIC_API_LOCK.json`](PUBLIC_API_LOCK.json) (`4.1.0`) and [`SUBSTRATE_CONTRACTS.json`](SUBSTRATE_CONTRACTS.json) (`4.1.0`). Deprecation warnings are provided one minor cycle in advance.
 
 ### 3. Security
 Capability-based runtime controls are enforced by Axion within process-level software boundaries. T81 does not currently provide hardware isolation or OS-level sandboxing as part of the core runtime guarantee.

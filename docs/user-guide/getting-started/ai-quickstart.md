@@ -1,6 +1,8 @@
 # AI Quickstart — T81 Foundation
 
-This quickstart is the manifesto portal for automated agents: follow these steps to prove every session is reproducible, Axion-safe, and spec-aligned before publishing artifacts.
+> **Updated (2026-12-30, `v4.1.0`):** Aligned with the current repository layout (`runtime/`, `cli/`, `sdk/`, `research/`, `archive/`), [`docs/ai-context/START_HERE.md`](../../ai-context/START_HERE.md), and [`docs/user-guide/quickstart/AGENT_SIDECAR_QUICKSTART.md`](../quickstart/AGENT_SIDECAR_QUICKSTART.md).
+
+This quickstart orients automated agents: follow these steps to keep every session reproducible, Axion-safe, and spec-aligned before publishing artifacts.
 
 The goal is to give you the deterministic ledger keys (tools, specs, workflows) that map directly to the README portal.
 
@@ -55,8 +57,8 @@ Unless otherwise specified, all commands are run from the repository root.
 ### 3.1 Configure and build
 
 ```bash
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --parallel
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build --target t81 -j4
 ```
 
 You may use a different build type (e.g., `Debug`) when debugging:
@@ -87,26 +89,28 @@ Use this as a quick navigation reference:
 
 - Code:
 
-  - `../../include/t81/` – public C++ API headers (primary interface).
-  - `../../src/` – C++ implementations and C API bridge.
-  - `../../tests/cpp/` – C++ tests.
+  - `../../include/t81/` – frozen public C++ API headers (`PUBLIC_API_LOCK.json` `4.1.0`).
+  - `../../runtime/` – C++ runtime libraries (`vm/`, `kernel/axion/`, `fs/`, `isa/`, `lang/`, `codec/`, `crypto/`).
+  - `../../cli/` – native `t81` CLI, 17-tool MCP server (`cli/cli/core/mcp_server.cpp`), TUI (`cli/tui/`), and model adapters (`cli/model/`).
+  - `../../sdk/python/t81/` – Python SDK (`t81==4.1.0`, `McpClient`, `AdvisoryProposer`, `t81` console script).
+  - `../../tests/` – C++, Python, CI, and QEMU tests.
 
 - Docs and site:
 
   - `../` – documentation for users and contributors.
-  - `../search/` – search index tooling.
+  - `../ai-context/START_HERE.md` – live AI continuity index and `CURRENT_STATE.json`.
 
-- Legacy reference:
+- Historical reference:
 
-  - `../../legacy/hanoivm/` – historical CWEB implementation, used as reference for migration.
+  - `../../archive/` – cordoned historical records and legacy artifacts (read-only).
 
 - AI guidance:
 
   - `../../AGENTS.md` – main agent instructions.
-  - `../explanation/ARCHITECTURE.md` – architectural overview.
+  - `../architecture/OVERVIEW.md` – canonical architecture snapshot.
   - `../explanation/DESIGN.md` – design principles and invariants.
-  - `../status/TASKS.md` – suggested tasks for humans and agents.
-  - `../../CLAUDE.md`, `../../.github/copilot-instructions.md`, `../../.cursorrules` – tool-specific adapters.
+  - `../BUILDABLE_NEXT_STEPS.md` – current finishable maintenance tasks.
+  - `../../.cursorrules` – editor rule adapter.
 
 ______________________________________________________________________
 

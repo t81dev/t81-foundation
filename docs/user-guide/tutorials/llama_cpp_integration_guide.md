@@ -1,8 +1,10 @@
 # Comprehensive Guide: Integrating llama.cpp with the T81 Stack
 
-**Author:** AI Systems Integration Expert  
-**Date:** March 4, 2026  
-**Target:** T81 Foundation v1.x with llama.cpp integration  
+> **Status Note (2026-12-30, `v4.1.0`):** This document is a March 2026 design guide written for `v1.x`. In `v4.1.0`, the actual opt-in `llama.cpp` adapter lives at [`cli/model/llama_cpp_adapter.cpp`](../../../cli/model/llama_cpp_adapter.cpp) with **`T81_ENABLE_LLAMA_CPP=OFF` by default**. When built with `-DT81_ENABLE_LLAMA_CPP=ON`, `t81 ai inference run` hashes and authorizes the GGUF model under Axion before loading `llama.cpp` (governed non-DCP under `DEC-003`). See [`INSTALL.md`](../quickstart/INSTALL.md) and [`cli-user-manual.md`](../reference/cli-user-manual.md) for current build and CLI usage.
+
+**Original Author:** AI Systems Integration Expert  
+**Original Date:** March 4, 2026  
+**Original Target:** T81 Foundation v1.x (retained below for architectural context)
 
 ---
 

@@ -1,6 +1,8 @@
 # T81 Foundation: Design Principles
 
-This document captures the design principles, architectural invariants, and implementation strategies that guide development on the T81 Foundation project.
+**Last Updated:** 2026-12-30 (`v4.1.0`)
+
+This document captures the design principles, architectural invariants, and implementation strategies that guide development on the T81 Foundation project. For the canonical layer snapshot and substrate/ecosystem boundary, see [`docs/architecture/OVERVIEW.md`](../architecture/OVERVIEW.md) and [`docs/architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md`](../architecture/SUBSTRATE_ECOSYSTEM_BOUNDARY.md).
 
 ______________________________________________________________________
 
@@ -17,7 +19,7 @@ ______________________________________________________________________
 
 - **Decoupled Components:** The system is built from libraries with distinct responsibilities (e.g., `t81_core`, `t81_lang_frontend`, `t81_vm`). This separation is enforced by the CMake build system and allows for independent development and testing.
 - **Stable TISC Interface:** The Ternary Instruction Set Computer (TISC) serves as a stable, well-defined interface between the T81Lang compiler frontend and the T81VM execution backend. This allows different frontends or backends to be developed independently.
-- **Immutable Historical Reference:** The original CWEB implementation in `/legacy/hanoivm` is preserved as an immutable reference. It is a source of historical context and semantic clarification, but it is not a target for new development.
+- **Immutable Historical Reference:** Historical CWEB/Hanoi lineage artifacts are preserved under `archive/` and `research/experimental/hanoi/` as read-only historical context, not a target for new core development.
 
 ______________________________________________________________________
 
@@ -42,7 +44,7 @@ ______________________________________________________________________
 
 ### Coding Conventions
 - **C++23 Standard:** The project now defaults to C++23, with a temporary C++20 compatibility lane for migration (`-DT81_USE_CXX23=OFF`). Features should be used where they enhance clarity and safety.
-- **API in `/include`:** All public APIs are defined in the `/include/t81/` directory. Implementation details reside in `/src/`.
+- **API in `include/t81/`:** All public C++ APIs are defined in `include/t81/` (locked by `docs/governance/PUBLIC_API_LOCK.json` `4.1.0`). Implementation details reside in `runtime/` and `cli/`.
 - **RAII and Smart Pointers:** Dynamic memory is managed using RAII. Raw `new` and `delete` are forbidden in high-level code.
 - **Test-Driven:** Non-trivial functionality requires corresponding unit tests in `/tests/cpp/`. Bug fixes must be accompanied by a regression test.
 - **Minimal Dependencies:** The core libraries have zero external dependencies. External libraries (like `google/benchmark`) are used only for non-essential targets like benchmarks.

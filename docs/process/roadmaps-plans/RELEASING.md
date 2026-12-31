@@ -2,36 +2,35 @@
 
 > **Source of Truth:** This document defines the **release process, artifact integrity, and signing policy**.
 
-**Last Updated:** February 10, 2026
+**Last Updated:** 2026-12-30 (`v4.1.0`)
 
 ## 1. Release Types
 
-- **Production Releases (vX.Y.Z):** Stable, semver-compliant releases.
-- **Release Candidates (vX.Y.Z-rcN):** Pre-release builds for final validation.
+- **Substrate Releases (`vX.Y.Z`):** SemVer-compliant research-instrument releases (currently `v4.x`; see [`VERSIONING.md`](../../reference/VERSIONING.md)).
+- **Release Candidates (`vX.Y.Z-rcN`):** Pre-release builds for final validation.
 - **Nightly/Dev Builds:** Automated builds from `main`.
 
 ## 2. Artifact Integrity
 
-We guarantee the integrity of our release artifacts:
+Release pipelines verify and publish integrity metadata:
 
-- **Reproducible Builds:** Release binaries are built using the [Reproducibility Guide](../../reference/REPRODUCIBILITY.md).
-- **Checksums:** All artifacts are accompanied by SHA256 checksums (`SHA256SUMS.txt`).
-- **Provenance:** We use GitHub Actions with `id-token: write` for attestations (future).
+- **Reproducible Builds:** Release binaries follow the [Reproducibility Guide](../../reference/REPRODUCIBILITY.md) and cross-architecture determinism gates.
+- **Checksums & SBOM:** Release tags (`v*.*.*`) trigger `.github/workflows/release.yml`, publishing 5 platform archives, `install.sh`, `install.ps1`, `SHA256SUMS`, and `sbom.spdx.json`.
+- **Python & Container Artifacts:** Tag pushes also trigger `.github/workflows/python-wheels.yml` (PyPI wheels with bundled `t81` console script) and `.github/workflows/docker.yml` (smoke-tested container images).
 
 ## 3. Signing Policy
 
-Release tags and commits are signed by the Project Lead (`@t81dev`) or designated Release Managers.
+Release tags are annotated/signed by the Project Lead (`@t81dev`) or designated Release Managers.
 
-- **GPG Key:** `DA3E...` (Public key available on keyservers)
-- **Verification:** `git tag -v v1.1.0`
+- **Verification:** `git tag -v v4.1.0` (when GPG-signed) and `sha256sum -c SHA256SUMS`.
 
 ## 4. Release Process
 
-1.  **Freeze:** Code freeze on `main` branch.
-2.  **Validate:** Run full `ci` suite + manual QA.
-3.  **Tag:** Create signed tag `vX.Y.Z`.
-4.  **Build:** CI builds release artifacts.
-5.  **Publish:** Create GitHub Release with changelog and checksums.
+1.  **Version & Lock Bump:** Update `CMakeLists.txt`, `include/t81/config.hpp` (version constants only), `pyproject.toml`, `sdk/python/t81/__init__.py`, `docs/governance/SUBSTRATE_CONTRACTS.json`, and regenerate `docs/governance/PUBLIC_API_LOCK.json` via `python3 scripts/governance/check_public_api_semver.py --write-lock`.
+2.  **Validate:** Run `check_public_api_semver.py`, `check_status_anchor_sync.py`, `test_substrate_contracts.py`, and CI on `main`.
+3.  **Notes:** Cut `[X.Y.Z]` in `docs/reference/CHANGELOG.md` and add `docs/releases/vX.Y.Z.md`.
+4.  **Tag:** Create annotated tag `vX.Y.Z` on `main` and push it (`git push origin vX.Y.Z`).
+5.  **Publish:** Verify the `Release`, `Python Wheels`, and `Docker` workflows succeed and update the GitHub Release notes with the final tag SHA and run links.
 
 ## 5. Artifact Retention
 

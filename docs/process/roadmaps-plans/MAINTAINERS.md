@@ -2,7 +2,9 @@
 
 > **Source of Truth:** This document lists the **active maintainers** and their responsibilities.
 
-**Last Updated:** February 10, 2026
+**Last Updated:** 2026-12-30 (`v4.1.0`)
+
+Human maintainers govern research direction, experiment/resource authorization, RFC acceptance, security boundaries, governance activation, official publication, merges, and changes to protected/frozen artifacts (see [`AGENTS.md`](../../../AGENTS.md)).
 
 ## 1. Active Maintainers
 

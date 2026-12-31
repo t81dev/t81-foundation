@@ -9,13 +9,13 @@ a two-frontend terminal application for the T81 ternary virtual-machine toolchai
 | `t81 agent`   | AI-native agentic interface (slash-command REPL)       |
 | `t81 ui`      | Interactive launcher that selects between the two      |
 
-**Source files to read (attach or paste them in full):**
+**Source files to read (attach or paste them in full — updated 2026-12-30 for `v4.1.0` layout):**
 
 ```
-tooling/tui/common.hpp      — shared types: CommandEntry, SessionState, Message
-tooling/tui/common.cpp      — exec_command, all_commands, save/load_session
-tooling/tui/studio.cpp      — run_studio(): 7-view TUI, command palette, key handler
-tooling/tui/agent.cpp       — run_agent(): conversational TUI, slash-command dispatch
+cli/tui/common.hpp      — shared types: CommandEntry, SessionState, Message
+cli/tui/common.cpp      — exec_command, all_commands, save/load_session
+cli/tui/studio.cpp      — run_studio(): 7-view TUI, command palette, key handler
+cli/tui/agent.cpp       — run_agent(): conversational TUI, slash-command dispatch
 ```
 
 ---

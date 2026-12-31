@@ -13,9 +13,9 @@ Any system reasoning about T81 must treat this document as authoritative for cap
 
 If behavior is not explicitly guaranteed here, it must be treated as unsupported.
 
-**Version:** 1.0
-**Last Updated:** February 2026
-**Scope:** Derived strictly from current implementation (code + tests + CI).
+**Version:** 1.1 (`v4.1.0` alignment)
+**Last Updated:** 2026-12-30
+**Scope:** Derived strictly from current implementation (code + tests + CI). See also [`docs/governance/DETERMINISM_SURFACE_REGISTRY.md`](../governance/DETERMINISM_SURFACE_REGISTRY.md) and [`docs/governance/SUBSTRATE_CONTRACTS.json`](../governance/SUBSTRATE_CONTRACTS.json) (`4.1.0`).
 **Authority:** Descriptive of implementation. Not normative spec text.
 
 ---
@@ -39,16 +39,19 @@ This document is binding for interpretation of system capabilities.
 
 # 2. Execution Stack Overview
 
-| Layer               | Role                              | Status                             |
-| ------------------- | --------------------------------- | ---------------------------------- |
-| T81Lang             | Source → TISC compiler            | Implemented                        |
-| TISC                | Bytecode instruction set          | Implemented                        |
-| T81VM               | Bytecode interpreter + trace mode | Implemented                        |
-| Axion               | Runtime policy enforcement        | Implemented (Software-enforced)    |
-| CanonFS             | Content-addressed storage         | Implemented (Beta integrity model) |
-| Determinism Profile | Compile-time strict mode          | Implemented                        |
-| JIT                 | Threaded trace interpreter        | Experimental (Not native code)     |
-| Cognitive Tiers     | Symbolic → Infinite               | Partial / Stub                     |
+| Layer               | Role                                         | Status                                  |
+| ------------------- | -------------------------------------------- | --------------------------------------- |
+| T81Lang             | Source → TISC compiler                       | Stable (Governed non-DCP)               |
+| TISC                | Bytecode instruction set (`v1.9.0`, 209 ops) | Frozen (DCP Verified)                   |
+| T81VM               | Bytecode interpreter + Dual-Rail kernels     | Stable (Interpreter DCP; Dual-Rail non-DCP) |
+| Axion               | Pre-side-effect policy enforcement           | Stable (Fail-closed, software-enforced) |
+| CanonFS             | Content-addressed storage + `RFC-00D1` v1    | Stable (Integrity ≠ provenance truth)   |
+| Native C++ MCP      | 17-tool control plane (`RFC-00D8`) & hooks   | Stable (Bounded, governed non-DCP)      |
+| Ed25519 Receipts    | Offline `RFC-00D4`/`00D6`/`00D9` custody     | Stable (Bounded, governed non-DCP)      |
+| Python SDK (`t81`)  | `t81==4.1.0` (`McpClient`, `t81` CLI script) | Stable (Bounded, governed non-DCP)      |
+| Determinism Profile | Compile-time strict mode + registry          | Implemented (Registry-bounded)          |
+| JIT                 | Threaded trace interpreter                   | Experimental (Non-DCP)                  |
+| TernaryOS / Tiers   | Headless enclave, `t81 ternaryos` CLI, tiers | Experimental / Partial (Non-DCP)        |
 
 ---
 
