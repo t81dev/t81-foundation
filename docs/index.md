@@ -12,7 +12,7 @@ If you are new to the project, start here. These documents describe the `v4.0.0`
   - Start the MCP control plane, evaluate a hook, and inspect a signed receipt.
 
 - **[Python SDK Quickstart](user-guide/quickstart/PYTHON_SDK_QUICKSTART.md)**
-  - Install `t81==4.0.0` and use `McpClient`.
+  - Install `t81==4.1.0` and use `McpClient`.
 
 - **[C++ Quickstart Guide](user-guide/getting-started/cpp-quickstart.md)**
   - A hands-on guide to cloning, building, and running the core tests and demos. The fastest way to get the code working.

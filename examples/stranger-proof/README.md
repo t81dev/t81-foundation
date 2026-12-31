@@ -5,7 +5,7 @@ This walkthrough proves T81 Foundation's core deterministic execution, policy-ga
 ## 1. Install `t81`
 
 ```bash
-pip install 't81==4.0.0'
+pip install 't81==4.1.0'
 ```
 
 From a source checkout, run `python -m pip install .` first. Importing `sdk/python/t81` directly does not provide the compiled `_t81` extension, and the proof exits with an error explaining that requirement.

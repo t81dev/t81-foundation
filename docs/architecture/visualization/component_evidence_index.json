@@ -243,7 +243,7 @@
     },
     {
       "component_id": "sub.layer.1_lang.python_sdk",
-      "name": "Python SDK (t81==4.0.0)",
+      "name": "Python SDK (t81==4.1.0)",
       "layer_id": "layer.1_lang",
       "relationship_classification": "STATICALLY_SUPPORTED",
       "test_files": [

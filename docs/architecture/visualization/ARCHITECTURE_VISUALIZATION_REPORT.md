@@ -25,7 +25,7 @@ The datasets in this directory describe the v4.1.0 architecture as a graph of co
 
 ## 2. Components Added for v4.0.0
 
-- **Language and Development:** Native C++ MCP control plane, receipt CLI commands, and the Python SDK (`t81==4.0.0`).
+- **Language and Development:** Native C++ MCP control plane, receipt CLI commands, and the Python SDK (`t81==4.1.0`).
 - **Instruction and Execution:** Dual-Rail TMatMul with the SBDR1T2D cache, and the staged regime dispatch selector.
 - **System Services:** Ed25519 receipt sealing and DAG verification, and provider governance.
 - **Operating-System Architecture:** DEC-004 Horizon D Plane 2, recorded as a planned design target.

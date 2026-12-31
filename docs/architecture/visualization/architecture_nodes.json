@@ -336,7 +336,7 @@
     },
     {
       "id": "sub.layer.1_lang.python_sdk",
-      "name": "Python SDK (t81==4.0.0)",
+      "name": "Python SDK (t81==4.1.0)",
       "layer_id": "layer.1_lang",
       "category": "subsystem",
       "parent_id": null,
@@ -373,8 +373,8 @@
         "compilation_evidence": "CMake target / build system verification",
         "execution_evidence": "Demonstrated in HOSTED execution profile",
         "test_evidence": "Verified under test_coverage DEDICATED_SUITE",
-        "qualification_evidence": "Unverified for formal qualification; Python SDK (t81==4.0.0) has no continuity qualification receipt.",
-        "production_evidence": "Packaged by pyproject.toml as t81==4.0.0; _t81 is built by pybind11_add_module in CMakeLists.txt."
+        "qualification_evidence": "Unverified for formal qualification; Python SDK (t81==4.1.0) has no continuity qualification receipt.",
+        "production_evidence": "Packaged by pyproject.toml as t81==4.1.0; _t81 is built by pybind11_add_module in CMakeLists.txt."
       }
     },
     {

@@ -1,7 +1,7 @@
 # Axion OS Architecture Audit
 
 Date: 2026-03-13
-Scope: `experimental/ternaryos`
+Scope: `research/ternaryos`
 Audit basis: repository source inspection plus local `ctest --test-dir build -R ternaryos --output-on-failure`
 
 ## Executive Summary
@@ -26,8 +26,8 @@ Estimated completion toward a fully operational kernel: `50%`
 This audit was based on:
 
 - direct review of the kernel, HAL, MMU, scheduler, IPC, device, shell, and
-  test sources under `experimental/ternaryos`
-- review of local status documents in `experimental/ternaryos/docs`
+  test sources under `research/ternaryos`
+- review of local status documents in `research/ternaryos/docs`
 - local verification via:
 
 ```sh
