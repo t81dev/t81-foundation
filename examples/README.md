@@ -2,7 +2,7 @@
 
 Welcome to the `examples/` directory for the **T81 Project** — a deterministic, ternary-native, policy-gated runtime for governed AI cognition.
 
-## ⚡ Top 5 Verified Runnable Examples (`v4.0.0`)
+## ⚡ Top 5 Verified Runnable Examples (`v4.1.0`)
 
 Start here if you want runnable, end-to-end proofs verified on `main`:
 
@@ -37,6 +37,8 @@ Depending on your background and goals, we recommend the following learning path
     Dive into `governance/` to see the Axion Kernel in action. Start with `governance/governance-demo/governed_matmul.t81` to understand how mathematical operations are policy-gated, then review the `.apl` (Axion Policy Language) traces. This path also needs a `--weights-model` runtime model or the demo script.
 *   **Cyber Defense / SOC Analysts (CISA Work Role 511):**
     Start with [`cyber-defense-analyst/`](cyber-defense-analyst/README.md) and [`docs/user-guide/quickstart/CYBER_DEFENSE_ANALYST_GUIDE.md`](../docs/user-guide/quickstart/CYBER_DEFENSE_ANALYST_GUIDE.md) for KEV/advisory fail-closed gating, `PreToolUse` shell triage, offline Ed25519 escalation packets, SIEM JSONL correlation feeds, and daily shift summaries.
+*   **Emergency Broadcast / FCC Part 11 AI Airlock:**
+    See `examples/fcc-eas-airlock/` (experimental AI-governance reference workbench; not an FCC Part 11 certified EAS encoder/decoder) for fail-closed CAP 1.2 validation, 47 CFR § 11.45 false-tone blocking, `trit=0` quarantine for AI-proposed alert translations, and offline Ed25519 audit bundles.
 *   **AI/ML & Systems Engineers:**
     Explore `ai-and-inference/` and `model-load-canonfs/`. These examples demonstrate how T81 securely parses external `.safetensors` or `.gguf` weights, probes layers immutably via CanonFS, and executes tensor operations deterministically.
     For the current review-first model-artifact wedge, start with
@@ -66,7 +68,7 @@ Depending on your background and goals, we recommend the following learning path
 Ensure your project is built, typically in `Release` mode to avoid timeouts on heavy tensor ops, though `Debug` is useful for tracking assertions:
 ```bash
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-ninja -C build
+cmake --build build --target t81 -j4
 ```
 
 Verify your environment and initialize your local CanonFS state:

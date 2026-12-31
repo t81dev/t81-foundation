@@ -1108,6 +1108,44 @@
               <a class="lcars-pill-btn lilac" href="https://www.cisa.gov/careers/work-rolescyber-defense-analyst" target="_blank" rel="noopener">CISA Role 511 Reference</a>
             </div>
           </div>
+
+          <div class="lcars-card tangerine" id="role-card-eas">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+              <h3 style="margin:0;">Role View: Emergency Broadcast / FCC Part 11 AI Airlock</h3>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <span class="tag research">47 CFR PART 11 · CAP 1.2</span>
+                <span class="tag hold">§ 11.45 FAIL-CLOSED</span>
+                <span class="tag stable">OFFLINE ED25519 AUDIT</span>
+              </div>
+            </div>
+            <p>
+              Evaluating T81 in front of AI-assisted emergency alert workflows (e.g., CAP 1.2 multilingual translation, plain-language summarization, or accessibility captioning)?
+              <code>+1</code> allows routine <code>RWT</code>/<code>RMT</code> test-log formatting under <code>logs/</code>;
+              <code>0</code> freezes live alerts and AI-proposed translations in zero-mutation <code>CanonFS</code> quarantine for human broadcast-engineer review (<code>t81 receipt diff/approve/reject</code>);
+              and <code>-1</code> fails closed on <strong>47 CFR § 11.45</strong> false/simulated EAS tones or SAME headers, expired/unsigned/XXE CAP XML, and unauthorized transmitter commands (<code>t81 hook eval --trit-exit-codes</code>).
+            </p>
+            <p class="muted" style="margin-top:6px;">
+              <strong>Honest regulatory boundary:</strong> T81 is an experimental research instrument — <em>not</em> an FCC Part 11 certified EAS encoder/decoder. It does not synthesize SAME FSK audio tones, replace FEMA IPAWS-OPEN X.509/XML-DSig PKI verification, or assume broadcaster legal liability.
+            </p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+              <button class="lcars-pill-btn amber" id="jump-eas-console" type="button">Open FCC Part 11 EAS Commands</button>
+              <a class="lcars-pill-btn cyan" href="https://github.com/t81dev/t81-foundation/tree/main/examples" target="_blank" rel="noopener">Browse Examples Directory</a>
+            </div>
+          </div>
+
+          <div class="lcars-card" style="padding:10px 14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <strong style="font-family:var(--font-lcars);letter-spacing:0.06em;color:var(--gold);">README LANGUAGES (6)</strong>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <a class="lcars-pill-btn cyan" href="https://github.com/t81dev/t81-foundation/blob/main/README.md" target="_blank" rel="noopener">English</a>
+                <a class="lcars-pill-btn peach" href="https://github.com/t81dev/t81-foundation/blob/main/README.zh-CN.md" target="_blank" rel="noopener">简体中文</a>
+                <a class="lcars-pill-btn amber" href="https://github.com/t81dev/t81-foundation/blob/main/README.es.md" target="_blank" rel="noopener">Español</a>
+                <a class="lcars-pill-btn emerald" href="https://github.com/t81dev/t81-foundation/blob/main/README.pt-BR.md" target="_blank" rel="noopener">Português</a>
+                <a class="lcars-pill-btn lilac" href="https://github.com/t81dev/t81-foundation/blob/main/README.ru.md" target="_blank" rel="noopener">Русский</a>
+                <a class="lcars-pill-btn cyan" href="https://github.com/t81dev/t81-foundation/blob/main/README.ko.md" target="_blank" rel="noopener">한국어</a>
+              </div>
+            </div>
+          </div>
         </section>
 
         <!-- ===============================================================
@@ -1399,6 +1437,7 @@
                 <button class="sim-btn" data-qtab="ternaryos" type="button" role="tab" aria-selected="false">TernaryOS CLI</button>
                 <button class="sim-btn" data-qtab="models" type="button" role="tab" aria-selected="false">Local Model Intake</button>
                 <button class="sim-btn" data-qtab="cda" type="button" role="tab" aria-selected="false">CISA 511 Analyst</button>
+                <button class="sim-btn" data-qtab="eas" type="button" role="tab" aria-selected="false">FCC Part 11 EAS</button>
               </div>
             </div>
             <div class="terminal-wrap">
@@ -1688,7 +1727,7 @@ t81 determinism verify-run app.tisc --json</pre>
               <h3>Governance Hygiene (24+ Scripts)</h3>
               <p>• Overclaim guardrails (blocks unverified claims in active docs)<br/>
                  • 100% SHA-pinned GitHub Actions (<code>123/123</code> pinned, <code>0</code> floating tags)<br/>
-                 • Root structure (<code>42</code> entries), docs structure, and translation sync checks</p>
+                 • Root structure (<code>43</code> entries), docs structure, and 6-language README translation sync checks (EN · ZH-CN · ES · PT-BR · RU · KO)</p>
               <span class="tag stable">ZERO FLOATING ACTIONS</span>
             </div>
           </div>
@@ -2394,7 +2433,21 @@ python3 examples/cyber-defense-analyst/analyst_workbench.py escalate \\
   --out ./incident_escalation_packet --incident-id INC-2026-0511
 ./build/t81 receipt inspect --bundle ./incident_escalation_packet/forensic_bundle --json
 
-# Note: T81 is NOT a SIEM/IDS/NDR/EDR; pair with Suricata/Zeek/SIEM for wire telemetry.`
+# Note: T81 is NOT a SIEM/IDS/NDR/EDR; pair with Suricata/Zeek/SIEM for wire telemetry.`,
+
+        eas: `# FCC Part 11 (EAS / IPAWS) AI-Governance Airlock Workbench (zero third-party deps)
+# Kit: examples/fcc-eas-airlock/ (axion_eas_part11.apl + eas_airlock_workbench.py)
+# Boundary: experimental AI airlock only — NOT an FCC Part 11 certified EAS encoder/decoder.
+
+# 1. Run end-to-end airlock demo (+1 RWT log, 0 live TOR translation quarantine,
+#    -1 47 CFR 11.45 false-tone / transmitter deny, human approve, offline Ed25519 verify)
+python3 examples/fcc-eas-airlock/eas_airlock_workbench.py demo --out build/fcc-eas-demo
+
+# 2. Validate a CAP 1.2 XML alert fail-closed (XXE, SAME/FIPS, expiry, signature, § 11.45)
+python3 examples/fcc-eas-airlock/eas_airlock_workbench.py validate-cap alert.xml --lane broadcast_queue
+
+# 3. Run unit + end-to-end tests against native t81
+T81_BIN="$PWD/build/t81" python3 -m unittest examples/fcc-eas-airlock/test_eas_airlock_workbench.py -v`
       };
 
       const qCode = document.getElementById("quickstart-code");
@@ -2414,6 +2467,13 @@ python3 examples/cyber-defense-analyst/analyst_workbench.py escalate \\
         cdaJumpBtn.addEventListener("click", () => {
           openDeck("mcp");
           setQuickstart("cda");
+        });
+      }
+      const easJumpBtn = document.getElementById("jump-eas-console");
+      if (easJumpBtn) {
+        easJumpBtn.addEventListener("click", () => {
+          openDeck("mcp");
+          setQuickstart("eas");
         });
       }
       setQuickstart("cli");
