@@ -18,8 +18,9 @@ Shows how T81's existing `v4.1.0` control plane (`Axion` `.apl`, 17-tool native 
 ## Files
 
 - [`axion_eas_part11.apl`](axion_eas_part11.apl) — Starter fail-closed Axion policy for path and shell command gating.
-- [`eas_airlock_workbench.py`](eas_airlock_workbench.py) — Zero-dependency CAP 1.2 fail-closed validator and end-to-end airlock demo driving the native `t81` binary.
-- [`test_eas_airlock_workbench.py`](test_eas_airlock_workbench.py) — Automated unit and end-to-end integration tests.
+- [`eas_airlock_workbench.py`](eas_airlock_workbench.py) — Zero-dependency CAP 1.2 fail-closed validator (with pluggable `IpawsSignatureVerifier` extension seam), end-to-end demo (`+1` allow, `0` approve & `0` reject + replay-lock, `-1` § 11.45 deny), and 47 CFR § 11.35 / § 11.61 inspection report (`EAS_INSPECTION_REPORT.md` + `eas_inspection_log.jsonl`).
+- [`test_eas_airlock_workbench.py`](test_eas_airlock_workbench.py) — Automated unit and end-to-end integration tests (registered in CTest as `t81_fcc_eas_airlock_workbench_test`).
+- [`docs/user-guide/quickstart/FCC_EAS_OPERATOR_GUIDE.md`](../../docs/user-guide/quickstart/FCC_EAS_OPERATOR_GUIDE.md) — Operator guide and broadcast-engineer extension seams.
 
 ## Quick Run
 

@@ -1848,6 +1848,11 @@ target_link_libraries(axion_policy_segment_event_test PRIVATE t81_isa t81_vm)
   set_tests_properties(t81_agent_golden_loop_test PROPERTIES
     ENVIRONMENT "T81_BIN=$<TARGET_FILE:t81>"
   )
+  add_test(NAME t81_fcc_eas_airlock_workbench_test
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/examples/fcc-eas-airlock/test_eas_airlock_workbench.py)
+  set_tests_properties(t81_fcc_eas_airlock_workbench_test PROPERTIES
+    ENVIRONMENT "T81_BIN=$<TARGET_FILE:t81>"
+  )
   add_test(NAME t81_verify_packet_cli_test
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/python/test_verify_packet_cli.py)
   set_tests_properties(t81_verify_packet_cli_test PROPERTIES
