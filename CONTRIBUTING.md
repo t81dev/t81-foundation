@@ -74,7 +74,7 @@ ______________________________________________________________________
 
 ## 5. Code and Docs Expectations
 
-- Public API (frozen under `docs/governance/PUBLIC_API_LOCK.json` `v4.0.0`): `include/t81/`
+- Public API (frozen under `docs/governance/PUBLIC_API_LOCK.json` `v4.1.0`): `include/t81/`
 - Implementation: `runtime/vm/`, `runtime/fs/`, `runtime/kernel/axion/`, `runtime/lang/`, `runtime/src/crypto/`, `runtime/src/provider/`, `cli/`, `sdk/python/t81/`, and other subsystem directories (see [project structure](PROJECT_STRUCTURE.md)).
 - MCP control plane: the 17-tool native MCP server lives in `cli/cli/core/mcp_server.cpp` and `cli/cli/core/mcp_internal/`. Its envelope contract is accepted [RFC-00D8](spec/rfcs/RFC-00D8-mcp-compact-envelope.md); see the [MCP control-plane layer](docs/architecture/layers/mcp-control-plane.md).
 - Tests: `tests/cpp/`, `tests/python/`, and `tests/ci/`

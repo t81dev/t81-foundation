@@ -32,9 +32,9 @@ specification authority, freeze boundaries, or determinism claim scope.
 - MODULE_OWNERSHIP_CHARTER.md
 - MONTHLY_GOVERNANCE_REVIEW_CHECKLIST.md
 - MULTILINGUAL_POLICY.md
-- PUBLIC_API_LOCK.json (`version` `4.0.0`, scope `include/t81/**/*.hpp`; tag `v4.0.0`, PyPI `t81==4.0.0`)
+- PUBLIC_API_LOCK.json (`version` `4.1.0`, scope `include/t81/**/*.hpp`; prior tag `v4.0.0`)
 - STDLIB_CHANGE_POLICY.md
-- SUBSTRATE_CONTRACTS.json (`4.0.0`)
+- SUBSTRATE_CONTRACTS.json (`4.1.0`)
 - THETA_OVERLAY_SOUNDNESS.md
 - policies/
 - archive/policy/

@@ -1,6 +1,6 @@
 # Python SDK quickstart
 
-Install `t81==4.0.0`, run a small T81Lang decision table, store its canonical
+Install `t81==4.1.0`, run a small T81Lang decision table, store its canonical
 result bytes in CanonFS, and recover them in a fresh Python process. Then use
 `t81.McpClient` to talk to the native MCP server. The decision-table example
 covers execution and storage. Axion policy enforcement is outside that example's
@@ -19,7 +19,7 @@ with `-DT81_BUILD_PYTHON_BINDINGS=ON`.
 ```bash
 python3 -m venv .venv-t81
 source .venv-t81/bin/activate
-python -m pip install t81==4.0.0
+python -m pip install t81==4.1.0
 ```
 
 Get the example script from the repository, or download the copy tagged for

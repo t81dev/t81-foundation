@@ -2,7 +2,7 @@
 
 **Status:** Planned / Design Target (Non-Normative Architecture Blueprint)  
 **Last Reviewed (UTC):** 2026-12-29  
-**Scope:** Horizon D target architecture over T81's frozen deterministic core (`TISC v1.9.0`, `PUBLIC_API_LOCK.json` `4.0.0`).  
+**Scope:** Horizon D target architecture over T81's frozen deterministic core (`TISC v1.9.0`, `PUBLIC_API_LOCK.json` `4.1.0`).  
 **Authority:** This blueprint is a *design target*, **not** an accepted RFC, production-readiness claim, or assertion that neural OS subsystems are currently implemented. All active research holds (`F01-HOST-BOLQ-v1` `M1–M6 STOP`, `SCG-08` Option A closed / Option B unauthorized, `H01` / Investigation 10A `BLOCKED`, `AXION-AI-001` archived/inactive, and `T81-AIOPT-001 M2` `EXECUTION_BLOCKED`) remain strictly intact.
 
 ---

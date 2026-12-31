@@ -27,11 +27,11 @@ This is the dashboard. One page. If you need detail, follow a cross-reference.
 
 | Dimension | Status |
 | :--- | :--- |
-| Overall | Watch — the released substrate is at `v4.0.0`. The repairs for the 2026-12-29 scheduled CI failures are merged, and clean nightly runs are still to be observed. |
+| Overall | Watch — substrate release prep at `v4.1.0` (prior tag `v4.0.0`). The repairs for the 2026-12-29 scheduled CI failures are merged, and clean nightly runs are still to be observed. |
 | Release Readiness | `v4.0.0` is released. Any further release is a maintainer decision governed by DCP / non-DCP / experimental boundaries and current CI evidence |
 | Current Main | `24742f65f` (`#993`) as of 2026-12-29; see GitHub for later SHAs and run state |
 | Open Blockers | CI-04, pending clean scheduled CI runs on `main` |
-| Frozen Core | Intact — `TISC v1.9.0` (209 opcodes) and `PUBLIC_API_LOCK.json` `4.0.0`; AgentInvoke was added as a freeze exception (RFC-0015, §5.16) |
+| Frozen Core | Intact — `TISC v1.9.0` (209 opcodes) and `PUBLIC_API_LOCK.json` `4.1.0`; AgentInvoke was added as a freeze exception (RFC-0015, §5.16) |
 | Determinism Registry | Verified surfaces remain the only source of DCP-strength deterministic claims |
 | Structural Integrity | Green — conformance, freeze, and determinism enforcement remain the governing release criteria |
 

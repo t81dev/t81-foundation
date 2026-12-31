@@ -1617,7 +1617,6 @@ target_link_libraries(axion_policy_segment_event_test PRIVATE t81_isa t81_vm)
     t81_distributed_tensor_test
     tensor_backend_parity_test
     t81_cli_model_resolution_test
-    t81_cli_model_resolve_hf_test
     t81_vm_rfc0034_ternary_native_test
     t81_vm_rfc0040_swar_test
     t81_simd_api_test

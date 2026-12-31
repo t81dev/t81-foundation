@@ -1,4 +1,4 @@
-> **Latest orientation — 2026-12-29 (after PR `#993`):** `origin/main` is `24742f65f` with the CI repairs and repository refresh merged. Locks stay `4.0.0`; holds unchanged. Read [T81_STATUS_2026-12-29_POST_PR993.md](history/T81_STATUS_2026-12-29_POST_PR993.md), then [CURRENT_STATE.json](CURRENT_STATE.json) (`selected_view: 2026-12-29-post-pr993`). Use `runtime/src/core/canonical_bigint_str.hpp` for canonical BigInt text and leave the frozen headers alone.
+> **Latest orientation — 2026-12-30 (after PR `#997`):** `origin/main` is `56ec261d6` with PRs `#995` (CI runner pressure + packaging smoke), `#996` (agent friction fixes + v4.0.0 3D dashboard), and `#997` (governed TernaryOS CLI) merged. Locks stay `4.0.0`; holds unchanged. Read [T81_STATUS_2026-12-30_POST_PR997.md](history/T81_STATUS_2026-12-30_POST_PR997.md), then [CURRENT_STATE.json](CURRENT_STATE.json) (`selected_view: 2026-12-30-post-pr997`). Unmerged branch `fix/eval-correctness` (`bdd7b4541`) carries CLI contract repairs, opt-in `llama.cpp` (`#1002`) / ONNX Runtime (`#1000`) runners (OFF by default), local-only `t81 model resolve-hf` (`#999`, `#1003`), and AVX-512 VPOPCNTDQ Dual-Rail (`#1004`). Use `runtime/src/core/canonical_bigint_str.hpp` for canonical BigInt text and leave the frozen headers alone.
 
 # T81 AI Bootstrap — Fast Research Orientation
 
@@ -41,7 +41,7 @@ Preserve the canonical H01–H08 identities from [the JSON register](../research
 
 ## One next action
 
-> **Live next action (2026-12-29):** Observe several clean nightly `T81 Foundation CI` runs on `main`, then close CI-04. The notes below are dated history.
+> **Live next action (2026-12-30):** Review and land `fix/eval-correctness`, then observe several clean nightly `T81 Foundation CI` runs on `main` before closing CI-04. The notes below are dated history.
 
 > **Superseded as live guidance (2026-12-13):** The H04/CMP3 reconciliation text below is retained as dated 2026-10-29 history. It is **not** the current next action. Current next gate: keep `v4.0.0` holds/freezes intact while finishing the post-tag substrate spin on this branch (airlock/consumer path, model-import sealing, GHCR `cli/docker` path), then choose a maintainer-authorized scientific falsifier only with a fresh preregistration. See the `selected_view` in `CURRENT_STATE.json` for the live next gate.
 

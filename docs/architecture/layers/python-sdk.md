@@ -1,7 +1,7 @@
 # Python SDK Layer
 
 Status: Active  
-Last Verified (UTC): 2026-12-29  
+Last Verified (UTC): 2026-12-30  
 Maturity: `Stable` (bounded)
 
 > **Architecture File Style Guide**
@@ -26,7 +26,7 @@ Provide the `t81` Python package (`t81==4.0.0`, CPython 3.9–3.14). It combines
 | Module | Role |
 | :--- | :--- |
 | `__main__` | `t81` console script and `python -m t81`, which forward to the bundled native CLI |
-| `mcp_client` | `McpClient`, a stdio client for `t81 mcp serve` |
+| `mcp_client` | `McpClient`, a stdio client for `t81 mcp serve` (supports `--ternaryos-policy` forwarding) |
 | `advisory` | `AdvisoryProposer`, which routes external proposers through MCP transactions |
 | `eval_compare` | `CostOutcomeRecord`, `compare_providers`, and `DifficultyRouter` |
 | `base81_resolver` | Narrow RFC-00D0 service descriptor and deterministic resolver seed |

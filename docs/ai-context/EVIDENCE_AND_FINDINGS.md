@@ -1,3 +1,5 @@
+> **2026-12-30 evidence overlay:** No new scientific experiment was run. Local Tier A engineering checks on `fix/eval-correctness@bdd7b4541` are recorded in the 2026-12-30 section at the end of this file, including a CTest registration defect caught in `t81_cli_model_resolve_hf_test`.
+
 > **2026-12-29 evidence overlay:** No new scientific experiment was run. The experimental substrate conformance kit and the repository refresh merged through PR `#993` are engineering correctness evidence, summarized in the 2026-12-29 section at the end of this file.
 
 > **2026-12-13 evidence hygiene overlay:** Lead dispositions below now include closed **`H07`** (`PARTIALLY SUPPORTED (REGIME-BOUNDED)`, `#906`) and closed **`SCG-08` Option A** (`H02-A` Supported / software limbs Falsified, `#938`). Older precursor and Gate-2-NO-GO wording later in this file remains dated history. No experiments were rerun by this documentation update.
@@ -7,8 +9,8 @@
 # T81 Research Continuity — EVIDENCE_AND_FINDINGS
 
 **Document ID:** `docs/ai-context/EVIDENCE_AND_FINDINGS.md`
-**Version:** 1.0.3 · **Last Reviewed:** 2026-12-29
-**Source Snapshot:** `origin/main` at `24742f65f` (PR `#993`; tag `v4.0.0` remains `d9d27885`) (refresh before use)
+**Version:** 1.0.4 · **Last Reviewed:** 2026-12-30
+**Source Snapshot:** `origin/main` at `56ec261d6` (PR `#997`; tag `v4.0.0` remains `d9d27885`; unmerged branch `fix/eval-correctness` at `bdd7b4541`) (refresh before use)
 **Status:** Non-normative index to source-reported findings; no experiments independently rerun in this correction
 
 ---
@@ -269,3 +271,14 @@ ctest --test-dir build -R t81_substrate_kit --output-on-failure
 python3 -B tests/python/test_initiative_reconciliation.py
 python3 scripts/architecture/check_dependency_firewall.py
 ```
+
+---
+
+## 2026-12-30 Evaluation & Sync Verification (`fix/eval-correctness@bdd7b4541`)
+
+**Scope:** Local macOS arm64 engineering verification on unmerged branch `fix/eval-correctness` (`bdd7b4541`, stacked on `origin/main@56ec261d6`). No new scientific hypothesis was tested; all H01–H08 dispositions and active holds remain unchanged.
+
+1. **Targeted C++ tests (Tier A reproduced):** Built `t81`, `t81_dualrail_avx512_kernel_test`, and `t81_cli_model_resolve_hf_test` (`-j4`). `t81_dualrail_avx512_kernel_test` passed; `t81_cli_model_resolve_hf_test_runner` (invoked with `$<TARGET_FILE:t81>`) passed.
+2. **Defect caught (Tier A reproduced):** `ctest --test-dir build -R 't81_cli_model_resolve_hf|t81_dualrail_avx512'` failed on test `#340` `t81_cli_model_resolve_hf_test` (`argc >= 2` failure at `tests/cpp/cli_model_resolve_hf_test.cpp:111`) because `tests/CMakeLists.txt` registers the executable both in the zero-arg auto-test list and as `t81_cli_model_resolve_hf_test_runner`.
+3. **Targeted Python suites (Tier A reproduced):** `PYTHONPATH=tests/python T81_BIN="$PWD/build/t81" python3 -m unittest` across `test_eval_correctness.py`, `test_mcp_client.py`, `test_hf_local_example.py`, `test_llama_opt_in.py`, `test_onnx_opt_in.py`, `test_ternaryos_cli.py`, and `test_substrate_contracts.py` ran **61 tests** (`59` passed, `2` skipped for default-OFF opt-in runners, `0` failed).
+4. **Architecture & continuity validators (Tier A reproduced):** `validate_current_state.py`, `check_architecture_coherence.py`, `check_architecture_targets.py`, `check_dependency_firewall.py` (0 waivers, 0 violations), `check_legacy_paths.sh`, `refresh_architecture_visualization.py --check`, `validate_architecture_visualization.py --drift-check` (0 missing paths, 0 stale lines), `check_ai_status_doc_freshness.py`, and `check_cli_docs_parity.py` (`topics=31`) all passed.

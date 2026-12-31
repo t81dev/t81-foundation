@@ -8,7 +8,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [4.1.0] - 2026-12-30
+
+See full release notes in [`docs/releases/v4.1.0.md`](../releases/v4.1.0.md).
+
 ### Added
+
+- **Governed, scriptable TernaryOS CLI (`#997`).** Added `t81 ternaryos` CLI and differential subset tests (`tests/python/test_ternaryos_cli.py`, `tests/cpp/ternaryos_subset_differential_test.cpp`). Guest tensor/float/fraction support and signed TernaryOS receipts remain deferred.
+- **Local-only Hugging Face intake (`#999`, `#1003`).** Added `t81 model resolve-hf` to resolve local Hugging Face hub cache snapshots with zero network calls, wired into `examples/ai-and-inference/model-load-canonfs/run_real_hf_tiny_model.sh`.
+- **Dual-Rail AVX-512 VPOPCNTDQ follow-through (`#1004` for `#555`).** Added `runtime/vm/dualrail_avx512.cpp` and `tests/cpp/dualrail_avx512_kernel_test.cpp` under governed non-DCP boundaries.
 
 - **Opt-in llama.cpp GGUF dispatch.** Default builds keep `T81_ENABLE_LLAMA_CPP=OFF`. A `build-llama` configuration with the submodule present reports `llama.cpp.available: true` and dispatches governed `ai inference run` to the llama.cpp adapter. Without the adapter, that selection fails closed instead of emitting `synthetic_payload`. The adapter hashes and authorizes the model before loading llama.cpp. llama.cpp remains governed non-DCP under DEC-003.
 - **Opt-in ONNX Runtime runner.** Default builds keep `T81_ENABLE_ONNX_RUNTIME=OFF`. An ONNX-enabled build locates a system ONNX Runtime, exposes `t81 internal onnx-run <model.onnx> --policy <policy.apl>`, hashes the model, and reports `onnx_runtime.available` only in that build. The first slice is a zero-input smoke test and is labeled governed non-DCP / statistical.

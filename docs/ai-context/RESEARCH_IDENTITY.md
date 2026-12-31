@@ -1,8 +1,8 @@
 # T81 Research Continuity — RESEARCH_IDENTITY
 
 **Document ID:** `docs/ai-context/RESEARCH_IDENTITY.md`
-**Version:** 1.0.3 · **Last Reviewed:** 2026-12-29
-**Source Snapshot:** `origin/main` at `24742f65f` (PR `#993`; tag `v4.0.0` remains `d9d27885`) (refresh before use)
+**Version:** 1.0.4 · **Last Reviewed:** 2026-12-30
+**Source Snapshot:** `origin/main` at `56ec261d6` (PR `#997`; tag `v4.0.0` remains `d9d27885`) (refresh before use)
 **Status:** Non-normative research-identity navigation; canonical H01–H08 definitions remain in the JSON register
 
 ---

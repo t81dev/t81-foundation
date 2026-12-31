@@ -1,7 +1,7 @@
 # MCP Control Plane Layer
 
 Status: Active  
-Last Verified (UTC): 2026-12-29  
+Last Verified (UTC): 2026-12-30  
 Maturity: `Stable` (bounded, governed non-DCP)
 
 > **Architecture File Style Guide**
@@ -24,6 +24,8 @@ Expose T81's policy, storage, and execution surfaces to coding agents through a 
   [`cli/cli/core/cmd_receipt.cpp`](../../../cli/cli/core/cmd_receipt.cpp), [`cli/cli/core/cmd_receipt_elevation.cpp`](../../../cli/cli/core/cmd_receipt_elevation.cpp)
 - Ed25519 receipt sealing  
   [`runtime/src/crypto/ed25519_bundle.cpp`](../../../runtime/src/crypto/ed25519_bundle.cpp)
+- Local model intake and opt-in governed inference adapters (default OFF)  
+  [`cli/cli/core/cmd_model_resolve_hf.cpp`](../../../cli/cli/core/cmd_model_resolve_hf.cpp), [`cli/model/llama_cpp_adapter.cpp`](../../../cli/model/llama_cpp_adapter.cpp), [`cli/model/onnx_runtime_adapter.cpp`](../../../cli/model/onnx_runtime_adapter.cpp)
 
 ## Tool Surface
 
