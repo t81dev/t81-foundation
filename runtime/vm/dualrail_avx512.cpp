@@ -4,8 +4,11 @@
 #include <cstdlib>
 #include <cstring>
 
-#if (defined(__GNUC__) || defined(__clang__)) && defined(__x86_64__)
+#if (defined(__GNUC__) || defined(__clang__)) && defined(__x86_64__) && !defined(_MSC_VER)
+#define T81_HAS_GNU_AVX512_VPOPCNTDQ 1
 #include <immintrin.h>
+#else
+#define T81_HAS_GNU_AVX512_VPOPCNTDQ 0
 #endif
 
 namespace t81::vm::internal {
@@ -16,14 +19,14 @@ bool env_disables_avx512() noexcept {
   return v != nullptr && v[0] != '\0' && std::strcmp(v, "0") != 0;
 }
 
-#if (defined(__GNUC__) || defined(__clang__)) && defined(__x86_64__)
+#if T81_HAS_GNU_AVX512_VPOPCNTDQ
 bool detect_avx512_vpopcntdq() noexcept {
   __builtin_cpu_init();
   return __builtin_cpu_supports("avx512f") && __builtin_cpu_supports("avx512vpopcntdq");
 }
 #endif
 
-#if !((defined(__GNUC__) || defined(__clang__)) && defined(__x86_64__))
+#if !T81_HAS_GNU_AVX512_VPOPCNTDQ
 std::int32_t dualrail_dot_scalar(const std::uint64_t* ap, const std::uint64_t* an,
                                  const std::uint64_t* bp, const std::uint64_t* bn,
                                  std::size_t W64) noexcept {
@@ -36,7 +39,7 @@ std::int32_t dualrail_dot_scalar(const std::uint64_t* ap, const std::uint64_t* a
 }
 #endif
 
-#if (defined(__GNUC__) || defined(__clang__)) && defined(__x86_64__)
+#if T81_HAS_GNU_AVX512_VPOPCNTDQ
 __attribute__((target("avx512f,avx512vpopcntdq"))) std::int32_t dualrail_dot_avx512_impl(
     const std::uint64_t* ap, const std::uint64_t* an, const std::uint64_t* bp,
     const std::uint64_t* bn, std::size_t W64) noexcept {
@@ -59,8 +62,8 @@ __attribute__((target("avx512f,avx512vpopcntdq"))) std::int32_t dualrail_dot_avx
     p_acc = _mm512_add_epi64(p_acc, _mm512_popcnt_epi64(agree));
     n_acc = _mm512_add_epi64(n_acc, _mm512_popcnt_epi64(disagree));
   }
-  std::int32_t acc = static_cast<std::int32_t>(_mm512_reduce_add_epi64(p_acc) -
-                                               _mm512_reduce_add_epi64(n_acc));
+  std::int32_t acc =
+      static_cast<std::int32_t>(_mm512_reduce_add_epi64(p_acc) - _mm512_reduce_add_epi64(n_acc));
   for (; w < W64; ++w) {
     if ((ap[w] | an[w]) == 0ULL) continue;
     acc += static_cast<std::int32_t>(std::popcount((ap[w] & bp[w]) | (an[w] & bn[w]))) -
@@ -74,10 +77,10 @@ __attribute__((target("avx512f,avx512vpopcntdq"))) std::int32_t dualrail_dot_avx
 
 bool dualrail_avx512_vpopcntdq_available() noexcept {
   if (env_disables_avx512()) return false;
-#if (defined(__GNUC__) || defined(__clang__)) && defined(__x86_64__)
+#if T81_HAS_GNU_AVX512_VPOPCNTDQ
   return detect_avx512_vpopcntdq();
 #else
-  // MSVC / non-x86: AVX-512 Dual-Rail stays compiled out of this slice.
+  // MSVC / clang-cl / non-x86: AVX-512 Dual-Rail stays compiled out of this slice.
   return false;
 #endif
 }
@@ -85,7 +88,7 @@ bool dualrail_avx512_vpopcntdq_available() noexcept {
 std::int32_t dualrail_dot_avx512(const std::uint64_t* ap, const std::uint64_t* an,
                                  const std::uint64_t* bp, const std::uint64_t* bn,
                                  std::size_t W64) noexcept {
-#if (defined(__GNUC__) || defined(__clang__)) && defined(__x86_64__)
+#if T81_HAS_GNU_AVX512_VPOPCNTDQ
   return dualrail_dot_avx512_impl(ap, an, bp, bn, W64);
 #else
   return dualrail_dot_scalar(ap, an, bp, bn, W64);
