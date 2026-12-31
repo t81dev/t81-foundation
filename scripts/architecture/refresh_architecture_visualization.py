@@ -20,9 +20,9 @@ import sys
 OUT_DIR = "docs/architecture/visualization"
 HISTORY_DIR = os.path.join(OUT_DIR, "history", "2026-11-30")
 OLD = "fc1c8800b7a78cbc88171f79f9f91ecad763e9f2"
-NEW = "24742f65f0d1086cea037337e4a5e4b6f55cd72b"
-RELEASE = "4.0.0"
-STAMP = "2026-12-29T21:41:25Z"
+NEW = "c732adb819e03dab21f868c068ace92b6d4a8c75"
+RELEASE = "4.1.0"
+STAMP = "2026-12-31T01:53:06Z"
 
 FILES = [
     "architecture_layers.json", "architecture_nodes.json", "architecture_edges.json",

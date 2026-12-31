@@ -1,14 +1,14 @@
-# T81 Architecture Visualization Data Foundation (v4.0.0)
+# T81 Architecture Visualization Data Foundation (v4.1.0)
 
-**Document ID:** `T81-ARCH-VIZ-002-REPORT-R2`
-**Release:** `v4.0.0`
-**Baseline Commit:** `24742f65f0d1086cea037337e4a5e4b6f55cd72b` (2026-12-29)
+**Document ID:** `T81-ARCH-VIZ-002-REPORT-R3`
+**Release:** `v4.1.0`
+**Baseline Commit:** `c732adb819e03dab21f868c068ace92b6d4a8c75` (2026-12-30)
 
 The original `T81-ARCH-VIZ-002` report and its datasets are preserved in [`history/2026-11-30/`](history/2026-11-30/ARCHITECTURE_VISUALIZATION_REPORT.md).
 
 ## 1. Summary
 
-The datasets in this directory describe the v4.0.0 architecture as a graph of components, relationships, interfaces, execution pathways, and evidence. `scripts/architecture/refresh_architecture_visualization.py` builds them from the archived snapshot: it moves source paths to the current layout, relocates line anchors by matching source text between `fc1c8800b` and `24742f65f`, and adds the v4.0.0 components.
+The datasets in this directory describe the v4.1.0 architecture as a graph of components, relationships, interfaces, execution pathways, and evidence. `scripts/architecture/refresh_architecture_visualization.py` builds them from the archived snapshot: it moves source paths to the current layout, relocates line anchors by matching source text between `fc1c8800b` and `c732adb81`, and adds the v4.x components.
 
 | Dataset | Contents |
 | :--- | :--- |

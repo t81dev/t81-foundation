@@ -669,6 +669,7 @@ jobs:
             /docs/research/proposals/provider-evidence-v1.schema.json
             /AGENTS.md
             /README.md
+            /index.html
             /LICENSE
             /Dockerfile
           sparse-checkout-cone-mode: false

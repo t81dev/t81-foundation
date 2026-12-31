@@ -1,8 +1,8 @@
 {
   "schema_version": "1.1.0",
-  "baseline_commit": "24742f65f0d1086cea037337e4a5e4b6f55cd72b",
-  "release": "4.0.0",
-  "generated_at": "2026-12-29T21:41:25Z",
+  "baseline_commit": "c732adb819e03dab21f868c068ace92b6d4a8c75",
+  "release": "4.1.0",
+  "generated_at": "2026-12-31T01:53:06Z",
   "derived_from": {
     "snapshot": "docs/architecture/visualization/history/2026-11-30",
     "synchronized_commit": "fc1c8800b7a78cbc88171f79f9f91ecad763e9f2"
@@ -14,14 +14,14 @@
       "name": "T81Lang Source to Executable Artifact",
       "classification": "VERIFIED_IMPLEMENTED",
       "tracing_method": "STATICALLY_TRACED",
-      "entry_point": "cli/cli/core/main.cpp:3630 (t81::cli::compile)",
+      "entry_point": "cli/cli/core/main.cpp:3764 (t81::cli::compile)",
       "exit_point": "runtime/lang/frontend/ir_generator.cpp:8 (tisc::ir::IntermediateProgram)",
       "steps": [
         {
           "step_number": 1,
           "module": "sub.layer.1_lang.cli",
           "file": "cli/cli/core/main.cpp",
-          "line": 3630,
+          "line": 3764,
           "action": "User invokes 't81 compile <source.t81> -o <out.tisc>'",
           "observation_status": "STATICALLY_SUPPORTED",
           "reference_type": "CALL_SITE"
@@ -201,14 +201,14 @@
       "name": "Safetensors Weight Import, Quantization, and Export",
       "classification": "VERIFIED_IMPLEMENTED",
       "tracing_method": "STATICALLY_TRACED",
-      "entry_point": "cli/cli/core/cmd_weights_model.cpp:934 (run_weights_import)",
-      "exit_point": "cli/cli/core/cmd_weights_model.cpp:1425 (run_weights_export)",
+      "entry_point": "cli/cli/core/cmd_weights_model.cpp:938 (run_weights_import)",
+      "exit_point": "cli/cli/core/cmd_weights_model.cpp:1450 (run_weights_export)",
       "steps": [
         {
           "step_number": 1,
           "module": "mod.cli.weights_tool",
           "file": "cli/cli/core/cmd_weights_model.cpp",
-          "line": 934,
+          "line": 938,
           "action": "User runs 't81 weights import model.safetensors -o model.t81w'",
           "observation_status": "STATICALLY_SUPPORTED",
           "reference_type": "CALL_SITE"
@@ -217,7 +217,7 @@
           "step_number": 2,
           "module": "sub.layer.3_num.ternary_tensors",
           "file": "cli/cli/core/cmd_weights_model.cpp",
-          "line": 985,
+          "line": 989,
           "action": "Parses safetensors headers and quantizes float tensors into ternary",
           "observation_status": "STATICALLY_SUPPORTED",
           "reference_type": "CALL_SITE"
@@ -226,7 +226,7 @@
           "step_number": 3,
           "module": "mod.cli.weights_tool",
           "file": "cli/cli/core/cmd_weights_model.cpp",
-          "line": 1425,
+          "line": 1450,
           "action": "User runs 't81 weights export model.t81w --to-safetensors out.safetensors'",
           "observation_status": "STATICALLY_SUPPORTED",
           "reference_type": "CALL_SITE"
@@ -235,7 +235,7 @@
           "step_number": 4,
           "module": "sub.layer.4_services.canonfs",
           "file": "cli/cli/core/cmd_weights_model.cpp",
-          "line": 1470,
+          "line": 1495,
           "action": "Unpacks native trits into I8 safetensors tensor buffers",
           "observation_status": "STATICALLY_SUPPORTED",
           "reference_type": "CALL_SITE"
@@ -334,7 +334,7 @@
       "classification": "VERIFIED_IMPLEMENTED",
       "tracing_method": "STATICALLY_TRACED",
       "entry_point": "research/ternaryos/hal/qemu_slice6_bare_kernel.c:101 (qemu_bare_kernel_entry)",
-      "exit_point": "research/ternaryos/hal/qemu_slice6_cpp_bridge.cpp:1823 (wfi)",
+      "exit_point": "research/ternaryos/hal/qemu_slice6_cpp_bridge.cpp:2189 (wfi)",
       "steps": [
         {
           "step_number": 1,
@@ -358,7 +358,7 @@
           "step_number": 3,
           "module": "mod.ternaryos.scheduler",
           "file": "research/ternaryos/hal/qemu_slice6_cpp_bridge.cpp",
-          "line": 600,
+          "line": 610,
           "action": "bridge_timer_irq_tick handles GICv3 PPI30 timer ticks to drive scheduler",
           "observation_status": "STATICALLY_SUPPORTED",
           "reference_type": "FUNCTION_DEFINITION"
@@ -367,7 +367,7 @@
           "step_number": 4,
           "module": "sub.layer.5_os.ternaryos_kernel",
           "file": "research/ternaryos/hal/qemu_slice6_cpp_bridge.cpp",
-          "line": 1823,
+          "line": 2189,
           "action": "Executes inline WFI instruction awaiting hardware timer or serial interrupt",
           "observation_status": "STATICALLY_SUPPORTED",
           "reference_type": "CALL_SITE"
@@ -418,14 +418,14 @@
       "name": "Python SDK to MCP Subgraph Execution and Receipt",
       "classification": "VERIFIED_IMPLEMENTED",
       "tracing_method": "STATICALLY_TRACED",
-      "entry_point": "sdk/python/t81/mcp_client.py:48 (McpClient)",
-      "exit_point": "cli/cli/core/mcp_server.cpp:396 (Driver::write_object)",
+      "entry_point": "sdk/python/t81/mcp_client.py:60 (McpClient)",
+      "exit_point": "cli/cli/core/mcp_server.cpp:428 (Driver::write_object)",
       "steps": [
         {
           "step_number": 1,
           "module": "sub.layer.1_lang.python_sdk",
           "file": "sdk/python/t81/mcp_client.py",
-          "line": 48,
+          "line": 60,
           "action": "McpClient starts the t81 mcp serve subprocess",
           "observation_status": "STATICALLY_SUPPORTED",
           "reference_type": "CALL_SITE"
@@ -434,7 +434,7 @@
           "step_number": 2,
           "module": "sub.layer.1_lang.cli",
           "file": "cli/cli/core/main.cpp",
-          "line": 3922,
+          "line": 4065,
           "action": "CLI enters the native MCP server",
           "observation_status": "STATICALLY_SUPPORTED",
           "reference_type": "CALL_SITE"
@@ -443,7 +443,7 @@
           "step_number": 3,
           "module": "sub.layer.1_lang.mcp_control_plane",
           "file": "cli/cli/core/mcp_server.cpp",
-          "line": 2100,
+          "line": 2160,
           "action": "MCP routes the t81.run_subgraph tool call",
           "observation_status": "STATICALLY_SUPPORTED",
           "reference_type": "DISPATCH_SITE"
@@ -452,7 +452,7 @@
           "step_number": 4,
           "module": "sub.layer.2_exec.t81vm",
           "file": "cli/cli/core/mcp_server.cpp",
-          "line": 2216,
+          "line": 2276,
           "action": "MCP constructs a policy-bound T81VM",
           "observation_status": "STATICALLY_SUPPORTED",
           "reference_type": "CALL_SITE"
@@ -461,7 +461,7 @@
           "step_number": 5,
           "module": "mod.vm.dualrail",
           "file": "cli/cli/core/mcp_server.cpp",
-          "line": 2223,
+          "line": 2283,
           "action": "MCP reads Dual-Rail telemetry",
           "observation_status": "STATICALLY_SUPPORTED",
           "reference_type": "CALL_SITE"
@@ -470,7 +470,7 @@
           "step_number": 6,
           "module": "sub.layer.4_services.ed25519_receipts",
           "file": "cli/cli/core/mcp_server.cpp",
-          "line": 378,
+          "line": 410,
           "action": "Receipt payload is signed with Ed25519",
           "observation_status": "STATICALLY_SUPPORTED",
           "reference_type": "CALL_SITE"
@@ -479,7 +479,7 @@
           "step_number": 7,
           "module": "sub.layer.4_services.canonfs",
           "file": "cli/cli/core/mcp_server.cpp",
-          "line": 396,
+          "line": 428,
           "action": "Signed receipt is stored in CanonFS",
           "observation_status": "STATICALLY_SUPPORTED",
           "reference_type": "CALL_SITE"
@@ -493,7 +493,7 @@
       "classification": "VERIFIED_IMPLEMENTED",
       "tracing_method": "STATICALLY_TRACED",
       "entry_point": "runtime/vm/internal/vm_tensor_adt_opcodes.inc:746 (TMatMul)",
-      "exit_point": "runtime/vm/tensor_helpers.cpp:2264 (t81::ops::matmul)",
+      "exit_point": "runtime/vm/tensor_helpers.cpp:2273 (t81::ops::matmul)",
       "steps": [
         {
           "step_number": 1,
@@ -508,7 +508,7 @@
           "step_number": 2,
           "module": "mod.vm.dualrail",
           "file": "runtime/vm/tensor_helpers.cpp",
-          "line": 2259,
+          "line": 2268,
           "action": "Cached matmul tries the Dual-Rail fast path",
           "observation_status": "STATICALLY_SUPPORTED",
           "reference_type": "CALL_SITE"
@@ -517,7 +517,7 @@
           "step_number": 3,
           "module": "sub.layer.3_num.ternary_tensors",
           "file": "runtime/vm/tensor_helpers.cpp",
-          "line": 2264,
+          "line": 2273,
           "action": "Fallback uses the reference tensor matmul",
           "observation_status": "STATICALLY_SUPPORTED",
           "reference_type": "CALL_SITE"
@@ -577,14 +577,14 @@
       "name": "Offline Receipt Verification",
       "classification": "VERIFIED_IMPLEMENTED",
       "tracing_method": "STATICALLY_TRACED",
-      "entry_point": "cli/cli/core/main.cpp:3930 (t81 receipt)",
+      "entry_point": "cli/cli/core/main.cpp:4073 (t81 receipt)",
       "exit_point": "runtime/src/crypto/ed25519_bundle.cpp:1208 (verify_rfc00d4_payload_b64)",
       "steps": [
         {
           "step_number": 1,
           "module": "sub.layer.1_lang.cli",
           "file": "cli/cli/core/main.cpp",
-          "line": 3930,
+          "line": 4073,
           "action": "CLI routes the receipt subcommand",
           "observation_status": "STATICALLY_SUPPORTED",
           "reference_type": "CALL_SITE"

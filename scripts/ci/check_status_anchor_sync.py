@@ -30,6 +30,7 @@ STALE_PHRASES: tuple[str, ...] = (
 # Docs that must mention the current release version.
 VERSIONED_DOCS: tuple[str, ...] = (
     "README.md",
+    "index.html",
     ".cursorrules",
     "PROJECT_STRUCTURE.md",
     "CONTRIBUTING.md",
@@ -55,6 +56,7 @@ VERSIONED_DOCS: tuple[str, ...] = (
 # Docs that must pin the current SDK release.
 SDK_DOCS: tuple[str, ...] = (
     "README.md",
+    "index.html",
     "sdk/python/README.md",
     "docs/user-guide/quickstart/PYTHON_SDK_QUICKSTART.md",
     "docs/user-guide/quickstart/AGENT_SIDECAR_QUICKSTART.md",
