@@ -20,7 +20,8 @@ void check(bool cond, const char* msg) {
 }
 
 std::int32_t scalar_dot(const std::vector<std::uint64_t>& ap, const std::vector<std::uint64_t>& an,
-                        const std::vector<std::uint64_t>& bp, const std::vector<std::uint64_t>& bn) {
+                        const std::vector<std::uint64_t>& bp,
+                        const std::vector<std::uint64_t>& bn) {
   std::int32_t acc = 0;
   for (std::size_t w = 0; w < ap.size(); ++w) {
     acc += static_cast<std::int32_t>(std::popcount((ap[w] & bp[w]) | (an[w] & bn[w]))) -

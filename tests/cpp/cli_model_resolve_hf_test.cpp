@@ -229,9 +229,8 @@ int main(int argc, char** argv) {
         run_cli(t81_bin, {"model", "resolve-hf", "--local-dir", multi_dir.string()});
     T81_TEST_CHECK(ambiguous.exit_code != 0);
     T81_TEST_CHECK(contains(ambiguous.stdout_text, "multiple .safetensors"));
-    const auto selected =
-        run_cli(t81_bin, {"model", "resolve-hf", "--local-dir", multi_dir.string(), "--file",
-                          "b.safetensors"});
+    const auto selected = run_cli(t81_bin, {"model", "resolve-hf", "--local-dir",
+                                            multi_dir.string(), "--file", "b.safetensors"});
     T81_TEST_CHECK(selected.exit_code == 0);
     T81_TEST_CHECK(contains(selected.stdout_text, "b.safetensors"));
     const auto missing_file =
@@ -246,8 +245,7 @@ int main(int argc, char** argv) {
     const fs::path hf_home = make_temp_dir("t81-resolve-hf-home");
     const std::string repo = "acme/tiny-local";
     const std::string revision = "0123456789abcdef0123456789abcdef01234567";
-    const fs::path snapshot =
-        hf_home / "hub" / "models--acme--tiny-local" / "snapshots" / revision;
+    const fs::path snapshot = hf_home / "hub" / "models--acme--tiny-local" / "snapshots" / revision;
     fs::create_directories(snapshot);
     copy_fixture_file(fixture / "model.safetensors", snapshot / "model.safetensors");
     copy_fixture_file(fixture / "config.json", snapshot / "config.json");
@@ -257,8 +255,8 @@ int main(int argc, char** argv) {
 
     HubCacheEnvGuard env_guard;
     set_env("HF_HOME", hf_home.string());
-    const auto by_sha = run_cli(t81_bin, {"model", "resolve-hf", "--repo", repo, "--revision",
-                                          revision, "--json"});
+    const auto by_sha =
+        run_cli(t81_bin, {"model", "resolve-hf", "--repo", repo, "--revision", revision, "--json"});
     T81_TEST_CHECK(by_sha.exit_code == 0);
     T81_TEST_CHECK(contains(by_sha.stdout_text, "\"source\": \"hub-cache\""));
     T81_TEST_CHECK(contains(by_sha.stdout_text, "\"repo\": \"acme/tiny-local\""));
@@ -282,8 +280,7 @@ int main(int argc, char** argv) {
     const fs::path ignored_home = make_temp_dir("t81-resolve-hf-ignored-home");
     const std::string repo = "acme/tiny-local";
     const std::string revision = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-    const fs::path snapshot =
-        hub_cache / "models--acme--tiny-local" / "snapshots" / revision;
+    const fs::path snapshot = hub_cache / "models--acme--tiny-local" / "snapshots" / revision;
     fs::create_directories(snapshot);
     copy_fixture_file(fixture / "model.safetensors", snapshot / "model.safetensors");
 
@@ -303,8 +300,8 @@ int main(int argc, char** argv) {
     const fs::path xdg_cache = make_temp_dir("t81-resolve-hf-xdg");
     const std::string repo = "acme/tiny-local";
     const std::string revision = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
-    const fs::path snapshot = xdg_cache / "huggingface" / "hub" / "models--acme--tiny-local" /
-                              "snapshots" / revision;
+    const fs::path snapshot =
+        xdg_cache / "huggingface" / "hub" / "models--acme--tiny-local" / "snapshots" / revision;
     fs::create_directories(snapshot);
     copy_fixture_file(fixture / "model.safetensors", snapshot / "model.safetensors");
 
@@ -320,9 +317,9 @@ int main(int argc, char** argv) {
 
   {
     const auto imported =
-        run_cli(t81_bin, {"model", "import", (fixture / "model.safetensors").string(), "--json",
-                          "--hf-repo", "acme/tiny-local", "--hf-revision", "abc123",
-                          "--hf-local-dir", fixture.string()});
+        run_cli(t81_bin,
+                {"model", "import", (fixture / "model.safetensors").string(), "--json", "--hf-repo",
+                 "acme/tiny-local", "--hf-revision", "abc123", "--hf-local-dir", fixture.string()});
     T81_TEST_CHECK(imported.exit_code == 0);
     T81_TEST_CHECK(contains(imported.stdout_text, "\"schema\": \"t81.model-import.v1\""));
     T81_TEST_CHECK(contains(imported.stdout_text, "\"source_path\":"));
