@@ -64,6 +64,7 @@ def main() -> int:
         "README.pt-BR.md",
         "README.ru.md",
         "README.zh-CN.md",
+        "README.ko.md",
         "docs/user-guide/quickstart/INSTALL.md"
     ]
 

@@ -10,6 +10,7 @@ README_FILES = [
     "README.es.md",
     "README.pt-BR.md",
     "README.ru.md",
+    "README.ko.md",
 ]
 
 
