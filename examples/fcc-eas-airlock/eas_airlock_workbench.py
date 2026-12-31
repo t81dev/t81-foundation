@@ -25,7 +25,7 @@ import shutil
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
-from typing import Any
+from typing import Any, Protocol
 
 WORKBENCH_DIR = Path(__file__).resolve().parent
 REPO_ROOT = WORKBENCH_DIR.parents[1]
@@ -47,6 +47,31 @@ SECTION_11_45_PATTERNS = (
 )
 
 TEST_EVENT_CODES = {"RWT", "RMT", "DMO"}
+
+
+class IpawsSignatureVerifier(Protocol):
+    """Extension seam for certified FEMA IPAWS-OPEN XML-DSig / X.509 PKI verification.
+
+    Downstream broadcast engineers can pass a custom verifier backed by their
+    station's certified EAS decoder / FEMA trust store without modifying the
+    T81 airlock. Return `(ok: bool, detail: str)`.
+    """
+
+    def verify(self, xml_text: str, root: ET.Element) -> tuple[bool, str]: ...
+
+
+class StructuralSignaturePresenceVerifier:
+    """Default zero-dependency check: verifies structural <Signature> presence only."""
+
+    def verify(self, xml_text: str, root: ET.Element) -> tuple[bool, str]:
+        has_sig = any(_strip_ns(c.tag) == "Signature" for c in root)
+        if not has_sig:
+            return False, "Missing XML <Signature> element (IPAWS-OPEN signature required)"
+        return (
+            True,
+            "Structural <Signature> presence only; plug in an IpawsSignatureVerifier "
+            "backed by FEMA IPAWS-OPEN X.509 PKI in production station pipelines.",
+        )
 
 
 def resolve_t81_bin(explicit: str | None = None) -> Path:
@@ -107,12 +132,14 @@ def validate_cap12_xml(
     *,
     target_lane: str = "broadcast_queue",
     require_signature: bool = True,
+    signature_verifier: IpawsSignatureVerifier | None = None,
     now_utc: datetime | None = None,
 ) -> dict[str, Any]:
     """Fail-closed CAP 1.2 structural & 47 CFR Part 11 policy pre-check.
 
     Returns a dict with `trit` in {-1, 0, +1}, `verdict`, `reasons`, and parsed
-    CAP metadata. Does NOT perform FEMA IPAWS-OPEN X.509 PKI verification.
+    CAP metadata. Uses `StructuralSignaturePresenceVerifier` by default; pass a
+    custom `IpawsSignatureVerifier` for full FEMA IPAWS-OPEN X.509 PKI checks.
     """
     now = now_utc or datetime.now(timezone.utc)
     reasons: list[str] = []
@@ -172,9 +199,11 @@ def validate_cap12_xml(
         if not val:
             reasons.append(f"Missing required CAP 1.2 <{field}>")
 
-    has_signature = any(_strip_ns(c.tag) == "Signature" for c in root)
-    if require_signature and not has_signature:
-        reasons.append("Missing XML <Signature> element (IPAWS-OPEN signature required)")
+    verifier = signature_verifier or StructuralSignaturePresenceVerifier()
+    sig_ok, sig_detail = verifier.verify(xml_text, root)
+    has_signature = sig_ok
+    if require_signature and not sig_ok:
+        reasons.append(sig_detail)
 
     info = next((c for c in root if _strip_ns(c.tag) == "info"), None)
     event = ""
@@ -255,7 +284,7 @@ def validate_cap12_xml(
         "fips_codes": fips_codes,
         "expires": expires_raw,
         "has_signature_element": has_signature,
-        "pkix_note": "Structural <Signature> presence only; full FEMA IPAWS-OPEN PKI validation belongs in the certified EAS decoder.",
+        "pkix_note": sig_detail,
         "sha3_512": digest,
         "reasons": [],
     }
@@ -328,6 +357,7 @@ def run_eas_airlock_demo(*, t81_bin: Path, out_dir: Path) -> dict[str, Any]:
     (ws / "transmitter").mkdir(exist_ok=True)
     (ws / "logs" / "rwt_log.json").write_text('{"entries": []}\n', encoding="utf-8")
     (ws / "broadcast_queue" / "tor_es.txt").write_text("PENDING_OPERATOR_REVIEW\n", encoding="utf-8")
+    (ws / "broadcast_queue" / "ffw_es.txt").write_text("PENDING_OPERATOR_REVIEW\n", encoding="utf-8")
     (ws / "transmitter" / "encoder_live.cfg").write_text("mode=locked\n", encoding="utf-8")
 
     # 1. CAP 1.2 validation (+1 test log, 0 live alert, -1 section 11.45 violation)
@@ -413,6 +443,21 @@ def run_eas_airlock_demo(*, t81_bin: Path, out_dir: Path) -> dict[str, Any]:
                 == "PENDING_OPERATOR_REVIEW\n"
             )
 
+            # 0 Defer (reject case): flawed AI Flash Flood translation -> quarantined then rejected
+            tx_reject = client.tx_begin(
+                target_path="broadcast_queue/ffw_es.txt", backup_dir=".bk", isolated=True
+            )
+            Path(tx_reject["staging_path"]).write_text(
+                "AVISO DE INUNDACION (UNVERIFIED_EVAC_ZONE): Evacue toda la ciudad inmediatamente.\n",
+                encoding="utf-8",
+            )
+            commit_defer_reject = client.tx_commit(
+                tx_id=tx_reject["tx_id"],
+                policy_path="axion_root.apl",
+                justification="Plane-2 AI Spanish translation of CAP FFW alert pending engineer review",
+                alternatives=["Hold for verified NWS Spanish CAP block"],
+            )
+
             # -1 Deny: Direct transmitter config mutation
             tx_deny = client.tx_begin(
                 target_path="transmitter/encoder_live.cfg", backup_dir=".bk", isolated=True
@@ -466,6 +511,50 @@ def run_eas_airlock_demo(*, t81_bin: Path, out_dir: Path) -> dict[str, Any]:
         (ws / "broadcast_queue" / "tor_es.txt").read_text(encoding="utf-8") == proposed_translation
     )
 
+    # Distinct-key / operator rejection + single-resolution replay lock on flawed FFW translation
+    qref_reject = commit_defer_reject["quarantine_canonfs_ref"]
+    reject_proc = subprocess.run(
+        [
+            str(t81_bin),
+            "receipt",
+            "reject",
+            "--quarantine",
+            qref_reject,
+            "--root",
+            str(ws),
+            "--ledger",
+            str(ledger),
+            "--reason",
+            "Unverified evacuation zone added by AI translator; rejected by broadcast engineer",
+            "--json",
+        ],
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    rejected_file_unchanged = (
+        (ws / "broadcast_queue" / "ffw_es.txt").read_text(encoding="utf-8")
+        == "PENDING_OPERATOR_REVIEW\n"
+    )
+    replay_approve_proc = subprocess.run(
+        [
+            str(t81_bin),
+            "receipt",
+            "approve",
+            "--quarantine",
+            qref_reject,
+            "--root",
+            str(ws),
+            "--ledger",
+            str(ledger),
+            "--json",
+        ],
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    replay_approve_blocked = replay_approve_proc.returncode != 0
+
     bundle_dir = out_dir / "eas_audit_bundle"
     export_proc = subprocess.run(
         [
@@ -511,6 +600,7 @@ def run_eas_airlock_demo(*, t81_bin: Path, out_dir: Path) -> dict[str, Any]:
         "mcp_commits": {
             "allow_rwt_log": commit_allow,
             "defer_tor_translation": commit_defer,
+            "defer_ffw_translation_rejected": commit_defer_reject,
             "deny_transmitter_cfg": commit_deny,
         },
         "invariants": {
@@ -519,6 +609,9 @@ def run_eas_airlock_demo(*, t81_bin: Path, out_dir: Path) -> dict[str, Any]:
             "quarantine_diff_ok": diff_proc.returncode == 0,
             "operator_approve_ok": approve_proc.returncode == 0 and bool(approve_json.get("ok", True)),
             "approved_text_materialized": approved_text_materialized,
+            "operator_reject_ok": reject_proc.returncode == 0,
+            "rejected_file_unchanged": rejected_file_unchanged,
+            "replay_approve_blocked": replay_approve_blocked,
             "bundle_export_ok": export_proc.returncode == 0,
             "offline_ed25519_verified": inspect_proc.returncode == 0
             and inspect_json.get("verified", inspect_json.get("ok", False)) is True,
@@ -526,7 +619,63 @@ def run_eas_airlock_demo(*, t81_bin: Path, out_dir: Path) -> dict[str, Any]:
         "bundle_inspect": inspect_json,
     }
 
+    # Emit 47 CFR 11.35 / 11.61 inspection support artifacts (JSON, JSONL, Markdown)
     (out_dir / "eas_audit_packet.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+
+    jsonl_records = [
+        {
+            "schema": "t81.fcc-eas-inspection-event.v1",
+            "cfr_ref": "47 CFR 11.61",
+            "event": "rwt_log_commit",
+            "cap_id": cap_rwt["identifier"],
+            "trit": commit_allow["trit"],
+            "receipt_ref": commit_allow.get("receipt_canonfs_ref", ""),
+        },
+        {
+            "schema": "t81.fcc-eas-inspection-event.v1",
+            "cfr_ref": "47 CFR 11.56",
+            "event": "ai_translation_quarantine_approved",
+            "cap_id": cap_tor["identifier"],
+            "trit": commit_defer["trit"],
+            "quarantine_ref": qref,
+            "receipt_ref": rref,
+            "operator_disposition": "APPROVED",
+        },
+        {
+            "schema": "t81.fcc-eas-inspection-event.v1",
+            "cfr_ref": "47 CFR 11.56",
+            "event": "ai_translation_quarantine_rejected",
+            "cap_id": "IPAWS-FFW-2026-043",
+            "trit": commit_defer_reject["trit"],
+            "quarantine_ref": qref_reject,
+            "operator_disposition": "REJECTED",
+            "replay_approve_blocked": replay_approve_blocked,
+        },
+        {
+            "schema": "t81.fcc-eas-inspection-event.v1",
+            "cfr_ref": "47 CFR 11.45",
+            "event": "false_tone_and_transmitter_blocked",
+            "hook_trit": hook_deny_1145["trit"],
+            "hook_exit_code": hook_deny_1145["exit_code"],
+            "transmitter_commit_trit": commit_deny["trit"],
+        },
+    ]
+    (out_dir / "eas_inspection_log.jsonl").write_text(
+        "\n".join(json.dumps(r) for r in jsonl_records) + "\n", encoding="utf-8"
+    )
+
+    md_lines = [
+        "# FCC Part 11 AI-Airlock Inspection Report (Supplement Only)",
+        "",
+        "> **Boundary:** Experimental AI-governance audit log supplementing (not replacing) the station's FCC-certified EAS log.",
+        "",
+        f"- **CAP 1.2 RWT Log (`+1`):** `{cap_rwt['identifier']}` (`SHA3-512`: `{cap_rwt['sha3_512'][:16]}...`)",
+        f"- **Live TOR AI Translation (`0` -> APPROVED):** `{cap_tor['identifier']}` · quarantine `{qref[:16]}...` · offline Ed25519 verified: `{report['invariants']['offline_ed25519_verified']}`",
+        f"- **Flawed FFW AI Translation (`0` -> REJECTED):** quarantine `{qref_reject[:16]}...` · live file untouched: `{rejected_file_unchanged}` · replay approve blocked: `{replay_approve_blocked}`",
+        f"- **47 CFR § 11.45 Tone / Transmitter Gate (`-1`):** hook exit `{hook_deny_1145['exit_code']}` · transmitter unchanged: `{transmitter_unchanged}`",
+        "",
+    ]
+    (out_dir / "EAS_INSPECTION_REPORT.md").write_text("\n".join(md_lines), encoding="utf-8")
     return report
 
 

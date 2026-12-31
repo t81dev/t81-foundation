@@ -66,6 +66,20 @@ class FccEasAirlockWorkbenchTest(unittest.TestCase):
         unsigned = wb.validate_cap12_xml(unsigned_xml, target_lane="broadcast_queue", now_utc=self.NOW)
         self.assertEqual(unsigned["trit"], -1)
 
+        # Custom IpawsSignatureVerifier extension seam (fail-closed rejection)
+        class RejectingPkiVerifier:
+            def verify(self, xml_text: str, root: object) -> tuple[bool, str]:
+                return False, "FEMA IPAWS-OPEN X.509 cert revoked (simulated PKI hook)"
+
+        pki_denied = wb.validate_cap12_xml(
+            tor_xml,
+            target_lane="broadcast_queue",
+            signature_verifier=RejectingPkiVerifier(),
+            now_utc=self.NOW,
+        )
+        self.assertEqual(pki_denied["trit"], -1)
+        self.assertTrue(any("revoked" in r for r in pki_denied["reasons"]))
+
         # XXE / DOCTYPE fails closed (-1)
         xxe_xml = '<?xml version="1.0"?><!DOCTYPE foo [<!ENTITY xxe "bad">]><alert/>'
         xxe = wb.validate_cap12_xml(xxe_xml, target_lane="broadcast_queue", now_utc=self.NOW)
@@ -105,9 +119,15 @@ class FccEasAirlockWorkbenchTest(unittest.TestCase):
             self.assertEqual(res["mcp_commits"]["defer_tor_translation"]["trit"], 0)
             self.assertEqual(res["mcp_commits"]["deny_transmitter_cfg"]["trit"], -1)
 
-            # End-to-end quarantine, approval, and offline Ed25519 verification invariants
+            # End-to-end quarantine, approval, rejection, replay-lock, and offline Ed25519 invariants
             for name, passed in res["invariants"].items():
                 self.assertTrue(passed, f"invariant failed: {name}")
+
+            # 47 CFR 11.35 / 11.61 inspection support artifacts
+            out_dir = Path(td)
+            self.assertTrue((out_dir / "EAS_INSPECTION_REPORT.md").exists())
+            jsonl_lines = (out_dir / "eas_inspection_log.jsonl").read_text(encoding="utf-8").splitlines()
+            self.assertEqual(len(jsonl_lines), 4)
 
 
 if __name__ == "__main__":
