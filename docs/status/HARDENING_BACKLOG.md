@@ -1,5 +1,19 @@
 # Hardening Backlog
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [Hardening Backlog](#hardening-backlog)
+  - [Review (2026-12-29)](#review-2026-12-29)
+  - [Open Items](#open-items)
+  - [Closed Items](#closed-items)
+  - [Priority Rule](#priority-rule)
+  - [Cross-References](#cross-references)
+
+<!-- T81-TOC:END -->
+
+
 Last Updated: 2026-12-29
 Owner: @t81dev
 

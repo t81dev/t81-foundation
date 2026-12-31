@@ -1,5 +1,18 @@
 # T81 Architecture Visualization Data Foundation (v4.1.0)
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [T81 Architecture Visualization Data Foundation (v4.1.0)](#t81-architecture-visualization-data-foundation-v410)
+  - [1. Summary](#1-summary)
+  - [2. Components Added for v4.0.0](#2-components-added-for-v400)
+  - [3. Evidence Boundaries](#3-evidence-boundaries)
+  - [4. Validation](#4-validation)
+
+<!-- T81-TOC:END -->
+
+
 **Document ID:** `T81-ARCH-VIZ-002-REPORT-R3`
 **Release:** `v4.1.0`
 **Baseline Commit:** `c732adb819e03dab21f868c068ace92b6d4a8c75` (2026-12-30)

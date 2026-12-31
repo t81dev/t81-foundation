@@ -1,5 +1,17 @@
 # Proposal: RFC-00D8 (Draft Seed) — Compact Canonical MCP Error & State-Diff Envelope
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [Proposal: RFC-00D8 (Draft Seed) — Compact Canonical MCP Error & State-Diff Envelope](#proposal-rfc-00d8-draft-seed-—-compact-canonical-mcp-error-&-state-diff-envelope)
+  - [1. Motivation](#1-motivation)
+  - [2. Backward-Compatible Contract Changes (Apply After PR `#847` Merges)](#2-backward-compatible-contract-changes-apply-after-pr-`#847`-merges)
+  - [3. Verification Plan (Post-`#847` Application)](#3-verification-plan-post-`#847`-application)
+
+<!-- T81-TOC:END -->
+
+
 - **Status:** Superseded by Accepted Spec [`spec/rfcs/RFC-00D8-mcp-compact-envelope.md`](../../../spec/rfcs/RFC-00D8-mcp-compact-envelope.md) (ratified 2026-12-08; this file is retained as the historical draft seed)
 - **Scope:** Additive, backward-compatible hardening of `cli/cli/core/mcp_server.cpp` and `cli/cli/core/mcp_internal/{mcp_json,mcp_io_jail,mcp_policy_eval,mcp_tisc_subgraph}.{hpp,cpp}` (`t81 mcp serve`)
 - **Public API Impact:** Zero mutations to `include/t81/**/*.hpp` (`PUBLIC_API_LOCK.json` `3.0.0`) or frozen `TISC v1.9.0` opcodes.

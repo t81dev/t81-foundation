@@ -1,5 +1,17 @@
 # RFC-00D9: Receipt-Backed Capability Elevation (Draft / Design-Led)
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [RFC-00D9: Receipt-Backed Capability Elevation (Draft / Design-Led)](#rfc-00d9-receipt-backed-capability-elevation-draft--design-led)
+  - [1. Problem Statement](#1-problem-statement)
+  - [2. Non-Negotiable Security Invariants](#2-non-negotiable-security-invariants)
+  - [3. Proposed Workflow (Target `v2.5.0`)](#3-proposed-workflow-target-`v250`)
+
+<!-- T81-TOC:END -->
+
+
 - **Status:** Superseded by Accepted Spec [`spec/rfcs/RFC-00D9-receipt-backed-capability-elevation.md`](../../../spec/rfcs/RFC-00D9-receipt-backed-capability-elevation.md) (ratified 2026-12-08; this file is retained as the historical draft seed)
 - **Date:** 2026-12-08
 - **Related:** `RFC-00D4` (Ed25519 Receipts), `RFC-00D8` (Accepted MCP Envelope), `DEC-004` (Advisory-Only Agent Boundary)

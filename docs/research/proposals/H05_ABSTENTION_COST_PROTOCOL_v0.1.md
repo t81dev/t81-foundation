@@ -1,5 +1,24 @@
 # H05 Abstention-Cost Protocol v0.1 (Draft)
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [H05 Abstention-Cost Protocol v0.1 (Draft)](#h05-abstention-cost-protocol-v01-draft)
+  - [1. Motivation](#1-motivation)
+  - [2. Formal claim](#2-formal-claim)
+  - [3. Arms](#3-arms)
+  - [4. Workload (preregister before any run)](#4-workload-preregister-before-any-run)
+  - [5. Metrics (primary and forbidden)](#5-metrics-primary-and-forbidden)
+  - [6. Falsifier and stopping rule](#6-falsifier-and-stopping-rule)
+  - [7. Evidence requirements](#7-evidence-requirements)
+  - [8. Non-goals](#8-non-goals)
+  - [9. Successor protocols (out of scope here)](#9-successor-protocols-out-of-scope-here)
+  - [10. Present disposition](#10-present-disposition)
+
+<!-- T81-TOC:END -->
+
+
 **Status:** Draft protocol — **not authorized for execution**  
 **Parent hypothesis:** `H05` (three-state primitive vs equivalent Boolean implementation)  
 **Child id (proposed):** `H05-R01` — abstention cost of first-class trit `0` vs a two-channel Boolean encoding  

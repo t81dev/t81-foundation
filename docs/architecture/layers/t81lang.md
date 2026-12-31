@@ -1,5 +1,23 @@
 # T81Lang Layer
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [T81Lang Layer](#t81lang-layer)
+  - [Purpose and Responsibilities](#purpose-and-responsibilities)
+  - [Principal Data Structures and Interfaces](#principal-data-structures-and-interfaces)
+  - [Compilation Flow](#compilation-flow)
+  - [Key Invariants / Guarantees](#key-invariants--guarantees)
+  - [Opt-In Frontends and Backends](#opt-in-frontends-and-backends)
+  - [Principal Failure Modes and Handling](#principal-failure-modes-and-handling)
+  - [Indeterminate](#indeterminate)
+  - [Evidence](#evidence)
+  - [Acceptance Criteria](#acceptance-criteria)
+
+<!-- T81-TOC:END -->
+
+
 Status: Active  
 Last Verified (UTC): 2026-12-29  
 Maturity: `Stable` (governed non-DCP), `Experimental` for the opt-in foreign frontends and backends

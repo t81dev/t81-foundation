@@ -1,5 +1,25 @@
 # Archived AI-Context Overlays
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [Archived AI-Context Overlays](#archived-ai-context-overlays)
+  - [START_HERE.md overlays](#start_heremd-overlays)
+  - [START_HERE.md dated addenda](#start_heremd-dated-addenda)
+  - [10. Latest Operational Addenda (2026-10-29)](#10-latest-operational-addenda-2026-10-29)
+  - [11. Operational reading order — 2026-10-31](#11-operational-reading-order-—-2026-10-31)
+  - [2026-10-31 continuity reconciliation](#2026-10-31-continuity-reconciliation)
+  - [2026-10-31 research synthesis and publication boundary](#2026-10-31-research-synthesis-and-publication-boundary)
+  - [2026-11-01 active AIOPT M2 research boundary](#2026-11-01-active-aiopt-m2-research-boundary)
+  - [12. Cross-Profile Architecture (CPA-001 through CPA-005) Summary — 2026-11-05](#12-cross-profile-architecture-cpa-001-through-cpa-005-summary-—-2026-11-05)
+  - [13. Current research gate — 2026-11-05, after CPA-006 and ISA-001](#13-current-research-gate-—-2026-11-05-after-cpa-006-and-isa-001)
+  - [BOOTSTRAP.md overlays](#bootstrapmd-overlays)
+  - [ACTIVE_RESEARCH_HANDOFF.md overlays](#active_research_handoffmd-overlays)
+
+<!-- T81-TOC:END -->
+
+
 **Status:** Dated, non-normative history moved out of the live entry points on 2026-12-29. The text is preserved as written, with relative links adjusted for this location. Live guidance is in [START_HERE.md](../START_HERE.md).
 
 ---

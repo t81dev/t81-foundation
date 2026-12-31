@@ -1,5 +1,14 @@
 # Deployment Guide
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [Deployment Guide](#deployment-guide)
+
+<!-- T81-TOC:END -->
+
+
 T81 Foundation is an experimental research platform and does not claim production readiness. This page points to the current ways to install and run it.
 
 - [Install T81](../quickstart/INSTALL.md) for the native CLI.

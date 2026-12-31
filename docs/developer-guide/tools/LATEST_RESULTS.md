@@ -1,5 +1,19 @@
 # Latest Benchmark Results
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [Latest Benchmark Results](#latest-benchmark-results)
+  - [Executive Summary](#executive-summary)
+  - [Key Metrics](#key-metrics)
+    - [Tritwise Operations (4096 Trits)](#tritwise-operations-4096-trits)
+    - [VM Simulation](#vm-simulation)
+  - [Raw Data](#raw-data)
+
+<!-- T81-TOC:END -->
+
+
 > **Historical snapshot.** These figures have no recorded revision and do not describe `v4.0.0`. For current results, see `research/benchmarks/results/inference_comparison.md` and `docs/reference/benchmarks.md`.
 
 **Last Updated**: 2024-05-22

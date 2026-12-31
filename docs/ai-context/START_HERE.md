@@ -1,5 +1,28 @@
 # T81 Research Continuity — START_HERE
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [T81 Research Continuity — START_HERE](#t81-research-continuity-—-start_here)
+  - [Current State (2026-12-30)](#current-state-2026-12-30)
+  - [1. T81 Identity in One Paragraph](#1-t81-identity-in-one-paragraph)
+  - [2. Research Mission and Boundaries](#2-research-mission-and-boundaries)
+    - [Core Boundaries](#core-boundaries)
+  - [3. Document Loading Order](#3-document-loading-order)
+  - [4. Authority Depends on the Question](#4-authority-depends-on-the-question)
+  - [5. Evidence Classification Rules](#5-evidence-classification-rules)
+  - [6. Current-State Verification Requirements](#6-current-state-verification-requirements)
+  - [7. Prohibited Assumptions and Overclaims](#7-prohibited-assumptions-and-overclaims)
+  - [8. Research Continuation Protocol & Contradiction Resolution](#8-research-continuation-protocol-&-contradiction-resolution)
+    - [Continuation Protocol](#continuation-protocol)
+    - [Resolving Contradictions](#resolving-contradictions)
+  - [9. Rules for Updating the Continuity Package](#9-rules-for-updating-the-continuity-package)
+  - [10. Historical Status Overlays](#10-historical-status-overlays)
+
+<!-- T81-TOC:END -->
+
+
 **Document ID:** `docs/ai-context/START_HERE.md`
 **Version:** 1.1.0 · **Last Reviewed:** 2026-12-30
 **Source Snapshot:** `origin/main` at `56ec261d6be03faca89269eb1bd36e8c74ea0047` (refresh before use; tag `v4.0.0` remains `d9d27885`)

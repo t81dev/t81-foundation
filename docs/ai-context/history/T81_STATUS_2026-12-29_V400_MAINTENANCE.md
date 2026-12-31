@@ -1,5 +1,21 @@
 # T81 Status Review — `v4.0.0` Maintenance and PR `#993` (2026-12-29)
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [T81 Status Review — `v4.0.0` Maintenance and PR `#993` (2026-12-29)](#t81-status-review-—-`v400`-maintenance-and-pr-`#993`-2026-12-29)
+  - [1. Overall](#1-overall)
+  - [2. CI on `main`](#2-ci-on-`main`)
+  - [3. PR `#993`](#3-pr-`#993`)
+  - [4. Open PR Queue](#4-open-pr-queue)
+  - [5. Research Position](#5-research-position)
+  - [6. Remaining Gaps](#6-remaining-gaps)
+  - [7. Next Gate](#7-next-gate)
+
+<!-- T81-TOC:END -->
+
+
 **Status:** Non-normative dated operational snapshot. It grants no merge, release, hold lift, RFC acceptance, or experiment authority.
 **Pinned `origin/main`:** `cc82b445a79205521954dd8f4c029f7ceedb53dc` (`#988`, 2026-12-22 ET)
 **Pinned branch:** `fix/substrate-ci-kit-continuity` at `c191072f9bf74bf74e47544d48bfaa56de4c97d3` (PR [`#993`](https://github.com/t81dev/t81-foundation/pull/993), open)

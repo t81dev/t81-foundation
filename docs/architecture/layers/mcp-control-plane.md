@@ -1,5 +1,23 @@
 # MCP Control Plane Layer
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [MCP Control Plane Layer](#mcp-control-plane-layer)
+  - [Purpose and Responsibilities](#purpose-and-responsibilities)
+  - [Principal Data Structures and Interfaces](#principal-data-structures-and-interfaces)
+  - [Tool Surface](#tool-surface)
+  - [Transaction Flow](#transaction-flow)
+  - [Key Invariants / Guarantees](#key-invariants--guarantees)
+  - [Principal Failure Modes and Handling](#principal-failure-modes-and-handling)
+  - [Indeterminate](#indeterminate)
+  - [Evidence](#evidence)
+  - [Acceptance Criteria](#acceptance-criteria)
+
+<!-- T81-TOC:END -->
+
+
 Status: Active  
 Last Verified (UTC): 2026-12-30  
 Maturity: `Stable` (bounded, governed non-DCP)

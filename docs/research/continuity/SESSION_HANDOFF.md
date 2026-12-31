@@ -1,5 +1,18 @@
 # Append-only research session handoff
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [Append-only research session handoff](#append-only-research-session-handoff)
+  - [2026-10-25 — Charter v1.0 continuation / register 1.0.0](#2026-10-25-—-charter-v10-continuation--register-100)
+  - [2026-10-25 — H04-R02 independent audit and integration](#2026-10-25-—-h04-r02-independent-audit-and-integration)
+  - [2026-12-29 — Substrate CI boringness, kit re-run, continuity refresh](#2026-12-29-—-substrate-ci-boringness-kit-re-run-continuity-refresh)
+  - [2026-12-29 — PR #993 merged and CI runner follow-up](#2026-12-29-—-pr-#993-merged-and-ci-runner-follow-up)
+
+<!-- T81-TOC:END -->
+
+
 ## 2026-10-25 — Charter v1.0 continuation / register 1.0.0
 
 **DATE / SESSION:** 2026-10-25, America/New_York. First source-grounded continuation of the supplied master charter. This file is separate so the original charter remains byte-for-byte intact; append future entries rather than rewriting this result.

@@ -1,5 +1,22 @@
 # Python SDK quickstart
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [Python SDK quickstart](#python-sdk-quickstart)
+  - [1. Install the SDK](#1-install-the-sdk)
+  - [2. Run and recover a decision](#2-run-and-recover-a-decision)
+    - [Verify and retrieve it with the native CLI](#verify-and-retrieve-it-with-the-native-cli)
+  - [3. Change the approval threshold and compare](#3-change-the-approval-threshold-and-compare)
+  - [4. Add a rule and choose its precedence](#4-add-a-rule-and-choose-its-precedence)
+  - [Error semantics](#error-semantics)
+  - [5. Drive the MCP server with `McpClient`](#5-drive-the-mcp-server-with-`mcpclient`)
+  - [6. Other SDK modules](#6-other-sdk-modules)
+
+<!-- T81-TOC:END -->
+
+
 Install `t81==4.1.0`, run a small T81Lang decision table, store its canonical
 result bytes in CanonFS, and recover them in a fresh Python process. Then use
 `t81.McpClient` to talk to the native MCP server. The decision-table example

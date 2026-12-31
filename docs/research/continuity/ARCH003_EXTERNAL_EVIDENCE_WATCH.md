@@ -1,5 +1,20 @@
 # ARCH-003 external evidence watch
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [ARCH-003 external evidence watch](#arch-003-external-evidence-watch)
+  - [2026-12-18 entry (window 2026-12-11 to 2026-12-18)](#2026-12-18-entry-window-2026-12-11-to-2026-12-18)
+    - [Repository relevance](#repository-relevance)
+    - [Clock semantics (unchanged)](#clock-semantics-unchanged)
+    - [Disposition](#disposition)
+    - [Design notes for later Axion work (non-normative)](#design-notes-for-later-axion-work-non-normative)
+  - [Adding an entry](#adding-an-entry)
+
+<!-- T81-TOC:END -->
+
+
 **Status:** Observation record only. It does not accept, amend, or activate the
 proposed ARCH-002-R1 protocol, the ARCH-003 I2 implementation, or the
 ARCH-003-R2 deadline-authority amendment

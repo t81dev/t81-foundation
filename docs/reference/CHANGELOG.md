@@ -1,5 +1,63 @@
 # Changelog
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [Changelog](#changelog)
+  - [[Unreleased]](#[unreleased])
+  - [[4.1.0] - 2026-12-30](#[410]---2026-12-30)
+    - [Added](#added)
+    - [Fixed](#fixed)
+  - [[4.0.0] - 2026-12-11](#[400]---2026-12-11)
+    - [Added](#added)
+    - [Changed](#changed)
+  - [[3.3.0] - 2026-12-11](#[330]---2026-12-11)
+    - [Added](#added)
+  - [[3.2.0] - 2026-12-10](#[320]---2026-12-10)
+    - [Added](#added)
+    - [Fixed](#fixed)
+  - [[3.1.0] - 2026-12-09](#[310]---2026-12-09)
+    - [Added](#added)
+    - [Changed](#changed)
+    - [Fixed](#fixed)
+    - [Security](#security)
+  - [[3.0.0] - 2026-12-07](#[300]---2026-12-07)
+    - [Added](#added)
+    - [Changed](#changed)
+    - [Fixed](#fixed)
+  - [[2.3.1] - 2026-11-30](#[231]---2026-11-30)
+    - [Added](#added)
+    - [Changed](#changed)
+    - [Fixed](#fixed)
+  - [[2.3.0] - 2026-11-27](#[230]---2026-11-27)
+    - [Added](#added)
+    - [BREAKING CHANGES](#breaking-changes)
+    - [Security](#security)
+  - [[2.2.0] - 2026-11-22](#[220]---2026-11-22)
+    - [Added](#added)
+  - [[2.1.0] - 2026-11-19](#[210]---2026-11-19)
+    - [Added](#added)
+  - [[2.0.0] - 2026-11-17](#[200]---2026-11-17)
+    - [Changed](#changed)
+  - [[1.5.0] - 2026-03-14](#[150]---2026-03-14)
+    - [Added](#added)
+    - [Changed](#changed)
+    - [Fixed](#fixed)
+    - [Build/CI](#buildci)
+  - [[1.3.2] - 2026-03-08](#[132]---2026-03-08)
+    - [Added](#added)
+    - [Fixed](#fixed)
+    - [Changed](#changed)
+    - [Added](#added)
+    - [Fixed](#fixed)
+    - [Changed](#changed)
+    - [Build/CI](#buildci)
+    - [Notes](#notes)
+
+<!-- T81-TOC:END -->
+
+
 > **Source of Truth:** This document defines the **history of changes** released to the public. For future plans, see [../ROADMAP.md](../ROADMAP.md).
 
 All notable changes to this project are documented in this file.

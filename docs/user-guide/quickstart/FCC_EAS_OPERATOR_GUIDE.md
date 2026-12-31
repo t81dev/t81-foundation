@@ -1,5 +1,21 @@
 # FCC Part 11 (EAS / IPAWS) AI-Governance Operator Guide
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [FCC Part 11 (EAS / IPAWS) AI-Governance Operator Guide](#fcc-part-11-eas--ipaws-ai-governance-operator-guide)
+  - [1. Where T81 Fits in an AI-Assisted Broadcast Pipeline](#1-where-t81-fits-in-an-ai-assisted-broadcast-pipeline)
+  - [2. Quick Run (`examples/fcc-eas-airlock/`)](#2-quick-run-`examplesfcc-eas-airlock`)
+- [1. Run the end-to-end airlock demo (+1 RWT log, 0 approve + 0 reject/replay-lock,](#1-run-the-end-to-end-airlock-demo-+1-rwt-log-0-approve-+-0-rejectreplay-lock)
+- [-1 § 11.45 tone/transmitter deny, offline Ed25519 bundle & inspection report)](#-1-§-1145-tonetransmitter-deny-offline-ed25519-bundle-&-inspection-report)
+- [2. Validate a CAP 1.2 XML alert fail-closed](#2-validate-a-cap-12-xml-alert-fail-closed)
+- [3. Run unit + end-to-end tests against native t81](#3-run-unit-+-end-to-end-tests-against-native-t81)
+  - [3. Extension Seams for Broadcast Engineers](#3-extension-seams-for-broadcast-engineers)
+
+<!-- T81-TOC:END -->
+
+
 **Last Updated:** 2026-12-31 (`v4.1.0`)
 
 > **Regulatory & Security Boundary:** T81 Foundation is an **experimental research instrument**, **not** an FCC Part 11 certified Emergency Alert System (EAS) encoder/decoder. T81 does **not** synthesize SAME FSK audio tones, replace FEMA IPAWS-OPEN X.509/XML-DSig PKI verification, or assume broadcaster legal liability. `Axion` enforces pre-side-effect **authorization** (`{-1, 0, +1}`); `CanonFS` `SHA3-512` digests and `RFC-00D4` Ed25519 receipts establish **integrity and signer authenticity**, not the semantic truth of external alert feeds.

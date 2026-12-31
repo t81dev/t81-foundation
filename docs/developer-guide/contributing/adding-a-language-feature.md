@@ -23,6 +23,8 @@ title: "Guide: Adding a Language Feature"
 
 <!-- T81-TOC:END -->
 
+
+
 This guide provides a step-by-step walkthrough for adding a new feature to the T81Lang language. We will use the example of adding a new binary operator, the modulo operator (`%`), to illustrate the process.
 
 > **Frozen public API:** `include/t81/**/*.hpp` is locked by `docs/governance/PUBLIC_API_LOCK.json`. Changes to the frontend headers or the T81Lang specification need governance approval before implementation.

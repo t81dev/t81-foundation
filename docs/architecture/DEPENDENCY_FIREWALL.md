@@ -1,5 +1,20 @@
 # Dependency Firewall
 
+<!-- T81-TOC:BEGIN -->
+
+## Table of Contents
+
+- [Dependency Firewall](#dependency-firewall)
+  - [Allowed Dependency Graph](#allowed-dependency-graph)
+  - [Path Mapping](#path-mapping)
+  - [Rules](#rules)
+  - [Enforcement](#enforcement)
+  - [Resolved Drift (2026-12-29)](#resolved-drift-2026-12-29)
+  - [Enforcement Escalation Plan](#enforcement-escalation-plan)
+
+<!-- T81-TOC:END -->
+
+
 This document is the normative structural dependency policy for the `t81-foundation` repository.
 
 Last Updated: 2026-12-29 (paths remapped to the `v3.0.0` repository layout; the rules themselves are unchanged)
