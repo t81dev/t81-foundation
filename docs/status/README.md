@@ -1,6 +1,6 @@
 # /docs/status — Control Surface
 
-Last Updated: 2026-11-24
+Last Updated: 2026-12-30 (`v4.1.0`)
 Authority: `/spec` > `docs/architecture/OVERVIEW.md` > `/docs` > `/docs/book`
 
 This directory is a cockpit, not an archive.

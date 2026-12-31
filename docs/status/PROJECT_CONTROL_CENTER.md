@@ -1,9 +1,9 @@
 # Project Control Center
 
 Status: Active
-Last Updated: 2026-12-29
+Last Updated: 2026-12-30
 Owner: @t81dev
-Version: 1.11.0
+Version: 1.12.0
 
 This is the dashboard. One page. If you need detail, follow a cross-reference.
 
@@ -11,7 +11,7 @@ This is the dashboard. One page. If you need detail, follow a cross-reference.
 
 ## Phase
 
-**`v4.0.0` Substrate Maintenance** — `v4.0.0` shipped on 2026-12-11 and separates the substrate in this repository from ecosystem projects. The highest-value work is keeping `main` boring, keeping status and handoff docs trustworthy, hardening the accepted RFC-00D1 v1 contract, and maintaining the MCP control plane and receipts.
+**`v4.1.0` Substrate Maintenance** — `v4.1.0` shipped on 2026-12-30 (`c732adb81`), building on the `v4.0.0` Substrate / Ecosystem Separation (`2026-12-11`). The highest-value work is keeping `main` boring, keeping status and handoff docs trustworthy, closing `CI-04` after consecutive clean nightlies, and maintaining the MCP control plane, CanonFS RFC-00D1 interchange, and offline Ed25519 receipts.
 
 ---
 
@@ -27,9 +27,9 @@ This is the dashboard. One page. If you need detail, follow a cross-reference.
 
 | Dimension | Status |
 | :--- | :--- |
-| Overall | Watch — substrate release prep at `v4.1.0` (prior tag `v4.0.0`). The repairs for the 2026-12-29 scheduled CI failures are merged, and clean nightly runs are still to be observed. |
-| Release Readiness | `v4.0.0` is released. Any further release is a maintainer decision governed by DCP / non-DCP / experimental boundaries and current CI evidence |
-| Current Main | `24742f65f` (`#993`) as of 2026-12-29; see GitHub for later SHAs and run state |
+| Overall | Watch — `v4.1.0` is released (`c732adb81`); push CI and release pipelines are green, and `CI-04` stays open pending consecutive clean nightly runs on `main`. |
+| Release Readiness | `v4.1.0` is released (`Release` `52882264344`, `Python Wheels` `52882264433`, `Docker` `52882264424` succeeded). Any further release is a maintainer decision governed by DCP / non-DCP / experimental boundaries and current CI evidence |
+| Current Main | `abcda1190` (`#1005`) as of 2026-12-30 (`T81 Foundation CI` `52883418596` and `CodeQL` `52883418559` passed); see GitHub for later SHAs and run state |
 | Open Blockers | CI-04, pending clean scheduled CI runs on `main` |
 | Frozen Core | Intact — `TISC v1.9.0` (209 opcodes) and `PUBLIC_API_LOCK.json` `4.1.0`; AgentInvoke was added as a freeze exception (RFC-0015, §5.16) |
 | Determinism Registry | Verified surfaces remain the only source of DCP-strength deterministic claims |

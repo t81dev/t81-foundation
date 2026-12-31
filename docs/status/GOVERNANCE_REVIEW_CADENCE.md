@@ -1,6 +1,6 @@
 # Governance Review Cadence
 
-Last Updated: 2026-03-19
+Last Updated: 2026-12-30 (`v4.1.0`)
 Owner: @t81dev
 
 Defines: monthly review checklist, drift review protocol, registry update
@@ -43,6 +43,7 @@ Required contexts must be `completed` + `success`:
 - [ ] `FROZEN_CORE_PROFILE.md` — no unauthorized changes since last review
 - [ ] `DRIFT_DECOMPOSITION.md` — all rows current; no undiscovered drifts
 - [ ] `ACTIVE_RISKS.md` — refreshed; no open High risk without active mitigation
+- [ ] `PUBLIC_API_LOCK.json` & `SUBSTRATE_CONTRACTS.json` — `check_public_api_semver.py` and `check_status_anchor_sync.py` pass
 - [ ] `DETERMINISM_AUDIT_LOG.md` — all audits from this cycle logged
 - [ ] `HARDENING_BACKLOG.md` — closed items marked; new items added from this cycle
 - [ ] `EXTENSION_PROFILE.md` — no new experimental surfaces without registration

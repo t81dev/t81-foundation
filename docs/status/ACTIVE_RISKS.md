@@ -1,6 +1,6 @@
 # Active Risks
 
-Last Updated: 2026-04-01
+Last Updated: 2026-12-30 (`v4.1.0`)
 Owner: @t81dev
 Cadence: Weekly refresh
 
@@ -12,14 +12,14 @@ No prose. If a risk needs an essay, escalate it.
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | R-05 | Governed non-DCP and draft surfaces could outpace boundary, registry, and evidence updates | Medium | @t81dev | Keep public claims bounded to registry-backed surfaces, refresh handoff/status docs as RFC-00D0 and RFC-00D1 evolve, and continue classification-correct wording in README/status materials | Monitoring |
 | R-06 | Documentation and handoff drift could reintroduce maintainer-memory dependence | Medium | @t81dev | Keep `README`, `HANDOFF`, `BUILDABLE_NEXT_STEPS`, `AGENTS`, and `/docs/status` aligned whenever priority lanes change | Monitoring |
-| R-07 | CI portability churn could keep `main` operationally noisy across Windows and ARM64 lanes | Medium | @t81dev | Treat Windows/MSVC, Windows/clang-cl, and Linux/ARM64 regressions as immediate-fix items; verify portability-sensitive changes before PR | Monitoring |
-| R-08 | RFC-00D1 could stall in a half-implemented state if the stable seed boundary and remaining negative-path behavior are not kept explicit | Medium | @t81dev | Keep RFC-00D1 focused on finishable hardening slices: examples, negative tests where ambiguity remains, schema/CLI alignment, and stable-seed boundary clarity | Monitoring |
+| R-07 | CI portability churn could keep `main` operationally noisy across Windows and ARM64 lanes | Medium | @t81dev | Treat Windows/MSVC, Windows/clang-cl, and Linux/ARM64 regressions as immediate-fix items; verify portability-sensitive changes before PR (`CI-04` open) | Monitoring |
 | R-09 | Benchmark variability could create false signal in `vm workload gate` guardrail | Low | @t81dev | Alert threshold >5% regression; revisit threshold only after repeated same-environment divergence | Monitoring |
 
 ## Closed Risks
 
 | ID | Risk | Resolution | Closed |
 | :--- | :--- | :--- | :--- |
+| **R-08** | **RFC-00D1 could stall in a half-implemented state** | RFC-00D1 v1 JSON interchange contract accepted (`#948`, 2026-12-06); `RFC-00D1-H1` closed with golden example, frozen negative fixtures, and structured error tests | **2026-12-29** |
 | **R-01** | **Determinism overclaim — external summaries omit registry boundary language** | `check_determinism_claims.py` CI gate implemented and wired to enforce registry-bounded claims; all external summaries appended with boundary link | **2026-03-10** |
 | **R-16** | **VM OOB register-index crashes** — SymLoad, ReflCap, ReflJustify accessed `register_tags[insn.b]` without `reg_ok()` guard, discovered by fuzz_vm | Added `!reg_ok(insn.b)` guard to all three dispatch cases; `85a0b438` | **2026-03-10** |
 | **R-17** | **binary_io OOM on corrupt/empty .tisc** — length-prefix read without sanity check allowed attacker-controlled allocation up to 2⁶⁴ elements (→ OOM-kill, exit 137) | `read_checked_size()` helper added; throws on EOF or count > 16M; `85a0b438` | **2026-03-10** |

@@ -1,7 +1,7 @@
 # AI CLI Milestone Evidence
 
 Status: Active
-Last Updated: 2026-12-29
+Last Updated: 2026-12-30
 Authority: `cli/cli/ai/ai_cli_shared.cpp`, `tests/cpp/cli_contract_test.cpp`, `examples/ai-and-inference/model-load-canonfs/`
 
 ## Purpose
@@ -27,6 +27,7 @@ What is real today:
   - `ready`
   - `guarded`
   - `degraded`
+- in `v4.1.0` (`#998`–`#1003`): unexecuted `t81 ai` subcommands explicitly label scaffold/stub behavior and report actual build-time backend availability; `t81 model resolve-hf` resolves local Hugging Face hub cache snapshots with zero network calls; opt-in `llama.cpp` (`T81_ENABLE_LLAMA_CPP=OFF`) and ONNX Runtime (`T81_ENABLE_ONNX_RUNTIME=OFF`) adapters remain disabled by default and governed non-DCP.
 
 ## Runnable Evidence
 

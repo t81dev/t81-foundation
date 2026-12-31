@@ -1,6 +1,6 @@
 # Extension Profile
 
-Last Updated: 2026-12-29
+Last Updated: 2026-12-30
 Owner: @t81dev
 
 **What is explicitly not frozen. What can break. What has no determinism guarantees.**
