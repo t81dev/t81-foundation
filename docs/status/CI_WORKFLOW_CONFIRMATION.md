@@ -1,7 +1,7 @@
 # CI Workflow Confirmation
 
 Status: Active
-Last Updated: 2026-12-29
+Last Updated: 2026-12-30
 
 
 ## December 29 confirmation
@@ -38,4 +38,4 @@ Every stage runs on each invocation.
 4. `scripts/test_ai_simple.sh` checks `t81_ai --help` and the ready `t81 ai inference run` probe.
 5. The RFC-0025 TLOADHASH tests, VM trace evidence, and RFC-0026 phase-1 opcode conformance and provenance checks run.
 
-These stages passed locally on macOS arm64 on 2026-12-29. The reworked workflow has not yet run on GitHub Actions.
+These stages ran and passed on GitHub Actions on `main` and PR `#998` during the `v4.1.0` release cycle (2026-12-30).

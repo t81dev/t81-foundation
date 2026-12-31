@@ -1,10 +1,10 @@
 # Implementation Matrix
 
 Status: Active
-Last Updated: 2026-12-29
+Last Updated: 2026-12-30
 Owner: @t81dev
 
-Refresh note (2026-12-29, `v4.0.0`): The MCP, receipt, CanonFS interchange, Python SDK, and CLI rows were updated and assigned the Governed non-DCP Promotion State. Existing Promotion State values on other rows were not changed, and source paths were moved to the current layout. Other rows keep their prior review dates until someone re-verifies them. See the **Subsystem Gap Review** section below.
+Refresh note (2026-12-30, `v4.1.0`): Updated Python SDK and CLI rows for `v4.1.0` (`t81==4.1.0`, `31` CLI docs-parity topics including `ternaryos` and `model resolve-hf`, cryptographic receipt verification hardening). Earlier 2026-12-29 `v4.0.0` refresh assigned Governed non-DCP to MCP, receipts, CanonFS interchange, Python SDK, and CLI without altering other rows' Promotion State. See the **Subsystem Gap Review** section below.
 
 Alignment truth. One row per subsystem. No narrative.
 
@@ -40,7 +40,7 @@ Classification rule: implementation maturity is not the same thing as DCP / veri
 | **Ed25519 Receipts (RFC-00D4/00D6)** | `RFC-00D4`, `RFC-00D6`, `RFC-00D9`, `runtime/src/crypto/ed25519_bundle.cpp` | Accepted | Stable (bounded) | **Governed non-DCP** | High | Medium | 2026-12-29 | @t81dev | — | Sealing, verification, and the `t81 receipt` commands (`inspect`, `diff`, `approve`, `reject`, `export`, elevation, `verify-handoff`, `verify-envelope`, `verify-packet`) are implemented. Signing-key lifecycle (generation, custody, rotation) is not specified in the repo. Enclave signing is on hold. Integrity is not provenance truth. |
 | **CanonFS Interchange (RFC-00D1)** | `RFC-00D1` (accepted), `RFC-0054` (accepted) | Accepted | Stable (bounded) | **Governed non-DCP** | High | Low | 2026-12-29 | @t81dev | — | The v1 JSON interchange contract was accepted on 2026-12-06. Archive/bundle export, symlink interchange, and live-sync are out of scope for v1. `RFC-00D1-H1` was closed on 2026-12-29. |
 | **Python SDK (`t81`)** | `pyproject.toml` (`4.1.0`), `sdk/python/t81/`, `docs/governance/SUBSTRATE_CONTRACTS.json` | — | Stable (bounded) | **Governed non-DCP** | High | Medium | 2026-12-30 | @t81dev | — | `t81==4.1.0` (prior tag `v4.0.0`). Includes `t81` console script, `McpClient`, `AdvisoryProposer`, `eval_compare`, `base81_resolver`, `crypto_agility`, `discrete_process`, and `federated_handoff`. `stranger_proof` requires the native `_t81` extension and reports a clear error without it. |
-| **CLI (`t81`)** | `cli/cli/core/` | — | Stable (bounded) | **Governed non-DCP** | High | Medium | 2026-12-29 | @t81dev | — | `check_cli_docs_parity.py` covers 28 topics, including `mcp`, `hook`, `receipt`, and `enclave`. |
+| **CLI (`t81`)** | `cli/cli/core/` | — | Stable (bounded) | **Governed non-DCP** | High | Medium | 2026-12-30 | @t81dev | — | `check_cli_docs_parity.py` covers 31 topics, including `mcp`, `hook`, `receipt`, `ternaryos`, `model resolve-hf`, and `enclave`. |
 
 ---
 

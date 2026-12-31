@@ -1,13 +1,13 @@
 # System Status
 
 Status: Active
-Last Updated: 2026-12-29
+Last Updated: 2026-12-30
 Owner: Status / Governance
 
 ## Purpose
 
 Provide a concise operational view of subsystem maturity and governance-critical
-status boundaries for the `v4.0.0` substrate. See `docs/reference/STATUS.md` for the release snapshot and active holds.
+status boundaries for the `v4.1.0` substrate. See `docs/reference/STATUS.md` for the release snapshot and active holds.
 
 ## Classification Note
 
@@ -38,6 +38,12 @@ status boundaries for the `v4.0.0` substrate. See `docs/reference/STATUS.md` for
 - Determinism overclaim risk outside registry-backed verified surfaces.
 - CI portability churn across Windows and ARM64 lanes.
 - Governance and handoff maintenance risk if control-surface docs are not refreshed alongside code.
+
+## Operational Notes (2026-12-30, `v4.1.0`)
+
+- **Release surface is `v4.1.0`.** Tagged at `c732adb81` (`Release`, `Python Wheels`, and `Docker` pipelines succeeded); `pyproject.toml`, `PUBLIC_API_LOCK.json`, and `SUBSTRATE_CONTRACTS.json` are at `4.1.0` (prior tag `v4.0.0`).
+- **New `v4.1.0` surfaces:** `t81` console script / `python -m t81`, `t81 hook eval --trit-exit-codes`, governed scriptable `t81 ternaryos` CLI (`#997`), local-only `t81 model resolve-hf` (`#999`, `#1003`), opt-in governed `llama.cpp` (`#1002`) / ONNX Runtime (`#1000`) runners (both `OFF` by default), AVX-512 VPOPCNTDQ Dual-Rail (`#1004`), and cryptographic `verify-handoff`/`verify-envelope` hardening (`#998`).
+- **CI on `main`:** `main` at `abcda1190` (`#1005`) passed `T81 Foundation CI` (`52883418596`), `Format Check` (`52883418572`), `CodeQL` (`52883418559`), and `runtime-contract` (`52883418534`). `CI-04` stays open pending consecutive clean nightlies.
 
 ## Operational Notes (2026-12-29)
 

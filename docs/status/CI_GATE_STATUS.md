@@ -1,11 +1,18 @@
 # CI Gate Status
 
 Status: Active
-Last Updated: 2026-12-29
+Last Updated: 2026-12-30
 Owner: @t81dev
 Reference Mode: Rolling operational status page
 Current Main Head: Track current `main` in GitHub; do not treat this page as a single-SHA release snapshot
 
+
+## December 30 CI observation (`v4.1.0`)
+
+- **Release `v4.1.0` (`c732adb81`, PR `#998`):** All three release pipelines succeeded on tag `v4.1.0` — `Release` (`52882264344`, 5 platform archives + installers + `SHA256SUMS` + `sbom.spdx.json`), `Python Wheels` (`52882264433`, `t81==4.1.0` on PyPI), and `Docker` (`52882264424`).
+- **`main` at `abcda1190` (PR `#1005`):** `T81 Foundation CI` (`52883418596`), `Format Check` (`52883418572`), `CodeQL` (`52883418559`), and `runtime-contract` (`52883418534`) all succeeded.
+- **Portability fix landed:** `runtime/vm/dualrail_avx512.cpp` guarded `__builtin_cpu_supports` with `!defined(_MSC_VER)` for Windows `clang-cl`, and the duplicate zero-arg CTest entry for `t81_cli_model_resolve_hf_test` was removed in `tests/CMakeLists.txt`.
+- **`CI-04`:** Remains open pending consecutive clean scheduled nightly runs on `main`.
 
 ## December 29 CI observation
 

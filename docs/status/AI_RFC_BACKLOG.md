@@ -1,6 +1,6 @@
 # AI RFC Backlog
 
-Last Updated: 2026-12-29
+Last Updated: 2026-12-30
 Owner: @t81dev
 Scope: AI integration RFC implementation sequencing and compliance tracking
 
@@ -8,6 +8,11 @@ This backlog tracks active AI integration RFC work only. It is separate from str
 
 ---
 
+
+## December 30 review (`v4.1.0`)
+
+- **Release `v4.1.0` shipped (`c732adb81`):** `t81 model resolve-hf` (`#999`, `#1003`), opt-in governed `llama.cpp` (`#1002`) and ONNX Runtime (`#1000`) runners (both default `OFF`), AVX-512 VPOPCNTDQ Dual-Rail (`#1004`), and explicit scaffold labels on unexecuted `t81 ai` surfaces (`#998`) are on `main`.
+- **Holds unchanged:** `AXION-AI-001` archived, `T81-AIOPT-001` M2 `EXECUTION_BLOCKED`, `DEC-004` Horizon D planned-only.
 
 ## December 29 review
 

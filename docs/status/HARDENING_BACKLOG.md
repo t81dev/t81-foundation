@@ -1,6 +1,6 @@
 # Hardening Backlog
 
-Last Updated: 2026-12-29
+Last Updated: 2026-12-30
 Owner: @t81dev
 
 **This is not a feature backlog.**
@@ -14,6 +14,11 @@ Only these categories belong here:
 Feature work, new capabilities, and API additions live elsewhere.
 
 ---
+
+## Review (2026-12-30, `v4.1.0`)
+
+- `v4.1.0` shipped (`c732adb81`, PR `#998`): landed cryptographic `verify-handoff`/`verify-envelope` hardening, CanonFS snapshot GC roots + missing-store `fsck`, honest scaffold labels on unexecuted `t81 ai` surfaces, Windows `clang-cl` `_MSC_VER` guard in `dualrail_avx512.cpp`, and removal of the duplicate zero-arg `t81_cli_model_resolve_hf_test` CTest registration. `index.html` was added to `check_status_anchor_sync.py` and the Windows sparse checkout in PR `#1005`.
+- `CI-04` remains open (target `2027-01-31`) pending consecutive clean scheduled nightly runs on `main`.
 
 ## Review (2026-12-29)
 
